@@ -471,7 +471,9 @@ export interface AnimStep {
   dir?: string;
   delayMs: number;
   durationMs: number;
-  /** 与前一步的时序关系 */
+  /**
+   * 与前一步的时序关系。整页第一步不是 'click' 时，首批随进页自动播放（见 `autoStartGroups`）。
+   */
   trigger: 'click' | 'withPrev' | 'afterPrev';
   /** 动画类别 */
   kind: 'entrance' | 'exit' | 'emphasis' | 'motion';

@@ -78,6 +78,9 @@ export interface AnimStep {
     trigger: 'click' | 'withPrev' | 'afterPrev';
 }
 
+// @public
+export function autoStartGroups(groups: readonly (readonly AnimStep[])[]): 0 | 1;
+
 // @public (undocumented)
 export interface CellBorders {
     // (undocumented)
