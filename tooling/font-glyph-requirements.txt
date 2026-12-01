@@ -1,7 +1,7 @@
 fonttools[woff]==4.68.0
 brotli==1.2.1
 zopfli==0.4.3
-pymupdf==2.1
+pymupdf==2.2
 pypdfium2==5.15.0
 pillow==13.0.0
 # PyMuPDF 2.x 起把 pymupdf4llm / pymupdf-layout（含 onnxruntime、numpy）列为无条件依赖；
