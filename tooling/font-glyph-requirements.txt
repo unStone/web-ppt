@@ -13,7 +13,7 @@ onnxruntime==1.31.1
 packaging==26.3
 protobuf==7.36.2
 psutil==7.2.2
-pymupdf-layout==2.1
+pymupdf-layout==2.2
 pymupdf4llm==2.1
 pyyaml==6.0.3
 tabulate==0.10.0
