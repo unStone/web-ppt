@@ -142,7 +142,7 @@
     "prepack": "node ../../tooling/sync-package-docs.mjs"
   },
   "dependencies": {
-    "fflate": "^0.8.2"
+    "fflate": "^0.8.4"
   },
   "publishConfig": {
     "access": "public"
