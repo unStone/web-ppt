@@ -2,7 +2,7 @@ import { readFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { getHeapStatistics } from 'node:v8';
-import { unzipSync } from 'fflate';
+import { unzipSync, zipSync } from 'fflate';
 import { bundleNode } from './lib/bundle-node.mjs';
 import { countedAssert } from './lib/counted-assert.mjs';
 
@@ -61,7 +61,26 @@ for (const name of Object.keys(expected)) assert.deepEqual(actual[name], expecte
 const withNewline = new Uint8Array(sample.length + 1);
 withNewline.set(sample);
 withNewline[sample.length] = 0x0a;
-assert.deepEqual(safeUnzipSync(withNewline), expected, '真实语料的 EOCD 尾随 LF 保持兼容');
+assert.deepEqual(safeUnzipSync(withNewline), { ...expected }, '真实语料的 EOCD 尾随 LF 保持兼容');
+const mtime = new Date(2024, 4, 6, 7, 8, 10);
+const attrs = 0x81a40020;
+const metadataZip = zipSync({ 'metadata.bin': [new Uint8Array([1]), { level: 0, mtime, attrs }] });
+let filtered;
+assert.deepEqual(
+  safeUnzipSync(metadataZip, {
+    filter(info) {
+      filtered = info;
+      return false;
+    },
+  }),
+  {},
+  '过滤器拒绝的条目不解压',
+);
+assert.deepEqual(
+  filtered,
+  { name: 'metadata.bin', size: 1, originalSize: 1, compression: 0, mtime, attrs },
+  '过滤器收到中央目录的真实时间和外部文件属性',
+);
 const newlinePresentation = await core.parse(withNewline, { lazy: false });
 assert(newlinePresentation.slides.length > 0, '尾随 LF 的真实 parse 结果不变');
 newlinePresentation.dispose();

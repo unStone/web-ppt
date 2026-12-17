@@ -146,7 +146,7 @@ Sizes sum the gzipped default entry and every relative static chunk, excluding p
 | Text rendering | `foreignObject` + HTML layout for screen preview; native `<text>` + own line breaking for standalone SVG and print, so exported files don't depend on a browser |
 | Editing loop | Source values + overrides, command history, patch / generated save, recovery and collaboration; ordinary slides cannot mutate masters or layouts |
 | Performance | 210 slides / 11,280 elements: **42 ms** lazy first paint, 376 ms full parse, 0.09 ms single-slide render, 40 MB JS heap |
-| Regression | 232 render snapshots (31 test files × every slide × both text paths) compared byte for byte; `npm run compare` adds LibreOffice as ground truth |
+| Regression | 234 render snapshots (32 test files × every slide × both text paths) compared byte for byte; `npm run compare` adds LibreOffice as ground truth |
 | Main thread | Worker parsing blocks the main thread for zero time; images cross the boundary as `asset:N` tokens |
 
 Full matrix: [format capabilities](https://github.com/unStone/web-ppt/blob/master/docs/api/format-capabilities.md); gaps and approximations: [format limitations](https://github.com/unStone/web-ppt/blob/master/docs/api/format-limitations.md); methodology: [performance and fidelity benchmarks](https://github.com/unStone/web-ppt/blob/master/docs/engineering/performance.md) (docs are currently maintained in Chinese).
