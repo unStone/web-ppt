@@ -45,6 +45,22 @@ export function createEditorInspector(
   const { signal } = controller;
   lifetime?.addEventListener('abort', () => controller.abort(), { once: true, signal });
   if (lifetime?.aborted) controller.abort();
+  try {
+    return bindInspector(element, context, notice, controller);
+  } catch (error) {
+    // 按需工具注册失败时，应用仍然存活，必须释放此次注册后才能重试。
+    controller.abort();
+    throw error;
+  }
+}
+
+function bindInspector(
+  element: HTMLElement,
+  context: () => InspectorContext,
+  notice: SiteNotice,
+  controller: AbortController,
+): EditorInspector {
+  const { signal } = controller;
   const appearanceButtons: HTMLButtonElement[] = [];
   let closeAppearance: (() => void) | undefined;
   let generation = 0,

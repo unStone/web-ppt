@@ -68,11 +68,15 @@ async function runMode({ check, edit, lib, root, window, textMode }) {
       : [...nextPartition.querySelectorAll('foreignObject')].every((node) => node.style.visibility === 'hidden');
   const caretRestored = window.getSelection().isCollapsed && editable.contains(window.getSelection().anchorNode);
   const editingOutline = container.querySelector('[data-edit-selection-frame]');
+  // 用同一 CSSOM 序列化模型高度，以像素准确比较浏览器能表示的值。
+  const expectedHeight = document.createElement('div').style;
+  expectedHeight.height = `${effective.h}px`;
   check(
     `${textMode} 输入同步更新模型、静态分区与文字层高度`,
     event.defaultPrevented
       && effective.h > initialHeight
-      && Number.parseFloat(editable.style.height) === effective.h
+      && !!expectedHeight.height
+      && editable.style.height === expectedHeight.height
       && nextPartition !== partition
       && caretRestored
       && hidden

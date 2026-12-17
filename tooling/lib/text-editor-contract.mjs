@@ -427,10 +427,12 @@ export async function runTextEditorContract({ check, lib, root, window }) {
     .dispatchEvent(new window.MouseEvent('dblclick', { bubbles: true, composed: true }));
   const flipEditable = flipContainer.querySelector(`[data-ppt-text-editor="${flipRecord.id}"]`);
   const frameMatrix = lib.elementFrameToSlideMatrix(flipSession.editor.doc, flipRecord.id);
+  // CSSOM 会规范化 matrix() 参数间的空格和数值表示。
+  const expectedTransform = document.createElement('div').style;
+  expectedTransform.transform = `matrix(${frameMatrix.a},${frameMatrix.b},${frameMatrix.c},${frameMatrix.d},${frameMatrix.e},${frameMatrix.f})`;
   check(
     '普通翻转形状的文字编辑面保持正向且不跳位',
-    flipEditable?.style.transform
-      === `matrix(${frameMatrix.a},${frameMatrix.b},${frameMatrix.c},${frameMatrix.d},${frameMatrix.e},${frameMatrix.f})`,
+    !!expectedTransform.transform && flipEditable?.style.transform === expectedTransform.transform,
   );
   flipView.destroy();
   flipSession.dispose();

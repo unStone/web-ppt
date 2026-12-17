@@ -6,6 +6,7 @@ export async function runSiteI18nInspectorContract(context) {
   await click('[data-site-locale="en"]');
   await openFixture(context, '/fixtures/sample-editor-shape-format.pptx', '<形状 & 原文>.pptx');
   await selectPaneObject(context, 'format-alpha-solid');
+  await waitFor("!document.querySelector('#shapeInspector').hidden", '选中形状后格式工具就绪');
   await evaluate("globalThis.__formatLanguageCanvas = document.querySelector('#canvasMount').firstElementChild");
   const fill = await evaluate("document.querySelector('#shapeFillColor').value");
   await changeValue(context, '#shapeFillColor', '#123456');
