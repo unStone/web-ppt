@@ -52,9 +52,15 @@ export interface SafeUnzipOptions {
   readonly filter?: UnzipFileFilter;
 }
 
-interface ZipEntry extends UnzipFileInfo {
+interface ZipEntry extends Omit<UnzipFileInfo, 'mtime'> {
   readonly flags: number;
+  readonly dosDateTime: number;
   readonly payload: Uint8Array;
+}
+
+/** ZIP 时间按本地日期存储，秒精度为两秒。 */
+function zipModificationTime(dos: number): Date {
+  return new Date(1980 + (dos >>> 25), ((dos >>> 21) & 15) - 1, (dos >>> 16) & 31, (dos >>> 11) & 31, (dos >>> 5) & 63, (dos & 31) * 2);
 }
 
 function fail(reason: ZipSafetyReason, message: string): never {
@@ -234,6 +240,8 @@ export class ZipReader {
         size,
         originalSize,
         compression,
+        dosDateTime: view.getUint32(cursor + 12, true),
+        attrs: view.getUint32(cursor + 38, true),
         flags,
         payload: this.source.subarray(payloadOffset, payloadOffset + size),
       });
@@ -246,13 +254,10 @@ export class ZipReader {
     const output: Record<string, Uint8Array> = {};
     let actualTotal = 0;
     for (const entry of this.entries.values()) {
-      const info: UnzipFileInfo = {
-        name: entry.name,
-        size: entry.size,
-        originalSize: entry.originalSize,
-        compression: entry.compression,
-      };
-      if (filter && !filter(info)) continue;
+      if (filter) {
+        const { name, size, originalSize, compression, attrs, dosDateTime } = entry;
+        if (!filter({ name, size, originalSize, compression, attrs, mtime: zipModificationTime(dosDateTime) })) continue;
+      }
       let data: Uint8Array;
       try {
         if (entry.compression === 0) {

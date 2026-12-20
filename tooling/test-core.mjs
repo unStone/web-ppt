@@ -145,6 +145,24 @@ const escher = await (async () => {
   return import(`file://${e}?t=${Date.now()}`);
 })();
 
+const pptText = await (async () => {
+  const t = join(outDir, 'ppt-text-bundle.mjs');
+  execFileSync(
+    'npx',
+    [
+      'esbuild',
+      join(root, 'packages/core/src/ppt/text.ts'),
+      '--bundle',
+      '--format=esm',
+      '--platform=neutral',
+      '--log-level=error',
+      `--outfile=${t}`,
+    ],
+    { cwd: root, stdio: 'inherit' },
+  );
+  return import(`file://${t}?t=${Date.now()}`);
+})();
+
 const crypto = await (async () => {
   const c = join(outDir, 'crypto-bundle.mjs');
   execFileSync(
@@ -656,6 +674,7 @@ const FIXTURES = [
   { file: 'showcase.ppt', minPages: 6, source: 'ppt' },
   { file: 'sample-chart.ppt', minPages: 9, source: 'ppt' },
   { file: 'sample-hidden.ppt', minPages: 5, source: 'ppt' },
+  { file: 'sample-ppt-text-color.ppt', minPages: 1, source: 'ppt' },
 ];
 
 const parsed = new Map();
@@ -2118,6 +2137,92 @@ group('表格');
   }
 }
 
+// ---------------- 7b. .ppt 文字颜色 ----------------
+
+group('.ppt 文本颜色');
+{
+  // ColorIndexStruct：配色索引在高字节、低三字节是 RGB，与 Escher 颜色（索引在低字节）布局相反。
+  // 其余 .ppt 固件的文字颜色全是 0xFE 开头的字面 RGB，配色索引色只有本组的固件覆盖。
+  const scheme = ['F0E0D0', '112233', '445566', '778899', 'AABBCC', 'D0E0F0', '13579B', '2468AC'];
+  const decode = pptText.pptTextColor;
+  eq('配色索引 0（背景色）取配色方案', decode(0x00000000, scheme), 'rgb(240,224,208)');
+  eq('配色索引 1（文本色）在高字节', decode(0x01000000, scheme), 'rgb(17,34,51)');
+  eq('配色索引 7（强调色 3）是配色方案的上界', decode(0x07000000, scheme), 'rgb(36,104,172)');
+  eq('越界索引 0x08 按未定义处理', decode(0x08000000, scheme), undefined);
+  eq('越界索引 0xFD 按未定义处理', decode(0xfd123456, scheme), undefined);
+  eq('0xFE 用低三字节的显式 RGB', decode(0xfe123456, scheme), 'rgb(86,52,18)');
+  eq('0xFF 表示未定义', decode(0xff123456, scheme), undefined);
+
+  // 从 StyleTextPropAtom 的字节一路走到 run：掩码位 0x40000 后紧跟 4 字节 ColorIndexStruct
+  const styleAtom = (textLen, colors) => {
+    // 段落段 10 字节；每个带颜色的字符段 12 字节（count、mask、颜色）；末尾是段末标记段与 count 为 0 的收尾段
+    const body = new Uint8Array(10 + colors.length * 12 + 16);
+    const dv = new DataView(body.buffer);
+    dv.setUint32(0, textLen + 1, true); // 段落段 count 含段末标记
+    let off = 10;
+    for (const color of colors) {
+      dv.setUint32(off, 1, true);
+      dv.setUint32(off + 4, 0x40000, true);
+      dv.setUint32(off + 8, color, true);
+      off += 12;
+    }
+    dv.setUint32(off, textLen - colors.length + 1, true); // 段末标记自己的字符段，不带颜色
+    dv.setUint32(off + 8, 0, true); // 收尾段 count 为 0
+    const runs = pptText.parseStyleTextProp(
+      dv,
+      { type: 0x0fa1, instance: 0, version: 0, isContainer: false, start: 0, len: body.length },
+      textLen,
+    );
+    return { text: 'x'.repeat(textLen), paraProps: runs.para, charProps: runs.char };
+  };
+  const body = (styled, dft = {}) =>
+    pptText.buildTextBody(
+      styled,
+      { fonts: [], scheme, levelStyle: () => ({ para: {}, char: dft }), claimAutoNums: () => undefined },
+      undefined,
+    );
+  const runColors = (styled, dft) =>
+    body(styled, dft)
+      ?.paragraphs[0].runs.map((r) => r.color)
+      .join(' ');
+  eq(
+    'run 级配色索引逐段解码',
+    runColors(styleAtom(3, [0x01000000, 0x03000000, 0xfe123456])),
+    'rgb(17,34,51) rgb(119,136,153) rgb(86,52,18)',
+  );
+  eq('run 级 0xFF 不覆盖母版默认色', runColors(styleAtom(1, [0xff000000]), { color: 0x03000000 }), 'rgb(119,136,153)');
+  eq('run 级越界索引同样继承母版默认色', runColors(styleAtom(1, [0x09000000]), { color: 0x03000000 }), 'rgb(119,136,153)');
+  eq('run 与母版都没有颜色时退回黑色', runColors(styleAtom(1, [0xff000000])), 'rgb(0,0,0)');
+
+  // TxMasterStyleAtom：cLevels 后每级一组 TextPFException（掩码 0）+ TextCFException（颜色取索引 3）
+  const masterAtom = new Uint8Array(14);
+  const mdv = new DataView(masterAtom.buffer);
+  mdv.setUint16(0, 1, true);
+  mdv.setUint32(6, 0x40000, true);
+  mdv.setUint32(10, 0x03000000, true);
+  const masterStyles = new Map();
+  pptText.parseTxMasterStyle(
+    mdv,
+    { type: 0x0fa3, instance: 0, version: 0, isContainer: false, start: 0, len: masterAtom.length },
+    masterStyles,
+  );
+  eq('母版默认色按配色索引解码', runColors(styleAtom(1, []), masterStyles.get(0)?.[0].char), 'rgb(119,136,153)');
+
+  const colorPpt = parsed.get('sample-ppt-text-color.ppt');
+  if (check('ppt 文字颜色固件已解析', !!colorPpt)) {
+    const shapes = colorPpt.slides[0].elements;
+    const colors = (i) => shapes[i]?.text?.paragraphs.flatMap((p) => p.runs.map((r) => r.color)).join(' ');
+    // 一条字符属性段对应一个 run，同色的相邻字符不会被拆开
+    eq(
+      '固件里的配色索引、显式 RGB、未定义与越界索引',
+      colors(0),
+      'rgb(17,34,51) rgb(119,136,153) rgb(208,224,240) rgb(17,34,51) rgb(119,136,153) rgb(36,104,172) rgb(240,224,208) rgb(119,136,153)',
+    );
+    eq('固件里不带颜色标志的标题继承母版标题色', colors(1), 'rgb(119,136,153)');
+    eq('固件里母版没有对应文本类型时退回黑色', colors(2), 'rgb(0,0,0)');
+  }
+}
+
 // ---------------- 8. .ppt 二进制专项 ----------------
 
 group('.ppt 二进制');
@@ -2719,6 +2824,8 @@ group('查看器');
     // 容器定位：static 才补 relative，宿主已经定位过就别动
     {
       const auto = globalThis.document.createElement('div');
+      // jsdom 28 的计算样式省略未声明的 position，显式给出此用例要验证的 CSS 值。
+      auto.style.position = 'static';
       globalThis.document.body.appendChild(auto);
       const va = new viewerLib.Viewer(auto, pres, {});
       eq('static 容器补成 relative', auto.style.position, 'relative');
