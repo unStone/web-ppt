@@ -62,7 +62,7 @@ export function createSmartArtEditor(editor: Pick<Editor, 'doc' | 'exec'>): {
     moveNode(id: ElementId, nodeId: string, parentId: string | null, beforeId?: string): void;
     reset(id: ElementId): void;
     add: (payload: AddSmartArt) => string;
-    layout: (id: string) => "hierarchy" | "relationship" | "matrix" | "list" | "process" | "cycle" | "pyramid" | undefined;
+    layout: (id: string) => "matrix" | "hierarchy" | "relationship" | "list" | "process" | "cycle" | "pyramid" | undefined;
     switchLayout: (id: string, layout: SmartArtLayout) => TransactionResult;
     convert(id: string, layout: SmartArtLayout): string;
 };

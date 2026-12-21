@@ -48,6 +48,7 @@ export async function prepareEditorDocument(source: File | Blob | ArrayBuffer | 
     if (has('ink')) await import('@web-ppt/edit-core/ink');
     if (has('ole')) await import('@web-ppt/edit-core/ole');
     if (has('smartart')) await import('@web-ppt/edit-core/smartart');
+    if (has('equations')) await import('@web-ppt/edit-core/equations');
     if (Object.values(doc.slides).some((slide) => slide.ovr.extensions?.animations)) await import('@web-ppt/edit-core/animations');
     assertOpenActive(signal);
     const modules: DocumentModules = { adjustments, accessibility, inputEnhancement };

@@ -121,6 +121,9 @@
       "@web-ppt/edit-core/ole": [
         "./packages/edit-core/src/ole/index.ts"
       ],
+      "@web-ppt/edit-core/equations": [
+        "./packages/edit-core/src/equations/index.ts"
+      ],
       "@web-ppt/edit-core/animations": [
         "./packages/edit-core/src/animations/index.ts"
       ],

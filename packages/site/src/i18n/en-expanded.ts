@@ -1,4 +1,16 @@
 export const expandedMessages = {
+  '公式': 'Equation',
+  '独立公式框': 'New equation box',
+  '行内插入': 'Insert inline',
+  '替换公式 {index}': 'Replace equation {index}',
+  '公式第 {position} 个字符有误': 'Invalid equation at character {position}',
+  '公式结构无法无损转换（位置 {position}）': 'Lossless conversion unavailable at {position}',
+  '分式': 'Fraction',
+  '根式': 'Radical',
+  '上下标': 'Scripts',
+  '求和': 'Summation',
+  '更新公式': 'Update equation',
+  '插入公式': 'Insert equation',
   'PPT 保留可编辑文字、形状、组合和 PNG/JPEG 图片；不支持的内容会阻止导出。原文件保持不变。':
     'PPT keeps editable text, shapes, groups and PNG/JPEG images. Unsupported content blocks export. The original file stays unchanged.',
   'PPT 已导出': 'PPT exported',

@@ -1,4 +1,6 @@
 import type { TextBody } from '@web-ppt/core';
+import { mathMarkup } from '../generate/math';
+import { parseXmlTree } from '../xml/tree';
 import type { ElementRecord, TextOverride } from '../types';
 import type { FlatTextParagraph, RunProperties, TextMark } from '../types';
 import { flattenTextBody } from '../text-model';
@@ -181,6 +183,11 @@ function appendMark(
   links?: HyperlinkSaveContext,
   clearedFallback?: Partial<RunProperties>,
 ): void {
+  if (!mark.preserveSource && mark.atomText !== undefined && mark.props.math) {
+    const xml = `<a14:m xmlns:a14="http://schemas.microsoft.com/office/drawing/2010/main" xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:oMathPara><m:oMath>${mathMarkup(mark.props.math)}</m:oMath></m:oMathPara></a14:m>`;
+    insertXmlChildUnchecked(paragraph, cloneXmlNode(parseXmlTree(xml).root));
+    return;
+  }
   if (
     mark.preserveSource
     && mark.atomText !== undefined
@@ -358,7 +365,7 @@ function patchFormatOnly(
 }
 
 /** 只替换段落序列；bodyPr、lstStyle、命名空间与宿主身份全部原样保留。 */
-function patchTextBody(body: XmlElement, source: TextBody, override: TextOverride, links?: HyperlinkSaveContext): void {
+export function patchTextBody(body: XmlElement, source: TextBody, override: TextOverride, links?: HyperlinkSaveContext): void {
   const bodyProperties = findXmlChild(body, { localName: 'bodyPr', namespaceUri: DRAWINGML_NS });
   if (!bodyProperties) throw new Error('文本体缺少必需的 a:bodyPr');
   patchTextBodyProperties(bodyProperties, override.bodyOverrides);

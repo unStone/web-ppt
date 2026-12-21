@@ -39,3 +39,11 @@ core 已能解析并以结构化 SVG 排版 OMML（分式、根式、脚标、�
 ## 不做
 
 - 手写输入公式：跨平台浏览器没有本机手写识别（见地图 Out of scope）。
+
+## Resolution
+
+| 核对项 | 证据 |
+|---|---|
+| 线性格式 | `npm run generate:equations` 用 Peggy 从语法文件生成解析器。 `node tooling/test-equation-edit.mjs` 及 `--dist` 读取数学与高级文字固件，逐公式对照转换前后 MathNode，校验错误偏移与拒绝原子性 |
+| 事务与原生写回 | 新建独立公式、行内插入和替换、历史、外部补丁、恢复、两种保存与重开再编辑。四份产物位于 `out/equation-edit/`，LibreOffice 转 PDF 与 XSD 均通过。新建和重开修改的三份 SDK 零错误。旧文稿中 12 个未编辑的裸 `m:oMathPara` 按来源保留，命中既有例外 |
+| 产品 | 插入 → 公式。真实浏览器输入诊断、格式切换、PNG 回退、下载重开回显见 `tooling/lib/site-object-edit-browser-contract.mjs`，截图为 `out/site-editor-browser/equation-editor.png` 和 `equation-reopened.png`。Windows PowerPoint 未实测 |

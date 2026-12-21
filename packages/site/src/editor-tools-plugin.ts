@@ -181,6 +181,20 @@ export const editorToolsPlugin = {
             notice(message('对象操作失败：{detail}', { detail: error instanceof Error ? error.message : String(error) }), 'error');
         }
       };
+      editorButtons.addEquation?.addEventListener('pointerdown', (event) => event.preventDefault(), { signal });
+      editorButtons.addEquation?.addEventListener(
+        'click',
+        () =>
+          void run(async (valid) => {
+            const { view, session, requestSignal } = context();
+            const id = view?.slideId;
+            if (!view || !session || !id) return;
+            const { equationPanel } = await import('./editor-equations');
+            if (valid() && !requestSignal.aborted && view.slideId === id)
+              equationPanel(session.editor, id, requestSignal, () => valid() && view.slideId === id);
+          }),
+        { signal },
+      );
       editorButtons.gallery?.addEventListener(
         'click',
         () =>
