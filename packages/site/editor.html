@@ -186,6 +186,18 @@
           <button id="presentTaskTab" type="button" role="tab" aria-controls="presentTaskPanel" aria-selected="false">放映</button>
         </div>
         <div id="objectTaskPanel" role="tabpanel" aria-labelledby="objectTaskTab" hidden>
+        <section class="inspector-section" id="mergeInspector" hidden>
+          <h2>合并形状</h2>
+          <label class="inspector-stack"><span>首选对象</span><select id="mergePrimary"></select></label>
+          <div class="inspector-actions">
+            <button data-merge="union" type="button">结合</button>
+            <button data-merge="xor" type="button">组合</button>
+            <button data-merge="fragment" type="button">拆分</button>
+            <button data-merge="intersect" type="button">相交</button>
+            <button data-merge="subtract" type="button">剪除</button>
+          </div>
+          <output role="status"></output>
+        </section>
         <section class="inspector-section" id="textInspector" hidden>
           <h2>文字</h2>
           <div class="inspector-actions text-style-actions">

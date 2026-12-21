@@ -15,6 +15,7 @@ import type { PresetAdjustmentEditor } from '@web-ppt/editor/adjustments';
 import { colorInputValue } from './editor-color-input';
 import { message, type SiteNotice } from './i18n/message';
 import { setText } from './i18n/runtime';
+import { bindMergeTools } from './editor-merge';
 
 interface InspectorContext {
   readonly session: EditorSession | null;
@@ -62,10 +63,12 @@ function bindInspector(
 ): EditorInspector {
   const { signal } = controller;
   const appearanceButtons: HTMLButtonElement[] = [];
+  const merge = bindMergeTools(element, context, notice, signal);
   let closeAppearance: (() => void) | undefined;
   let generation = 0,
     bulletRead = 0;
   const reset = () => {
+    merge.reset();
     generation++;
     bulletRead++;
     closeAppearance?.();
@@ -344,7 +347,7 @@ function bindInspector(
 
   const sync = (): void => {
     if (signal.aborted) return;
-    const contexts = [syncText(), syncShape(), syncImage(), syncLink()];
+    const contexts = [syncText(), syncShape(), syncImage(), syncLink(), merge.sync()];
     empty.hidden = contexts.some(Boolean);
   };
 

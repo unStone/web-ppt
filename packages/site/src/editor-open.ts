@@ -46,6 +46,7 @@ export async function prepareEditorDocument(source: File | Blob | ArrayBuffer | 
     if (has('chart-design')) await import('@web-ppt/edit-core/chart-design');
     if (has('chart-ex-data')) await import('@web-ppt/edit-core/chart-ex');
     if (has('ink')) await import('@web-ppt/edit-core/ink');
+    if (has('merge-image')) await import('@web-ppt/edit-core/merge');
     if (doc.extensions?.show) await import('@web-ppt/edit-core/show');
     if (doc.extensions?.['font-removal']) await import('@web-ppt/edit-core/font-embedding');
     if (has('ole')) await import('@web-ppt/edit-core/ole');

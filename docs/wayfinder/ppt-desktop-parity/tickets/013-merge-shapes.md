@@ -36,3 +36,14 @@ blocked_by: []
 ## 参考
 
 上游无布尔运算。
+
+## Resolution
+
+多选同一层级的对象，在「格式 → 对象 → 合并形状」选择首选对象与运算。画布选区按图层排列，面板沿用对象列表中的显示名，并允许显式选择剪除的被减数。空结果保留选区与历史，锁定、占位符、媒体和跨层级输入拒绝合并。
+
+| 层面 | 实现与证据 |
+|---|---|
+| 运算 | `@web-ppt/edit-core/merge` 的 `createShapeMerger()` 按需加载 BSD-3-Clause 的 Skia PathKit。旋转与翻转投影后做曲线布尔运算，开口线先取描边轮廓，孔洞重排绕向以匹配非零填充 |
+| 身份 | 结果沿用首选对象的身份与样式，拆分出的其余对象不复制文字。图片只补写自定义裁剪，原媒体字节不改。整次合并为一个可撤销事务 |
+| 验收 | `node tooling/test-merge-shapes.mjs` 校验面积、控制点、空结果、恢复、撤销及两种保存。LibreOffice 的独占区和交集取样与五种运算一致。浏览器使用 `node tooling/test-site-editor-browser.mjs --object-edit-only` |
+| 边界 | 单次 2 至 128 个对象，最多 256 个独立结果，文字不转轮廓。恢复图片裁剪状态时先导入该入口。Windows PowerPoint 本轮未实测 |

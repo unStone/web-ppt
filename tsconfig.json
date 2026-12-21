@@ -118,6 +118,9 @@
       "@web-ppt/edit-core/font-embedding": [
         "./packages/edit-core/src/font-embedding/index.ts"
       ],
+      "@web-ppt/edit-core/merge": [
+        "./packages/edit-core/src/merge/index.ts"
+      ],
       "@web-ppt/edit-core/show": [
         "./packages/edit-core/src/show/index.ts"
       ],

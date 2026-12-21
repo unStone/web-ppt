@@ -1,4 +1,5 @@
 import { runSiteChartHierarchyBrowserContract } from './lib/site-chart-hierarchy-browser-contract.mjs';
+import { pathKitAlias } from './lib/pathkit-loader.mjs';
 import { runSiteFontBrowserContract } from './lib/site-font-browser-contract.mjs';
 import { runSiteEditorLifecycleBrowserContract } from './lib/site-editor-lifecycle-browser-contract.mjs';
 import { runSiteEditorOpenKindContract } from './lib/site-editor-open-kind-browser-contract.mjs';
@@ -90,6 +91,8 @@ rmSync(bundleDir, { recursive: true, force: true });
 mkdirSync(bundleDir, { recursive: true });
 const metafile = join(bundleDir, 'meta.json');
 const aliases = [
+  pathKitAlias(out),
+  ['@web-ppt/edit-core/merge', join(root, 'packages/edit-core/src/merge/index.ts')],
   ['@web-ppt/fonts/glyphs/browser', join(root, 'packages/fonts/src/glyphs/browser.ts')],
   ['@web-ppt/fonts/glyphs/worker', join(root, 'packages/fonts/src/glyphs/worker.ts')],
   ['@web-ppt/fonts/glyphs/harfbuzz', join(root, 'packages/fonts/src/glyphs/harfbuzz.ts')],
@@ -411,6 +414,7 @@ const routes = new Map([
   ['/fixtures/fonts/embed.pptx', ['application/octet-stream', readFileSync(join(root, 'fixtures/fonts/embed.pptx'))]],
   ['/fixtures/font-restricted.ttf', ['font/ttf', readFileSync(join(root, 'tooling/font-glyph-samples/restricted.ttf'))]],
   ['/vendor/harfbuzz-subset.wasm', ['application/wasm', readFileSync(join(root, 'node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm'))]],
+  ['/fixtures/merge/operands.pptx', ['application/octet-stream', readFileSync(join(root, 'fixtures/merge/operands.pptx'))]],
   ['/fixtures/font-latin.ttf', ['font/ttf', readFileSync(join(root, 'tooling/font-glyph-samples/latin.ttf'))]],
   ['/fixtures/font-chinese.ttf', ['font/ttf', readFileSync(join(root, 'tooling/font-glyph-samples/chinese.ttf'))]],
   ['/fixtures/sample-vector-pdf-text.pptx', ['application/octet-stream', readFileSync(join(root, 'fixtures/sample-vector-pdf-text.pptx'))]],

@@ -1,5 +1,9 @@
 # 第三方声明
 
+## PathKit WASM 1.0.0
+
+[Skia PathOps](https://github.com/google/skia/tree/main/modules/pathkit) 为 `@web-ppt/edit-core/merge` 提供曲线布尔运算和描边轮廓。Copyright (c) 2011 Google Inc. All rights reserved. BSD-3-Clause 许可全文随独立入口写入 `dist/pathkit-LICENSE.txt`。
+
 ## gifenc 1.0.3
 
 [`gifenc`](https://github.com/mattdesl/gifenc) 提供 GIF 调色板量化和 LZW 编码，仅随 `@web-ppt/viewer-core/gif` 分发。Copyright (c) 2017 Matt DesLauriers。适用下方 MIT 许可全文。

@@ -2,9 +2,11 @@ import { openFixture, selectPaneObject, changeValue, captureSaveAndReopen } from
 import { writeFileSync } from 'node:fs';
 import { galleryBrowserContract } from './site-gallery-browser-contract.mjs';
 import { runFontEmbeddingContract } from './site-font-embedding-contract.mjs';
+import { runMergeContract } from './site-merge-contract.mjs';
 import { runPresentingContract } from './site-presenting-contract.mjs';
 
 export async function runSiteObjectEditBrowserContract(context) {
+  await runMergeContract(context);
   await runFontEmbeddingContract(context);
   await runPresentingContract(context);
   await galleryBrowserContract(context);

@@ -11,7 +11,7 @@ const kindNames = {
   unsupported: '不支持的对象',
 } as const satisfies Record<SelectionPaneItem['kind'], string>;
 
-function displayName(item: SelectionPaneItem, record: ElementRecord, position: number): string | SiteMessage {
+export function displayName(item: SelectionPaneItem, record: ElementRecord, position: number): string | SiteMessage {
   if (item.direct) return item.name;
   if (item.kind === 'shape' && item.name.trim().toLowerCase() === 'sp') {
     const text =

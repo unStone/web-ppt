@@ -278,6 +278,8 @@ function materializeSlide(
       try {
         record.meta.insertion = elementInsertion(doc, record, spids.get(id)!, part);
         record.ovr = fullOverrides(doc, slideId, record, part, generatedTextResources);
+        // 投影后的图片路径可能来自自定义裁剪，原始预设几何不再代表有效轮廓。
+        if (source.kind === 'image' && sourceRecord.ovr.extensions) record.ovr.extensions = structuredClone(sourceRecord.ovr.extensions);
       } catch (error) {
         throw new Error(`元素 ${id}（${source.name ?? source.kind}）：${error instanceof Error ? error.message : String(error)}`);
       }

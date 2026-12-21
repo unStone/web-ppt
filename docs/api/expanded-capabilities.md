@@ -30,6 +30,7 @@
 | 字体与字形 | `@web-ppt/fonts/glyphs` 及可选 HarfBuzz / Worker / browser 子入口 | 字体与缺字 → 检查 / 本机替换 | 静态 TTF/glyf、合规 EOT、Latin/Han 横排 LTR；保留 UTF-16 簇、定位与许可限制。Cordis 随文稿释放资源；本机字体默认用于预览及图片 / SVG / 矢量 PDF 导出。复杂脚本、变量字体、CFF、WOFF 解压及非 400/700 浏览器样式绑定暂不支持；见[完整范围](font-glyphs.md) |
 | 嵌入字体 | `@web-ppt/edit-core/font-embedding` | 字体与缺字 → 将字体嵌入 PPTX | 用户显式选择后写入完整字体或已用字符。读取许可、样式、冲突和恢复要求见[嵌入文稿](font-glyphs.md#嵌入文稿) |
 | 导出字体子集化与替代内联 | core 导出选项 `fonts` + `@web-ppt/fonts/subset` / 默认入口 `exportFontFaces` | 导出 PNG / 独立 SVG / 打印 / 图片 ZIP 的字体体积与可移植性 | 嵌入字体按导出范围字符集精确子集化（引擎为宿主注入的 hb-subset wasm，输出确定性字节），无用量家族整脸剔除；替代字体只内联命中切片（含 `unicode-range` / `size-adjust`），独立 SVG 在未装字体的机器上不再回退。子集失败按稳定 reason 回退整字体内联；不传选项产物逐字节不变。实测与验收见[设计与实测](../design/export-font-subset.md) |
+| 合并形状 | `@web-ppt/edit-core/merge` | 格式 → 对象 → 合并形状 | `createShapeMerger()` 的 `compute` 返回几何，`apply(editor, ids, operation)` 使用首个 ID 的样式、文字及剪除方向。支持 union、xor、fragment、intersect、subtract。图片保留原文件字节 |
 | 打印 | `@web-ppt/core/print` | 文件 → 打印与预览 | `layoutPrintPages` 将筛选后的原始页排成纸张，支持整页、1/2/3/4/6/9 张讲义、备注页和大纲。将返回的 `Presentation` 传给 HTML、图片 PDF 或矢量 PDF 即可复用同一版式 |
 | PDF | `@web-ppt/core/pdf` | 导出文档 → PDF | 直接下载图片页面 PDF；默认 2×、隐藏页、动画批次、原生批注/回复、进度和取消 |
 | 矢量 PDF | `@web-ppt/core/pdf/vector` 与独立 `/browser` 适配 | 导出文档 → PDF（可搜索文字） | 需要实际且允许嵌入的字体字节；Latin/Han 横排 LTR、基础图形、渐变（含文字渐变与描边）/ 图案 / 图片和对象级特殊效果回退；缺失资源明确失败。已对照 MuPDF / poppler / CoreGraphics / PDFium 四独立实现，支持边界见[实现范围与已知差异](../wayfinder/ppt-portability-fidelity/notes/vector-pdf-implementation.md) |
