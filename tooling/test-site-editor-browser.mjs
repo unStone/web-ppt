@@ -133,6 +133,7 @@ const aliases = [
   ['@web-ppt/core/pdf', join(root, 'packages/core/src/pdf.ts')],
   ['@web-ppt/core/pdf/vector', join(root, 'packages/core/src/pdf/vector.ts')],
   ['@web-ppt/core/pdf/vector/browser', join(root, 'packages/core/src/pdf/vector-browser.ts')],
+  ['@web-ppt/core/print', join(root, 'packages/core/src/print/index.ts')],
   ['@web-ppt/core/jpeg', join(root, 'packages/core/src/jpeg.ts')],
   ['@web-ppt/core/image-zip', join(root, 'packages/core/src/image-zip.ts')],
   ['@web-ppt/core/geometry/handles', join(root, 'packages/core/src/geometry/handles/index.ts')],

@@ -142,6 +142,7 @@ function createPage(lifetime: AbortController): EditorPage & { release(): void }
     );
     buttons.fonts.toggleAttribute('data-has-issue', !!current?.fonts?.state().initialIssues);
     buttons.exportDocument.disabled = !loaded;
+    buttons.printDocument.disabled = !loaded;
     for (const button of [
       buttons.addShape,
       buttons.addImage,

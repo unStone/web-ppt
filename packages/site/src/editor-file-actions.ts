@@ -16,6 +16,7 @@ export interface EditorFileActions {
   saveLocal(session: EditorSession, name: string, chooseAgain?: boolean): Promise<void>;
   saveCopy(session: EditorSession, name: string): Promise<void>;
   exportDocument(session: EditorSession, name: string, showComments?: boolean): Promise<void>;
+  printDocument(session: EditorSession, name: string): Promise<void>;
   exportImages(session: EditorSession, name: string, showComments?: boolean): Promise<void>;
   withDocumentTask<T>(session: EditorSession, action: () => Promise<T>): Promise<T>;
   whenIdle(): Promise<void>;
@@ -175,6 +176,15 @@ export function createEditorFileActions(options: EditorFileActionsOptions): Edit
         notice(message('正在生成 PPTX 副本…'));
         const { saveDocumentCopy } = await import('./editor-file-delivery');
         await saveDocumentCopy(session, name, notice, options.onSaved);
+      });
+    },
+    printDocument(session, name) {
+      return run('导出失败：{detail}', async () => {
+        const presentation = session.toPresentation();
+        const parts = session.editor.doc.package?.parts;
+        const fonts = documentFonts.get(session);
+        const { printPanel } = await import('./editor-print');
+        await printPanel(presentation, name, parts, exportLifetime.signal, fonts);
       });
     },
     exportDocument(session, name, showComments = false) {

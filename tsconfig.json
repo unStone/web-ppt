@@ -34,6 +34,9 @@
       "@web-ppt/core/pdf/vector/browser": [
         "./packages/core/src/pdf/vector-browser.ts"
       ],
+      "@web-ppt/core/print": [
+        "./packages/core/src/print/index.ts"
+      ],
       "@web-ppt/core/jpeg": [
         "./packages/core/src/jpeg.ts"
       ],

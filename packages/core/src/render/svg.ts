@@ -481,7 +481,13 @@ function renderGroup(el: GroupElement, ctx: Ctx): string {
   const children = el.children.map((child) => renderEl(child, childCtx, el)).join('');
   const marker = ctx.includeEditMarkers ? ' data-edit-group-children="1"' : '';
   const flip = flipTransform(el);
-  return wrapEl(el, `<g${marker}${flip ? ` transform="${flip}"` : ''}>${children}</g>`, ctx);
+  const tone =
+    el.colorMode === 'gray'
+      ? ' style="filter:grayscale(1)"'
+      : el.colorMode === 'bw'
+        ? ' style="filter:grayscale(1) contrast(100000%)"'
+        : '';
+  return wrapEl(el, `<g${marker}${tone}${flip ? ` transform="${flip}"` : ''}>${children}</g>`, ctx);
 }
 
 // ---------------- 表格 ----------------

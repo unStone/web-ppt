@@ -458,6 +458,7 @@ export interface GroupElement extends ElementBase {
     childX: number;
     // (undocumented)
     childY: number;
+    colorMode?: 'gray' | 'bw';
     // (undocumented)
     kind: 'group';
     // (undocumented)

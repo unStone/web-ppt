@@ -43,6 +43,7 @@ export const editorButtons = {
   fit: $<HTMLButtonElement>('#fitZoom'),
   zoomIn: $<HTMLButtonElement>('#zoomIn'),
   exportDocument: $<HTMLButtonElement>('#exportDocument'),
+  printDocument: $<HTMLButtonElement>('#printDocument'),
   exportImages: $<HTMLButtonElement>('#exportImages'),
   save: $<HTMLButtonElement>('#saveFile'),
   saveCopy: $<HTMLButtonElement>('#saveCopyFromMenu'),

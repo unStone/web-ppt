@@ -3966,6 +3966,14 @@
           "type": "string",
           "const": "group"
         },
+        "colorMode": {
+          "type": "string",
+          "enum": [
+            "gray",
+            "bw"
+          ],
+          "description": "组合完成后对图像填充、渐变和特效整体调色；默认保留原色。"
+        },
         "childX": {
           "type": "number",
           "description": "子坐标系原点与缩放：child 坐标先减 (childX,childY) 再乘 scale"

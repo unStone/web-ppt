@@ -724,6 +724,8 @@ export interface ImageElement extends ElementBase {
 
 export interface GroupElement extends ElementBase {
   kind: 'group';
+  /** 组合完成后对图像填充、渐变和特效整体调色；默认保留原色。 */
+  colorMode?: 'gray' | 'bw';
   /** 子坐标系原点与缩放：child 坐标先减 (childX,childY) 再乘 scale */
   childX: number;
   childY: number;

@@ -3400,6 +3400,11 @@ export const agentToolSchema: {
                     readonly type: "string";
                     readonly const: "group";
                 };
+                readonly colorMode: {
+                    readonly type: "string";
+                    readonly enum: readonly ["gray", "bw"];
+                    readonly description: "组合完成后对图像填充、渐变和特效整体调色；默认保留原色。";
+                };
                 readonly childX: {
                     readonly type: "number";
                     readonly description: "子坐标系原点与缩放：child 坐标先减 (childX,childY) 再乘 scale";
