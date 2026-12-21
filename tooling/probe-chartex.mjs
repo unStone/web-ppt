@@ -222,7 +222,9 @@ for (const input of paths) {
     const path = resolve(input);
     const bytes = readFileSync(path);
     const digest = hash(bytes);
-    const source = manifest.files.find((entry) => entry.sha256 === digest && entry.bytes === bytes.length);
+    const source = [...manifest.files, ...manifest.additionalPowerPoint].find(
+      (entry) => entry.sha256 === digest && entry.bytes === bytes.length,
+    );
     const parts = unzipSync(bytes, {
       filter: (entry) => {
         if (entry.originalSize > 20 * 1024 * 1024) throw new Error(`part 超过调查上限：${entry.name}`);
@@ -249,7 +251,7 @@ for (const input of paths) {
           bytes: bytes.length,
           sha256: digest,
           artifacts,
-          provenance: source ? { pin: manifest.pin, url: source.url, evidence: source.evidence } : null,
+          provenance: source ? { pin: source.pin ?? manifest.pin, url: source.url, evidence: source.evidence } : null,
           container: isPptx ? 'pptx' : parts['xl/workbook.xml'] ? 'xlsx' : 'other-opc',
           charts,
           envelopes,

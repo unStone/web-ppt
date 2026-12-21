@@ -34,6 +34,7 @@ export function collectOoxmlArtifacts(root) {
     'out/animation-gallery',
     'out/equation-edit',
     'out/presenting-tools',
+    'out/chartex-powerpoint',
   ]) {
     // 可选产物目录：测试未运行的机器上跳过
     if (!existsSync(join(root, directory))) continue;
@@ -48,6 +49,7 @@ export function collectOoxmlArtifacts(root) {
 
 const NAMESPACE_SCHEMA = new Map(
   Object.entries({
+    'http://schemas.microsoft.com/office/drawing/2012/chartStyle': 'ms-chartStyle.xsd',
     'http://schemas.openxmlformats.org/package/2006/content-types': 'opc-contentTypes.xsd',
     'http://schemas.openxmlformats.org/package/2006/relationships': 'opc-relationships.xsd',
     'http://schemas.openxmlformats.org/package/2006/metadata/core-properties': 'opc-coreProperties.xsd',
@@ -260,17 +262,20 @@ export function validateXsdParts(file, schemaDirectory) {
       continue;
     }
     const normalized = normalizedXml(bytes);
-    const result = spawnSync('xmllint', ['--noout', '--schema', join(schemaDirectory, schema), '-'], {
+    const result = spawnSync('xmllint', ['--nonet', '--noout', '--schema', join(schemaDirectory, schema), '-'], {
       input: normalized,
       encoding: 'utf8',
       maxBuffer: 16 * 1024 * 1024,
     });
     if (result.status !== 0) {
+      let found = false;
       for (const line of `${result.stderr}\n${result.stdout}`.split('\n')) {
         if (!line.includes('Schemas validity error')) continue;
+        found = true;
         if (XSD_ERROR_EXCEPTIONS.some(({ test }) => test.test(line))) continue;
         errors.push({ file, part: name, schema, message: line });
       }
+      if (!found) throw new Error(`xmllint 未完成校验 ${file} ${name} (${schema})：${result.error ?? result.stderr ?? result.signal}`);
     }
   }
   return errors;

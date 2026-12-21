@@ -51,7 +51,22 @@ MC 回退依赖继续保留。补丁保存、原包释放后的生成保存、�
 | Windows PowerPoint | 16.0 Build 4266 的交互桌面探针可打开八页固件及真实漏斗，但均显示图片；不构成原生布局 oracle |
 | 体积 | `tooling/check-chartex-boundary.mjs`；默认 core/worker 不含布局与工作簿实现，独立 OPC 不引入 core |
 
-当前真实 PPTX 仍只有漏斗；其余 XLSX 的数据证据不能替代原始 PPTX、Office 原生截图与混合产品旅程。
+## 原始 PowerPoint 输入与已知差异
+
+使用 `node tooling/test-chartex-powerpoint.mjs --fetch` 在本地获取缺失的三份完整 PPTX，按[来源清单](../../fixtures/chartex-corpus.json)核对文件长度、SHA-256 和内嵌工作簿。去掉 `--fetch` 可离线复验。原件只保留在忽略的 `corpus/chartex/`，输出与 Chrome 对照图保存在 `out/chartex-powerpoint/`。
+
+| 类型 | 证据、许可与验收边界 |
+|---|---|
+| 瀑布 | [pptx-automizer 固定提交](https://github.com/singerla/pptx-automizer/blob/7b8bc72508c14c99298f814b1a2f44bc1aeecd0a/__tests__/pptx-templates/ChartWaterfall.pptx)的德文样本来自[MIT 仓库](https://github.com/singerla/pptx-automizer/blob/7b8bc72508c14c99298f814b1a2f44bc1aeecd0a/LICENSE)，[python-pptx 讨论附件](https://github.com/scanny/python-pptx/issues/583#issuecomment-570254017)含英文原件。两份模板均未单列再分发许可。两者声明 PowerPoint 16.0000，Choice 为 cx1，回退为 PNG。8 个类别和数值与各自内嵌工作簿逐点一致，含两个负值和 0、4、7 三个小计。原生投影均有 36 个子元素，柱体方向与小计位置可对照，标题、逐柱标签、图例和刻度与预览图仍有差异 |
+| 漏斗 | [LibreOffice 固定输入](https://github.com/LibreOffice/core/blob/5c7c41ef9e216bbe95dd6b5e8770ee6483728d55/chart2/qa/extras/data/pptx/funnel-pp1.pptx)声明 PowerPoint 来源，二进制独立权利待核清。原生投影 12 个子元素，隐藏系列不混入。条宽与留白尚未证明等价 |
+| 树状 | LibreOffice 的 treemap.xlsx 有稀疏父级与重复标签，未找到带明确来源及可用许可的 PowerPoint 原始 PPTX。真实父层级继承、留白与回退未验 |
+| 旭日 | sunburst.xlsx 仅提供工作簿数据。缺原始 PPTX 和单独可用的预览资产许可，层序映射、短分支与原生环形几何未验 |
+| 直方图 / Pareto | SimpleHistogram.xlsx 和 paretoLine.xlsx 可核对公式来源，缺 PowerPoint 原件及对应许可。分箱边界、累计轴及 MC 回退未验 |
+| 箱线 | boxWhisker.xlsx 仅覆盖数据来源，缺 PowerPoint 原件及对应许可。分位数、异常点和原生标记的视觉位置未验 |
+| 地图 | regionMap.xlsx 提供 geoCache 读取证据，缺可授权的 PowerPoint 原件及其回退图。地图边界和投影的跨平台一致性未验 |
+
+未取得原件的五类沿用[上游清单的许可边界](../../fixtures/chartex-corpus.json)。核查范围包括 LibreOffice 的 chart2 PPTX 目录、python-pptx 公开附件及 pptx-automizer、pptx-ts、openpptx、OpenPresentation、OfficeCLI 的测试目录。单有应用程序元数据无法排除生成器写入，另核对模板来源和结构。以上实测覆盖 Chrome 的屏幕路径、独立 SVG 和修改备注后两条保存路径重开，不包含本轮 Windows PowerPoint 桌面实测。
+
 因此 [语料票](../wayfinder/ppt-data-fidelity/tickets/002-chartex-fallback-corpus.md)、
 [层级票](../wayfinder/ppt-data-fidelity/tickets/003-chartex-hierarchy-rendering.md)、
 [统计票](../wayfinder/ppt-data-fidelity/tickets/004-chartex-statistical-rendering.md)及
