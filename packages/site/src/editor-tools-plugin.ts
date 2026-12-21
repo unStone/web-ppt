@@ -181,6 +181,19 @@ export const editorToolsPlugin = {
             notice(message('对象操作失败：{detail}', { detail: error instanceof Error ? error.message : String(error) }), 'error');
         }
       };
+      editorButtons.gallery?.addEventListener(
+        'click',
+        () =>
+          void run(async (valid) => {
+            const { view, session, requestSignal } = context();
+            const id = view?.slideId;
+            if (!view || !session || !id) return;
+            const { showGallery } = await import('./editor-animation-gallery');
+            if (valid() && !requestSignal.aborted && view.slideId === id)
+              showGallery(session.editor, id, requestSignal, () => valid() && view.slideId === id, notice);
+          }),
+        { signal },
+      );
       editorButtons.addSmartArt?.addEventListener(
         'click',
         () =>

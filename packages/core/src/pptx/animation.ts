@@ -199,7 +199,13 @@ const CLASS_KIND: Record<string, AnimStep['kind']> = {
  * 返回位移折线（px）。顶点是几何，匀速由播放层的关键帧 offset 表达；
  * 预先重采样会切掉尖角，也会让“保存后重开”改变用户输入的路径。
  */
-export function parseMotionPath(path: string, slideW: number, slideH: number, maxPoints = 256): [number, number][] | undefined {
+export function parseMotionPath(
+  path: string,
+  slideW: number,
+  slideH: number,
+  maxPoints = 256,
+  segments?: AnimStep['motionSegments'],
+): [number, number][] | undefined {
   const tokens = path.match(/[MLCZEmlcze]|-?\d*\.?\d+(?:[eE][-+]?\d+)?/g);
   if (!tokens) return undefined;
 
@@ -223,6 +229,7 @@ export function parseMotionPath(path: string, slideW: number, slideH: number, ma
       case 'm': {
         const p: [number, number] = [num(), num()];
         startPt = p;
+        if (segments) segments.length = 0;
         pts.length = 0;
         push(p);
         break;
@@ -230,11 +237,22 @@ export function parseMotionPath(path: string, slideW: number, slideH: number, ma
       case 'L':
       case 'l':
         push([num(), num()]);
+        segments?.push({ kind: 'line', x: (cur[0] - startPt[0]) * slideW, y: (cur[1] - startPt[1]) * slideH });
         break;
       case 'C':
       case 'c': {
         const [x1, y1, x2, y2, x, y] = [num(), num(), num(), num(), num(), num()];
         const [x0, y0] = cur;
+        const [ox, oy] = startPt;
+        segments?.push({
+          kind: 'cubic',
+          x1: (x1 - ox) * slideW,
+          y1: (y1 - oy) * slideH,
+          x2: (x2 - ox) * slideW,
+          y2: (y2 - oy) * slideH,
+          x: (x - ox) * slideW,
+          y: (y - oy) * slideH,
+        });
         // 固定 16 段折线化：运动路径的曲率很低，再细也看不出差别
         for (let k = 1; k <= 16; k++) {
           const t = k / 16,
@@ -250,6 +268,7 @@ export function parseMotionPath(path: string, slideW: number, slideH: number, ma
       case 'Z':
       case 'z':
         push([startPt[0], startPt[1]]);
+        segments?.push({ kind: 'line', x: 0, y: 0 });
         break;
       default:
         // E（结束）与任何未知命令都终止解析；散落的数字被 num() 吃掉
@@ -678,17 +697,42 @@ function buildStep(cTn: Element, slideW: number, slideH: number): AnimStep | nul
 
   // 运动路径优先于 presetID 推出来的效果：路径本身就完整描述了位移
   const rawPath = kind === 'motion' ? findMotion(cTn) : null;
-  const motionPath = rawPath && slideW > 0 && slideH > 0 ? parseMotionPath(rawPath, slideW, slideH) : undefined;
+  const segments: NonNullable<AnimStep['motionSegments']> = [];
+  const motionPath = rawPath && slideW > 0 && slideH > 0 ? parseMotionPath(rawPath, slideW, slideH, 256, segments) : undefined;
   const paragraphRange = findParagraphRange(cTn);
   const scale = findScale(cTn);
   const rotation = findRotation(cTn);
+  const motionLocked = attr(kid(kid(cTn, 'childTnLst'), 'animMotion'), 'pathEditMode') === 'fixed';
+  const repeat = (numAttr(cTn, 'repeatCount') ?? 1000) / 1000;
+  const unit = attr(kid(cTn, 'iterate'), 'type');
+  const after = attr(kid(kid(kid(kid(cTn, 'subTnLst'), 'set'), 'to'), 'strVal'), 'val');
+  const level = numAttr(cTn, 'bldLvl');
+  const group = numAttr(cTn, 'grpId');
+  const emphasis = kind === 'emphasis';
+  const nativeEffect = emphasis && presetID === 8 && rotation ? 'spin' : emphasis && presetID === 6 && scale ? 'grow' : effect;
+  const unsupported =
+    !mediaCommand
+    && kind !== 'motion'
+    && attr(cTn, 'presetSubtype') !== null
+    && (emphasis
+      ? ![6, 8, 59, 61, 62].includes(presetID)
+      : ![1, 2, 3, 4, 5, 6, 8, 9, 10, 13, 14, 16, 17, 18, 19, 21, 22, 23, 24, 26, 30, 31, 42, 45, 53, 61].includes(presetID));
 
   return {
     target,
-    effect,
+    effect: unsupported ? 'fade' : nativeEffect,
+    presetId: presetID,
+    presetSubtype: subtype,
+    ...(unsupported ? { fallbackReason: 'unsupported-animation-preset' as const } : {}),
+    ...(repeat > 1 && Number.isInteger(repeat) && repeat <= 100 ? { repeat } : {}),
+    ...(unit === 'lt' ? { iterate: 'letter' as const } : unit === 'wd' ? { iterate: 'word' as const } : {}),
+    ...(after === 'hidden' ? { after: 'hide' as const } : after === '0.4' ? { after: 'dim' as const } : {}),
+    ...(level !== null && level >= 0 && level <= 8 ? { paragraphLevel: level } : {}),
+    ...(group !== null ? { buildGroup: group } : {}),
+    ...(motionPath && segments.length <= 255 ? { motionSegments: segments, motionLocked } : {}),
     dir,
     delayMs: startDelay(cTn),
-    durationMs: mediaCommand ? Math.max(0, dur) : Math.max(60, Math.min(10000, dur)),
+    durationMs: mediaCommand ? Math.max(0, dur) : Math.max(1, Math.min(300000, dur)),
     trigger,
     kind,
     motionPath,

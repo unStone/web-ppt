@@ -49,6 +49,9 @@
       "@web-ppt/core/modern-charts": [
         "./packages/core/src/modern-charts.ts"
       ],
+      "@web-ppt/core/animation-timing": [
+        "./packages/core/src/animation-timing.ts"
+      ],
       "@web-ppt/core/ink-edit": [
         "./packages/core/src/ink-edit.ts"
       ],
@@ -117,6 +120,9 @@
       ],
       "@web-ppt/edit-core/ole": [
         "./packages/edit-core/src/ole/index.ts"
+      ],
+      "@web-ppt/edit-core/animations": [
+        "./packages/edit-core/src/animations/index.ts"
       ],
       "@web-ppt/edit-core/smartart": [
         "./packages/edit-core/src/smartart/index.ts"

@@ -31,6 +31,7 @@ export function collectOoxmlArtifacts(root) {
     'out/chart-authoring',
     'out/smartart-engine',
     'out/smartart-authoring',
+    'out/animation-gallery',
   ]) {
     // 可选产物目录：测试未运行的机器上跳过
     if (!existsSync(join(root, directory))) continue;

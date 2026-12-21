@@ -142,7 +142,15 @@ function createPage(lifetime: AbortController): EditorPage & { release(): void }
     );
     buttons.fonts.toggleAttribute('data-has-issue', !!current?.fonts?.state().initialIssues);
     buttons.exportDocument.disabled = !loaded;
-    for (const button of [buttons.addShape, buttons.addImage, buttons.addSmartArt, buttons.media, slideSizeButton, buttons.addTable]) {
+    for (const button of [
+      buttons.addShape,
+      buttons.addImage,
+      buttons.addSmartArt,
+      buttons.gallery,
+      buttons.media,
+      slideSizeButton,
+      buttons.addTable,
+    ]) {
       button.disabled = !writable || mode !== 'edit';
     }
     buttons.addSlide.disabled = !writable || mode !== 'edit' || !editor!.doc.layoutOrder.length;

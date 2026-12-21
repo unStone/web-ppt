@@ -439,6 +439,20 @@ export type AnimEffect =
   | 'plus';
 
 export interface AnimStep {
+  /** 预设由类别、编号和子类型共同标识。 */
+  presetId?: number;
+  presetSubtype?: number;
+  fallbackReason?: 'unsupported-animation-preset';
+  repeat?: number;
+  iterate?: 'word' | 'letter';
+  after?: 'hide' | 'dim';
+  paragraphLevel?: number;
+  buildGroup?: number;
+  motionLocked?: boolean;
+  motionSegments?: (
+    | { kind: 'line'; x: number; y: number }
+    | { kind: 'cubic'; x1: number; y1: number; x2: number; y2: number; x: number; y: number }
+  )[];
   /** 目标元素 id（对应 SlideElement.id） */
   target: number;
   effect: AnimEffect;

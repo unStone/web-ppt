@@ -104,6 +104,8 @@ const aliases = [
   ['@web-ppt/core/advanced-rendering', join(root, 'packages/core/src/advanced-rendering.ts')],
   ['@web-ppt/core/modern-charts', join(root, 'packages/core/src/modern-charts.ts')],
   ['@web-ppt/core/ink-edit', join(root, 'packages/core/src/ink-edit.ts')],
+  ['@web-ppt/core/animation-timing', join(root, 'packages/core/src/animation-timing.ts')],
+  ['@web-ppt/edit-core/animations', join(root, 'packages/edit-core/src/animations/index.ts')],
   ['@web-ppt/core/chart-ex', join(root, 'packages/core/src/chart-ex.ts')],
   ['@web-ppt/core/diagram-edit', join(root, 'packages/core/src/diagram-edit.ts')],
   ['@web-ppt/edit-core/comments', join(root, 'packages/edit-core/src/comments/index.ts')],

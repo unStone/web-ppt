@@ -37,7 +37,7 @@ export function groupDuration(steps: AnimStep[]): number {
   for (const step of steps) {
     if (![step.delayMs, step.durationMs].every((n) => Number.isFinite(n) && n >= 0 && n <= 3600000)) throw new Error('视频动画时长无效');
     start = (step.trigger === 'afterPrev' ? end : step.trigger === 'withPrev' ? start : 0) + step.delayMs;
-    end = start + step.durationMs;
+    end = start + step.durationMs * (step.repeat ?? 1);
     duration = Math.max(duration, end);
   }
   return duration;

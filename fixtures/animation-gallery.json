@@ -1,0 +1,1501 @@
+{
+  "source": "office-kit/pptx@18b7e75",
+  "license": "MIT",
+  "animationPresets": [
+    {
+      "name": "appear",
+      "presetClass": "entr",
+      "presetId": 1,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1,
+      "timed": false
+    },
+    {
+      "name": "blindsIn",
+      "presetClass": "entr",
+      "presetId": 3,
+      "subtype": 10,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "horizontal",
+          "presetId": 3,
+          "subtype": 10
+        },
+        {
+          "value": "vertical",
+          "presetId": 3,
+          "subtype": 5
+        }
+      ],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "checkerboardIn",
+      "presetClass": "entr",
+      "presetId": 5,
+      "subtype": 10,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "horizontal",
+          "presetId": 5,
+          "subtype": 10
+        },
+        {
+          "value": "vertical",
+          "presetId": 5,
+          "subtype": 5
+        }
+      ],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "dissolveIn",
+      "presetClass": "entr",
+      "presetId": 9,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "flyIn",
+      "presetClass": "entr",
+      "presetId": 2,
+      "subtype": 4,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "bottom",
+          "presetId": 2,
+          "subtype": 4
+        },
+        {
+          "value": "left",
+          "presetId": 2,
+          "subtype": 8
+        },
+        {
+          "value": "top",
+          "presetId": 2,
+          "subtype": 1
+        },
+        {
+          "value": "right",
+          "presetId": 2,
+          "subtype": 2
+        },
+        {
+          "value": "bottomLeft",
+          "presetId": 2,
+          "subtype": 12
+        },
+        {
+          "value": "bottomRight",
+          "presetId": 2,
+          "subtype": 6
+        },
+        {
+          "value": "topLeft",
+          "presetId": 2,
+          "subtype": 9
+        },
+        {
+          "value": "topRight",
+          "presetId": 2,
+          "subtype": 3
+        }
+      ],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "peekIn",
+      "presetClass": "entr",
+      "presetId": 12,
+      "subtype": 4,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "bottom",
+          "presetId": 12,
+          "subtype": 4
+        },
+        {
+          "value": "left",
+          "presetId": 12,
+          "subtype": 8
+        },
+        {
+          "value": "top",
+          "presetId": 12,
+          "subtype": 1
+        },
+        {
+          "value": "right",
+          "presetId": 12,
+          "subtype": 2
+        }
+      ],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "randomBarsIn",
+      "presetClass": "entr",
+      "presetId": 14,
+      "subtype": 10,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "horizontal",
+          "presetId": 14,
+          "subtype": 10
+        },
+        {
+          "value": "vertical",
+          "presetId": 14,
+          "subtype": 5
+        }
+      ],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "shapeIn",
+      "presetClass": "entr",
+      "presetId": 6,
+      "subtype": 16,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "in-circle",
+          "presetId": 6,
+          "subtype": 16
+        },
+        {
+          "value": "in-box",
+          "presetId": 4,
+          "subtype": 16
+        },
+        {
+          "value": "in-diamond",
+          "presetId": 8,
+          "subtype": 16
+        },
+        {
+          "value": "in-plus",
+          "presetId": 13,
+          "subtype": 16
+        },
+        {
+          "value": "out-circle",
+          "presetId": 6,
+          "subtype": 32
+        },
+        {
+          "value": "out-box",
+          "presetId": 4,
+          "subtype": 32
+        },
+        {
+          "value": "out-diamond",
+          "presetId": 8,
+          "subtype": 32
+        },
+        {
+          "value": "out-plus",
+          "presetId": 13,
+          "subtype": 32
+        }
+      ],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "splitIn",
+      "presetClass": "entr",
+      "presetId": 16,
+      "subtype": 21,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "in-vertical",
+          "presetId": 16,
+          "subtype": 21
+        },
+        {
+          "value": "in-horizontal",
+          "presetId": 16,
+          "subtype": 26
+        },
+        {
+          "value": "out-vertical",
+          "presetId": 16,
+          "subtype": 37
+        },
+        {
+          "value": "out-horizontal",
+          "presetId": 16,
+          "subtype": 42
+        }
+      ],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "stripsIn",
+      "presetClass": "entr",
+      "presetId": 18,
+      "subtype": 12,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "bottomLeft",
+          "presetId": 18,
+          "subtype": 12
+        },
+        {
+          "value": "bottomRight",
+          "presetId": 18,
+          "subtype": 6
+        },
+        {
+          "value": "topLeft",
+          "presetId": 18,
+          "subtype": 9
+        },
+        {
+          "value": "topRight",
+          "presetId": 18,
+          "subtype": 3
+        }
+      ],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "wedgeIn",
+      "presetClass": "entr",
+      "presetId": 20,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "wheelIn",
+      "presetClass": "entr",
+      "presetId": 21,
+      "subtype": 1,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "1",
+          "presetId": 21,
+          "subtype": 1
+        },
+        {
+          "value": "2",
+          "presetId": 21,
+          "subtype": 2
+        },
+        {
+          "value": "3",
+          "presetId": 21,
+          "subtype": 3
+        },
+        {
+          "value": "4",
+          "presetId": 21,
+          "subtype": 4
+        },
+        {
+          "value": "8",
+          "presetId": 21,
+          "subtype": 8
+        }
+      ],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "wipeIn",
+      "presetClass": "entr",
+      "presetId": 22,
+      "subtype": 4,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "bottom",
+          "presetId": 22,
+          "subtype": 4
+        },
+        {
+          "value": "left",
+          "presetId": 22,
+          "subtype": 8
+        },
+        {
+          "value": "top",
+          "presetId": 22,
+          "subtype": 1
+        },
+        {
+          "value": "right",
+          "presetId": 22,
+          "subtype": 2
+        }
+      ],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "expandIn",
+      "presetClass": "entr",
+      "presetId": 55,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "fadeIn",
+      "presetClass": "entr",
+      "presetId": 10,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "swivelIn",
+      "presetClass": "entr",
+      "presetId": 45,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "zoomIn",
+      "presetClass": "entr",
+      "presetId": 53,
+      "subtype": 16,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "centerRevolveIn",
+      "presetClass": "entr",
+      "presetId": 43,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "floatIn",
+      "presetClass": "entr",
+      "presetId": 42,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "growTurnIn",
+      "presetClass": "entr",
+      "presetId": 31,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "riseUpIn",
+      "presetClass": "entr",
+      "presetId": 37,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "spinnerIn",
+      "presetClass": "entr",
+      "presetId": 49,
+      "subtype": 0,
+      "attrs": "decel=\"100000\" fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "basicZoomIn",
+      "presetClass": "entr",
+      "presetId": 23,
+      "subtype": 16,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "stretchIn",
+      "presetClass": "entr",
+      "presetId": 17,
+      "subtype": 10,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "boomerangIn",
+      "presetClass": "entr",
+      "presetId": 25,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "bounceIn",
+      "presetClass": "entr",
+      "presetId": 26,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "creditsIn",
+      "presetClass": "entr",
+      "presetId": 28,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 15000,
+      "timed": true
+    },
+    {
+      "name": "curveUpIn",
+      "presetClass": "entr",
+      "presetId": 52,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "dropIn",
+      "presetClass": "entr",
+      "presetId": 38,
+      "subtype": 0,
+      "attrs": "accel=\"50000\" fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "flipIn",
+      "presetClass": "entr",
+      "presetId": 56,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "floatingIn",
+      "presetClass": "entr",
+      "presetId": 30,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "pinwheelIn",
+      "presetClass": "entr",
+      "presetId": 35,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "spiralIn",
+      "presetClass": "entr",
+      "presetId": 15,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "basicSwivelIn",
+      "presetClass": "entr",
+      "presetId": 19,
+      "subtype": 10,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 5000,
+      "timed": true
+    },
+    {
+      "name": "whipIn",
+      "presetClass": "entr",
+      "presetId": 41,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "blindsOut",
+      "presetClass": "exit",
+      "presetId": 3,
+      "subtype": 10,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "horizontal",
+          "presetId": 3,
+          "subtype": 10
+        },
+        {
+          "value": "vertical",
+          "presetId": 3,
+          "subtype": 5
+        }
+      ],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "checkerboardOut",
+      "presetClass": "exit",
+      "presetId": 5,
+      "subtype": 10,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "horizontal",
+          "presetId": 5,
+          "subtype": 10
+        },
+        {
+          "value": "vertical",
+          "presetId": 5,
+          "subtype": 5
+        }
+      ],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "disappear",
+      "presetClass": "exit",
+      "presetId": 1,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1,
+      "timed": false
+    },
+    {
+      "name": "dissolveOut",
+      "presetClass": "exit",
+      "presetId": 9,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "flyOut",
+      "presetClass": "exit",
+      "presetId": 2,
+      "subtype": 4,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "bottom",
+          "presetId": 2,
+          "subtype": 4
+        },
+        {
+          "value": "left",
+          "presetId": 2,
+          "subtype": 8
+        },
+        {
+          "value": "top",
+          "presetId": 2,
+          "subtype": 1
+        },
+        {
+          "value": "right",
+          "presetId": 2,
+          "subtype": 2
+        },
+        {
+          "value": "bottomLeft",
+          "presetId": 2,
+          "subtype": 12
+        },
+        {
+          "value": "bottomRight",
+          "presetId": 2,
+          "subtype": 6
+        },
+        {
+          "value": "topLeft",
+          "presetId": 2,
+          "subtype": 9
+        },
+        {
+          "value": "topRight",
+          "presetId": 2,
+          "subtype": 3
+        }
+      ],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "peekOut",
+      "presetClass": "exit",
+      "presetId": 12,
+      "subtype": 4,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "bottom",
+          "presetId": 12,
+          "subtype": 4
+        },
+        {
+          "value": "left",
+          "presetId": 12,
+          "subtype": 8
+        },
+        {
+          "value": "top",
+          "presetId": 12,
+          "subtype": 1
+        },
+        {
+          "value": "right",
+          "presetId": 12,
+          "subtype": 2
+        }
+      ],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "randomBarsOut",
+      "presetClass": "exit",
+      "presetId": 14,
+      "subtype": 10,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "horizontal",
+          "presetId": 14,
+          "subtype": 10
+        },
+        {
+          "value": "vertical",
+          "presetId": 14,
+          "subtype": 5
+        }
+      ],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "shapeOut",
+      "presetClass": "exit",
+      "presetId": 6,
+      "subtype": 32,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "out-circle",
+          "presetId": 6,
+          "subtype": 32
+        },
+        {
+          "value": "out-box",
+          "presetId": 4,
+          "subtype": 32
+        },
+        {
+          "value": "out-diamond",
+          "presetId": 8,
+          "subtype": 32
+        },
+        {
+          "value": "out-plus",
+          "presetId": 13,
+          "subtype": 32
+        },
+        {
+          "value": "in-circle",
+          "presetId": 6,
+          "subtype": 16
+        },
+        {
+          "value": "in-box",
+          "presetId": 4,
+          "subtype": 16
+        },
+        {
+          "value": "in-diamond",
+          "presetId": 8,
+          "subtype": 16
+        },
+        {
+          "value": "in-plus",
+          "presetId": 13,
+          "subtype": 16
+        }
+      ],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "splitOut",
+      "presetClass": "exit",
+      "presetId": 16,
+      "subtype": 21,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "in-vertical",
+          "presetId": 16,
+          "subtype": 21
+        },
+        {
+          "value": "in-horizontal",
+          "presetId": 16,
+          "subtype": 26
+        },
+        {
+          "value": "out-vertical",
+          "presetId": 16,
+          "subtype": 37
+        },
+        {
+          "value": "out-horizontal",
+          "presetId": 16,
+          "subtype": 42
+        }
+      ],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "stripsOut",
+      "presetClass": "exit",
+      "presetId": 18,
+      "subtype": 12,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "bottomLeft",
+          "presetId": 18,
+          "subtype": 12
+        },
+        {
+          "value": "bottomRight",
+          "presetId": 18,
+          "subtype": 6
+        },
+        {
+          "value": "topLeft",
+          "presetId": 18,
+          "subtype": 9
+        },
+        {
+          "value": "topRight",
+          "presetId": 18,
+          "subtype": 3
+        }
+      ],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "wedgeOut",
+      "presetClass": "exit",
+      "presetId": 20,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "wheelOut",
+      "presetClass": "exit",
+      "presetId": 21,
+      "subtype": 1,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "1",
+          "presetId": 21,
+          "subtype": 1
+        },
+        {
+          "value": "2",
+          "presetId": 21,
+          "subtype": 2
+        },
+        {
+          "value": "3",
+          "presetId": 21,
+          "subtype": 3
+        },
+        {
+          "value": "4",
+          "presetId": 21,
+          "subtype": 4
+        },
+        {
+          "value": "8",
+          "presetId": 21,
+          "subtype": 8
+        }
+      ],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "wipeOut",
+      "presetClass": "exit",
+      "presetId": 22,
+      "subtype": 4,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [
+        {
+          "value": "bottom",
+          "presetId": 22,
+          "subtype": 4
+        },
+        {
+          "value": "left",
+          "presetId": 22,
+          "subtype": 8
+        },
+        {
+          "value": "top",
+          "presetId": 22,
+          "subtype": 1
+        },
+        {
+          "value": "right",
+          "presetId": 22,
+          "subtype": 2
+        }
+      ],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "contractOut",
+      "presetClass": "exit",
+      "presetId": 55,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "fadeOut",
+      "presetClass": "exit",
+      "presetId": 10,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "swivelOut",
+      "presetClass": "exit",
+      "presetId": 45,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "zoomOut",
+      "presetClass": "exit",
+      "presetId": 53,
+      "subtype": 32,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "centerRevolveOut",
+      "presetClass": "exit",
+      "presetId": 43,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "collapseOut",
+      "presetClass": "exit",
+      "presetId": 17,
+      "subtype": 10,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "floatOut",
+      "presetClass": "exit",
+      "presetId": 42,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "shrinkTurnOut",
+      "presetClass": "exit",
+      "presetId": 31,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "sinkDownOut",
+      "presetClass": "exit",
+      "presetId": 37,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "spinnerOut",
+      "presetClass": "exit",
+      "presetId": 49,
+      "subtype": 0,
+      "attrs": "accel=\"100000\" fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "basicZoomOut",
+      "presetClass": "exit",
+      "presetId": 23,
+      "subtype": 32,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "stretchyOut",
+      "presetClass": "exit",
+      "presetId": 50,
+      "subtype": 0,
+      "attrs": "accel=\"100000\" fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "boomerangOut",
+      "presetClass": "exit",
+      "presetId": 25,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "bounceOut",
+      "presetClass": "exit",
+      "presetId": 26,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "creditsOut",
+      "presetClass": "exit",
+      "presetId": 28,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 15000,
+      "timed": true
+    },
+    {
+      "name": "curveDownOut",
+      "presetClass": "exit",
+      "presetId": 52,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "dropOut",
+      "presetClass": "exit",
+      "presetId": 38,
+      "subtype": 0,
+      "attrs": "accel=\"50000\" fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "flipOut",
+      "presetClass": "exit",
+      "presetId": 56,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "floatingOut",
+      "presetClass": "exit",
+      "presetId": 30,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "pinwheelOut",
+      "presetClass": "exit",
+      "presetId": 35,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "spiralOut",
+      "presetClass": "exit",
+      "presetId": 15,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "basicSwivelOut",
+      "presetClass": "exit",
+      "presetId": 19,
+      "subtype": 10,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 5000,
+      "timed": true
+    },
+    {
+      "name": "whipOut",
+      "presetClass": "exit",
+      "presetId": 41,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "fillColor",
+      "presetClass": "emph",
+      "presetId": 1,
+      "subtype": 2,
+      "attrs": "fill=\"hold\"",
+      "build": "none",
+      "options": [],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "fontColor",
+      "presetClass": "emph",
+      "presetId": 3,
+      "subtype": 2,
+      "attrs": "fill=\"hold\"",
+      "build": "text",
+      "options": [],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "growShrink",
+      "presetClass": "emph",
+      "presetId": 6,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "lineColor",
+      "presetClass": "emph",
+      "presetId": 7,
+      "subtype": 2,
+      "attrs": "fill=\"hold\"",
+      "build": "none",
+      "options": [],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "spin",
+      "presetClass": "emph",
+      "presetId": 8,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "transparency",
+      "presetClass": "emph",
+      "presetId": 9,
+      "subtype": 0,
+      "attrs": "",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1,
+      "timed": false
+    },
+    {
+      "name": "boldFlash",
+      "presetClass": "emph",
+      "presetId": 10,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "text",
+      "options": [],
+      "durationMs": 2000,
+      "timed": true
+    },
+    {
+      "name": "brushColor",
+      "presetClass": "emph",
+      "presetId": 16,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "complementaryColor",
+      "presetClass": "emph",
+      "presetId": 21,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "complementaryColor2",
+      "presetClass": "emph",
+      "presetId": 22,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "contrastingColor",
+      "presetClass": "emph",
+      "presetId": 23,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "darken",
+      "presetClass": "emph",
+      "presetId": 24,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "desaturate",
+      "presetClass": "emph",
+      "presetId": 25,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "lighten",
+      "presetClass": "emph",
+      "presetId": 30,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "objectColor",
+      "presetClass": "emph",
+      "presetId": 19,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "pulse",
+      "presetClass": "emph",
+      "presetId": 26,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "underline",
+      "presetClass": "emph",
+      "presetId": 18,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "text",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "colorPulse",
+      "presetClass": "emph",
+      "presetId": 27,
+      "subtype": 0,
+      "attrs": "fill=\"remove\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "growWithColor",
+      "presetClass": "emph",
+      "presetId": 28,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "text",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "shimmer",
+      "presetClass": "emph",
+      "presetId": 36,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    },
+    {
+      "name": "teeter",
+      "presetClass": "emph",
+      "presetId": 32,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "blink",
+      "presetClass": "emph",
+      "presetId": 35,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 1000,
+      "timed": true
+    },
+    {
+      "name": "boldReveal",
+      "presetClass": "emph",
+      "presetId": 15,
+      "subtype": 0,
+      "attrs": "",
+      "build": "text",
+      "options": [],
+      "durationMs": 1,
+      "timed": false
+    },
+    {
+      "name": "wave",
+      "presetClass": "emph",
+      "presetId": 34,
+      "subtype": 0,
+      "attrs": "fill=\"hold\"",
+      "build": "shape",
+      "options": [],
+      "durationMs": 500,
+      "timed": true
+    }
+  ]
+}

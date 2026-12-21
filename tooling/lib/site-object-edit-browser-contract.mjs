@@ -1,7 +1,9 @@
 import { openFixture, selectPaneObject, changeValue, captureSaveAndReopen } from './site-editor-browser-helpers.mjs';
 import { writeFileSync } from 'node:fs';
+import { galleryBrowserContract } from './site-gallery-browser-contract.mjs';
 
 export async function runSiteObjectEditBrowserContract(context) {
+  await galleryBrowserContract(context);
   const { evaluate, waitFor, click } = context;
   const screenshot = async (name) => {
     const { result } = await context.request('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });

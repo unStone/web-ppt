@@ -39,3 +39,12 @@ blocked_by: []
 ## 参考
 
 上游 `src/internal/presentationml/animation-presets.generated.ts`、`animation-builder.ts`、`animation-emphasis-options.ts` 与 `test/fn-animation-*.test.ts`（MIT，`18b7e75`），README 声明覆盖 95 个动画库预设。
+
+## Resolution
+
+| 条件 | 实现与证据 |
+|---|---|
+| 目录、原生时间树与回退 | `@web-ppt/edit-core/animations` 使用注明 MIT 来源的 95 个预设模板。 `npm run test:animation` 先验每个预设的写入编码、各选项、重开和关键帧，未实现项以 `unsupported-animation-preset` 记录，再运行 Chrome 逐帧验收 |
+| 独立验证 | `out/animation-gallery/` 中 95 个单预设与 1 个混合文稿分别经 LibreOffice 转 PDF、XSD 和 Open XML SDK 校验，SDK 零错误。PDF 只验证打开与静态显示，桌面实际动画未在 PowerPoint 上验证 |
+| 作者入口 | 放映 → 动画库。目标、方向、触发器、时长与延迟、重复、播放后行为、文本单位和层级、单次与连续动画刷。路径可选择预设、绘制折线与三次曲线、拖动端点/控制点、反转及写入锁定模式 |
+| 历史与恢复 | 窗格修改由页面扩展事务保存，重排、撤销、重做、时长修改和恢复见 `tooling/test-animation-gallery.mjs`。浏览器绘制、重排与重开见 `tooling/lib/site-gallery-browser-contract.mjs`，截图在 `out/site-editor-browser/animation-gallery.png` |

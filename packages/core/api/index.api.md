@@ -14,6 +14,10 @@ export type AnimEffect = 'appear' | 'fade' | 'fly' | 'wipe' | 'zoom' | 'split' |
 
 // @public (undocumented)
 export interface AnimStep {
+    // (undocumented)
+    after?: 'hide' | 'dim';
+    // (undocumented)
+    buildGroup?: number;
     clickGroup?: number;
     // (undocumented)
     delayMs: number;
@@ -23,16 +27,43 @@ export interface AnimStep {
     durationMs: number;
     // (undocumented)
     effect: AnimEffect;
+    // (undocumented)
+    fallbackReason?: 'unsupported-animation-preset';
+    // (undocumented)
+    iterate?: 'word' | 'letter';
     kind: 'entrance' | 'exit' | 'emphasis' | 'motion';
     mediaCommand?: {
         action: 'play' | 'pause' | 'resume' | 'stop' | 'togglePause';
         fromSeconds?: number;
     };
+    // (undocumented)
+    motionLocked?: boolean;
     motionPath?: [number, number][];
+    // (undocumented)
+    motionSegments?: ({
+        kind: 'line';
+        x: number;
+        y: number;
+    } | {
+        kind: 'cubic';
+        x1: number;
+        y1: number;
+        x2: number;
+        y2: number;
+        x: number;
+        y: number;
+    })[];
+    // (undocumented)
+    paragraphLevel?: number;
     paragraphRange?: {
         start: number;
         end: number;
     };
+    presetId?: number;
+    // (undocumented)
+    presetSubtype?: number;
+    // (undocumented)
+    repeat?: number;
     rotation?: {
         from: number;
         to: number;
