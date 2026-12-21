@@ -836,6 +836,7 @@ export interface SlideCreation {
 }
 
 export interface EditDocMeta {
+  sourceShow?: { options: NonNullable<Presentation['show']>; order: string[] };
   width: number;
   height: number;
   source: Presentation['source'];

@@ -7,7 +7,6 @@ import { Cfb } from './ppt/cfb';
 import { getDecryptor, setDecryptor, setPptDecryptor } from './crypto/hook';
 import { decryptOoxml, PasswordRequiredError } from './crypto/ooxml';
 import { decryptPptStream } from './crypto/ppt';
-import { parsePpt } from './ppt/parser';
 import { parsePptx } from './pptx/parser';
 import {
   releasePptxLayoutReparseSession,
@@ -156,6 +155,8 @@ export async function parse(input: File | Blob | ArrayBuffer | Uint8Array, opts:
       if (opts.password === undefined) throw new PasswordRequiredError();
       return parsePptx(decrypt(enc.info, enc.pkg, opts.password), opts);
     }
+    // 只有确认是旧二进制演示文稿才需要 Escher 解析，普通 PPTX 和加密 OOXML 均不加载它。
+    const { parsePpt } = await import('./ppt/parser');
     return parsePpt(bytes, opts.password, opts.edit === true);
   }
   throw new Error('无法识别的文件格式：既不是 .pptx（Zip）也不是 .ppt（CFB）');

@@ -21,6 +21,7 @@ import type { PlaceholderDirectFlags } from '@web-ppt/core';
 import { Presentation } from '@web-ppt/core';
 import type { ShapeCreationDefaults } from '@web-ppt/core';
 import type { ShapeElement } from '@web-ppt/core';
+import type { ShowSettings } from '@web-ppt/core';
 import { Slide } from '@web-ppt/core';
 import { SlideElement } from '@web-ppt/core';
 import type { SlideLayoutTemplate } from '@web-ppt/core';
@@ -516,6 +517,11 @@ export interface EditDocMeta {
     source: Presentation['source'];
     // (undocumented)
     sourceHeight: number;
+    // (undocumented)
+    sourceShow?: {
+        options: NonNullable<Presentation['show']>;
+        order: string[];
+    };
     // (undocumented)
     sourceWidth: number;
     tableStylesPart?: string;
@@ -1980,6 +1986,9 @@ export function presentationSlideIdsByPart(doc: EditDoc): ReadonlyMap<string, nu
 
 // @public (undocumented)
 export function projectAnimationSteps(doc: EditDoc, steps: readonly EditAnimationStep[]): AnimStep[] | undefined;
+
+// @public
+export function projectedShow(doc: EditDoc): ShowSettings | undefined;
 
 // @public
 export function projectedSlideElementIds(doc: EditDoc, slideId: SlideId): Array<ElementId | null>;

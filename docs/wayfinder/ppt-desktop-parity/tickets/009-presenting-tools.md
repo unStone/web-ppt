@@ -41,3 +41,12 @@ blocked_by: []
 ## 不做
 
 - 需要云端语音服务的字幕：违背音频不出浏览器的约束。
+
+## Resolution
+
+| 验收 | 证据 |
+|---|---|
+| 文件与计时 | `fixtures/shows/browse.pptx` 由 `tooling/make-presenting-fixture.mjs` 生成，覆盖窗口、隐藏页与自定义放映。 `node tooling/test-presenting-tools.mjs` 另验展台、重复页、循环、计时、排练、历史、恢复、两种保存、重开及拒绝无效页 |
+| 演讲者 | 编辑器“放映 → 放映与绘图 → 演讲者视图”。 `tooling/lib/site-presenting-contract.mjs` 在真实 Chrome 开第二窗口，验证无第二屏反馈、两端换页与笔迹、关窗与重开。截图 `out/site-editor-browser/presenter.png`。未实测物理双屏定位和麦克风转写 |
+| 墨迹 | 原生分支同时要求 p14 与 InkML，避免只懂 p14 的读取器跳过兼容预览。三份保存物通过 XSD 与 SDK，独立读取 InkML 与 SVG，LibreOffice 的 PDF 经 MuPDF 检出笔迹颜色。几何正反例、跨稿粘贴、重开见专项 |
+| 加载 | 依据 CFB 魔数与加密流判定，只为旧 PPT 动态载入二进制解析器。宿主部署须保留构建生成的相对分块。旧 PPT、加密样本与 PPTX 的核心回归均保留 |

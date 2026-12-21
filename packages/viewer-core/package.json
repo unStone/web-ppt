@@ -44,6 +44,10 @@
       "types": "./dist/comments.d.ts",
       "import": "./dist/comments.js"
     },
+    "./present": {
+      "types": "./dist/present/index.d.ts",
+      "import": "./dist/present.js"
+    },
     "./video": {
       "types": "./dist/video.d.ts",
       "import": "./dist/video.js"
@@ -56,7 +60,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "vite build && vite build --config vite.comments.config.ts && vite build --config vite.video.config.ts && tsc -p tsconfig.build.json && node ../../tooling/fix-dts-import-extensions.mjs",
+    "build": "vite build && vite build --config vite.comments.config.ts && vite build --config vite.video.config.ts && vite build --config vite.present.config.ts && tsc -p tsconfig.build.json && node ../../tooling/fix-dts-import-extensions.mjs",
     "prepublishOnly": "npm run build",
     "prepack": "node ../../tooling/sync-package-docs.mjs"
   },

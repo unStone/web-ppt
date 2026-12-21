@@ -95,8 +95,11 @@ export function saveInk(
       if (attr(n, 'webPptInkEdit') !== record.id) continue;
       found = true;
       const rid = n.attributes.find((a) => a.namespaceUri === R && a.localName === 'id');
-      if (!rid) throw new Error('墨迹数据关系丢失');
-      setXmlAttribute(n, rid.name, dataRid);
+      if (!rid) {
+        if (!(record.ovr.extensions?.ink as { seed?: string })?.seed) throw new Error('墨迹数据关系丢失');
+        setXmlAttribute(n, 'xmlns:r', R);
+      }
+      setXmlAttribute(n, rid?.name ?? 'r:id', dataRid);
       removeXmlAttribute(n, 'webPptInkEdit');
       let hostNode = parents.get(n);
       while (hostNode && hostNode.localName !== 'AlternateContent') hostNode = parents.get(hostNode);
@@ -107,7 +110,8 @@ export function saveInk(
         fallbackNodes.push(...xmlElementChildren(f));
         if (f.localName === 'blip') {
           const embedded = f.attributes.find((a) => a.namespaceUri === R && a.localName === 'embed');
-          if (embedded) setXmlAttribute(f, embedded.name, previewRid);
+          if (!embedded) setXmlAttribute(f, 'xmlns:r', R);
+          setXmlAttribute(f, embedded?.name ?? 'r:embed', previewRid);
           for (const c of children(f, 'extLst')) removeXmlChild(f, c);
         }
       }

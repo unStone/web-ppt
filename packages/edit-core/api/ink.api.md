@@ -46,6 +46,8 @@ import { TransitionType } from '@web-ppt/core';
 
 // @public (undocumented)
 export function createInkEditor(editor: Pick<Editor, 'doc' | 'exec'>): {
+    insertion: (id: string, payload: readonly DrawnStroke[]) => ExtensionCommand;
+    add(slideId: string, strokes: readonly DrawnStroke[]): string;
     query: (id: ElementId) => InkData;
     setStyle(id: ElementId, strokeId: string, style: {
         color?: string;
@@ -64,6 +66,22 @@ export function createInkEditor(editor: Pick<Editor, 'doc' | 'exec'>): {
     removeStroke(id: ElementId, strokeId: string): void;
     reset(id: ElementId): void;
 };
+
+// @public (undocumented)
+export interface DrawnStroke {
+    // (undocumented)
+    color: string;
+    // (undocumented)
+    id: string;
+    // (undocumented)
+    points: readonly {
+        x: number;
+        y: number;
+        pressure?: number;
+    }[];
+    // (undocumented)
+    width: number;
+}
 
 export { InkData }
 

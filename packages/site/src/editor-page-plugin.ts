@@ -148,6 +148,7 @@ function createPage(lifetime: AbortController): EditorPage & { release(): void }
       buttons.addSmartArt,
       buttons.addEquation,
       buttons.gallery,
+      buttons.showTools,
       buttons.media,
       slideSizeButton,
       buttons.addTable,

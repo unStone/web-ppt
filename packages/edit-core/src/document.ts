@@ -215,6 +215,7 @@ export function createDoc(pres: Presentation, opts: CreateDocOptions = {}): Edit
       width: pres.width,
       height: pres.height,
       source: pres.source,
+      ...(pres.show ? { sourceShow: { options: structuredClone(pres.show), order: [...slideOrder] } } : {}),
       readonly: !patchable,
       sourceWidth: pres.width,
       sourceHeight: pres.height,

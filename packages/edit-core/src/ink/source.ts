@@ -8,6 +8,8 @@ export function inkSource(doc: EditDoc, id: string): { part: string; host: strin
   const record = doc.elements[id],
     origin = record?.meta.origin;
   if (!origin || record.meta.editable !== 'frame') return null;
+  if ((record.ovr.extensions?.ink as { seed?: string } | undefined)?.seed)
+    return { part: origin.part, host: origin.part, xml: `<inkml:ink xmlns:inkml="${INK}"><inkml:definitions/></inkml:ink>` };
   let parent = record.parent;
   while (doc.elements[parent]) parent = doc.elements[parent].parent;
   const host = doc.slides[parent]?.creation?.duplicateSourcePart ?? origin.part,

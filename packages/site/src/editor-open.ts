@@ -46,6 +46,7 @@ export async function prepareEditorDocument(source: File | Blob | ArrayBuffer | 
     if (has('chart-design')) await import('@web-ppt/edit-core/chart-design');
     if (has('chart-ex-data')) await import('@web-ppt/edit-core/chart-ex');
     if (has('ink')) await import('@web-ppt/edit-core/ink');
+    if (doc.extensions?.show) await import('@web-ppt/edit-core/show');
     if (has('ole')) await import('@web-ppt/edit-core/ole');
     if (has('smartart')) await import('@web-ppt/edit-core/smartart');
     if (has('equations')) await import('@web-ppt/edit-core/equations');

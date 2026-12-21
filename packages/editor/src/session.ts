@@ -1,6 +1,6 @@
 import { parse } from '@web-ppt/core';
 import type { EmbeddedFont, ParseOptions, Presentation } from '@web-ppt/core';
-import { createDoc, disposeDoc, Editor, presentationSlideIdsByPart } from '@web-ppt/edit-core';
+import { createDoc, disposeDoc, Editor, presentationSlideIdsByPart, projectedShow } from '@web-ppt/edit-core';
 import type { CreateDocOptions, EditorOptions, copyElements } from '@web-ppt/edit-core';
 import { registerSession, releaseSession, sessionState } from './session-state';
 import { createSlideEditor } from './slide-editor';
@@ -199,6 +199,7 @@ class BrowserEditorSession implements EditorSession {
       width: this.editor.doc.meta.width,
       height: this.editor.doc.meta.height,
       source: source.source,
+      show: projectedShow(this.editor.doc),
       slides: this.editor.doc.slideOrder.map((id) => this.editor.toSlide(id)),
       ...(source.embeddedFonts ? { embeddedFonts: [...source.embeddedFonts] } : {}),
       ...(sections.length ? { sections } : {}),

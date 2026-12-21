@@ -31,6 +31,7 @@ export const editorButtons = {
   addSmartArt: $<HTMLButtonElement>('#addSmartArt'),
   addEquation: $<HTMLButtonElement>('#addEquation'),
   gallery: $<HTMLButtonElement>('#openGallery'),
+  showTools: $<HTMLButtonElement>('#showTools'),
   media: $<HTMLButtonElement>('#mediaTools'),
   fonts: $<HTMLButtonElement>('#fontTools'),
   addTable: $<HTMLButtonElement>('#addTable'),

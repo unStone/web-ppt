@@ -98,6 +98,8 @@ const aliases = [
   ['@web-ppt/fonts', join(root, 'packages/fonts/src/index.ts')],
   ['@web-ppt/edit-core/ppt', join(root, 'packages/edit-core/src/ppt/index.ts')],
   ['@web-ppt/viewer-core/video', join(root, 'packages/viewer-core/src/video.ts')],
+  ['@web-ppt/viewer-core/present', join(root, 'packages/viewer-core/src/present/index.ts')],
+  ['@web-ppt/edit-core/show', join(root, 'packages/edit-core/src/show/index.ts')],
   ['@web-ppt/viewer-core/comments', join(root, 'packages/viewer-core/src/comments.ts')],
   ['@web-ppt/core/three-d', join(root, 'packages/core/src/three-d.ts')],
   ['@web-ppt/core/emf-plus', join(root, 'packages/core/src/emf-plus.ts')],

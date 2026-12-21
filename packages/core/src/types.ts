@@ -29,7 +29,19 @@ export function parseSafeExternalUrl(href: string): URL | null {
   return url.href.length <= MAX_SAFE_EXTERNAL_HREF_LENGTH ? url : null;
 }
 
+export interface ShowSettings {
+  mode: 'present' | 'browse' | 'kiosk';
+  loop: boolean;
+  useTimings: boolean;
+  showAnimation: boolean;
+  showNarration: boolean;
+  penColor: string;
+  laserColor: string;
+  range: 'all' | { start: number; end: number } | { custom: number };
+  customShows: { id: number; name: string; pages: number[] }[];
+}
 export interface Presentation {
+  show?: ShowSettings;
   width: number;
   height: number;
   slides: Slide[];

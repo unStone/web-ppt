@@ -109,6 +109,9 @@
       "@web-ppt/edit-core/appearance": [
         "./packages/edit-core/src/appearance/index.ts"
       ],
+      "@web-ppt/edit-core/show": [
+        "./packages/edit-core/src/show/index.ts"
+      ],
       "@web-ppt/edit-core/ink": [
         "./packages/edit-core/src/ink/index.ts"
       ],
@@ -210,6 +213,9 @@
       ],
       "@web-ppt/viewer-core/comments": [
         "./packages/viewer-core/src/comments.ts"
+      ],
+      "@web-ppt/viewer-core/present": [
+        "./packages/viewer-core/src/present/index.ts"
       ],
       "@web-ppt/viewer-core/video": [
         "./packages/viewer-core/src/video.ts"

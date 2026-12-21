@@ -21,7 +21,8 @@
 | 动画库 | `@web-ppt/edit-core/animations`、`@web-ppt/core/animation-timing` | 放映 → 动画库 | `createAnimationEditor(editor)` 支持 query、set、move、update 和 paint。`animationPresets` 列出选项及默认时长。可绘制折线与三次曲线、设置重复和文字顺序，触发器单独播放。无对应关键帧的原生预设在 `AnimStep.fallbackReason` 标记 `unsupported-animation-preset` 并以淡入或淡出显示。含未知时间节点、媒体命令或复合图表构建的时间树保留来源，禁止用动画库替换。 |
 | SmartArt 创作 | `@web-ppt/edit-core/smartart` | 插入 → SmartArt、转换为 SmartArt、对象面板 | `createSmartArtEditor(editor)` 的 `add({slideId, rect, layout, nodes})`、`convert(id, layout)`、`switchLayout(id, layout)`，布局见 `SMART_ART_LAYOUTS`。节点文字、层级、排序与助理节点保留，使用布局引擎重排并写出原生五部件。转换跳过空段，缺父级时拒绝。跨稿粘贴新建对象前加载相同扩展 |
 | OLE 内部编辑 | `@web-ppt/edit-core/ole` | 嵌入对象数据面板 | 直接 OOXML、CFB Package/Ole10Native 中的 XLSX 单元格及 DOCX 普通段落（含表格单元格内段落）；保留未改部件，公式交宿主重算。SDK 另提供 DOCX 单个 run 改字（相邻格式保留）、XLSX 单元格字体/填充/边框样式与 sharedStrings 富文本读写，官网面板尚未接入这三项 |
-| 墨迹内部编辑 | `@web-ppt/edit-core/ink` | 墨迹面板与画布手绘 | 笔刷、移动、采样点、增删；保留压力通道、原生 InkML 与兼容预览 |
+| 放映 | `@web-ppt/viewer-core/present`、`@web-ppt/edit-core/show` | 放映 → 放映与绘图 | `ShowSession` 按文件范围、自定义页序、循环、计时与放映模式推进。演讲者视图共享一份状态，备注、时钟和下一步留在控制窗口。支持本机语言包时可选字幕。自定义页序接口使用从零开始的索引，界面页码从一开始 |
+| 墨迹 | `@web-ppt/edit-core/ink` | 放映与绘图 → 绘图工具，放映结束可选保留 | `createInkEditor(editor).add(slideId, strokes)` 插入原生 InkML 与兼容预览。笔、荧光笔、橡皮擦共用页面坐标，激光笔只在当前放映中显示。最后一笔可拟合直线、矩形、椭圆或三角形 |
 | 地图 | `@web-ppt/core/chart-ex` | 自动显示具有 geoCache 的 regionMap | 使用文件自带边界，支持压缩缓存、四种投影、孔洞及跨日期变更线；无缓存时保留兼容图，不请求地图服务 |
 | EMF+ | `@web-ppt/core/emf-plus` | 按内容自动加载 | 路径、透明色、渐变、基本形状/样条、图片、文字、裁剪、继续对象与 GetDC；未知绘图令 Dual 整体回退，Only 返回 unsupported。打开前 `prepareAdvancedRendering` 只解 `.emf` / `.wmf` 与版式 XML，不解照片/视频。默认 `parse()` 不先 inflate 未引用的 `/media/`、`/embeddings/` 和后页私有部件，当前页在第一次渲染前按名补解 |
 | 三维 | `@web-ppt/core/three-d` | 三维外观面板与自动渲染 | XYZ 相机矩阵、正交/透视、挤出、背面和曲线斜角；透视正面仍含原生 SVG 文字；材质/光照及网格为近似。三维标记来自版式 XML，与媒体二次解压无关 |

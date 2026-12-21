@@ -863,6 +863,8 @@ export interface Presentation {
     package?: OpcPackage;
     sections?: Section[];
     // (undocumented)
+    show?: ShowSettings;
+    // (undocumented)
     slides: Slide[];
     // (undocumented)
     source: 'pptx' | 'ppt';
@@ -1094,6 +1096,37 @@ export interface ShapeElement extends ElementBase {
     stroke: Stroke | null;
     // (undocumented)
     text: TextBody | null;
+}
+
+// @public (undocumented)
+export interface ShowSettings {
+    // (undocumented)
+    customShows: {
+        id: number;
+        name: string;
+        pages: number[];
+    }[];
+    // (undocumented)
+    laserColor: string;
+    // (undocumented)
+    loop: boolean;
+    // (undocumented)
+    mode: 'present' | 'browse' | 'kiosk';
+    // (undocumented)
+    penColor: string;
+    // (undocumented)
+    range: 'all' | {
+        start: number;
+        end: number;
+    } | {
+        custom: number;
+    };
+    // (undocumented)
+    showAnimation: boolean;
+    // (undocumented)
+    showNarration: boolean;
+    // (undocumented)
+    useTimings: boolean;
 }
 
 // @public (undocumented)

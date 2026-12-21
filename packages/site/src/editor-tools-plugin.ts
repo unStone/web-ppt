@@ -195,6 +195,19 @@ export const editorToolsPlugin = {
           }),
         { signal },
       );
+      editorButtons.showTools?.addEventListener(
+        'click',
+        () =>
+          void run(async (valid) => {
+            const { view, session, requestSignal } = context();
+            const id = view?.slideId;
+            if (!view || !session || !id) return;
+            const { showSettings } = await import('./show-settings');
+            if (valid() && !requestSignal.aborted && view.slideId === id)
+              showSettings(session, id, requestSignal, () => valid() && view.slideId === id, notice);
+          }),
+        { signal },
+      );
       editorButtons.gallery?.addEventListener(
         'click',
         () =>
