@@ -72,6 +72,25 @@ serveFontWorker(self, {
 
 浏览器宿主可用 `openEditor(source, { embeddedFonts: 'source' })` 保留原始容器而不提前同步解压；`createFontFaceScope(provider)` 安装已验证的字体，再用 `session.setFontResources(scope.resources(), { browserFontsReady: true })` 更新预览和导出投影。资源不写入编辑历史或 PPTX；调用者须在依赖它们的导出结束后关闭作用域，再关闭 Provider。产品文稿插件已管理此顺序。
 
+## 嵌入文稿
+
+编辑器「字体与缺字」中，加载本机字体只影响当前会话。勾选「将字体嵌入 PPTX」会登记字体文件和样式，保存时写入文稿。默认写入完整字体，子集只包含提交时已使用的字符。继续编辑引入新字符后，应重新检查覆盖并按需更新嵌入。
+
+```ts
+import { createFontEmbeddingEditor } from '@web-ppt/edit-core/font-embedding';
+const fonts = createFontEmbeddingEditor(session.editor);
+const hash = await fonts.embed({
+  family: 'Example', bytes, mime: 'font/ttf',
+  styles: [{ bold: false, italic: false }],
+}, subsetter, signal);
+const entries = fonts.list();
+fonts.remove(hash);
+```
+
+省略 `subsetter` 会保留完整字节。接口在子集化前后核实 OS/2 权利，禁止子集的字体只能完整写入。限制嵌入、位图限定、损坏目录或冲突槽位直接失败。相同字节按内容寻址，粗体、斜体等不同文件分别登记。移除、恢复和跨稿粘贴使用编辑器事务。重放源稿移除操作时先导入该子路径。
+
+底层命令允许许可有效的独立 TTF 或 OTF 字节封入非压缩 EOT。编辑器面板沿用 Provider 的静态 TrueType 与字体检查边界，不能将 CFF、可变字体、TTC、复杂脚本或双向整形当作已验证的跨平台输出。仅预览许可允许写入，编辑会话仍限制使用。浏览器读回与 LibreOffice 打开是独立验收，后者可能替换为系统字体。
+
 ## 复现证据
 
 | 命令 | 产物 |

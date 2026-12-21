@@ -23,6 +23,7 @@ export function structuralPatchStage(doc: EditDoc, patches: readonly Patch[]): E
     elements: { ...doc.elements },
     removedElements: { ...doc.removedElements },
     imageResources: { ...doc.imageResources },
+    ...(doc.fontResources ? { fontResources: { ...doc.fontResources } } : {}),
   };
   const clonedSlides = new Set<string>();
   const clonedLayouts = new Set<string>();

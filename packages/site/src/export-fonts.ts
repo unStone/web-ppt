@@ -10,7 +10,7 @@ const WASM_URL = '/vendor/harfbuzz-subset.wasm';
 let engine: Promise<FontSubsetter> | undefined;
 
 /** wasm 惰性加载、全站一个实例：确定性引擎没有会话状态，重复实例化只浪费内存 */
-function subsetter(): Promise<FontSubsetter> {
+export function subsetter(): Promise<FontSubsetter> {
   engine ??= fetch(WASM_URL)
     .then((response) => {
       if (!response.ok) throw new Error(`子集化 wasm HTTP ${response.status}`);

@@ -515,6 +515,7 @@ export interface EditDocMeta {
     readonly: boolean;
     // (undocumented)
     source: Presentation['source'];
+    readonly sourceFontParts?: readonly string[];
     // (undocumented)
     sourceHeight: number;
     // (undocumented)
@@ -762,6 +763,8 @@ export interface ElementClipboardPayload {
         readonly left: number;
         readonly top: number;
     };
+    // (undocumented)
+    readonly fonts?: readonly SetEmbeddedFontCommand[];
     // (undocumented)
     readonly format: 'web-ppt-elements';
     // (undocumented)

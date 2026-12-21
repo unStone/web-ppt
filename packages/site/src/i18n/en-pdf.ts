@@ -51,6 +51,4 @@ export const pdfMessages = {
     'Complex fills or strokes cannot be written directly to PDF, so a local image preserves their appearance',
   '暂未支持的绘图特性（{code}）已用局部图片保留外观': 'A local image preserves the unsupported drawing feature ({code})',
   '另有 {count} 个对象使用图片保留效果': 'Images preserve effects for {count} more objects',
-  '检查文稿字体并加载本机字体文件。字体用于本次预览和图片、SVG、PDF 导出，关闭文稿后释放；新增字体不会写入 PPTX。':
-    'Check presentation fonts and load local font files. Fonts apply to this preview and image, SVG and PDF exports, and are released when the presentation closes. Added fonts are not written to the PPTX.',
 } as const;

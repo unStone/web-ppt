@@ -11,6 +11,7 @@ import type { ClipboardElementRecord, ElementClipboardPayload, ElementClipboardR
 import type { EditDoc, ElementId, ElementMeta } from './types';
 import { copiedLinkMeta } from './clipboard-links';
 import { effectivePresetGeometry } from './preset-geometry';
+import { copiedFonts } from './font-sources';
 import { registeredEditExtensions } from './extension-runtime';
 
 let clipboardBatchSerial = 0;
@@ -171,6 +172,10 @@ export function copyElements(doc: EditDoc, input: readonly ElementId[]): Element
     return clipboardId;
   };
   for (const id of roots) rootIds.push(visit(id, null));
+  const fonts = copiedFonts(
+    doc,
+    roots.map((id) => effectiveElement(doc, id)),
+  );
   const resources = new Set(sources.resources.map((resource) => resource.hash));
   for (const hash of assetHashes) {
     if (!resources.has(hash)) throw new Error(`元素投影资源未包含在 OOXML 闭包中：${hash}`);
@@ -184,5 +189,6 @@ export function copyElements(doc: EditDoc, input: readonly ElementId[]): Element
     records,
     ooxml: { roots: Object.fromEntries(roots.map((id, index) => [rootIds[index], sources.ooxml.roots[id]])) },
     resources: sources.resources,
+    ...(fonts ? { fonts } : {}),
   };
 }

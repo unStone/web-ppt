@@ -130,6 +130,7 @@ export interface ElementImageReplacement {
 
 /** 要写入 PPTX 的嵌入字体条目；每个 style 槽位对应保存时的一个 fntdata 部件。 */
 export interface FontEmbedResource {
+  readonly subset?: boolean;
   readonly family: string;
   /** 字体字节的内容哈希；协同与历史只引用它 */
   readonly hash: string;
@@ -836,6 +837,8 @@ export interface SlideCreation {
 }
 
 export interface EditDocMeta {
+  /** 原始字体部件清单使移除后的撤销可以从保存基线恢复字节。 */
+  readonly sourceFontParts?: readonly string[];
   sourceShow?: { options: NonNullable<Presentation['show']>; order: string[] };
   width: number;
   height: number;

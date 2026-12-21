@@ -83,6 +83,7 @@ export interface ClipboardResource {
 }
 
 export interface ElementClipboardPayload {
+  readonly fonts?: readonly import('./font-embedding').SetEmbeddedFontCommand[];
   readonly format: 'web-ppt-elements';
   readonly version: 1;
   readonly source: { readonly width: number; readonly height: number; readonly copyBatchId: string };

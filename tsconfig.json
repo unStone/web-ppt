@@ -115,6 +115,9 @@
       "@web-ppt/edit-core/appearance": [
         "./packages/edit-core/src/appearance/index.ts"
       ],
+      "@web-ppt/edit-core/font-embedding": [
+        "./packages/edit-core/src/font-embedding/index.ts"
+      ],
       "@web-ppt/edit-core/show": [
         "./packages/edit-core/src/show/index.ts"
       ],

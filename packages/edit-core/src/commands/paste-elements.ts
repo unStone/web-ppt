@@ -1,3 +1,4 @@
+import { setEmbeddedFontPatches } from './font-embedding';
 import { allocateElementId } from '../document';
 import { createElementAssetHydrator } from '../session-assets';
 import { elementOrder, elementParentChildren } from '../element-order';
@@ -171,6 +172,20 @@ export function pasteElementsPatches(doc: EditDoc, command: PasteElementsCommand
   }
   const destination = resolvePasteDestination(doc, command.at.parentId);
   const payload = command.payload;
+  const fontPatches: CommandPatches = { forward: [], inverse: [] };
+  if (payload.fonts !== undefined) {
+    if (!Array.isArray(payload.fonts) || payload.fonts.length > 256) throw new Error('剪贴板字体资源无效');
+    const stage = { ...doc, fontResources: { ...doc.fontResources } };
+    for (const resource of payload.fonts) {
+      if (resource.type !== 'SetEmbeddedFont') throw new Error('剪贴板字体资源命令无效');
+      const changes = setEmbeddedFontPatches(stage, resource, origin);
+      for (const p of changes.forward)
+        if (p.path[0] === 'fontResources' && p.op === 'set')
+          stage.fontResources[p.path[1]] = p.value as import('../types').FontEmbedResource;
+      fontPatches.forward.push(...changes.forward);
+      fontPatches.inverse.unshift(...changes.inverse);
+    }
+  }
   const closures = prepareInsertionClosures(doc, payload, payload.roots, destination.part);
   const hydrateElementAssets = createElementAssetHydrator(payload.resources);
   const dx = command.at.x - payload.bounds.left;
@@ -267,5 +282,5 @@ export function pasteElementsPatches(doc: EditDoc, command: PasteElementsCommand
     value,
     origin,
   }));
-  return { forward, inverse };
+  return { forward: [...fontPatches.forward, ...forward], inverse: [...inverse, ...fontPatches.inverse] };
 }

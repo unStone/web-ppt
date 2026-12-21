@@ -34,6 +34,7 @@ export function collectOoxmlArtifacts(root) {
     'out/animation-gallery',
     'out/equation-edit',
     'out/presenting-tools',
+    'out/font-embedding-flow',
     'out/chartex-powerpoint',
   ]) {
     // 可选产物目录：测试未运行的机器上跳过
