@@ -2866,7 +2866,7 @@ export interface SetZCommand {
 }
 
 // @public (undocumented)
-export const SHAPE_PATTERN_PRESETS: readonly ["pct5", "pct10", "pct20", "pct25", "pct30", "pct40", "pct50", "pct60", "pct70", "pct75", "pct80", "pct90", "ltHorz", "horz", "dkHorz", "ltVert", "vert", "dkVert", "ltUpDiag", "upDiag", "ltDnDiag", "dnDiag", "smGrid", "lgGrid", "cross", "diagCross", "trellis", "wave"];
+export const SHAPE_PATTERN_PRESETS: readonly ['pct5', 'pct10', 'pct20', 'pct25', 'pct30', 'pct40', 'pct50', 'pct60', 'pct70', 'pct75', 'pct80', 'pct90', 'ltHorz', 'horz', 'dkHorz', 'ltVert', 'vert', 'dkVert', 'ltUpDiag', 'upDiag', 'ltDnDiag', 'dnDiag', 'smGrid', 'lgGrid', 'cross', 'diagCross', 'trellis', 'wave'];
 
 // @public
 export const SLIDE_TRANSITION_TYPES: readonly ["none", "fade", "cut", "push", "pull", "cover", "wipe", "split", "zoom", "dissolve", "checker", "blinds", "comb", "wheel", "circle", "diamond", "plus", "wedge", "newsflash", "randomBar", "strips", "vortex", "switch", "flip", "ripple", "honeycomb", "glitter", "warp", "flythrough", "flash", "shred", "reveal", "wheelReverse", "ferris", "gallery", "conveyor", "pan", "doors", "window", "prism", "morph"];

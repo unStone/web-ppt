@@ -1,5 +1,9 @@
 # 第三方声明
 
+## gifenc 1.0.3
+
+[`gifenc`](https://github.com/mattdesl/gifenc) 提供 GIF 调色板量化和 LZW 编码，仅随 `@web-ppt/viewer-core/gif` 分发。Copyright (c) 2017 Matt DesLauriers。适用下方 MIT 许可全文。
+
 ## office-kit/pptx
 
 - 来源：`https://github.com/office-kit/pptx/tree/18b7e75cfa7fd1c6e9891ce1285a76c7889b644b`

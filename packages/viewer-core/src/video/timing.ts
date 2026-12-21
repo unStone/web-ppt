@@ -1,5 +1,6 @@
 import { groupSteps, type AnimStep, type Presentation, type Slide } from '@web-ppt/core';
 export interface VideoOptions {
+  container?: 'webm' | 'mp4';
   scale?: number;
   fps?: number;
   bitrate?: number;

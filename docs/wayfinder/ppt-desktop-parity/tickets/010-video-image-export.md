@@ -38,3 +38,14 @@ blocked_by: []
 ## 不做
 
 - 服务端转码。
+
+## Resolution
+
+在编辑器「导出文件」增加 MP4、GIF、JPEG 单页与 ZIP。复用放映顺序、动画分组、媒体混音和取消信号，按实际编码帧计时。详见[按需能力表](../../../api/expanded-capabilities.md)。
+
+| 验收 | 实测 |
+|---|---|
+| MP4 | Chrome 播放与 FFmpeg 解码，320 × 180、12 fps、24 帧、2 秒。连续六段 95 ms 向上取整后画面在 1 秒切换，AAC 起点 1.044042 秒，偏差小于一帧加一个编码块 |
+| JPEG / ZIP / GIF | 同环境逐字节比较，ZIP 解包对照原单页，GIF 为 6 帧且每帧 100 ms |
+| 失败与取消 | 缺 H.264、缺 AAC、质量越界、GIF 超限和取消均拒绝，站点下载按文件头核查 |
+| 复验 | `node tooling/test-media-exports.mjs`、`node tooling/test-site-editor-browser.mjs --video-only` |

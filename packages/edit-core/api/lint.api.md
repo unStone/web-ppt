@@ -65,7 +65,7 @@ export type ContrastSamples = readonly {
 };
 
 // @public (undocumented)
-export const LAYOUT_CHECKS: readonly ["text-overflow", "element-overlap", "off-canvas", "low-contrast", "missing-font", "placeholder-prompt-left", "image-distorted"];
+export const LAYOUT_CHECKS: readonly ['text-overflow', 'element-overlap', 'off-canvas', 'low-contrast', 'missing-font', 'placeholder-prompt-left', 'image-distorted'];
 
 // @public (undocumented)
 export type LayoutCheck = (typeof LAYOUT_CHECKS)[number];

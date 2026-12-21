@@ -140,59 +140,59 @@ export { WebPptAdapterSnapshot }
 // @public (undocumented)
 export const WebPptEditor: DefineComponent<ExtractPropTypes<    {
 source: {
-type: PropType<BindingProp<"source">>;
+type: PropType<BindingProp<'source'>>;
 default: null;
 };
 session: {
-type: PropType<BindingProp<"session">>;
+type: PropType<BindingProp<'session'>>;
 default: null;
 };
 sessionOwnership: {
-type: PropType<BindingProp<"sessionOwnership">>;
+type: PropType<BindingProp<'sessionOwnership'>>;
 default: undefined;
 };
 openOptions: {
-type: PropType<BindingProp<"openOptions">>;
+type: PropType<BindingProp<'openOptions'>>;
 default: undefined;
 };
 mode: {
-type: PropType<BindingProp<"mode">>;
+type: PropType<BindingProp<'mode'>>;
 default: string;
 };
 slideId: {
-type: PropType<BindingProp<"slideId">>;
+type: PropType<BindingProp<'slideId'>>;
 default: undefined;
 };
 zoom: {
-type: PropType<BindingProp<"zoom">>;
+type: PropType<BindingProp<'zoom'>>;
 default: number;
 };
 textMode: {
-type: PropType<BindingProp<"textMode">>;
+type: PropType<BindingProp<'textMode'>>;
 default: string;
 };
 snapping: {
-type: PropType<BindingProp<"snapping">>;
+type: PropType<BindingProp<'snapping'>>;
 default: boolean;
 };
 snapMargins: {
-type: PropType<BindingProp<"snapMargins">>;
+type: PropType<BindingProp<'snapMargins'>>;
 default: undefined;
 };
 onLinkFollow: {
-type: PropType<BindingProp<"onLinkFollow">>;
+type: PropType<BindingProp<'onLinkFollow'>>;
 default: undefined;
 };
 onRecovery: {
-type: PropType<BindingProp<"onRecovery">>;
+type: PropType<BindingProp<'onRecovery'>>;
 default: undefined;
 };
 onTouchNavigate: {
-type: PropType<BindingProp<"onTouchNavigate">>;
+type: PropType<BindingProp<'onTouchNavigate'>>;
 default: undefined;
 };
 onContextRequest: {
-type: PropType<BindingProp<"onContextRequest">>;
+type: PropType<BindingProp<'onContextRequest'>>;
 default: undefined;
 };
 }>, () => VNode<RendererNode, RendererElement, {
@@ -207,70 +207,74 @@ touchNavigate: (_change: TouchNavigationChange) => true;
 contextRequest: (_request: EditorContextRequest) => true;
 }, string, PublicProps, Readonly<ExtractPropTypes<    {
 source: {
-type: PropType<BindingProp<"source">>;
+type: PropType<BindingProp<'source'>>;
 default: null;
 };
 session: {
-type: PropType<BindingProp<"session">>;
+type: PropType<BindingProp<'session'>>;
 default: null;
 };
 sessionOwnership: {
-type: PropType<BindingProp<"sessionOwnership">>;
+type: PropType<BindingProp<'sessionOwnership'>>;
 default: undefined;
 };
 openOptions: {
-type: PropType<BindingProp<"openOptions">>;
+type: PropType<BindingProp<'openOptions'>>;
 default: undefined;
 };
 mode: {
-type: PropType<BindingProp<"mode">>;
+type: PropType<BindingProp<'mode'>>;
 default: string;
 };
 slideId: {
-type: PropType<BindingProp<"slideId">>;
+type: PropType<BindingProp<'slideId'>>;
 default: undefined;
 };
 zoom: {
-type: PropType<BindingProp<"zoom">>;
+type: PropType<BindingProp<'zoom'>>;
 default: number;
 };
 textMode: {
-type: PropType<BindingProp<"textMode">>;
+type: PropType<BindingProp<'textMode'>>;
 default: string;
 };
 snapping: {
-type: PropType<BindingProp<"snapping">>;
+type: PropType<BindingProp<'snapping'>>;
 default: boolean;
 };
 snapMargins: {
-type: PropType<BindingProp<"snapMargins">>;
+type: PropType<BindingProp<'snapMargins'>>;
 default: undefined;
 };
 onLinkFollow: {
-type: PropType<BindingProp<"onLinkFollow">>;
+type: PropType<BindingProp<'onLinkFollow'>>;
 default: undefined;
 };
 onRecovery: {
-type: PropType<BindingProp<"onRecovery">>;
+type: PropType<BindingProp<'onRecovery'>>;
 default: undefined;
 };
 onTouchNavigate: {
-type: PropType<BindingProp<"onTouchNavigate">>;
+type: PropType<BindingProp<'onTouchNavigate'>>;
 default: undefined;
 };
 onContextRequest: {
-type: PropType<BindingProp<"onContextRequest">>;
+type: PropType<BindingProp<'onContextRequest'>>;
 default: undefined;
 };
 }>> & Readonly<{
-onReady?: ((_session: EditorSession) => any) | undefined;
+onChange?: ((_change: EditorChange) => any) | undefined;
+onContextRequest?: ((_request: EditorContextRequest) => any) | undefined;
 onError?: ((_error: unknown) => any) | undefined;
 onProgress?: ((_progress: WebPptAdapterProgress) => any) | undefined;
-onChange?: ((_change: EditorChange) => any) | undefined;
-onViewChange?: ((_state: WebPptViewState) => any) | undefined;
+onReady?: ((_session: EditorSession) => any) | undefined;
 onTouchNavigate?: ((_change: TouchNavigationChange) => any) | undefined;
-onContextRequest?: ((_request: EditorContextRequest) => any) | undefined;
+onViewChange?: ((_state: WebPptViewState) => any) | undefined;
 }>, {
+source: WebPptSource | null;
+session: EditorSession | null;
+sessionOwnership: "external";
+openOptions: OpenEditorOptions;
 mode: EditorMode;
 slideId: string;
 zoom: number;
@@ -278,13 +282,9 @@ textMode: "auto" | "html" | "svg";
 snapping: boolean;
 snapMargins: SnapMargins;
 onLinkFollow: LinkFollowHandler;
+onRecovery: (candidate: RecoveryCandidate) => RecoveryDecision | Promise<RecoveryDecision>;
 onTouchNavigate: (change: TouchNavigationChange) => void;
 onContextRequest: (request: EditorContextRequest) => void;
-onRecovery: (candidate: RecoveryCandidate) => RecoveryDecision | Promise<RecoveryDecision>;
-source: WebPptSource | null;
-openOptions: OpenEditorOptions;
-session: EditorSession | null;
-sessionOwnership: "external";
 }, {}, {}, {}, string, ComponentProvideOptions, true, {}, any>;
 
 // @public (undocumented)

@@ -42,7 +42,7 @@ import { Transition } from '@web-ppt/core';
 import { TransitionType } from '@web-ppt/core';
 
 // @public (undocumented)
-export const CHART_TYPES: readonly ["bar", "line", "area", "pie", "doughnut", "radar", "scatter", "bubble"];
+export const CHART_TYPES: readonly ['bar', 'line', 'area', 'pie', 'doughnut', 'radar', 'scatter', 'bubble'];
 
 // @public
 export interface ChartDataTable {
@@ -124,7 +124,7 @@ export function createChartDesignEditor(editor: Pick<Editor, 'doc' | 'exec'>): {
 };
 
 // @public (undocumented)
-export const ERROR_VALUE_TYPES: readonly ["fixedVal", "percentage", "stdDev", "stdErr", "cust"];
+export const ERROR_VALUE_TYPES: readonly ['fixedVal', 'percentage', 'stdDev', 'stdErr', 'cust'];
 
 // @public (undocumented)
 export type ErrorValueType = (typeof ERROR_VALUE_TYPES)[number];
@@ -133,7 +133,7 @@ export type ErrorValueType = (typeof ERROR_VALUE_TYPES)[number];
 export function queryChartDesign(doc: EditDoc, id: ElementId): ChartDesign;
 
 // @public (undocumented)
-export const TRENDLINE_TYPES: readonly ["linear", "exponential", "logarithmic", "movingAvg", "poly", "power"];
+export const TRENDLINE_TYPES: readonly ['linear', 'exponential', 'logarithmic', 'movingAvg', 'poly', 'power'];
 
 // @public (undocumented)
 export type TrendlineType = (typeof TRENDLINE_TYPES)[number];

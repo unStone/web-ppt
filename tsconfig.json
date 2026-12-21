@@ -34,6 +34,9 @@
       "@web-ppt/core/pdf/vector/browser": [
         "./packages/core/src/pdf/vector-browser.ts"
       ],
+      "@web-ppt/core/jpeg": [
+        "./packages/core/src/jpeg.ts"
+      ],
       "@web-ppt/core/image-zip": [
         "./packages/core/src/image-zip.ts"
       ],
@@ -216,6 +219,12 @@
       ],
       "@web-ppt/viewer-core/present": [
         "./packages/viewer-core/src/present/index.ts"
+      ],
+      "@web-ppt/viewer-core/gif": [
+        "./packages/viewer-core/src/gif.ts"
+      ],
+      "@web-ppt/viewer-core/mp4": [
+        "./packages/viewer-core/src/mp4.ts"
       ],
       "@web-ppt/viewer-core/video": [
         "./packages/viewer-core/src/video.ts"

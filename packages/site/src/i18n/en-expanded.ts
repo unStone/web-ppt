@@ -1,4 +1,13 @@
 export const expandedMessages = {
+  '包含 AAC 音轨': 'Include AAC audio',
+  '合成内嵌视频画面': 'Composite embedded video',
+  'JPEG 质量（%）': 'JPEG quality (%)',
+  '导出页码': 'Slide number',
+  '单页导出 JPEG，批量导出保留原页码的 ZIP。': 'Export one JPEG or a ZIP with original slide numbers.',
+  'MP4 使用 H.264 视频和可选 AAC 音轨。': 'MP4 uses H.264 video and optional AAC audio.',
+  'GIF 最长边 1920 像素，最多 30 帧每秒，不包含声音。': 'GIF supports up to 1920 pixels per side and 30 fps without audio.',
+  '图片导出完成': 'Images exported',
+  '第 {page} 页媒体提示：{reason}': 'Slide {page} media warning: {reason}',
   '公式': 'Equation',
   '独立公式框': 'New equation box',
   '行内插入': 'Insert inline',

@@ -43,7 +43,7 @@ import { TransitionType } from '@web-ppt/core';
 
 // @public (undocumented)
 export function createSlideSizeEditor(editor: Pick<Editor, 'exec'>): {
-    setSize(value: Omit<SetSlideSizeCommand, "type">): TransactionResult;
+    setSize(value: Omit<SetSlideSizeCommand, 'type'>): TransactionResult;
 };
 
 // @public (undocumented)

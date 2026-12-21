@@ -60,7 +60,7 @@ export function createOleEditor(editor: Pick<Editor, 'doc' | 'exec'>): {
 export function listEditableOle(doc: EditDoc): {
     id: string;
     name: string;
-    kind: "xlsx" | "docx";
+    kind: "docx" | "xlsx";
 }[];
 
 // @public (undocumented)

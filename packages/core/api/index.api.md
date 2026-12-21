@@ -1680,7 +1680,7 @@ export interface TextWarp {
 }
 
 // @public (undocumented)
-export const THEME_COLOR_SLOTS: readonly ["dk1", "lt1", "dk2", "lt2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "hlink", "folHlink"];
+export const THEME_COLOR_SLOTS: readonly ['dk1', 'lt1', 'dk2', 'lt2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hlink', 'folHlink'];
 
 // @public (undocumented)
 export type ThemeColorScheme = Readonly<Record<ThemeColorSlot, string>>;

@@ -31,6 +31,9 @@
 | 导出字体子集化与替代内联 | core 导出选项 `fonts` + `@web-ppt/fonts/subset` / 默认入口 `exportFontFaces` | 导出 PNG / 独立 SVG / 打印 / 图片 ZIP 的字体体积与可移植性 | 嵌入字体按导出范围字符集精确子集化（引擎为宿主注入的 hb-subset wasm，输出确定性字节），无用量家族整脸剔除；替代字体只内联命中切片（含 `unicode-range` / `size-adjust`），独立 SVG 在未装字体的机器上不再回退。子集失败按稳定 reason 回退整字体内联；不传选项产物逐字节不变。实测与验收见[设计与实测](../design/export-font-subset.md) |
 | PDF | `@web-ppt/core/pdf` | 导出文档 → PDF | 直接下载图片页面 PDF；默认 2×、隐藏页、动画批次、原生批注/回复、进度和取消 |
 | 矢量 PDF | `@web-ppt/core/pdf/vector` 与独立 `/browser` 适配 | 导出文档 → PDF（可搜索文字） | 需要实际且允许嵌入的字体字节；Latin/Han 横排 LTR、基础图形、渐变（含文字渐变与描边）/ 图案 / 图片和对象级特殊效果回退；缺失资源明确失败。已对照 MuPDF / poppler / CoreGraphics / PDFium 四独立实现，支持边界见[实现范围与已知差异](../wayfinder/ppt-portability-fidelity/notes/vector-pdf-implementation.md) |
+| MP4 | `@web-ppt/viewer-core/mp4` | 导出文件 → MP4 | `presentationToMp4` 复用视频选项。WebCodecs H.264 要求偶数宽高，启用 `audio` 且有定时媒体时混音为双声道 AAC-LC。缺少编码器分别以 `h264-unavailable` 和 `aac-unavailable` 拒绝。快启文件的样本总量上限为 256 MiB |
+| 动态 GIF | `@web-ppt/viewer-core/gif` | 导出文件 → GIF | `presentationToGif` 使用相同的动画分组和切换，默认 10 fps。上限为最长边 1920 px、30 fps、1800 帧、3 亿总像素。延迟使用相邻帧绝对时间取整到百分之一秒后的差值，媒体只支持显式允许的海报 |
+| JPEG | `@web-ppt/core/jpeg` | 导出文件 → JPEG 或 JPEG ZIP | `slideToJpeg` 和 `presentationToJpegZip` 共用 PNG 光栅输入，质量为 0 到 1，默认 0.9。ZIP 保留原始页号。相同浏览器、字体与资源下结果可重复，不承诺不同浏览器使用相同的 JPEG 编码器 |
 | 视频 | `@web-ppt/viewer-core/video` | 导出文档 → WebM | WebCodecs VP9/VP8、动画/切换、帧率/码率/停留时间。`audio: true` 按 timing 媒体语义混音为 Opus 48kHz 音轨（含 MP4/AAC 提轨）；`videoOverlay: true` 以 `<video>` 当前帧替代海报（实验性，未支持裁剪 / 变换与循环）；均默认关闭，失败不阻断导出，经 `onWarning` 以稳定 reason 暴露（`video-audio-decode-failed` / `video-overlay-unavailable` / `video-overlay-frame-unavailable`）。含嵌入媒体的文稿必须显式传 `mediaPosters: true`，开启 `audio` / `videoOverlay` 时同样必需：二者只覆盖带 timing 播放语义的媒体，失败时退回海报 |
 | 无来源复制 | `@web-ppt/edit-core/generate` | 直接复制，再粘贴到另一文稿 | `copyPortableElements` 直接物化选中子树和资源；支持[公式、艺术字与高级文字效果](portable-rich-text.md)，保留祖先变换，复用生成保存的能力校验 |
 | 原生 PPT | `@web-ppt/edit-core/ppt` | 导出文档 → PPT | 生成真正的 CFB/Escher 二进制文件，能力矩阵见下文 |

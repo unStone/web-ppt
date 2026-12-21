@@ -20,6 +20,8 @@ export interface VideoOptions {
     bitrate?: number;
     clickDelayMs?: number;
     // (undocumented)
+    container?: 'webm' | 'mp4';
+    // (undocumented)
     fps?: number;
     mediaPosters?: boolean;
     // (undocumented)

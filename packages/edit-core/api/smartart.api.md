@@ -55,16 +55,16 @@ export interface AddSmartArt {
 
 // @public (undocumented)
 export function createSmartArtEditor(editor: Pick<Editor, 'doc' | 'exec'>): {
+    add: (payload: AddSmartArt) => string;
+    layout: (id: string) => "cycle" | "hierarchy" | "list" | "matrix" | "process" | "pyramid" | "relationship" | undefined;
+    switchLayout: (id: string, layout: SmartArtLayout) => TransactionResult;
+    convert(id: string, layout: SmartArtLayout): string;
     query: (id: ElementId) => SmartArtNode[];
     setText(id: ElementId, nodeId: string, text: string): void;
     addNode(id: ElementId, parentId: string | null, text: string, nodeId?: string): string;
     removeNode(id: ElementId, nodeId: string): void;
     moveNode(id: ElementId, nodeId: string, parentId: string | null, beforeId?: string): void;
     reset(id: ElementId): void;
-    add: (payload: AddSmartArt) => string;
-    layout: (id: string) => "matrix" | "hierarchy" | "relationship" | "list" | "process" | "cycle" | "pyramid" | undefined;
-    switchLayout: (id: string, layout: SmartArtLayout) => TransactionResult;
-    convert(id: string, layout: SmartArtLayout): string;
 };
 
 // @public (undocumented)
@@ -77,7 +77,7 @@ export function listEditableSmartArt(doc: EditDoc): {
 export function querySmartArt(doc: EditDoc, id: ElementId): SmartArtNode[];
 
 // @public (undocumented)
-export const SMART_ART_LAYOUTS: readonly ["list", "process", "cycle", "hierarchy", "relationship", "matrix", "pyramid"];
+export const SMART_ART_LAYOUTS: readonly ['list', 'process', 'cycle', 'hierarchy', 'relationship', 'matrix', 'pyramid'];
 
 // @public
 export function smartArtDefinition(kind: SmartArtLayout): {

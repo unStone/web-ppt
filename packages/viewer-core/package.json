@@ -48,6 +48,14 @@
       "types": "./dist/present/index.d.ts",
       "import": "./dist/present.js"
     },
+    "./gif": {
+      "types": "./dist/gif.d.ts",
+      "import": "./dist/gif.js"
+    },
+    "./mp4": {
+      "types": "./dist/mp4.d.ts",
+      "import": "./dist/mp4.js"
+    },
     "./video": {
       "types": "./dist/video.d.ts",
       "import": "./dist/video.js"
@@ -60,7 +68,7 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "vite build && vite build --config vite.comments.config.ts && vite build --config vite.video.config.ts && vite build --config vite.present.config.ts && tsc -p tsconfig.build.json && node ../../tooling/fix-dts-import-extensions.mjs",
+    "build": "vite build && vite build --config vite.comments.config.ts && vite build --config vite.video.config.ts && vite build --config vite.mp4.config.ts && vite build --config vite.gif.config.ts && vite build --config vite.present.config.ts && tsc -p tsconfig.build.json && node ../../tooling/fix-dts-import-extensions.mjs",
     "prepublishOnly": "npm run build",
     "prepack": "node ../../tooling/sync-package-docs.mjs"
   },
@@ -69,5 +77,8 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "gifenc": "1.0.3"
   }
 }
