@@ -37,6 +37,7 @@ export async function runWebMcpContract() {
       localSave: 'saveToFile',
       saveAs: 'saveAsFile',
       exportDocument: 'exportDocument',
+      printDocument: 'printDocument',
       exportImages: 'exportImages',
     }).map(([key, id]) => [key, document.getElementById(id)]),
   );
