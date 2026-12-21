@@ -1,6 +1,6 @@
 ---
 title: 嵌入字体写入 PPTX
-status: open
+status: closed
 assignee: zcode
 priority: P2
 labels:
@@ -25,7 +25,7 @@ core 能读取嵌入字体（剥 EOT 容器，MTX 经 `setFontDecoder` 注入）
 | 容器 | 生成 EOT 容器（不压缩，按规范可选异或混淆），常规 / 粗体 / 斜体 / 粗斜体分别写入 `p:embeddedFontLst` |
 | 子集 | 可选只嵌入文稿用到的字形（PowerPoint “仅嵌入使用的字符”），保留 `cmap` 与度量 |
 | 命令 | 嵌入 / 移除字体命令进入历史、恢复与保存；复制粘贴时随元素携带 |
-| 产品入口 | 字体面板中的嵌入开关（产品待确认） |
+| 产品入口 | 「字体与缺字」中的「将字体嵌入 PPTX」 |
 
 ## 完成条件
 
@@ -41,7 +41,7 @@ core 能读取嵌入字体（剥 EOT 容器，MTX 经 `setFontDecoder` 注入）
 |---|---|
 | 权利与字节 | `node tooling/test-font-embedding-flow.mjs` 验 OS/2 越界、限制嵌入、位图、禁止子集、仅预览、可编辑及可安装。HarfBuzz 核对原字体和子集的字符映射与前进宽度，EOT 读回逐字节比对 |
 | 持久化 | 四种样式分别写入部件，目录按 regular、bold、italic、boldItalic 排序。恢复日志保留资源，源稿移除后撤销恢复原件。跨稿粘贴仅携带所选对象引用的字体，相同资源去重，冲突拒绝整次粘贴 |
-| 消费者 | 原始、子集、粘贴和生成产物经独立校验并可由 LibreOffice 打开。当前 LibreOffice 导出 PDF 的文字完整，但使用了系统字体；对照样本 `sample-embedfont.pptx` 也发生替换。**LibreOffice 使用嵌入字体显示这一条件未通过** |
+| 消费者 | `node tooling/test-desktop-office.mjs` 用四个独立的 LibreOffice 26.2.5.2 无头配置打开全槽、子集、跨稿粘贴和生成文稿。PDF 均使用 `WebPPTGlyphLatin-Regular`，实际绘制的 ABC 字形轮廓与源 TTF 一致。未声明嵌入属性的旧示例不能作为读者能力的对照 |
 | 边界 | 写入采用非压缩 EOT。字体工具只接收可验证的静态单字体 TTF。CFF、可变字体、集合和复杂脚本的边界见[字体接口](../../../api/font-glyphs.md) |
 
 Windows PowerPoint 实机仅本轮豁免，未验证其缺字环境下的呈现或编辑行为。

@@ -55,3 +55,15 @@ flowchart LR
 | 每个节点 | `npm run check && npm test && npm run build && npm run verify`。公开面有意改变时构建后用 `npm run api:report` 并复核。由 verify 实测同步断言与体积。记录提交、版本、命令、原始退出码与日志。核对 `git diff --check`、文档同步和工作区 |
 | 1.0 | 比较九包 exports、四份生成 Schema、命令和恢复/协同版本，逐项在 api-stability 列出稳定或排除及理由，用 verify 拒绝漂移。逐版本查 0.5–0.9 语义、替代调用与 tooling/type-contracts 正例和 @ts-expect-error 负例。核对树状、旭日、直方/Pareto、箱线、瀑布、地图的 PowerPoint 原件来源、许可、哈希、布局和保存重开，缺件逐项记入 chartex-native。用 release:version 同步九包、peer 和锁，更新 CHANGELOG 与 releases |
 | 最终 | 同一 HEAD 重跑两次 `npm run fixtures` 对照，串行 check、test、`npm run build -- --force`、`npm run verify`、`npm run test:ooxml`。核对新鲜产物、独立打开、XSD 与 SDK 负例和明列例外。仅 Windows PowerPoint 真机本次豁免，修复提示、播放和字体兼容保留风险。RC 反馈和正式发布均待另行授权 |
+
+## 独立验收后的修订与复验矩阵（fc91d8dd）
+
+| 顺序 | 复现与方案 | 验收 |
+|---|---|---|
+| N2 → N1 | 先静态阻断绕过统一入口的转换与版本探测，再由每次进程独占新建的 UserInstallation、CFFIXED_USER_HOME、HOME、缓存和无头参数。用干净配置定位编号字体与文字几何，按文档自身给出可重现的测试输入，不依赖本机替换 | 两次调用路径不重用，禁止传入已有配置。保留原编号、字号、同级行距与 x 偏差 ≤2、缩进 2200–2600、字号比 4/3 ±0.02，重跑全部 office |
+| F6、F7、N3、N5 | 干净安装即查 chart-authoring 源码别名。动画构建携带 office-kit 原声明，核对真实 tarball。逐项查播放回退并登记强调效果，记录依赖审计范围 | 无 dist 的 check，verify 检查包内版权、许可全文和动画分类。既有依赖提示按验收报告披露，不升级 |
+| F1、F2 | 独立按 EOT 字节 82 解析四段名称，校验负载。修正 UnicodeRange 数量，保存和生成均把嵌入、子集意图传至 presentation 根，保留未编辑旧稿 | 全槽、子集、粘贴、生成四份逐一新配置转 PDF，核实 WebPPTGlyphLatin-Regular 和字形，更新错误结论 |
+| F3 | 仅离线读旧包。新增、改名、删除时从逻辑放映身份算出有序的 0..n−1，重映射活动引用，保存与生成共用；重开核对页序 | 先检查 id 和引用，再转换新 browse、custom-show、generated-show、官网新建保存件；异常引用原子拒绝 |
+| F5、N6 | 语法区分可见圆括号与构建操作数分组，按输入模式判定，未知命令定位至反斜杠 | 两模式函数、隐式乘法、带括号底数可见；UnicodeMath 分式、上下标仍分组；非法输入不更改文稿 |
+| F4、N4 | 实测 AAC 编码器预填充，以采样时钟写编辑列表，保持视频和原音频时长，失败或取消释放资源 | 10 秒 5 段音画信号，12/24/30/60 fps 逐一测 YAVG 与 silencedetect 起点，误差 ≤1 帧 +1 AAC 包 +2 ms。缺编码器单列未实测 |
+| 最终重放 | 从本地最终提交导出全新独立副本，保留旧日志和所有旧产物 | 安装、fixtures 两次比对、构建前 check、npm test 含原性能、强制 build、verify、真实语料、新鲜产物 OOXML 双门禁和负例、office、官网构建双语与一致性。记录版本、原始退出码与受扰重测，Windows 豁免不变 |

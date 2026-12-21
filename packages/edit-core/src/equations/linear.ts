@@ -21,7 +21,7 @@ export function parseEquation(source: string, format: EquationFormat): MathNode[
   const invalid = source.search(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\ud800-\udfff\ufffe\uffff]/u);
   if (invalid >= 0) throw new EquationError('invalid-equation', invalid, '非法字符');
   try {
-    return parse(source) as MathNode[];
+    return parse(source, { format }) as MathNode[];
   } catch (error) {
     const offset = (error as { location?: { start: { offset: number } } }).location?.start.offset ?? 0;
     throw new EquationError('invalid-equation', offset, error instanceof Error ? error.message : String(error));
@@ -52,7 +52,7 @@ export function formatEquation(nodes: readonly MathNode[], format: EquationForma
         if (n.type && n.type !== 'bar') return unsupported(n.type);
         return (tex ? '\\frac' : '') + group(n.num) + (tex ? '' : '/') + group(n.den);
       case 'script':
-        return group(n.base) + sub(n.sub) + sup(n.sup);
+        return '{' + seq(n.base) + '}' + sub(n.sub) + sup(n.sup);
       case 'rad':
         return tex
           ? '\\sqrt' + (n.deg.length ? '[' + seq(n.deg) + ']' : '') + group(n.base)

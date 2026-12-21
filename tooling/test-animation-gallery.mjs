@@ -56,6 +56,19 @@ assert.deepEqual(animationPresets, JSON.parse(readFileSync('fixtures/animation-g
 assert.equal(new Set(animationPresets.map((p) => p.name)).size, 95);
 const walk = (node) => [node, ...xml.xmlElementChildren(node).flatMap(walk)];
 const attr = (node, key) => node.attributes.find((a) => a.localName === key)?.value;
+const channels = {
+  opacity: 'appear disappear fadeIn fadeOut floatIn floatOut growShrink swivelIn swivelOut zoomIn zoomOut'.split(' '),
+  transform:
+    'basicSwivelIn basicSwivelOut basicZoomIn basicZoomOut bounceIn bounceOut collapseOut floatingIn floatingOut flyIn flyOut growTurnIn shrinkTurnOut spin stretchIn'.split(
+      ' ',
+    ),
+  maskImage:
+    'blindsIn blindsOut checkerboardIn checkerboardOut dissolveIn dissolveOut randomBarsIn randomBarsOut shapeIn shapeOut splitIn splitOut stripsIn stripsOut wheelIn wheelOut'.split(
+      ' ',
+    ),
+  clipPath: 'wipeIn wipeOut'.split(' '),
+};
+const fallback = [];
 for (const preset of animationPresets) {
   const { editor, slide, target, api } = await open();
   const step = { target, preset: preset.name, trigger: 'click', durationMs: preset.durationMs, delayMs: 30 };
@@ -77,7 +90,20 @@ for (const preset of animationPresets) {
   assert.equal(next.api.query(next.slide)[0].durationMs, preset.durationMs);
   const { from, to } = play.framesFor(played);
   assert.notDeepEqual(from, to, preset.name);
+  const channel = Object.keys(channels).find((k) => channels[k].includes(preset.name));
+  assert.equal(Boolean(played.fallbackReason), !channel, preset.name);
+  if (channel) {
+    if (channel === 'maskImage')
+      assert.ok(
+        from.maskImage
+          && to.maskImage
+          && (from.maskSize !== to.maskSize || from.maskPosition !== to.maskPosition || from.maskImage !== to.maskImage),
+        preset.name,
+      );
+    else assert.notEqual(from[channel], to[channel], preset.name);
+  }
   if (played.fallbackReason) {
+    fallback.push(preset.name);
     assert.equal(played.fallbackReason, 'unsupported-animation-preset');
     assert.deepEqual([from.opacity, to.opacity], played.kind === 'exit' ? [1, 0] : [0, 1]);
   }
@@ -87,6 +113,8 @@ for (const preset of animationPresets) {
     assert.equal(read.api.query(read.slide)[0].option, option.value);
   }
 }
+const table = readFileSync('docs/api/expanded-capabilities.md', 'utf8').split('## 动画库播放边界')[1].split('## API 使用')[0];
+assert.deepEqual(fallback.sort(), [...table.matchAll(/`([a-zA-Z0-9]+)`/g)].map((m) => m[1]).sort());
 const { editor, slide, target, button, api } = await open();
 const frames = [];
 editor.subscribeRecovery((f) => frames.push(f));

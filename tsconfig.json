@@ -109,6 +109,9 @@
       "@web-ppt/edit-core/chart": [
         "./packages/edit-core/src/chart/index.ts"
       ],
+      "@web-ppt/edit-core/chart-authoring": [
+        "./packages/edit-core/src/chart-authoring/index.ts"
+      ],
       "@web-ppt/edit-core/chart-shared": [
         "./packages/edit-core/src/chart-shared/index.ts"
       ],

@@ -34,6 +34,7 @@ export function collectOoxmlArtifacts(root) {
     'out/animation-gallery',
     'out/equation-edit',
     'out/presenting-tools',
+    'out/site-editor-browser',
     'out/font-embedding-flow',
     'out/merge-shapes',
     'out/chartex-powerpoint',

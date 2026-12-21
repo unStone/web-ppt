@@ -157,7 +157,7 @@ export function showSettings(session: EditorSession, current: string, signal: Ab
     host.append(b);
   }
   const saveList = (add: boolean) => {
-    const id = add ? Math.max(0, ...shows.map((s) => s.id)) + 1 : Number(range.value);
+    const id = add ? shows.length : Number(range.value);
     const show = { id, name: name.value.trim(), pages: pages.value.split(/[,，]/).map((n) => Number(n.trim()) - 1) };
     if (
       !Number.isInteger(id)
@@ -176,6 +176,9 @@ export function showSettings(session: EditorSession, current: string, signal: Ab
     const index = shows.findIndex((s) => String(s.id) === range.value);
     if (index >= 0) {
       shows.splice(index, 1);
+      shows.forEach((show, id) => {
+        show.id = id;
+      });
       list('all');
     }
   });

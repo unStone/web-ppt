@@ -1,3 +1,4 @@
+import { effectiveFonts } from '../font-sources';
 import { assertSaveExtensions } from './extension-availability';
 import { materializeDuplicateComments } from './comments';
 import { commitSavedPackage } from '../document';
@@ -562,6 +563,7 @@ export function saveEditDoc(doc: EditDoc, extensionPlan: EditExtensionSavePlan =
         family: font.family,
         bold: font.bold,
         italic: font.italic,
+        subset: font.subset,
         relationshipId: fontRels.ids[index],
       })),
     );
@@ -584,7 +586,12 @@ export function saveEditDoc(doc: EditDoc, extensionPlan: EditExtensionSavePlan =
     if (!(relationships instanceof Uint8Array) || !(presentation instanceof Uint8Array)) {
       throw new Error('回收嵌入字体缺少 OPC 闭包基线');
     }
-    const pruned = pruneEmbeddedFontReferences(presentation, relationships, orphanFontParts);
+    const pruned = pruneEmbeddedFontReferences(
+      presentation,
+      relationships,
+      orphanFontParts,
+      effectiveFonts(doc).some((f) => f.subset),
+    );
     changes[presentationRelsPart] = pruned.rels;
     changes[presentationPart] = pruned.presentation;
   }

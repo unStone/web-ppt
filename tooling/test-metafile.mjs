@@ -16,7 +16,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync } from 'no
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { recordCount } from './lib/measured.mjs';
-import { findSoffice } from './lib/soffice.mjs';
+import { execSoffice, findSoffice } from './lib/soffice.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = join(root, 'out/metafile');
@@ -1068,7 +1068,7 @@ function convert(fmt) {
   if (!SOFFICE || !existsSync(srcPptx)) return null;
   const tmp = join(outDir, fmt);
   mkdirSync(tmp, { recursive: true });
-  execFileSync(SOFFICE, ['--headless', '--norestore', '--convert-to', fmt, '--outdir', tmp, srcPptx], {
+  execSoffice(SOFFICE, ['--convert-to', fmt, '--outdir', tmp, srcPptx], {
     stdio: 'ignore',
     timeout: 300_000,
   });

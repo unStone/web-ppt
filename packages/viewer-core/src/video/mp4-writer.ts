@@ -27,6 +27,7 @@ interface Sample {
 }
 interface Track {
   audio: boolean;
+  priming: number;
   description?: Bytes;
   samples: Sample[];
 }
@@ -99,14 +100,12 @@ function trackBox(track: Track, offset: number, width: number, height: number, d
   const sync = audio ? zeros(0) : full('stss', 0, long(keys.length), concat(keys));
   const stbl = box('stbl', stsd, stts, stsc, stsz, stco, sync);
   const media = box('mdia', mdhd, hdlr, box('minf', header, dinf, stbl));
-  const trim = audio
-    ? box('edts', full('elst', 0, long(1), long(duration), long(Math.max(0, Math.round(-samples[0].timestamp * 0.048))), long(65536)))
-    : zeros(0);
+  const trim = audio ? box('edts', full('elst', 0, long(1), long(duration), long(track.priming), long(65536))) : zeros(0);
   return box('trak', tkhd, trim, media);
 }
 export class Mp4Writer {
-  private video: Track = { audio: false, samples: [] };
-  private sound: Track = { audio: true, samples: [] };
+  private video: Track = { audio: false, priming: 0, samples: [] };
+  private sound: Track = { audio: true, priming: 0, samples: [] };
   private length = 0;
   constructor(
     private width: number,
@@ -132,6 +131,10 @@ export class Mp4Writer {
   }
   addFrame(bytes: Bytes, timestamp: number, duration: number, key: boolean, config?: AllowSharedBufferSource) {
     this.append(this.video, { bytes, timestamp, duration, key }, config);
+  }
+  setPriming(samples: number) {
+    if (!Number.isSafeInteger(samples) || samples < 0) throw new CodecError('invalid-mp4-sample', 'AAC 预填充长度无效');
+    this.sound.priming = samples;
   }
   addAudio(bytes: Bytes, timestamp: number, config?: AllowSharedBufferSource) {
     this.append(this.sound, { bytes, timestamp, duration: (1024 / 48000) * 1e6, key: true }, config);

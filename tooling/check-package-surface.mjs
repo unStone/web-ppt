@@ -5,6 +5,7 @@
  * 「这项能力必须是独立子路径、不能进默认入口」，否则 Agent 或宿主的一次顺手导出就会把
  * 模板、图片 ZIP 等大块代码拖进所有使用者的首屏包体。
  */
+import './check-animation-license.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';

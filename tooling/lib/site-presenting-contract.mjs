@@ -1,4 +1,4 @@
-import { openFixture, captureSaveAndReopen } from './site-editor-browser-helpers.mjs';
+import { changeValue, openFixture, captureSaveAndReopen } from './site-editor-browser-helpers.mjs';
 import { writeFileSync } from 'node:fs';
 export async function runPresentingContract(context) {
   const { evaluate, waitFor, click, request } = context;
@@ -36,6 +36,20 @@ export async function runPresentingContract(context) {
     await click('[data-show-action=keep]');
     await waitFor("!document.querySelector('#showStage')", '保留笔迹');
     await captureSaveAndReopen(context, 'ink-reopened.pptx');
+    await click('#showTools');
+    await waitFor("!!document.querySelector('#showSettings[open]')", '自定义放映');
+    await changeValue(context, '#showSettings [name=name]', 'Review');
+    await changeValue(context, '#showSettings [name=pages]', '4,1,4');
+    await click('[data-launch=add]');
+    await click('[data-launch=save]');
+    const saved = await captureSaveAndReopen(context, 'site-custom-show.pptx', true);
+    writeFileSync('out/site-editor-browser/site-custom-show.pptx', saved);
+    await click('#showTools');
+    await waitFor(
+      "document.querySelector('#showSettings [name=range]')?.value==='0' && document.querySelector('#showSettings [name=pages]').value==='4,1,4'",
+      '自定义放映重开',
+    );
+    await click('[data-launch=cancel]');
   } finally {
     await evaluate('window.open=window.__windowOpen;window.__audience?.close();delete window.__audience;delete window.__windowOpen');
   }

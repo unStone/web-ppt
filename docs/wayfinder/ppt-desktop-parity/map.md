@@ -70,7 +70,7 @@ flowchart LR
 
 ## Decisions so far
 
-- [012 嵌入字体写入](tickets/012-font-embedding-write.md)沿用原 EOT 保存方案，增加面板、子集、四种样式槽和跨稿复制。LibreOffice 的独立 PDF 对照仍显示系统替代字体，该验收项保留开放。
+- [012 嵌入字体写入](tickets/012-font-embedding-write.md)沿用原 EOT 保存方案，增加面板、子集、四种样式槽和跨稿复制。四份文稿的 LibreOffice PDF 均检出嵌入字体和匹配的 ABC 字形。
 - SmartArt 采用 ECMA-376 Part 1 §21.4 的布局定义（`layoutDef` 的算法、约束、规则与条件）解释执行，取代当前 6 个布局族的启发式排布；有缓存 drawing 时仍优先使用缓存，编辑后重排走引擎。
 - 新建图表复用 [0.8 票据 001](../ppt-data-fidelity/tickets/001-chart-data-editing.md) 预留的数据集模型与工作簿同步，不另建图表模型。
 - 放映中的墨迹以原生 InkML 保存（沿用 `edit-core/ink`），不使用私有扩展命名空间。

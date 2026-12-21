@@ -1,6 +1,7 @@
 import { playbackHidden, staticHidden, type Presentation, type SlideElement } from '@web-ppt/core';
 import { VideoScene } from './video/scene';
 import { WebmWriter } from './video/webm';
+import { aacDelay } from './video/aac-delay';
 import { Mp4Writer, CodecError } from './video/mp4-writer';
 import { orderedPresentation } from '@web-ppt/viewer-core/present';
 import { groupDuration, videoPlan, type VideoOptions } from './video/timing';
@@ -55,6 +56,10 @@ async function encodeAudioTrack(
     || !(await AudioEncoder.isConfigSupported(configuration)).supported
   )
     throw mp4 ? new CodecError('aac-unavailable', '当前浏览器不支持 AAC-LC') : new Error('当前浏览器不支持 Opus 音频编码');
+  const delay = mp4 ? await aacDelay(configuration, signal) : 0;
+  if (mp4) writer.setPriming(delay);
+  const inputFrames = mixed.length / channels;
+  const totalFrames = inputFrames + delay;
   let failure: unknown;
   const encoder = new AudioEncoder({
     output: (chunk, metadata) => {
@@ -78,18 +83,21 @@ async function encodeAudioTrack(
   try {
     encoder.configure(configuration);
     const framesPerChunk = mp4 ? 1024 : Math.round(sampleRate * 0.02);
-    for (let offset = 0; offset * channels < mixed.length; offset += framesPerChunk) {
+    for (let offset = 0; offset < totalFrames; offset += framesPerChunk) {
       if (signal?.aborted) throw new DOMException('视频导出已取消', 'AbortError');
       if (failure) throw failure;
-      const count = Math.min(framesPerChunk, Math.floor(mixed.length / channels) - offset);
+      const count = Math.min(framesPerChunk, totalFrames - offset);
       if (count <= 0) break;
+      // 部分实现只输出输入时长的整包，补足尾部后由编辑列表限定播放长度。
+      const data = new Float32Array(count * channels);
+      data.set(mixed.subarray(offset * channels, (offset + count) * channels));
       const chunk = new AudioData({
         format: 'f32',
         sampleRate,
         numberOfFrames: count,
         numberOfChannels: channels,
         timestamp: Math.round((offset / sampleRate) * 1000000),
-        data: new Float32Array(mixed.subarray(offset * channels, (offset + count) * channels)),
+        data,
       });
       try {
         encoder.encode(chunk);

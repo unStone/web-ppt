@@ -48,7 +48,12 @@ registerEditExtension(namespace, {
     const p = 'ppt/presentation.xml',
       r = 'ppt/_rels/presentation.xml.rels',
       ct = '[Content_Types].xml';
-    const pruned = pruneEmbeddedFontReferences(read(p), read(r), removedParts);
+    const pruned = pruneEmbeddedFontReferences(
+      read(p),
+      read(r),
+      removedParts,
+      effectiveFonts(doc, sourcePartBytes).some((f) => f.subset),
+    );
     changes[p] = pruned.presentation;
     changes[r] = pruned.rels;
     const types = parseXmlTree(read(ct));

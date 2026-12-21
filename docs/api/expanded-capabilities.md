@@ -21,12 +21,12 @@
 | 动画库 | `@web-ppt/edit-core/animations`、`@web-ppt/core/animation-timing` | 放映 → 动画库 | `createAnimationEditor(editor)` 支持 query、set、move、update 和 paint。`animationPresets` 列出选项及默认时长。可绘制折线与三次曲线、设置重复和文字顺序，触发器单独播放。无对应关键帧的原生预设在 `AnimStep.fallbackReason` 标记 `unsupported-animation-preset` 并以淡入或淡出显示。含未知时间节点、媒体命令或复合图表构建的时间树保留来源，禁止用动画库替换。 |
 | SmartArt 创作 | `@web-ppt/edit-core/smartart` | 插入 → SmartArt、转换为 SmartArt、对象面板 | `createSmartArtEditor(editor)` 的 `add({slideId, rect, layout, nodes})`、`convert(id, layout)`、`switchLayout(id, layout)`，布局见 `SMART_ART_LAYOUTS`。节点文字、层级、排序与助理节点保留，使用布局引擎重排并写出原生五部件。转换跳过空段，缺父级时拒绝。跨稿粘贴新建对象前加载相同扩展 |
 | OLE 内部编辑 | `@web-ppt/edit-core/ole` | 嵌入对象数据面板 | 直接 OOXML、CFB Package/Ole10Native 中的 XLSX 单元格及 DOCX 普通段落（含表格单元格内段落）；保留未改部件，公式交宿主重算。SDK 另提供 DOCX 单个 run 改字（相邻格式保留）、XLSX 单元格字体/填充/边框样式与 sharedStrings 富文本读写，官网面板尚未接入这三项 |
-| 放映 | `@web-ppt/viewer-core/present`、`@web-ppt/edit-core/show` | 放映 → 放映与绘图 | `ShowSession` 按文件范围、自定义页序、循环、计时与放映模式推进。演讲者视图共享一份状态，备注、时钟和下一步留在控制窗口。支持本机语言包时可选字幕。自定义页序接口使用从零开始的索引，界面页码从一开始 |
+| 放映 | `@web-ppt/viewer-core/present`、`@web-ppt/edit-core/show` | 放映 → 放映与绘图 | `ShowSession` 按文件范围、自定义页序、循环、计时与放映模式推进。演讲者视图共享一份状态，备注、时钟和下一步留在控制窗口。支持本机语言包时可选字幕。自定义放映按目录从 0 连续编号，重排或删除后应重新查询当前编号。自定义页序接口使用从零开始的索引，界面页码从一开始 |
 | 墨迹 | `@web-ppt/edit-core/ink` | 放映与绘图 → 绘图工具，放映结束可选保留 | `createInkEditor(editor).add(slideId, strokes)` 插入原生 InkML 与兼容预览。笔、荧光笔、橡皮擦共用页面坐标，激光笔只在当前放映中显示。最后一笔可拟合直线、矩形、椭圆或三角形 |
 | 地图 | `@web-ppt/core/chart-ex` | 自动显示具有 geoCache 的 regionMap | 使用文件自带边界，支持压缩缓存、四种投影、孔洞及跨日期变更线；无缓存时保留兼容图，不请求地图服务 |
 | EMF+ | `@web-ppt/core/emf-plus` | 按内容自动加载 | 路径、透明色、渐变、基本形状/样条、图片、文字、裁剪、继续对象与 GetDC；未知绘图令 Dual 整体回退，Only 返回 unsupported。打开前 `prepareAdvancedRendering` 只解 `.emf` / `.wmf` 与版式 XML，不解照片/视频。默认 `parse()` 不先 inflate 未引用的 `/media/`、`/embeddings/` 和后页私有部件，当前页在第一次渲染前按名补解 |
 | 三维 | `@web-ppt/core/three-d` | 三维外观面板与自动渲染 | XYZ 相机矩阵、正交/透视、挤出、背面和曲线斜角；透视正面仍含原生 SVG 文字；材质/光照及网格为近似。三维标记来自版式 XML，与媒体二次解压无关 |
-| 数学公式 | `@web-ppt/edit-core/equations` | 插入 → 公式，选中原公式后可替换 | `parseEquation`、`formatEquation` 转换 UnicodeMath 与常用 LaTeX 子集。支持分式、根式、脚标、大算符、定界符、矩阵、重音、极限与多行。非法输入由 `EquationError.offset` 定位，不可逆结构以 `irreversible-equation` 拒绝。 `createEquationEditor(editor, rasterize)` 接收 SVG 到 PNG 字节的函数，异步 add、insert、replace 先生成回退图，再提交 OMML 原子和历史。 |
+| 数学公式 | `@web-ppt/edit-core/equations` | 插入 → 公式，选中原公式后可替换 | `parseEquation`、`formatEquation` 转换 UnicodeMath 与常用 LaTeX 子集。普通圆括号保留为可见定界符。UnicodeMath 的分式操作数和脚标参数可用圆括号分组，LaTeX 用花括号分组。支持分式、根式、脚标、大算符、定界符、矩阵、重音、极限与多行。非法输入由 `EquationError.offset` 定位，不可逆结构以 `irreversible-equation` 拒绝。 `createEquationEditor(editor, rasterize)` 接收 SVG 到 PNG 字节的函数，异步 add、insert、replace 先生成回退图，再提交 OMML 原子和历史。 |
 | 字体与字形 | `@web-ppt/fonts/glyphs` 及可选 HarfBuzz / Worker / browser 子入口 | 字体与缺字 → 检查 / 本机替换 | 静态 TTF/glyf、合规 EOT、Latin/Han 横排 LTR；保留 UTF-16 簇、定位与许可限制。Cordis 随文稿释放资源；本机字体默认用于预览及图片 / SVG / 矢量 PDF 导出。复杂脚本、变量字体、CFF、WOFF 解压及非 400/700 浏览器样式绑定暂不支持；见[完整范围](font-glyphs.md) |
 | 嵌入字体 | `@web-ppt/edit-core/font-embedding` | 字体与缺字 → 将字体嵌入 PPTX | 用户显式选择后写入完整字体或已用字符。读取许可、样式、冲突和恢复要求见[嵌入文稿](font-glyphs.md#嵌入文稿) |
 | 导出字体子集化与替代内联 | core 导出选项 `fonts` + `@web-ppt/fonts/subset` / 默认入口 `exportFontFaces` | 导出 PNG / 独立 SVG / 打印 / 图片 ZIP 的字体体积与可移植性 | 嵌入字体按导出范围字符集精确子集化（引擎为宿主注入的 hb-subset wasm，输出确定性字节），无用量家族整脸剔除；替代字体只内联命中切片（含 `unicode-range` / `size-adjust`），独立 SVG 在未装字体的机器上不再回退。子集失败按稳定 reason 回退整字体内联；不传选项产物逐字节不变。实测与验收见[设计与实测](../design/export-font-subset.md) |
@@ -34,7 +34,7 @@
 | 打印 | `@web-ppt/core/print` | 文件 → 打印与预览 | `layoutPrintPages` 将筛选后的原始页排成纸张，支持整页、1/2/3/4/6/9 张讲义、备注页和大纲。将返回的 `Presentation` 传给 HTML、图片 PDF 或矢量 PDF 即可复用同一版式 |
 | PDF | `@web-ppt/core/pdf` | 导出文档 → PDF | 直接下载图片页面 PDF；默认 2×、隐藏页、动画批次、原生批注/回复、进度和取消 |
 | 矢量 PDF | `@web-ppt/core/pdf/vector` 与独立 `/browser` 适配 | 导出文档 → PDF（可搜索文字） | 需要实际且允许嵌入的字体字节；Latin/Han 横排 LTR、基础图形、渐变（含文字渐变与描边）/ 图案 / 图片和对象级特殊效果回退；缺失资源明确失败。已对照 MuPDF / poppler / CoreGraphics / PDFium 四独立实现，支持边界见[实现范围与已知差异](../wayfinder/ppt-portability-fidelity/notes/vector-pdf-implementation.md) |
-| MP4 | `@web-ppt/viewer-core/mp4` | 导出文件 → MP4 | `presentationToMp4` 复用视频选项。WebCodecs H.264 要求偶数宽高，启用 `audio` 且有定时媒体时混音为双声道 AAC-LC。缺少编码器分别以 `h264-unavailable` 和 `aac-unavailable` 拒绝。快启文件的样本总量上限为 256 MiB |
+| MP4 | `@web-ppt/viewer-core/mp4` | 导出文件 → MP4 | `presentationToMp4` 复用视频选项。WebCodecs H.264 要求偶数宽高，启用 `audio` 且有定时媒体时混音为双声道 AAC-LC。AAC 在同配置短流测量预填充，音轨按样本裁剪，需支持 WebCodecs AAC 解码。缺少相应编解码能力分别以 `h264-unavailable` 和 `aac-unavailable` 拒绝。快启文件的样本总量上限为 256 MiB |
 | 动态 GIF | `@web-ppt/viewer-core/gif` | 导出文件 → GIF | `presentationToGif` 使用相同的动画分组和切换，默认 10 fps。上限为最长边 1920 px、30 fps、1800 帧、3 亿总像素。延迟使用相邻帧绝对时间取整到百分之一秒后的差值，媒体只支持显式允许的海报 |
 | JPEG | `@web-ppt/core/jpeg` | 导出文件 → JPEG 或 JPEG ZIP | `slideToJpeg` 和 `presentationToJpegZip` 共用 PNG 光栅输入，质量为 0 到 1，默认 0.9。ZIP 保留原始页号。相同浏览器、字体与资源下结果可重复，不承诺不同浏览器使用相同的 JPEG 编码器 |
 | 视频 | `@web-ppt/viewer-core/video` | 导出文档 → WebM | WebCodecs VP9/VP8、动画/切换、帧率/码率/停留时间。`audio: true` 按 timing 媒体语义混音为 Opus 48kHz 音轨（含 MP4/AAC 提轨）；`videoOverlay: true` 以 `<video>` 当前帧替代海报（处理裁剪、组变换、循环和透明度）。两项均默认关闭。音频素材解码失败终止导出，视频提轨或取帧失败允许保留海报，经 `onWarning` 以稳定 reason 暴露（`video-audio-decode-failed` / `video-overlay-unavailable` / `video-overlay-frame-unavailable`）。含嵌入媒体的文稿必须显式传 `mediaPosters: true`，开启 `audio` / `videoOverlay` 时同样必需：二者只覆盖带 timing 播放语义的媒体，失败时退回海报 |
@@ -42,6 +42,16 @@
 | 原生 PPT | `@web-ppt/edit-core/ppt` | 导出文档 → PPT | 生成真正的 CFB/Escher 二进制文件，能力矩阵见下文 |
 
 所有编辑扩展共用 `Editor` 的事务、撤销/重做、恢复及协同补丁。对象扩展更改的原生内容随 PPTX 补丁保存或生成保存一起写出；源资源释放后仍可保存。未知 OLE 宿主格式、布局能力外的 SmartArt 等对象不宣称具备完整内部编辑。
+
+## 动画库播放边界
+
+95 个预设均保存原生时间树。以下 51 个在浏览器按 `unsupported-animation-preset` 回退，另 44 个走现有播放映射，映射不保证与 PowerPoint 逐帧相同。
+
+| 类型 | 预设名 | 浏览器表现 |
+|---|---|---|
+| 进入 14 | `boomerangIn`、`centerRevolveIn`、`creditsIn`、`curveUpIn`、`dropIn`、`expandIn`、`flipIn`、`peekIn`、`pinwheelIn`、`riseUpIn`、`spinnerIn`、`spiralIn`、`wedgeIn`、`whipIn` | 淡入 |
+| 退出 15 | `boomerangOut`、`centerRevolveOut`、`contractOut`、`creditsOut`、`curveDownOut`、`dropOut`、`flipOut`、`peekOut`、`pinwheelOut`、`sinkDownOut`、`spinnerOut`、`spiralOut`、`stretchyOut`、`wedgeOut`、`whipOut` | 淡出 |
+| 强调 22 | `blink`、`boldFlash`、`boldReveal`、`brushColor`、`colorPulse`、`complementaryColor`、`complementaryColor2`、`contrastingColor`、`darken`、`desaturate`、`fillColor`、`fontColor`、`growWithColor`、`lighten`、`lineColor`、`objectColor`、`pulse`、`shimmer`、`teeter`、`transparency`、`underline`、`wave` | 从透明度 0 恢复到 1，已可见对象会先消失再出现，颜色类强调不会变色 |
 
 ## API 使用
 

@@ -1,9 +1,9 @@
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { bundleBrowser } from './lib/bundle-browser.mjs';
 const root = resolve(import.meta.dirname, '..');
-const dir = resolve(root, 'out/presenting-tools');
-mkdirSync(dir, { recursive: true });
+mkdirSync(resolve(root, 'out'), { recursive: true });
+const dir = mkdtempSync(resolve(root, 'out/presenting-fixture-'));
 const entry = resolve(dir, 'make.mjs');
 writeFileSync(
   entry,
@@ -15,6 +15,6 @@ const editor = new edit.Editor(
   edit.createDoc(await core.parse(input, { edit: true, keepPackage: true, lazy: false }), { idPrefix: 'show-' }),
 );
 const api = show.createShowEditor(editor);
-api.set({ ...api.query(), mode: 'browse', range: { custom: 9 }, customShows: [{ id: 9, name: '演示', pages: [0, 3] }] });
+api.set({ ...api.query(), mode: 'browse', range: { custom: 0 }, customShows: [{ id: 0, name: '演示', pages: [0, 3] }] });
 mkdirSync('fixtures/shows', { recursive: true });
 writeFileSync('fixtures/shows/browse.pptx', await editor.save());

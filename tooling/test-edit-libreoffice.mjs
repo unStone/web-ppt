@@ -1,11 +1,10 @@
 /** 用真实办公软件打开补丁保存产物，避免只证明“自己的解析器能读自己的输出”。 */
-import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, isAbsolute, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { unzipSync, unzlibSync } from 'fflate';
 import { bundleBrowser } from './lib/bundle-browser.mjs';
-import { requireSoffice } from './lib/soffice.mjs';
+import { spawnSoffice, requireSoffice } from './lib/soffice.mjs';
 import { runRemoveSlideLibreOfficeContract } from './lib/remove-slide-libreoffice-contract.mjs';
 import { runDuplicateSlideLibreOfficeContract } from './lib/duplicate-slide-libreoffice-contract.mjs';
 import { runChangeLayoutLibreOfficeContract } from './lib/change-layout-libreoffice-contract.mjs';
@@ -261,13 +260,10 @@ function firstRgbPixelFromPngDataUrl(fragment) {
 function exportLibreOfficeSvg(label, sourcePath = savedPath) {
   const svg = join(out, `${basename(sourcePath, extname(sourcePath))}.svg`);
   if (existsSync(svg)) unlinkSync(svg);
-  const exported = spawnSync(
+  const exported = spawnSoffice(
     soffice,
     [
       // 独立 profile：本机开着 GUI LibreOffice 时不会撞用户 profile 锁（chart/ole 套件同此做法）
-      `-env:UserInstallation=file://${join(out, 'lo-profile')}`,
-      '--headless',
-      '--norestore',
       '--convert-to',
       'svg',
       '--outdir',
@@ -286,20 +282,11 @@ function exportLibreOfficeSvg(label, sourcePath = savedPath) {
 function exportLibreOfficePng(label, sourcePath = savedPath) {
   const png = join(out, `${basename(sourcePath, extname(sourcePath))}.png`);
   if (existsSync(png)) unlinkSync(png);
-  const exported = spawnSync(
-    soffice,
-    [
-      `-env:UserInstallation=file://${join(out, 'lo-profile')}`,
-      '--headless',
-      '--norestore',
-      '--convert-to',
-      'png',
-      '--outdir',
-      out,
-      sourcePath,
-    ],
-    { cwd: root, encoding: 'utf8', timeout: 300_000 },
-  );
+  const exported = spawnSoffice(soffice, ['--convert-to', 'png', '--outdir', out, sourcePath], {
+    cwd: root,
+    encoding: 'utf8',
+    timeout: 300_000,
+  });
   if (exported.error) throw exported.error;
   if (exported.status !== 0 || !existsSync(png)) {
     throw new Error(`LibreOffice 未导出${label} PNG：${exported.stderr || exported.stdout}`);
@@ -327,20 +314,11 @@ const pdfFormat = [
 ].includes(basename(savedPath))
   ? 'pdf:impress_pdf_Export:{"ExportHiddenSlides":{"type":"boolean","value":"true"}}'
   : 'pdf';
-const opened = spawnSync(
-  soffice,
-  [
-    `-env:UserInstallation=file://${join(out, 'lo-profile')}`,
-    '--headless',
-    '--norestore',
-    '--convert-to',
-    pdfFormat,
-    '--outdir',
-    out,
-    savedPath,
-  ],
-  { cwd: root, encoding: 'utf8', timeout: 300_000 },
-);
+const opened = spawnSoffice(soffice, ['--convert-to', pdfFormat, '--outdir', out, savedPath], {
+  cwd: root,
+  encoding: 'utf8',
+  timeout: 300_000,
+});
 if (opened.error) throw opened.error;
 if (opened.status !== 0) {
   const termination = opened.signal ? `信号 ${opened.signal}` : `退出码 ${opened.status}`;

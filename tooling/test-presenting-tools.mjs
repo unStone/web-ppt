@@ -38,6 +38,11 @@ editor.subscribeRecovery((f) => frames.push(f));
 const api = show.createShowEditor(editor);
 const windowShow = await core.parse(readFileSync('fixtures/shows/browse.pptx'));
 assert.equal(windowShow.show.mode, 'browse');
+assert.deepEqual(windowShow.show.range, { custom: 0 });
+assert.deepEqual(
+  windowShow.show.customShows.map((s) => s.id),
+  [0],
+);
 assert.deepEqual(present.showOrder(windowShow), [0, 3]);
 assert.deepEqual(present.showOrder({ ...windowShow, show: { ...windowShow.show, range: { start: 1, end: 4 } } }), [3]);
 const settings = {
@@ -51,8 +56,56 @@ const settings = {
   range: { custom: 7 },
   customShows: [{ id: 7, name: 'Review & QA', pages: [3, 0, 3] }],
 };
+const changed = await open(bytes);
+const custom = show.createShowEditor(changed);
+for (const [list, selected] of [
+  [
+    [
+      [8, 'A'],
+      [12, 'B'],
+      [37, 'C'],
+    ],
+    12,
+  ],
+  [
+    [
+      [8, 'A'],
+      [12, 'B2'],
+      [37, 'C'],
+    ],
+    12,
+  ],
+  [
+    [
+      [12, 'B2'],
+      [37, 'C'],
+    ],
+    37,
+  ],
+  [[[37, 'C']], 37],
+  [[], null],
+]) {
+  const input = list.map(([id, name]) => ({ id, name, pages: [3, 0, 3] }));
+  const active = selected === null ? 'all' : { custom: selected };
+  custom.set({ ...settings, customShows: input, range: active });
+  const expected = {
+    ...settings,
+    customShows: input.map((s, id) => ({ ...s, id })),
+    range: selected === null ? 'all' : { custom: input.findIndex((s) => s.id === selected) },
+  };
+  assert.deepEqual(custom.query(), expected);
+  const exported = await open(bytes);
+  show.createShowEditor(exported).set({ ...settings, customShows: input, range: active });
+  await exported.save();
+  opc.disposeOpcPackage(exported.doc.package);
+  for (const file of [await changed.save(), gen.generateEditDoc(exported.doc).bytes]) {
+    assert.deepEqual((await core.parse(file, { lazy: false })).show, expected);
+    assert.deepEqual(show.createShowEditor(await open(file)).query(), expected);
+  }
+}
 api.set(settings);
-assert.deepEqual(api.query(), settings);
+const normalized = { ...settings, range: { custom: 0 }, customShows: [{ ...settings.customShows[0], id: 0 }] };
+assert.deepEqual(api.query(), normalized);
 assert.throws(() => api.set({ ...settings, range: { custom: 5 } }));
 assert.throws(() => api.set({ ...settings, range: { start: 4, end: 2 } }));
 assert.throws(() => api.set({ ...settings, laserColor: '#bad' }));
@@ -66,15 +119,15 @@ editor.undo();
 assert.notEqual(editor.toSlide(slides[0]).transition?.advanceAfterMs, 1200);
 editor.redo();
 const recovered = await open(bytes, { recoveryFrames: frames });
-assert.deepEqual(show.createShowEditor(recovered).query(), settings);
+assert.deepEqual(show.createShowEditor(recovered).query(), normalized);
 const saved = await editor.save();
 writeFileSync(resolve(out, 'custom-show.pptx'), saved);
 const zip = unzipSync(saved);
 assert.ok(zip['ppt/presProps.xml']);
 const fresh = await open(saved);
-assert.deepEqual(show.createShowEditor(fresh).query(), settings);
+assert.deepEqual(show.createShowEditor(fresh).query(), normalized);
 const p = await core.parse(saved, { lazy: false });
-assert.deepEqual(p.show, settings);
+assert.deepEqual(p.show, normalized);
 assert.deepEqual(present.showOrder(p), [3, 0, 3]);
 const state = new present.ShowSession(p);
 assert.equal(state.snapshot().index, 3);
@@ -129,6 +182,6 @@ const result = gen.generateEditDoc(editor.doc);
 writeFileSync(resolve(out, 'generated-show.pptx'), result.bytes);
 const generated = await open(result.bytes);
 assert.equal(ink.listEditableInk(generated.doc).length, 1);
-assert.deepEqual(show.createShowEditor(generated).query(), settings);
+assert.deepEqual(show.createShowEditor(generated).query(), normalized);
 record();
 console.log('放映模式、页序、计时、墨迹保存与转形状通过');

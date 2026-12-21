@@ -42,7 +42,39 @@ for (const file of ['sample-math.pptx', 'sample-portable-rich-text.pptx']) {
   }
   assert.ok(count > 0);
 }
-const { pairs, invalid } = JSON.parse(readFileSync('fixtures/equation-inputs.json', 'utf8'));
+const { pairs, invalid, visible } = JSON.parse(readFileSync('fixtures/equation-inputs.json', 'utf8'));
+for (const format of ['unicode', 'latex']) {
+  assert.equal(
+    math
+      .parseEquation('a,b', format)
+      .map((n) => n.text)
+      .join(''),
+    'a,b',
+  );
+  for (const text of visible) {
+    const nodes = math.parseEquation(text, format);
+    const group = nodes.find((n) => n.kind === 'delim') ?? nodes[0].base?.[0];
+    assert.equal(group?.kind, 'delim', text);
+    assert.equal(group.beg, text.includes('(') ? '(' : text[0]);
+    assert.equal(group.end, text.includes('(') ? ')' : text.at(-1));
+    assert.deepEqual(math.parseEquation(math.formatEquation(nodes, format), format), nodes);
+  }
+  assert.throws(
+    () => math.parseEquation('z+\\foo{x}', format),
+    (e) => e.reason === 'invalid-equation' && e.offset === 2,
+  );
+  for (const input of ['f(x', '2(x+1))', '(a+b]^2', 'x^()', 'x/'])
+    assert.throws(
+      () => math.parseEquation(input, format),
+      (e) => e.reason === 'invalid-equation',
+    );
+}
+assert.equal(math.parseEquation('(a+b)/c', 'latex')[0].kind, 'delim');
+assert.throws(
+  () => math.parseEquation('x^(a+b)', 'latex'),
+  (e) => e.reason === 'invalid-equation',
+);
+assert.equal(math.parseEquation('\\frac{(a+b)}{c}', 'latex')[0].num[0].kind, 'delim');
 for (const [unicode, latex] of pairs) assert.deepEqual(math.parseEquation(latex, 'latex'), math.parseEquation(unicode, 'unicode'));
 for (const input of invalid)
   assert.throws(
@@ -86,13 +118,13 @@ const shape = fresh.toSlide(fresh.doc.slideOrder[0]).elements.find((e) => e.kind
 assert.equal(shape.text.paragraphs[0].runs.filter((r) => r.math).length, 2);
 const mathId = fresh.doc.slides[fresh.doc.slideOrder[0]].children[0];
 const revise = math.createEquationEditor(fresh, (svg) => new Resvg(svg).render().asPng());
-await revise.replace(mathId, 0, 1, 'a^2', 'unicode');
+await revise.replace(mathId, 0, 1, '(a+b)^2', 'unicode');
 const bytes2 = await fresh.save();
 writeFileSync(resolve(out, 'equations-revised.pptx'), bytes2);
 assert.deepEqual(await fresh.save(), bytes2);
 const final = await open(bytes2);
 const updated = final.toSlide(final.doc.slideOrder[0]).elements.find((e) => e.kind === 'shape' && e.text);
-assert.deepEqual(updated.text.paragraphs[0].runs[1].math, math.parseEquation('a^2', 'unicode'));
+assert.deepEqual(updated.text.paragraphs[0].runs[1].math, math.parseEquation('(a+b)^2', 'unicode'));
 const oldFile = await open(readFileSync('fixtures/sample-math.pptx'));
 const inline = Object.values(oldFile.doc.elements).find((e) => e.src.name === 'inline').id;
 const legacy = math.createEquationEditor(oldFile, (svg) => new Resvg(svg).render().asPng());

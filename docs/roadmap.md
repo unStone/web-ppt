@@ -20,7 +20,7 @@
 | 读：解析与渲染 | `.pptx` / `.ppt` / EMF / WMF / EMF+ / PICT 收敛到统一 Schema；187 个预设几何、三维相机投影、15 种艺术字变形、OMML、ChartEx 与地图、加密文件、嵌入字体读取均已完成 |
 | 写：编辑与保存 | 编辑主线（M0–M7）、七类扩展（图表深度编辑、批注、页面适配、SmartArt / OLE / 墨迹内部编辑、高级渲染、PDF / WebM、原生 `.ppt`、无来源复制）与内容流转（高级文本、多级类别、共享工作簿、字体 Provider、矢量 PDF、视频音轨与内嵌视频合成、旧 PPT 外观写入、OLE 深度编辑）已完成 |
 | Agent 接口 | [研发地图](wayfinder/ppt-agent-interface/map.md) 001–008 全部完成：describe、lint、Node 渲染、命令工具面、MCP 与 Skill、WebMCP、模板填充与任务评测 |
-| 桌面能力补齐 | [桌面地图](wayfinder/ppt-desktop-parity/map.md) 006–013 已实现。012 的 LibreOffice 字体消费条件仍未通过。014–020 不绑定本次版本 |
+| 桌面能力补齐 | [桌面地图](wayfinder/ppt-desktop-parity/map.md) 006–013 已实现。014–020 不绑定本次版本 |
 | 外部缺陷 | #7 组合缩放与 #8 英文撇号已于 2026-10-29 修复并关闭 |
 
 ### 1.2 验证状态
@@ -72,7 +72,7 @@ Windows PowerPoint 真机继续按用户要求暂缓；独立读取器通过不�
 | 切换 / 动画 | ✅ 40 种切换含 Morph / 四类按点击分批 | ✅ 6 种 / 5 步 | 缩放定位对象只显示回退图片（桌面 020） |
 | 加密 | ✅ 标准 AES-ECB / 敏捷 AES-CBC | ✅ RC4 CryptoAPI | — |
 | 数学公式 | ✅ OMML 解析与结构化 SVG 排版 | ❌ | 数学字体与复杂细节继续对照 |
-| 嵌入字体 | ✅ EOT 读取与经用户选择的许可写入、可选子集化 | — | LibreOffice 可能替换字体 |
+| 嵌入字体 | ✅ EOT 读取与经用户选择的许可写入、可选子集化 | — | 复杂脚本、可变字体与 MTX 写入未验证 |
 | 导入安全 | ✅ 中央目录与名称校验；条目数、大小、压缩比和实际输出上限；稳定 reason | ✅ 同一安全边界 | ZIP64 以 `zip64-unsupported` 拒绝；上限可由宿主覆盖（桌面 004 已完成） |
 
 PNG、JPEG 及其批量 ZIP，独立 SVG、打印 HTML、图片与矢量 PDF、WebM、MP4 和 GIF 通过[按需接口](api/expanded-capabilities.md)交付。打印支持讲义、备注页和大纲。视频默认关闭音轨与嵌入视频合成，编码能力由浏览器决定。
@@ -99,7 +99,7 @@ PNG、JPEG 及其批量 ZIP，独立 SVG、打印 HTML、图片与矢量 PDF、W
 | 批注 | 新增、修改、删除、回复与字段级历史/协同 | — |
 | 媒体 | 按需 `AddMedia`：PCM WAV / MP4（含分片）/ 显式外链、默认音频图标、`ReplaceMediaPoster`；框架/官网入口、历史与保存、选中媒体播放与失败提示 | 录制旁白与摄像头（桌面 019）；Windows PowerPoint 实测 |
 | SmartArt/OLE/墨迹 | 七类 SmartArt 创建、切换、转换，OLE 与 InkML 编辑 | 未识别宿主格式及布局边界见能力矩阵 |
-| 字体 | 文稿授权检查、预览替换与 PPTX 完整字体或子集嵌入 | LibreOffice 在本机改用系统字体 |
+| 字体 | 文稿授权检查、预览替换与 PPTX 完整字体或子集嵌入 | 静态 TrueType 全字体与子集已用 LibreOffice 验证 |
 | 无来源复制 | 按需 `generate.copyPortableElements`：选中子树、资源、公式/艺术字/高级文字效果直接跨文稿复制 | 丢失原生语义及能力范围外的对象明确拒绝，见[支持矩阵](api/portable-rich-text.md) |
 
 保存：补丁保存（原包直通，只改脏 part）、生成保存（无原包时确定性生成）、`.ppt` 编辑另存 `.pptx`，以及有明确能力校验的原生 `.ppt` 生成保存。
@@ -159,7 +159,7 @@ flowchart TD
 | Windows 真机验收 | 有 | 有 | 本轮明确豁免，未经实测，不作为通过证据 |
 | ChartEx 真实语料 | 有 | 有 | 漏斗与瀑布已实测，另五类见[逐类边界](api/chartex-native.md) |
 | SmartArt / OLE 真实样本、高级渲染根因 | 依样本而定 | 有（公开语料 + `npm run compare`） | [portability 008](wayfinder/ppt-portability-fidelity/tickets/008-native-object-scope.md) / [009](wayfinder/ppt-portability-fidelity/tickets/009-render-fidelity-scope.md)，不绑定版本；008 的样本同时服务桌面 001 |
-| LibreOffice 嵌入字体 | 有 | 受读方格式支持限制 | 真实文件与对照均回退。详见[桌面 012](wayfinder/ppt-desktop-parity/tickets/012-font-embedding-write.md) |
+| LibreOffice 嵌入字体 | 有 | 受读方格式支持限制 | 四份静态 TrueType 样本的 PDF 字形与源字体一致。详见[桌面 012](wayfinder/ppt-desktop-parity/tickets/012-font-embedding-write.md) |
 | 无障碍检查器、比较、主题交换、页眉页脚与动作、视图、录制、缩放定位 | 有（各自面向特定场景） | 有（复用 lint / describe / 现有命令） | 桌面 [014](wayfinder/ppt-desktop-parity/tickets/014-accessibility-checker.md)–[020](wayfinder/ppt-desktop-parity/tickets/020-zoom-objects.md)，不绑定版本 |
 | 拼写检查 | 待查（编辑器主动关闭了原生拼写检查，原因未记录） | 有（浏览器原生） | 先查清关闭原因再决定，登记在桌面地图 Not yet specified |
 | 同义词与翻译 | 待定 | 需要在线服务或大体积本机词典 | 词典来源与语言覆盖未确定，登记在桌面地图 Not yet specified |
@@ -298,7 +298,7 @@ Agent 004–008 随 `0.8.0-beta.3` 交付，桌面 004 导入安全与 005 OOXML
 | 桌面 [009](wayfinder/ppt-desktop-parity/tickets/009-presenting-tools.md) 笔与放映工具 | 文件设置、双窗口、墨迹和排练计时 | 无 |
 | 桌面 [010](wayfinder/ppt-desktop-parity/tickets/010-video-image-export.md) MP4 / JPEG / GIF | MP4、JPEG、ZIP 和动画 GIF | 无 |
 | 桌面 [011](wayfinder/ppt-desktop-parity/tickets/011-handout-notes-print.md) 讲义与备注页 | 统一打印预览与两种 PDF | 无 |
-| 桌面 [012](wayfinder/ppt-desktop-parity/tickets/012-font-embedding-write.md) 嵌入字体写入 | 嵌入与子集化已实现，LibreOffice 字体消费未通过 | 无 |
+| 桌面 [012](wayfinder/ppt-desktop-parity/tickets/012-font-embedding-write.md) 嵌入字体写入 | 完整字体、子集、跨稿与生成文稿通过 LibreOffice 字形核验 | 无 |
 | 桌面 [013](wayfinder/ppt-desktop-parity/tickets/013-merge-shapes.md) 合并形状 | 五种布尔运算与图片裁剪 | 无 |
 
 #### 1.0.0：API 冻结

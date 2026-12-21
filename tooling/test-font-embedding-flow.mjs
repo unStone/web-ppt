@@ -97,9 +97,50 @@ const versions = embed.createFontEmbeddingEditor(multi);
 assert.equal(versions.list()[0].styles.length, 4);
 const dir = (str) => new TextDecoder().decode(unzipSync(str)['ppt/presentation.xml']);
 assert.match(dir(all), /<p:regular [^>]*\/>\s*<p:bold [^>]*\/>\s*<p:italic [^>]*\/>\s*<p:boldItalic [^>]*\/>/);
+// 独立从 EOT v1 定长区向前读，不能用总长倒推字体数据起点代替头部校验。
+function names(raw) {
+  const b = Buffer.from(raw);
+  let cursor = 80;
+  const result = [];
+  for (let i = 0; i < 4; i++) {
+    assert.equal(b.readUInt16LE(cursor), 0);
+    const size = b.readUInt16LE(cursor + 2);
+    cursor += 4;
+    result.push(b.toString('utf16le', cursor, cursor + size));
+    cursor += size;
+  }
+  assert.equal(cursor + b.readUInt32LE(4), b.length);
+  return result;
+}
+for (const [file, subset] of [
+  [saved, true],
+  [transferred, true],
+  [all, false],
+  [generated, false],
+]) {
+  assert.match(dir(file), /<p:presentation\b[^>]* embedTrueTypeFonts="1"/);
+  assert.equal(dir(file).includes('saveSubsetFonts="1"'), subset);
+  const styles = [];
+  for (const [path, data] of Object.entries(unzipSync(file))) {
+    if (!path.endsWith('.fntdata')) continue;
+    const style = data[27]
+      ? Buffer.from(data).readUInt32LE(28) === 700
+        ? 'Bold Italic'
+        : 'Italic'
+      : Buffer.from(data).readUInt32LE(28) === 700
+        ? 'Bold'
+        : 'Regular';
+    assert.deepEqual(names(data), [face.family, style, '1.0', face.family + ' ' + style]);
+    styles.push(style);
+  }
+  assert.deepEqual(styles.sort(), subset ? ['Regular'] : ['Bold', 'Bold Italic', 'Italic', 'Regular']);
+}
+const astral = '示例𠮷';
+assert.equal(names(core.wrapEotContainer(face.bytes, { family: astral }))[0], astral);
 const original = versions.list()[0];
 versions.remove(original.hash);
 const removed = await multi.save();
+assert.doesNotMatch(dir(removed), /embedTrueTypeFonts|saveSubsetFonts/);
 assert.ok(!dir(removed).includes('embeddedFontLst'));
 assert.equal(Object.keys(unzipSync(removed)).filter((p) => p.endsWith('fntdata')).length, 0);
 multi.undo();

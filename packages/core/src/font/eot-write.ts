@@ -126,16 +126,16 @@ export function wrapEotContainer(fontData: Uint8Array, options: EotContainerOpti
   le32(head, bold ? 700 : 400); // Weight
   le16(head, options.fsType ?? 0);
   le16(head, 0x504c); // MagicNumber，固定在偏移 34
-  for (let i = 0; i < 8; i++) le32(head, 0); // UnicodeRange 1..4
+  for (let i = 0; i < 4; i++) le32(head, 0); // UnicodeRange 1..4
   for (let i = 0; i < 2; i++) le32(head, 0); // CodePageRange 1..2
   le32(head, 0); // CheckSumAdjustment
   for (let i = 0; i < 4; i++) le32(head, 0); // Reserved 1..4
   const str = (s: string): void => {
     le16(head, 0); // USHORT Padding，格式规定如此
-    const units: number[] = [];
-    for (const ch of s) units.push(ch.codePointAt(0) ?? 0);
-    le16(head, units.length * 2);
-    for (const unit of units) le16(head, unit);
+    // 长度按 UTF-16 码元计，补充平面字符要写入两个代理项。
+    if (s.length > 0x7fff) throw new Error('EOT 名称过长');
+    le16(head, s.length * 2);
+    for (let i = 0; i < s.length; i++) le16(head, s.charCodeAt(i));
   };
   str(family);
   str(style);

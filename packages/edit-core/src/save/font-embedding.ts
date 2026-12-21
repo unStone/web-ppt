@@ -17,7 +17,7 @@ import { relativeTarget } from '../clipboard-source';
 import { findXmlChild, xmlElementChildren } from '../xml/query';
 import { insertXmlChildUnchecked, removeXmlChild } from '../xml/nodes';
 import { namespacedElement } from '../save/xml-element';
-import { setXmlAttribute } from '../xml/mutate';
+import { removeXmlAttribute, setXmlAttribute } from '../xml/mutate';
 import { parseXmlTree, serializeXmlTreeBytes } from '../xml/tree';
 import { PRESENTATIONML_NS } from '../xml/qname';
 import { patchContentTypes, patchRelationshipPart } from './clipboard-parts';
@@ -33,6 +33,7 @@ export interface FontEmbedPart {
   readonly family: string;
   readonly bold: boolean;
   readonly italic: boolean;
+  readonly subset: boolean;
 }
 
 export interface FontEmbedPlan {
@@ -82,7 +83,7 @@ export function fontEmbedSavePlan(doc: EditDoc, existingParts: Readonly<Record<s
       const suffix = resource.styles.length > 1 ? '-' + slot : '';
       const part = FONT_PART_DIR + resource.hash + suffix + '.fntdata';
       if (existingParts[part] && !doc.saveState.createdParts.includes(part)) throw new Error('字体部件名与原稿冲突 ' + part);
-      parts.push({ part, bytes: eotBytes(resource, bold, italic), family: resource.family, bold, italic });
+      parts.push({ part, bytes: eotBytes(resource, bold, italic), family: resource.family, bold, italic, subset: !!resource.subset });
     }
   }
   return { parts };
@@ -91,7 +92,7 @@ export function fontEmbedSavePlan(doc: EditDoc, existingParts: Readonly<Record<s
 /** presentation.xml 的 `p:embeddedFontLst`：按字体族合并条目并写入槽位关系 */
 export function patchEmbeddedFontList(
   source: Uint8Array,
-  parts: readonly { family: string; bold: boolean; italic: boolean; relationshipId: string }[],
+  parts: readonly { family: string; bold: boolean; italic: boolean; subset: boolean; relationshipId: string }[],
 ): Uint8Array {
   const tree = parseXmlTree(source);
   const root = tree.root;
@@ -105,6 +106,9 @@ export function patchEmbeddedFontList(
       insertXmlChildUnchecked(root, created, next ?? null);
       return created;
     })();
+  setXmlAttribute(root, 'embedTrueTypeFonts', '1');
+  if (parts.some((p) => p.subset)) setXmlAttribute(root, 'saveSubsetFonts', '1');
+  else if (!xmlElementChildren(list).length) removeXmlAttribute(root, 'saveSubsetFonts');
   const rank = ['regular', 'bold', 'italic', 'boldItalic'];
   if (!root.attributes.some((a) => a.name === 'xmlns:r')) setXmlAttribute(root, 'xmlns:r', OFFICE_RELATIONSHIPS_NS);
   const byFamily = new Map<string, XmlElement>();
@@ -188,6 +192,7 @@ export function pruneEmbeddedFontReferences(
   presentation: Uint8Array,
   rels: Uint8Array,
   orphanParts: readonly string[],
+  hasSubset: boolean,
 ): { presentation: Uint8Array; rels: Uint8Array } {
   const orphanTargets = new Set(orphanParts.map((part) => relativeTarget('ppt/presentation.xml', part)));
   const relsTree = parseXmlTree(rels);
@@ -224,7 +229,15 @@ export function pruneEmbeddedFontReferences(
           if (rid && removedIds.has(rid)) removeXmlChild(entry, slot);
         }
       }
-      if (!xmlElementChildren(list).length) removeXmlChild(tree.root, list);
+      if (!xmlElementChildren(list).length) {
+        removeXmlChild(tree.root, list);
+        removeXmlAttribute(tree.root, 'embedTrueTypeFonts');
+        removeXmlAttribute(tree.root, 'saveSubsetFonts');
+      } else {
+        setXmlAttribute(tree.root, 'embedTrueTypeFonts', '1');
+        if (hasSubset) setXmlAttribute(tree.root, 'saveSubsetFonts', '1');
+        else removeXmlAttribute(tree.root, 'saveSubsetFonts');
+      }
     }
     presentationBytes = serializeXmlTreeBytes(tree);
   }
