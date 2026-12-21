@@ -4172,6 +4172,23 @@ export const agentToolSchema = {
         "geom": {
           "$ref": "#/definitions/GeomSpec"
         },
+        "frameData": {
+          "type": "object",
+          "properties": {
+            "namespace": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "namespace",
+            "value"
+          ],
+          "additionalProperties": false,
+          "description": "无独立来源部件的新建框架由注册扩展验证并重建。"
+        },
         "frameToSlide": {
           "$ref": "#/definitions/AffineMatrix",
           "description": "复制时根元素的 frame → slide 视觉矩阵；后代不需要重复携带。"

@@ -18,6 +18,8 @@ export type ExtensionMigrationResolver = (
 ) => readonly DocumentExtensionPatch[] | undefined;
 
 export interface EditExtensionRuntime {
+  readonly copyFrame?: (doc: EditDoc, id: ElementId) => string | undefined;
+  readonly pasteFrame?: (value: string) => Record<string, string>;
   readonly migrate?: (doc: EditDoc, pending?: readonly Patch[], resolve?: ExtensionMigrationResolver) => readonly Patch[];
   readonly validateDocumentPatch?: (doc: EditDoc, patch: DocumentExtensionPatch, index: number) => void;
   readonly documentElements?: (doc: EditDoc, patch?: DocumentExtensionPatch) => readonly ElementId[];

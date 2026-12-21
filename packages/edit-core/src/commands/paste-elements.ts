@@ -20,6 +20,7 @@ import { applyCopiedLinks, assertClipboardPortableLink, assertClipboardTextLinks
 import { assertElementUnlocked } from './element-interaction';
 import { decomposeFrameMatrix } from './frame-decomposition';
 import { canvasTargetOfElement } from '../design-target';
+import { registeredEditExtensions } from '../extension-runtime';
 
 function assertPayload(value: unknown): asserts value is ElementClipboardPayload {
   const payload = value as Partial<ElementClipboardPayload> | null;
@@ -208,6 +209,13 @@ export function pasteElementsPatches(doc: EditDoc, command: PasteElementsCommand
       if (spid !== undefined) spids[copied.meta.sourceSpid!] = spid;
       let src = hydrateElementAssets(copied.src);
       const links = applyCopiedLinks(doc, src, copied.meta);
+      if (copied.meta.frameData !== undefined) {
+        const { namespace, value } = copied.meta.frameData;
+        const paste = registeredEditExtensions().get(namespace)?.pasteFrame;
+        if (!paste || copied.meta.editable !== 'frame' || typeof value !== 'string' || value.length > 1000000)
+          throw new Error('框架复制扩展不可用或数据无效：' + namespace);
+        links.overrides.extensions = { [namespace]: paste(value) };
+      }
       src = links.element;
       if (spid !== undefined) src.id = spid;
       const children = copied.children.map((child, childIndex) => visit(child, id, false, childIndex));

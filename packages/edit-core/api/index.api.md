@@ -785,6 +785,10 @@ export interface ElementClipboardRecordMeta {
     readonly copyBatchId: string;
     // (undocumented)
     readonly editable: EditableKind;
+    readonly frameData?: {
+        readonly namespace: string;
+        readonly value: string;
+    };
     readonly frameToSlide?: AffineMatrix;
     // (undocumented)
     readonly geom?: GeomSpec;

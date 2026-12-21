@@ -1,7 +1,39 @@
 import { openFixture, selectPaneObject, changeValue, captureSaveAndReopen } from './site-editor-browser-helpers.mjs';
+import { writeFileSync } from 'node:fs';
 
 export async function runSiteObjectEditBrowserContract(context) {
   const { evaluate, waitFor, click } = context;
+  const screenshot = async (name) => {
+    const { result } = await context.request('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+    writeFileSync('out/site-editor-browser/' + name + '.png', Buffer.from(result.data, 'base64'));
+  };
+  await openFixture(context, '/fixtures/sample-editor-bullets.pptx', 'smartart-insert.pptx');
+  await selectPaneObject(context, '项目符号编辑');
+  await click('#addSmartArt');
+  await waitFor("document.querySelectorAll('#smartArtPicker [data-layout]').length===7", '七类布局');
+  await screenshot('smartart-picker');
+  await click('#smartArtPicker input');
+  await click('#smartArtPicker [data-layout="list"]');
+  await waitFor("document.querySelector('[data-smartart-editor] [name=node]')?.options.length===6", '按段落转换');
+  await evaluate("document.querySelector('[data-smartart-editor]').scrollIntoView({block:'center'})");
+  await screenshot('smartart-convert');
+  await click('#undo');
+  await waitFor("!document.querySelector('[data-smartart-editor]')", '撤销转换');
+  await click('#newFile');
+  await waitFor("!!document.querySelector('[data-template-id=blank]')", '空白模板');
+  await click('[data-template-id=blank]');
+  await waitFor("!document.querySelector('#addSmartArt').disabled && !document.querySelector('[data-pane-element]')", '空白文稿');
+  await click('#addSmartArt');
+  await waitFor("!!document.querySelector('#smartArtPicker [data-layout=hierarchy]')", '再次选择');
+  await click('#smartArtPicker [data-layout=hierarchy]');
+  await waitFor("document.querySelector('[data-smartart-editor] [name=layout]')?.value==='hierarchy'", '新建层次结构');
+  await changeValue(context, '[data-smartart-editor] [name=layout]', 'relationship');
+  await waitFor("document.querySelector('[data-smartart-editor] [name=layout]')?.value==='relationship'", '切换布局');
+  await evaluate("document.querySelector('[data-smartart-editor]').scrollIntoView({block:'center'})");
+  await screenshot('smartart-insert');
+  await captureSaveAndReopen(context, 'smartart-new-reopened.pptx');
+  await selectPaneObject(context, 'SmartArt');
+  await waitFor("document.querySelector('[data-smartart-editor] [name=layout]')?.value==='relationship'", '重开保持切换布局');
   await openFixture(context, '/fixtures/sample-smartart-edit.pptx', 'smartart-edit-ui.pptx');
   await selectPaneObject(context, 'SmartArt');
   const root = '[data-smartart-editor]';

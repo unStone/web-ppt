@@ -3571,6 +3571,20 @@ export const agentToolSchema: {
                 readonly geom: {
                     readonly $ref: "#/definitions/GeomSpec";
                 };
+                readonly frameData: {
+                    readonly type: "object";
+                    readonly properties: {
+                        readonly namespace: {
+                            readonly type: "string";
+                        };
+                        readonly value: {
+                            readonly type: "string";
+                        };
+                    };
+                    readonly required: readonly ["namespace", "value"];
+                    readonly additionalProperties: false;
+                    readonly description: "无独立来源部件的新建框架由注册扩展验证并重建。";
+                };
                 readonly frameToSlide: {
                     readonly $ref: "#/definitions/AffineMatrix";
                     readonly description: "复制时根元素的 frame → slide 视觉矩阵；后代不需要重复携带。";

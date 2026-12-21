@@ -347,6 +347,7 @@ const editorHtml = productionLanguages
   ? readFileSync(join(productionDirectory, 'editor.html'), 'utf8')
   : editorShell.replace('./src/editor-page.css', './editor-page.css').replace('./src/editor-page.ts', './editor-page.js');
 const routes = new Map([
+  ['/fixtures/sample-editor-bullets.pptx', ['application/octet-stream', readFileSync(join(root, 'fixtures/sample-editor-bullets.pptx'))]],
   ...(await siteFontWorkerFixture(root, out, aliases)),
   ...['cache', 'scatter-horizontal'].map((name) => [
     `/fixtures/sample-chart-shared-transition-${name}.pptx`,

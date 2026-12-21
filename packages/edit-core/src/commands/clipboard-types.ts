@@ -9,6 +9,8 @@ export interface ElementClipboardRecordMeta {
   readonly anchored: boolean;
   readonly sourceSpid?: number;
   readonly geom?: GeomSpec;
+  /** 无独立来源部件的新建框架由注册扩展验证并重建。 */
+  readonly frameData?: { readonly namespace: string; readonly value: string };
   /** 复制时根元素的 frame → slide 视觉矩阵；后代不需要重复携带。 */
   readonly frameToSlide?: AffineMatrix;
   readonly link?: ClipboardPortableLink;

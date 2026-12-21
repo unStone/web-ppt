@@ -181,6 +181,19 @@ export const editorToolsPlugin = {
             notice(message('对象操作失败：{detail}', { detail: error instanceof Error ? error.message : String(error) }), 'error');
         }
       };
+      editorButtons.addSmartArt?.addEventListener(
+        'click',
+        () =>
+          void run(async (valid) => {
+            const { view, session, requestSignal } = context();
+            const slideId = view?.slideId;
+            if (!view || !session || !slideId) return;
+            const { chooseSmartArt } = await import('./editor-smartart-picker');
+            if (!valid() || view.slideId !== slideId || requestSignal.aborted) return;
+            chooseSmartArt(session.editor, slideId, requestSignal, () => valid() && view.slideId === slideId, host.openInspector);
+          }),
+        { signal },
+      );
       editorButtons.media.addEventListener(
         'click',
         () =>

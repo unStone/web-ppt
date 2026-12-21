@@ -28,6 +28,7 @@ export const editorButtons = {
   redo: $<HTMLButtonElement>('#redo'),
   addShape: $<HTMLButtonElement>('#addShape'),
   addImage: $<HTMLButtonElement>('#addImage'),
+  addSmartArt: $<HTMLButtonElement>('#addSmartArt'),
   media: $<HTMLButtonElement>('#mediaTools'),
   fonts: $<HTMLButtonElement>('#fontTools'),
   addTable: $<HTMLButtonElement>('#addTable'),

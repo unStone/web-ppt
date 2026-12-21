@@ -35,3 +35,14 @@ blocked_by:
 ## 参考
 
 上游没有 SmartArt 新建（README 的 Scope 表标注 post-1.0）。布局定义只依据 ECMA-376 §21.4 自行编写，不取 PowerPoint 自带定义，也不取 HeyPuter 的实现。
+
+## Resolution
+
+| 判定 | 证据 |
+|---|---|
+| 自编布局、样式和许可 | `packages/edit-core/src/smartart/catalog.ts` 以 ECMA-376 §21.4 为依据。运行 `node tooling/make-smartart-authoring-fixture.mjs` 生成带来源和 MIT 许可的 `fixtures/smartart-authoring.json` |
+| 原生写回 | `node tooling/test-smartart-authoring.mjs` 及 `--dist` 在 `out/smartart-authoring/` 生成七类布局各两份 PPTX，逐形状与保存前投影比较。14 份通过 LibreOffice PDF 转换、独立 ZIP/XML 的关系与节点文字核验、XSD 和 OpenXmlValidator |
+| 事务、恢复与协同 | 同一专项验证插入后立即编辑、布局与节点独立修改、拒绝成环、列表转换撤销重做、恢复帧、双编辑器补丁传递与新建对象跨稿复制 |
+| 实际入口 | 编辑器“插入 → SmartArt”支持新建和转换，检查器支持切换与层级。运行 `node tooling/test-site-editor-browser.mjs --object-edit-only` 产生 `out/site-editor-browser/smartart-{picker,convert,insert}.png` |
+
+Windows PowerPoint 未实测。独立读取器核对原生部件与显示缓存，不证明桌面 Office 无修复打开。

@@ -16,6 +16,8 @@ import { relativeTarget, relationshipPartFor, resolveRelationshipTarget } from '
 import { chartRelationships } from '../chart/context';
 import { A, DGM, DSP, attr, child, children, readSmartArtNodes, writeSmartArtNodes, smartArtIdentity } from './model';
 import { smartArtDrawing } from './drawing';
+import { saveAuthored } from './save-authored';
+import { artState } from './author';
 
 const REL = 'http://schemas.openxmlformats.org/package/2006/relationships';
 const TYPE = 'http://schemas.microsoft.com/office/2007/relationships/diagramDrawing';
@@ -50,6 +52,7 @@ export function saveSmartArt(
   const relTrees = new Map<string, ReturnType<typeof parseXmlTree>>();
   const written = new Map<string, { value: string; xml: Uint8Array; drawing: string; rid: string }>();
   for (const record of Object.values(doc.elements)) {
+    if (artState(doc, record.id).layout) continue;
     const source = objectSource(doc, record.id, DGM, 'dm');
     if (!source) continue;
     const value = storedSmartArt(doc, record.id);
@@ -182,4 +185,5 @@ export function saveSmartArt(
   }
   for (const [part, tree] of relTrees) changes[part] = serializeXmlTreeBytes(tree);
   if (types) changes[typesPart] = serializeXmlTreeBytes(types);
+  saveAuthored(doc, baselines, created, changes, generated);
 }

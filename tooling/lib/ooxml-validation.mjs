@@ -24,7 +24,14 @@ export function collectOoxmlArtifacts(root) {
       files.push(file);
     }
   }
-  for (const directory of ['out/agent-tools', 'out/agent-mcp', 'out/template-fill', 'out/chart-authoring', 'out/smartart-engine']) {
+  for (const directory of [
+    'out/agent-tools',
+    'out/agent-mcp',
+    'out/template-fill',
+    'out/chart-authoring',
+    'out/smartart-engine',
+    'out/smartart-authoring',
+  ]) {
     // 可选产物目录：测试未运行的机器上跳过
     if (!existsSync(join(root, directory))) continue;
     for (const name of readdirSync(join(root, directory))

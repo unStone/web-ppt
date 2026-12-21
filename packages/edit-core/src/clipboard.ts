@@ -11,6 +11,7 @@ import type { ClipboardElementRecord, ElementClipboardPayload, ElementClipboardR
 import type { EditDoc, ElementId, ElementMeta } from './types';
 import { copiedLinkMeta } from './clipboard-links';
 import { effectivePresetGeometry } from './preset-geometry';
+import { registeredEditExtensions } from './extension-runtime';
 
 let clipboardBatchSerial = 0;
 
@@ -35,6 +36,16 @@ function copiedMeta(
 ): ElementClipboardRecordMeta {
   const anchored = meta.origin?.part === sourcePart;
   const geometry = source?.kind === 'shape' ? effectivePresetGeometry(doc, id) : meta.geom;
+  let frameData: ElementClipboardRecordMeta['frameData'];
+  if (meta.editable === 'frame') {
+    for (const [namespace, runtime] of registeredEditExtensions()) {
+      const value = runtime.copyFrame?.(doc, id);
+      if (value !== undefined) {
+        if (frameData) throw new Error('框架匹配到多个复制扩展');
+        frameData = { namespace, value };
+      }
+    }
+  }
   return {
     copyBatchId,
     editable: meta.editable,
@@ -43,6 +54,7 @@ function copiedMeta(
     ...(geometry ? { geom: structuredClone(geometry) } : {}),
     ...(frameToSlide ? { frameToSlide } : {}),
     ...(source ? copiedLinkMeta(doc, id, source) : {}),
+    ...(frameData ? { frameData } : {}),
   };
 }
 
