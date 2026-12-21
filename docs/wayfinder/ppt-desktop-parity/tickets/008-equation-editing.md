@@ -1,6 +1,6 @@
 ---
 title: 公式插入与编辑
-status: open
+status: closed
 priority: P2
 labels:
   - wayfinder:task

@@ -1,6 +1,6 @@
 ---
 title: 动画预设目录与运动路径编辑
-status: open
+status: closed
 priority: P2
 labels:
   - wayfinder:task

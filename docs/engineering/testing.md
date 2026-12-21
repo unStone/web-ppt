@@ -143,6 +143,8 @@ flowchart LR
 | `npm run test:fonts` | 字体 Provider 100 + Worker 136 + 文稿 30 + 测量 15 + 子集 12 项断言；另含真实浏览器字体文稿 112 项 + 导出子集浏览器 5 项断言（真实 wasm、PNG 字节一致）、缺字诊断及取消 / 释放验收，[接口与边界](../api/font-glyphs.md) |
 | `node tooling/test-agent-node-render.mjs` | Agent Node 渲染 21 项断言：缺测字 / 光栅化注入的稳定 reason、注入渲染、跨进程确定性、HarfBuzz 真实测量整页渲染与 PNG 尺寸换算；`--dist` 复验 `@web-ppt/core/node` 发布入口 |
 | `node tooling/test-agent-node-render-parity.mjs` | Agent Node 双端对照 4 项断言：同一字体字节双端注册（浏览器 FontFace / Node Provider）下全部固件整页 SVG 指纹比对，差异页必须归因（公式测量源 / textPath 字距放大）；缺字固件不满足同一字体前提，跳过并计数；`--dist` 复验 |
+| 桌面编辑专项 | SmartArt 创建 262 项、动画库 1,057 项、公式编辑 62 项、放映工具 31 项、打印布局 370 项、字体嵌入 48 项、合并形状 119 项。媒体导出对照 H.264/AAC 编码器可用性、FFmpeg 同步与确定性，实测断言数按编码器分支记录 |
+| `npm run test:contract:v1` | 1.0 声明的 NodeNext 消费者正反例，源码另由 `npm run check` 覆盖。`check-api-freeze.mjs` 核对 exports、API 及 Schema 摘要、协议版本与命令分发表 |
 | `npm run test:animation` | 动画统一验收 809 项断言：全部动画效果与切换共用同一套 Web Animations 驱动，`currentTime` seek 到 t=0 / 0.5 / 1 断言计算样式端点 == 关键帧声明、中点命中精确中间帧或严格介于两端、painted 包围盒按效果族核对（fly 离场 / 伸展锚边 / 运动路径终点位移）；morph 断言子元素级配对进度；代表性效果中间态截图落盘 `out/animation-acceptance/midpoints/`。新效果进 `sample-animation-effects.pptx` 固件矩阵即自动纳入；`test:animation:dist` 复验发布入口 |
 | `npm run test:ole:libreoffice` | OLE 外部打开 11 项断言：嵌入 DOCX run 改字与 XLSX 样式 / 富文本改写后重组为独立文档，LibreOffice 打开转换（fodt / fods / xlsx）核对文字、颜色与 run 边界；CI 在功能测试后单独执行 |
 | `npm run test:ooxml` | OOXML 合法性 4 项断言：全部保存产物过 ECMA-376 XSD 与 OpenXmlValidator 双通道，结构与语义负例各一例必须被拦截（§7.6）；依赖 xmllint 与 .NET 8，先跑功能测试落盘产物 |

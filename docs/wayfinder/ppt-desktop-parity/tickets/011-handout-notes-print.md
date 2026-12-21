@@ -1,6 +1,6 @@
 ---
 title: 讲义、备注页与大纲的打印和 PDF
-status: open
+status: closed
 priority: P2
 labels:
   - wayfinder:task

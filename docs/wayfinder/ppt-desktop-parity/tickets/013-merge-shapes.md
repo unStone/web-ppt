@@ -1,6 +1,6 @@
 ---
 title: 合并形状
-status: open
+status: closed
 priority: P2
 labels:
   - wayfinder:task

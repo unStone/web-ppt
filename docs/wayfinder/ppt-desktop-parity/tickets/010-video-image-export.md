@@ -1,6 +1,6 @@
 ---
 title: MP4、JPEG 与 GIF 导出
-status: open
+status: closed
 priority: P2
 labels:
   - wayfinder:task

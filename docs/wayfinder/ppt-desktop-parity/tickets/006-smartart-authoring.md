@@ -1,6 +1,6 @@
 ---
 title: 新建 SmartArt
-status: open
+status: closed
 priority: P2
 labels:
   - wayfinder:task

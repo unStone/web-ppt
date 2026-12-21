@@ -37,7 +37,7 @@
 | MP4 | `@web-ppt/viewer-core/mp4` | 导出文件 → MP4 | `presentationToMp4` 复用视频选项。WebCodecs H.264 要求偶数宽高，启用 `audio` 且有定时媒体时混音为双声道 AAC-LC。缺少编码器分别以 `h264-unavailable` 和 `aac-unavailable` 拒绝。快启文件的样本总量上限为 256 MiB |
 | 动态 GIF | `@web-ppt/viewer-core/gif` | 导出文件 → GIF | `presentationToGif` 使用相同的动画分组和切换，默认 10 fps。上限为最长边 1920 px、30 fps、1800 帧、3 亿总像素。延迟使用相邻帧绝对时间取整到百分之一秒后的差值，媒体只支持显式允许的海报 |
 | JPEG | `@web-ppt/core/jpeg` | 导出文件 → JPEG 或 JPEG ZIP | `slideToJpeg` 和 `presentationToJpegZip` 共用 PNG 光栅输入，质量为 0 到 1，默认 0.9。ZIP 保留原始页号。相同浏览器、字体与资源下结果可重复，不承诺不同浏览器使用相同的 JPEG 编码器 |
-| 视频 | `@web-ppt/viewer-core/video` | 导出文档 → WebM | WebCodecs VP9/VP8、动画/切换、帧率/码率/停留时间。`audio: true` 按 timing 媒体语义混音为 Opus 48kHz 音轨（含 MP4/AAC 提轨）；`videoOverlay: true` 以 `<video>` 当前帧替代海报（实验性，未支持裁剪 / 变换与循环）；均默认关闭，失败不阻断导出，经 `onWarning` 以稳定 reason 暴露（`video-audio-decode-failed` / `video-overlay-unavailable` / `video-overlay-frame-unavailable`）。含嵌入媒体的文稿必须显式传 `mediaPosters: true`，开启 `audio` / `videoOverlay` 时同样必需：二者只覆盖带 timing 播放语义的媒体，失败时退回海报 |
+| 视频 | `@web-ppt/viewer-core/video` | 导出文档 → WebM | WebCodecs VP9/VP8、动画/切换、帧率/码率/停留时间。`audio: true` 按 timing 媒体语义混音为 Opus 48kHz 音轨（含 MP4/AAC 提轨）；`videoOverlay: true` 以 `<video>` 当前帧替代海报（处理裁剪、组变换、循环和透明度）。两项均默认关闭。音频素材解码失败终止导出，视频提轨或取帧失败允许保留海报，经 `onWarning` 以稳定 reason 暴露（`video-audio-decode-failed` / `video-overlay-unavailable` / `video-overlay-frame-unavailable`）。含嵌入媒体的文稿必须显式传 `mediaPosters: true`，开启 `audio` / `videoOverlay` 时同样必需：二者只覆盖带 timing 播放语义的媒体，失败时退回海报 |
 | 无来源复制 | `@web-ppt/edit-core/generate` | 直接复制，再粘贴到另一文稿 | `copyPortableElements` 直接物化选中子树和资源；支持[公式、艺术字与高级文字效果](portable-rich-text.md)，保留祖先变换，复用生成保存的能力校验 |
 | 原生 PPT | `@web-ppt/edit-core/ppt` | 导出文档 → PPT | 生成真正的 CFB/Escher 二进制文件，能力矩阵见下文 |
 

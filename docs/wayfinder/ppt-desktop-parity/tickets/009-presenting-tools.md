@@ -1,6 +1,6 @@
 ---
 title: 笔工具、放映工具与文件放映设置
-status: open
+status: closed
 priority: P2
 labels:
   - wayfinder:task

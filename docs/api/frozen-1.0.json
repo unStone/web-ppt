@@ -1,0 +1,843 @@
+{
+  "release": "1.0.0",
+  "versions": {
+    "@web-ppt/agent-mcp": "1.0.0",
+    "@web-ppt/collab": "1.0.0",
+    "@web-ppt/core": "1.0.0",
+    "@web-ppt/edit-core": "1.0.0",
+    "@web-ppt/editor": "1.0.0",
+    "@web-ppt/fonts": "1.0.0",
+    "@web-ppt/react": "1.0.0",
+    "@web-ppt/viewer-core": "1.0.0",
+    "@web-ppt/vue": "1.0.0"
+  },
+  "paths": {
+    "@web-ppt/agent-mcp": {
+      "target": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/agent-mcp.js"
+      },
+      "report": "index.api.md",
+      "sha256": "c31ed2ff2e42174daa01c6d80930d850cc0eae8680ef40ae98303afa20b3d6f1"
+    },
+    "@web-ppt/agent-mcp/package.json": {
+      "target": "./package.json"
+    },
+    "@web-ppt/collab": {
+      "target": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/collab.js"
+      },
+      "report": "index.api.md",
+      "sha256": "1be14e601bc362b0d8f0540a7864ccce4fefcdc4328257e7d69d3a73de32fa68"
+    },
+    "@web-ppt/collab/migration": {
+      "target": {
+        "types": "./dist/migration/index.d.ts",
+        "import": "./dist/migration.js"
+      },
+      "report": "migration.api.md",
+      "sha256": "b8f534379bb606e442d48d743757117c95adf3ed00e06b1778f26d475aace9d6"
+    },
+    "@web-ppt/collab/package.json": {
+      "target": "./package.json"
+    },
+    "@web-ppt/core": {
+      "target": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/core.js"
+      },
+      "report": "index.api.md",
+      "sha256": "ff41baf3b07448a2e1766b995c486d123a8894007cac352a52f8dc67494c3c38"
+    },
+    "@web-ppt/core/advanced-rendering": {
+      "target": {
+        "types": "./dist/advanced-rendering.d.ts",
+        "import": "./dist/advanced-rendering.js"
+      },
+      "report": "advanced-rendering.api.md",
+      "sha256": "fa917530c415a879fc085107728f4520f5f125fea7ce4cbe7025a00b4336be52"
+    },
+    "@web-ppt/core/animation-timing": {
+      "target": {
+        "types": "./dist/animation-timing.d.ts",
+        "import": "./dist/animation-timing.js"
+      },
+      "report": "animation-timing.api.md",
+      "sha256": "5465bdbd9fe0d31755487e9e24467f817163fdc9848ba53b483d511b8161ef95"
+    },
+    "@web-ppt/core/chart-edit": {
+      "target": {
+        "types": "./dist/chart-edit.d.ts",
+        "import": "./dist/chart-edit.js"
+      },
+      "report": "chart-edit.api.md",
+      "sha256": "fb2298b69cb5c4663a0ff2f398bba7bb62216bbafca9f883110cd43ceccf28f8"
+    },
+    "@web-ppt/core/chart-ex": {
+      "target": {
+        "types": "./dist/chart-ex.d.ts",
+        "import": "./dist/chart-ex.js"
+      },
+      "report": "chart-ex.api.md",
+      "sha256": "4acddf2784d8c2f4a3ce2cd4a1a0da09446c68d555d515d8d2a060149c5fdfb5"
+    },
+    "@web-ppt/core/diagram-edit": {
+      "target": {
+        "types": "./dist/diagram-edit.d.ts",
+        "import": "./dist/diagram-edit.js"
+      },
+      "report": "diagram-edit.api.md",
+      "sha256": "9b1cb7e55a37e75c28847de9dd831e16a70ea6bec74683e3ca4b89103f44abd5"
+    },
+    "@web-ppt/core/diagram-engine": {
+      "target": {
+        "types": "./dist/diagram-engine.d.ts",
+        "import": "./dist/diagram-engine.js"
+      },
+      "report": "diagram-engine.api.md",
+      "sha256": "66f8d31aabeb39131c8868fb7a80b15e64b702b175a0ea08ce99137e38b2445b"
+    },
+    "@web-ppt/core/emf-plus": {
+      "target": {
+        "types": "./dist/emf-plus.d.ts",
+        "import": "./dist/emf-plus.js"
+      },
+      "report": "emf-plus.api.md",
+      "sha256": "a7d02ee857e33218675a357bb793220863aaf9bc2f3eaed91684c5e7f70ea9c7"
+    },
+    "@web-ppt/core/geometry": {
+      "target": {
+        "types": "./dist/geometry/index.d.ts",
+        "import": "./dist/geometry.js"
+      },
+      "report": "geometry.api.md",
+      "sha256": "5972fbb78b84250bca46d017833315533cd8a19c29cc700f6f69fd5dd94814f5"
+    },
+    "@web-ppt/core/geometry/handles": {
+      "target": {
+        "types": "./dist/geometry/handles/index.d.ts",
+        "import": "./dist/geometry-handles.js"
+      },
+      "report": "geometry-handles.api.md",
+      "sha256": "5a25efc9d7ca5065b1158f47cc2d58c47e9d0327100dbf49140dc3ec84dde464"
+    },
+    "@web-ppt/core/image-zip": {
+      "target": {
+        "types": "./dist/image-zip.d.ts",
+        "import": "./dist/image-zip.js"
+      },
+      "report": "image-zip.api.md",
+      "sha256": "5de600f9cfc68b3e6a37af5899082099ea14afc1bba8aee9b96a487b884b12b7"
+    },
+    "@web-ppt/core/ink-edit": {
+      "target": {
+        "types": "./dist/ink-edit.d.ts",
+        "import": "./dist/ink-edit.js"
+      },
+      "report": "ink-edit.api.md",
+      "sha256": "e6db1b4ec3cb6a452a66659907ce13c372b9c7bd6f9fc8ede1c9be5b6aba65dc"
+    },
+    "@web-ppt/core/jpeg": {
+      "target": {
+        "types": "./dist/jpeg.d.ts",
+        "import": "./dist/jpeg.js"
+      },
+      "report": "jpeg.api.md",
+      "sha256": "f0d028942626fea38bb1ba7c4e85f04ecb1e7eeb59d2aae0d387e2826bac7c88"
+    },
+    "@web-ppt/core/modern-charts": {
+      "target": {
+        "types": "./dist/modern-charts.d.ts",
+        "import": "./dist/modern-charts.js"
+      },
+      "report": "modern-charts.api.md",
+      "sha256": "135318e97796378384648865af3817af703c853993d729c46c712f22ed6214b1"
+    },
+    "@web-ppt/core/node": {
+      "target": {
+        "types": "./dist/node-export.d.ts",
+        "import": "./dist/node.js"
+      },
+      "report": "node.api.md",
+      "sha256": "17adc1a66081b00b65e5b379f25be73dd6cc7b42969b8cc31d4742db58d7c2d5"
+    },
+    "@web-ppt/core/package.json": {
+      "target": "./package.json"
+    },
+    "@web-ppt/core/pdf": {
+      "target": {
+        "types": "./dist/pdf.d.ts",
+        "import": "./dist/pdf.js"
+      },
+      "report": "pdf.api.md",
+      "sha256": "e053aa004bec29775d89d00ae5f57e732182351c8e239b5173a671122b445a66"
+    },
+    "@web-ppt/core/pdf/vector": {
+      "target": {
+        "types": "./dist/pdf/vector.d.ts",
+        "import": "./dist/pdf-vector.js"
+      },
+      "report": "pdf-vector.api.md",
+      "sha256": "aaffe9e7a298e80762b67c82657668de984b1b5440da587f44eb880cfb550ffb"
+    },
+    "@web-ppt/core/pdf/vector/browser": {
+      "target": {
+        "types": "./dist/pdf/vector-browser.d.ts",
+        "import": "./dist/pdf-vector-browser.js"
+      },
+      "report": "pdf-vector-browser.api.md",
+      "sha256": "f1d39af2e113fdca740d3b119817e4bcdaa24cfc52bbafb32bf061d892abcfc2"
+    },
+    "@web-ppt/core/print": {
+      "target": {
+        "types": "./dist/print/index.d.ts",
+        "import": "./dist/print.js"
+      },
+      "report": "print.api.md",
+      "sha256": "a5f770fe0e50413de65006807a01f6aa6116fa541076d1bb6c85e9fdaa5ebd45"
+    },
+    "@web-ppt/core/three-d": {
+      "target": {
+        "types": "./dist/three-d.d.ts",
+        "import": "./dist/three-d.js"
+      },
+      "report": "three-d.api.md",
+      "sha256": "e6a16b7fb12805fdbc04307fcd56ee74a8a1e0f65b71837b633ffd995641fa84"
+    },
+    "@web-ppt/core/worker": {
+      "target": {
+        "types": "./dist/worker.d.ts",
+        "import": "./dist/worker.js"
+      },
+      "report": "worker.api.md",
+      "sha256": "a179728769e0f76e3d2e1c42a170f3853b89a312d2d73cce292a4c21038f11cc"
+    },
+    "@web-ppt/core/zip": {
+      "target": {
+        "types": "./dist/zip.d.ts",
+        "import": "./dist/zip.js"
+      },
+      "report": "zip.api.md",
+      "sha256": "c972a3be061c1e5000857ed7e4add21e08099f9ccea2dee6a6b9bac8d80fb1aa"
+    },
+    "@web-ppt/edit-core": {
+      "target": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/edit-core.js"
+      },
+      "report": "index.api.md",
+      "sha256": "941dfeb8833a1883ca755ed280a584479800b330874bd19b36731a8bed08293d"
+    },
+    "@web-ppt/edit-core/agent": {
+      "target": {
+        "types": "./dist/agent/index.d.ts",
+        "import": "./dist/agent.js"
+      },
+      "report": "agent.api.md",
+      "sha256": "93c4d034259d39cff0dc4a5e449c3ff2fe136015f9657b3f8bbfe60683cbf1d9"
+    },
+    "@web-ppt/edit-core/agent/schema.json": {
+      "target": "./schemas/agent-tools.schema.json"
+    },
+    "@web-ppt/edit-core/animations": {
+      "target": {
+        "types": "./dist/animations/index.d.ts",
+        "import": "./dist/animations.js"
+      },
+      "report": "animations.api.md",
+      "sha256": "69242755ade3faf83559429e4129ff970efc397375beb9d4d07c73b3da55fa6a"
+    },
+    "@web-ppt/edit-core/appearance": {
+      "target": {
+        "types": "./dist/appearance/index.d.ts",
+        "import": "./dist/appearance.js"
+      },
+      "report": "appearance.api.md",
+      "sha256": "86c739f6d2fc3bd77c86ad67c9ed9519130c70180b5d2cdf1ce0885961a385d0"
+    },
+    "@web-ppt/edit-core/cfb": {
+      "target": {
+        "types": "./dist/cfb/index.d.ts",
+        "import": "./dist/cfb.js"
+      },
+      "report": "cfb.api.md",
+      "sha256": "c65a11a06edfbdcd7cd4d13ca5901faf2d6b79bb4520eeeaacc354649dc6ba58"
+    },
+    "@web-ppt/edit-core/chart": {
+      "target": {
+        "types": "./dist/chart/index.d.ts",
+        "import": "./dist/chart.js"
+      },
+      "report": "chart.api.md",
+      "sha256": "285505f9328c775688c543614a07abb15140a810d965166cdbf03ce151b2ca62"
+    },
+    "@web-ppt/edit-core/chart-authoring": {
+      "target": {
+        "types": "./dist/chart-authoring/index.d.ts",
+        "import": "./dist/chart-authoring.js"
+      },
+      "report": "chart-authoring.api.md",
+      "sha256": "7e7ade9bc84bcd2884ed7449431df385b06af4be113a7c3dff841ab78b09ca18"
+    },
+    "@web-ppt/edit-core/chart-design": {
+      "target": {
+        "types": "./dist/chart-design/index.d.ts",
+        "import": "./dist/chart-design.js"
+      },
+      "report": "chart-design.api.md",
+      "sha256": "80e636389ebcdf7536b6129d6477e05b46f27e917f4c2f24316c3f473aeb8a48"
+    },
+    "@web-ppt/edit-core/chart-ex": {
+      "target": {
+        "types": "./dist/chart-ex/index.d.ts",
+        "import": "./dist/chart-ex.js"
+      },
+      "report": "chart-ex.api.md",
+      "sha256": "dc561b74f5155bef0e9747d8432c0ee54f0c5482e32ddefaa426a29117d929d1"
+    },
+    "@web-ppt/edit-core/chart-shared": {
+      "target": {
+        "types": "./dist/chart-shared/index.d.ts",
+        "import": "./dist/chart-shared.js"
+      },
+      "report": "chart-shared.api.md",
+      "sha256": "cf042d5831151a6657a96f1479165a0f83411144464849e29dd6c8619a07970b"
+    },
+    "@web-ppt/edit-core/comments": {
+      "target": {
+        "types": "./dist/comments/index.d.ts",
+        "import": "./dist/comments.js"
+      },
+      "report": "comments.api.md",
+      "sha256": "9cbde831bb37a3aa5ed49097f7b24628b376540bed9cd58d4e90008b40108283"
+    },
+    "@web-ppt/edit-core/describe": {
+      "target": {
+        "types": "./dist/describe/index.d.ts",
+        "import": "./dist/describe.js"
+      },
+      "report": "describe.api.md",
+      "sha256": "16e3f563eeb2c94b7c6b9a5939482d4a199c247f3c82e30af28766d2336997c3"
+    },
+    "@web-ppt/edit-core/describe/schema.json": {
+      "target": "./schemas/describe.schema.json"
+    },
+    "@web-ppt/edit-core/equations": {
+      "target": {
+        "types": "./dist/equations/index.d.ts",
+        "import": "./dist/equations.js"
+      },
+      "report": "equations.api.md",
+      "sha256": "edd63923da9e5b8f05515e97d08b2311912808017d710ceaf816e1ebf1940409"
+    },
+    "@web-ppt/edit-core/fill": {
+      "target": {
+        "types": "./dist/fill/index.d.ts",
+        "import": "./dist/fill.js"
+      },
+      "report": "fill.api.md",
+      "sha256": "278f7bbe9dbc31ee988d94f5c9d230dfe70e514c01a5f91e4995390a55a4a4c7"
+    },
+    "@web-ppt/edit-core/fill/schema.json": {
+      "target": "./schemas/template-fill.schema.json"
+    },
+    "@web-ppt/edit-core/font-embedding": {
+      "target": {
+        "types": "./dist/font-embedding/index.d.ts",
+        "import": "./dist/font-embedding.js"
+      },
+      "report": "font-embedding.api.md",
+      "sha256": "983499ca5e19c0acadc742d4414b5fa92c895bba16a6e9dbfcf4c4f898ba4863"
+    },
+    "@web-ppt/edit-core/generate": {
+      "target": {
+        "types": "./dist/generate/index.d.ts",
+        "import": "./dist/generate.js"
+      },
+      "report": "generate.api.md",
+      "sha256": "8a4218cd37092f1c451dfc6aaad9d5fffa94710af3b7f9fdfecb4767465d5f90"
+    },
+    "@web-ppt/edit-core/ink": {
+      "target": {
+        "types": "./dist/ink/index.d.ts",
+        "import": "./dist/ink.js"
+      },
+      "report": "ink.api.md",
+      "sha256": "3adf75af27d1235459641a79bc9e558522b6fb7fa0986d8d941df012c2cbe70b"
+    },
+    "@web-ppt/edit-core/lint": {
+      "target": {
+        "types": "./dist/lint/index.d.ts",
+        "import": "./dist/lint.js"
+      },
+      "report": "lint.api.md",
+      "sha256": "cf2b2c5c083d2de223dacfb310a6cbda45724bc1d29ee3ef0dc6e62fc7ab2623"
+    },
+    "@web-ppt/edit-core/lint/sampler": {
+      "target": {
+        "types": "./dist/lint/sampler.d.ts",
+        "import": "./dist/lint-sampler.js"
+      },
+      "report": "lint-sampler.api.md",
+      "sha256": "6466558aca667c4c13031619216425bc6b094bf3ba176ff0984472027a7d6bc5"
+    },
+    "@web-ppt/edit-core/lint/schema.json": {
+      "target": "./schemas/lint.schema.json"
+    },
+    "@web-ppt/edit-core/media": {
+      "target": {
+        "types": "./dist/media/index.d.ts",
+        "import": "./dist/media.js"
+      },
+      "report": "media.api.md",
+      "sha256": "2d6cc6cc2eb58a1e50b15f3c117770848a1a776f63e1ccdf7d5a787f4a04c136"
+    },
+    "@web-ppt/edit-core/merge": {
+      "target": {
+        "types": "./dist/merge/index.d.ts",
+        "import": "./dist/merge.js"
+      },
+      "report": "merge.api.md",
+      "sha256": "ca25677da64b82d7e243f6f49e9522d2bb1b0bfcb659b7cd555ae4892395087d"
+    },
+    "@web-ppt/edit-core/ole": {
+      "target": {
+        "types": "./dist/ole/index.d.ts",
+        "import": "./dist/ole.js"
+      },
+      "report": "ole.api.md",
+      "sha256": "06ed6a4889201174595f8a796610adf62d2ad9be26b7d99b7cbc980d9686647e"
+    },
+    "@web-ppt/edit-core/opc": {
+      "target": {
+        "types": "./dist/opc/index.d.ts",
+        "import": "./dist/opc.js"
+      },
+      "report": "opc.api.md",
+      "sha256": "18a60fa9df1b484e30df8158857589f19b430b9c5eaebcaef2718283d73498dd"
+    },
+    "@web-ppt/edit-core/package.json": {
+      "target": "./package.json"
+    },
+    "@web-ppt/edit-core/ppt": {
+      "target": {
+        "types": "./dist/ppt/index.d.ts",
+        "import": "./dist/ppt.js"
+      },
+      "report": "ppt.api.md",
+      "sha256": "94f9ffd00f63cf2e6504b7c7c83194e73290ed6a53a1cebfec0dbccfeaae3dad"
+    },
+    "@web-ppt/edit-core/resize": {
+      "target": {
+        "types": "./dist/resize/index.d.ts",
+        "import": "./dist/resize.js"
+      },
+      "report": "resize.api.md",
+      "sha256": "2f1a57e3bc289e5b257dfac0adf421cc2bf2359a5aee658781ceff584febf1fa"
+    },
+    "@web-ppt/edit-core/save": {
+      "target": {
+        "types": "./dist/save/index.d.ts",
+        "import": "./dist/save.js"
+      },
+      "report": "save.api.md",
+      "sha256": "56097351c518aea2a71e42441f809d0c743b955613eda13dc9b55ee6feaf17fb"
+    },
+    "@web-ppt/edit-core/show": {
+      "target": {
+        "types": "./dist/show/index.d.ts",
+        "import": "./dist/show.js"
+      },
+      "report": "show.api.md",
+      "sha256": "c0c32d19d4574efa110c8bb3204266fd52814fcdfcfd45699120f49d9b4343b8"
+    },
+    "@web-ppt/edit-core/smartart": {
+      "target": {
+        "types": "./dist/smartart/index.d.ts",
+        "import": "./dist/smartart.js"
+      },
+      "report": "smartart.api.md",
+      "sha256": "8ae6bdfbfecd93cd78728316db5bacd6685488b7630a090c224748485276262d"
+    },
+    "@web-ppt/edit-core/templates": {
+      "target": {
+        "types": "./dist/templates/index.d.ts",
+        "import": "./dist/templates.js"
+      },
+      "report": "templates.api.md",
+      "sha256": "69e9c7526baf4943a8b869848dc833ba5ce0ec805a2d1c721ab7765d45d8d0e5"
+    },
+    "@web-ppt/edit-core/xml": {
+      "target": {
+        "types": "./dist/xml/index.d.ts",
+        "import": "./dist/xml.js"
+      },
+      "report": "xml.api.md",
+      "sha256": "05116fcafdd6929ccf473a081ffc00676ae493f7eca8d2d6f22f22535d0afec6"
+    },
+    "@web-ppt/editor": {
+      "target": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/editor.js"
+      },
+      "report": "index.api.md",
+      "sha256": "fb95fdb3ff37c50b4e04bfdb0263ca70ae7122f9505fe57346a19deba491f0bd"
+    },
+    "@web-ppt/editor/accessibility": {
+      "target": {
+        "types": "./dist/canvas-accessibility.d.ts",
+        "import": "./dist/accessibility.js"
+      },
+      "report": "accessibility.api.md",
+      "sha256": "57374c900b4f04def79c949404922b592f2303a5c42bed6b8f16b4a37bd46778"
+    },
+    "@web-ppt/editor/adjustments": {
+      "target": {
+        "types": "./dist/adjustments/index.d.ts",
+        "import": "./dist/adjustments.js"
+      },
+      "report": "adjustments.api.md",
+      "sha256": "aaf705fcd36dbc25d6b6ded6c7f59fe31581fd5f50466ac43e62b880efcaa340"
+    },
+    "@web-ppt/editor/chart": {
+      "target": {
+        "types": "./dist/chart/index.d.ts",
+        "import": "./dist/chart.js"
+      },
+      "report": "chart.api.md",
+      "sha256": "eaffb7f23ea60185b780de982a9dc98b406c9f155baf741e276477cbbf950264"
+    },
+    "@web-ppt/editor/chart-shared": {
+      "target": {
+        "types": "./dist/chart-shared/index.d.ts",
+        "import": "./dist/chart-shared.js"
+      },
+      "report": "chart-shared.api.md",
+      "sha256": "01d95a033bbbe04d846d9f54d253436bddb5f4a38bb70043d5f7c06f68d16d7d"
+    },
+    "@web-ppt/editor/design": {
+      "target": {
+        "types": "./dist/design/index.d.ts",
+        "import": "./dist/design.js"
+      },
+      "report": "design.api.md",
+      "sha256": "bf74689842ef308515e3fd4361b7279f6be611ae145f943f9d1eed47a798e86a"
+    },
+    "@web-ppt/editor/edit-context": {
+      "target": {
+        "types": "./dist/edit-context/index.d.ts",
+        "import": "./dist/edit-context.js"
+      },
+      "report": "edit-context.api.md",
+      "sha256": "6c62c0c22cd84231c0e0496c168af4ab6827618e75ba75483a3c9127d3661e31"
+    },
+    "@web-ppt/editor/media": {
+      "target": {
+        "types": "./dist/media/index.d.ts",
+        "import": "./dist/media.js"
+      },
+      "report": "media.api.md",
+      "sha256": "ebca56915279f5f6ee09c79ed3b658ba14882d2ec92f8ee3c957c258764818e2"
+    },
+    "@web-ppt/editor/package.json": {
+      "target": "./package.json"
+    },
+    "@web-ppt/editor/templates": {
+      "target": {
+        "types": "./dist/templates/index.d.ts",
+        "import": "./dist/templates.js"
+      },
+      "report": "templates.api.md",
+      "sha256": "41194fa58b1a18dacc898800e067943df7842e9719fd461bbdcb0632ea677a9e"
+    },
+    "@web-ppt/editor/vertex": {
+      "target": {
+        "types": "./dist/vertex/index.d.ts",
+        "import": "./dist/vertex.js"
+      },
+      "report": "vertex.api.md",
+      "sha256": "0fc5e2ca05d08f09d97bc4b7a9b5e192f595ccf746b41a5865aa5c7ab28050b3"
+    },
+    "@web-ppt/fonts": {
+      "target": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/fonts.js"
+      },
+      "report": "index.api.md",
+      "sha256": "b929af3e766b5dcc14fdb4479b965fbd286cecca9120b5d491aa290a6885ba8c"
+    },
+    "@web-ppt/fonts/glyphs": {
+      "target": {
+        "types": "./dist/glyphs/index.d.ts",
+        "import": "./dist/glyphs.js"
+      },
+      "report": "glyphs.api.md",
+      "sha256": "672484ff53d7f5a46010a1e159ebf663426797fea447ea84162ddbed4d6b5484"
+    },
+    "@web-ppt/fonts/glyphs/browser": {
+      "target": {
+        "types": "./dist/glyphs/browser.d.ts",
+        "import": "./dist/glyphs-browser.js"
+      },
+      "report": "glyphs-browser.api.md",
+      "sha256": "714d304ae87c286955aa8ce47f9f373e0fe9a615c2adbdb11e89238feeb313f6"
+    },
+    "@web-ppt/fonts/glyphs/harfbuzz": {
+      "target": {
+        "types": "./dist/glyphs/harfbuzz.d.ts",
+        "import": "./dist/glyphs-harfbuzz.js"
+      },
+      "report": "glyphs-harfbuzz.api.md",
+      "sha256": "d7feb3403c258a1a0dd6173bedcc790bbd36803f0d9cbc29b7e7347efa653941"
+    },
+    "@web-ppt/fonts/glyphs/worker": {
+      "target": {
+        "types": "./dist/glyphs/worker.d.ts",
+        "import": "./dist/glyphs-worker.js"
+      },
+      "report": "glyphs-worker.api.md",
+      "sha256": "ec6781d69802d82adb488b4bd4db6a2206f6baa63dfe5732da46ddb3727a6898"
+    },
+    "@web-ppt/fonts/package.json": {
+      "target": "./package.json"
+    },
+    "@web-ppt/fonts/subset": {
+      "target": {
+        "types": "./dist/subset/index.d.ts",
+        "import": "./dist/subset.js"
+      },
+      "report": "subset.api.md",
+      "sha256": "883fb0b3dc1b00a81eeb344f10c93f912882ec09c5a5f8ef9cd66a48e59ce8db"
+    },
+    "@web-ppt/react": {
+      "target": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/react.js"
+      },
+      "report": "index.api.md",
+      "sha256": "4fd2bccf081aa2bcb4ac6ce56052a45282c19c856b31b24c1f1fb4dc1f0bd5e9"
+    },
+    "@web-ppt/react/chart": {
+      "target": {
+        "types": "./dist/chart/index.d.ts",
+        "import": "./dist/chart.js"
+      },
+      "report": "chart.api.md",
+      "sha256": "531ff4a364cd4779e9c3a68f1a841eaa6b4a3f0bc331ede3e193947fd2faf7be"
+    },
+    "@web-ppt/react/chart-shared": {
+      "target": {
+        "types": "./dist/chart-shared/index.d.ts",
+        "import": "./dist/chart-shared.js"
+      },
+      "report": "chart-shared.api.md",
+      "sha256": "598214b3fe9b1b02fb103212ebd00b6074e921d4da02e7b389adf2824dbf571d"
+    },
+    "@web-ppt/react/media": {
+      "target": {
+        "types": "./dist/media/index.d.ts",
+        "import": "./dist/media.js"
+      },
+      "report": "media.api.md",
+      "sha256": "4abeb4b83527dacf27b4ecaa0880789e83508c1d6789de3ab376c448835a86f9"
+    },
+    "@web-ppt/react/package.json": {
+      "target": "./package.json"
+    },
+    "@web-ppt/react/templates": {
+      "target": {
+        "types": "./dist/templates/index.d.ts",
+        "import": "./dist/templates.js"
+      },
+      "report": "templates.api.md",
+      "sha256": "edc9659066bef552ded5b2b987cb9b1060f3979947f7fc48f9a07a2949ce73fa"
+    },
+    "@web-ppt/viewer-core": {
+      "target": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/viewer-core.js"
+      },
+      "report": "index.api.md",
+      "sha256": "1747b42c0036c17a4ba789ef345b23ce4cc70a1bbe0c55cf4c367085a636fbec"
+    },
+    "@web-ppt/viewer-core/comments": {
+      "target": {
+        "types": "./dist/comments.d.ts",
+        "import": "./dist/comments.js"
+      },
+      "report": "comments.api.md",
+      "sha256": "6d74950531138e95f887e8ef3cc33839923271d702b424edee7e30a0603ab55f"
+    },
+    "@web-ppt/viewer-core/gif": {
+      "target": {
+        "types": "./dist/gif.d.ts",
+        "import": "./dist/gif.js"
+      },
+      "report": "gif.api.md",
+      "sha256": "db971f245628e327c4d62ef8b73b54656afb421e52767c85e5186dea80d40ff4"
+    },
+    "@web-ppt/viewer-core/mp4": {
+      "target": {
+        "types": "./dist/mp4.d.ts",
+        "import": "./dist/mp4.js"
+      },
+      "report": "mp4.api.md",
+      "sha256": "c776afc29c5c9a796587765712e5155d2b7a2658439b83cfb791cf7b5045ff40"
+    },
+    "@web-ppt/viewer-core/package.json": {
+      "target": "./package.json"
+    },
+    "@web-ppt/viewer-core/present": {
+      "target": {
+        "types": "./dist/present/index.d.ts",
+        "import": "./dist/present.js"
+      },
+      "report": "present.api.md",
+      "sha256": "9876a3ec16fbd5484827f2b19b195aa02096eeb77d2fe15c6305fcb1740c75f2"
+    },
+    "@web-ppt/viewer-core/video": {
+      "target": {
+        "types": "./dist/video.d.ts",
+        "import": "./dist/video.js"
+      },
+      "report": "video.api.md",
+      "sha256": "0275c1b51ce551e9fd70f2f7a216575ee59230b4dc97e722750b9cb40066a027"
+    },
+    "@web-ppt/vue": {
+      "target": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/vue.js"
+      },
+      "report": "index.api.md",
+      "sha256": "cd35dec8e794240787ab601d9b47a098189a9b834d4276e2d5f16a4a58252c0f"
+    },
+    "@web-ppt/vue/chart": {
+      "target": {
+        "types": "./dist/chart/index.d.ts",
+        "import": "./dist/chart.js"
+      },
+      "report": "chart.api.md",
+      "sha256": "d1767500199d9a209021f68cd050fac37909c0d5281cc00845e9ebf72e2a17cb"
+    },
+    "@web-ppt/vue/chart-shared": {
+      "target": {
+        "types": "./dist/chart-shared/index.d.ts",
+        "import": "./dist/chart-shared.js"
+      },
+      "report": "chart-shared.api.md",
+      "sha256": "3ff09f1327784b509b80cb07fb61f12c7b7c8734bfafb02c15365490633e577f"
+    },
+    "@web-ppt/vue/media": {
+      "target": {
+        "types": "./dist/media/index.d.ts",
+        "import": "./dist/media.js"
+      },
+      "report": "media.api.md",
+      "sha256": "c6d3731cbe9a4f8fee5fe7bfa08a9044b1ed42fcf482cf294eb524a0d6988e68"
+    },
+    "@web-ppt/vue/package.json": {
+      "target": "./package.json"
+    },
+    "@web-ppt/vue/templates": {
+      "target": {
+        "types": "./dist/templates/index.d.ts",
+        "import": "./dist/templates.js"
+      },
+      "report": "templates.api.md",
+      "sha256": "3885663bb23ee0cc87691746f3a69b77979c0e770344bae48c15d927d177bbee"
+    }
+  },
+  "commands": [
+    "AddImage",
+    "AddSection",
+    "AddShape",
+    "AddSlide",
+    "AddTable",
+    "AlignElements",
+    "ApplyFormat",
+    "ClearFormat",
+    "ConvertToCustomGeometry",
+    "DistributeElements",
+    "DuplicateSlide",
+    "EditText",
+    "Extension",
+    "FitTextShape",
+    "Group",
+    "InsertColumn",
+    "InsertRow",
+    "MergeCells",
+    "MoveSection",
+    "MoveSlide",
+    "PasteElements",
+    "RemoveColumn",
+    "RemoveElement",
+    "RemoveEmbeddedFont",
+    "RemoveRow",
+    "RemoveSection",
+    "RemoveSlide",
+    "RenameSection",
+    "ReplaceImage",
+    "ReplaceText",
+    "SetAdj",
+    "SetAltText",
+    "SetAnimations",
+    "SetBackground",
+    "SetBackgroundCrop",
+    "SetBackgroundImage",
+    "SetBodyProps",
+    "SetCellProps",
+    "SetColumnWidth",
+    "SetCrop",
+    "SetEffects",
+    "SetElementHidden",
+    "SetEmbeddedFont",
+    "SetFill",
+    "SetFlip",
+    "SetGeometry",
+    "SetHidden",
+    "SetLayout",
+    "SetLink",
+    "SetLocked",
+    "SetMasterTextStyle",
+    "SetName",
+    "SetNotes",
+    "SetParaProps",
+    "SetPreset",
+    "SetRowHeight",
+    "SetRunProps",
+    "SetSlideSize",
+    "SetStroke",
+    "SetTableStyle",
+    "SetTheme",
+    "SetTransition",
+    "SetXfrm",
+    "SetZ",
+    "SplitCell",
+    "Ungroup"
+  ],
+  "schemas": {
+    "@web-ppt/edit-core/agent/schema.json": {
+      "type": "AgentToolInputMap",
+      "sha256": "bf92f188fc59a623ce17c19a1bcac6b94a473fdec5210b1175fd72807398fe64"
+    },
+    "@web-ppt/edit-core/describe/schema.json": {
+      "type": "PresentationDescription",
+      "sha256": "b455c5d2068e7ed7578a29cce15f3c72520422b001dee46740292863312a71be"
+    },
+    "@web-ppt/edit-core/fill/schema.json": {
+      "type": "TemplateFillOutline",
+      "sha256": "0a7b7bf3cbc4c5ccf3295e281b257526560beb4950abd0c2532cf907d54ce82e"
+    },
+    "@web-ppt/edit-core/lint/schema.json": {
+      "type": "LayoutLintReport",
+      "sha256": "44fa72b3752f98e757bae1e1ea2e442a84f5b143747e33191106d5af631e9bd8"
+    }
+  },
+  "protocols": {
+    "RecoveryFrame": 1,
+    "CollabMessage": 1,
+    "CollaborationCheckpoint": 1,
+    "ExtensionMigrationReceipt": 1
+  }
+}
