@@ -83,8 +83,8 @@ import { Viewer } from '@web-ppt/viewer-core';
 const pres = await parse(file);                      // File | Blob | ArrayBuffer | Uint8Array
 const viewer = new Viewer(container, pres, { animate: true });
 viewer.next();                                       // 有动画先播，否则翻页
-viewer.search('关键词');
-await viewer.exportPng(2);                           // → Blob
+viewer.search('关键词');                              // → 命中的页索引数组
+const png = await viewer.exportPng(2, viewer.index); // exportPng(scale, i)：缩放默认 2，页索引默认当前页 → Blob
 
 const svg = await slideToSvgFile(pres, pres.slides[0]);
 ```
@@ -120,7 +120,7 @@ session.dispose();
 | 批注面板与导出开关 | [批注](docs/api/comments.md) |
 | Agent 全命令工具、原子编辑与保存 | [命令工具面](docs/api/agent-command-tools.md) |
 | 图表深度编辑、SmartArt/OLE/墨迹、PDF/WebM 与原生 PPT 保存 | [扩展能力](docs/api/expanded-capabilities.md) |
-| 1.0.0 本地集成，尚未发布 | [公开入口、兼容性与迁移](docs/api/api-stability.md) · [发布准备](docs/releases/1.0.0.md) |
+| 1.0.0 候选版 `1.0.0-rc.2` 已发布到 npm `next`（`latest` 仍为 0.8.0），正式版未发布；候选版用 `npm i @web-ppt/core@next` 安装 | [公开入口、兼容性与迁移](docs/api/api-stability.md) · [发布记录](docs/releases/1.0.0.md) |
 | 矢量 PDF | [支持范围与待验收项](docs/wayfinder/ppt-portability-fidelity/notes/vector-pdf-implementation.md) |
 
 ## 包

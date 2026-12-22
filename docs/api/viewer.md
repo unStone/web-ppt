@@ -22,7 +22,7 @@ viewer.playNextAnimation();                           // 单独推进一批动�
 viewer.finishAnimations();                            // 跳到本页动画终态
 viewer.setZoom(1.5);
 viewer.search('关键词');                               // → 命中的页索引数组
-await viewer.exportPng(2);                            // → Blob
+const png = await viewer.exportPng(2, viewer.index);  // → Blob
 
 // 想让视频 / 音频真的能播（会引入 foreignObject，仅屏幕预览可用）。
 // 视频带原生控件；音频不露控件，点击喇叭封面播放 / 暂停（宿主放映层应把 [data-media-toggle] 排除出「点击翻页」）
@@ -38,6 +38,10 @@ const html = await presentationToPrintableHtml(pres); // 浏览器打印即得 P
 // 有动画的页按点击批次展开成多页，逐步揭示的结构不会被压平
 const stepped = await presentationToPrintableHtml(pres, { animationSteps: true });
 ```
+
+`exportPng(scale = 2, i = viewer.index)` 把第 `i` 页（从 0 开始的页索引）渲染成 PNG：`scale` 是相对页面尺寸的放大倍数，1280×720 的页面在默认倍率下得到 2560×1440；省略 `i` 时导出当前页，`viewer.index` 随翻页变化。
+
+宿主移除查看器（路由切换、组件卸载）或在同一容器里打开另一份文稿之前调用 `viewer.destroy()`。它会移除点击与键盘监听、取消对状态机的订阅、停止播放、切换动画与自动换片、清空容器并清掉 SVG 缓存。销毁后的实例不再重绘容器，方法调用不会报错，但不要再使用它；需要继续显示就在同一容器上新建 `Viewer`。
 
 ## 导入安全上限
 

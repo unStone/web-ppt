@@ -9,16 +9,58 @@ npm i @web-ppt/core@next @web-ppt/edit-core@next @web-ppt/agent-mcp@next
 web-ppt-agent
 ```
 
-无配置启动时，结构化编辑、几何 lint 和保存可用。文字检查与 SVG 需要真实 `measureText`，PNG 还需要 `rasterize`。通过本地 JSON 配置注入：
+无配置启动时，结构化编辑、几何 lint（`element-overlap`、`off-canvas`）和保存可用。`ppt_render` 在这种模式下不可用：SVG 需要真实 `measureText`，返回 `node-measure-required`；只注入测量后 PNG 还需要 `rasterize`，返回 `node-rasterizer-required`。显式请求文字检查返回 `measurement-required`。两个函数通过本地 JSON 配置注入：
 
 ```json
 {
-  "measureModule": "/absolute/path/runtime.mjs",
-  "rasterizerModule": "/absolute/path/runtime.mjs"
+  "measureModule": "./measure.mjs",
+  "rasterizerModule": "./rasterize.mjs"
 }
 ```
 
-模块分别导出同名函数。路径只指向调用方明确选择的本地文件，不下载模块。stdout 只传 JSON-RPC；启动日志写 stderr。stdin EOF、SIGINT、SIGTERM 和 `ppt_close` 都会释放文档资源。
+```bash
+web-ppt-agent --config ./web-ppt-agent.json
+```
+
+模块路径相对于 JSON 文件解析，只指向调用方明确选择的本地文件，不下载模块；`--config` 的文件路径相对于当前工作目录。模块分别导出与键同名的函数：
+
+| 模块 | 导出 | 契约 |
+|---|---|---|
+| `measureModule` | `measureText(text, run, scale) => number` | 同步函数，必须覆盖服务器会渲染的全部文本；真实字宽来自宿主提供的字体，例如用 `harfbuzzjs` 整形。`@web-ppt/fonts/glyphs` 的 `withFontMeasurement` 只为回调里出现过的文本准备字宽，不能直接作为这个模块 |
+| `rasterizerModule` | `rasterize(svg, { width, height }) => Uint8Array` | SVG 只带 `viewBox`，目标像素尺寸由第二个参数给出；`ppt_render` 的 `scale` 默认 2 |
+
+两个模块的最小实现如下，`harfbuzzjs` 与 `@resvg/resvg-js` 由宿主安装，字体文件放在模块旁边：
+
+```js
+// measure.mjs：用一个常规字重的 TTF 量所有 run；粗体、斜体与按文种选字体由宿主扩展
+import { readFile } from 'node:fs/promises';
+import * as hb from 'harfbuzzjs';
+
+const face = new hb.Face(new hb.Blob(new Uint8Array(await readFile(new URL('./NotoSerif-Regular.ttf', import.meta.url)))));
+const font = new hb.Font(face);
+
+export function measureText(text, run, scale) {
+  const buffer = new hb.Buffer();
+  buffer.addText(text);
+  buffer.guessSegmentProperties();
+  buffer.setDirection(hb.Direction.LTR);
+  hb.shape(font, buffer);
+  let em = 0;
+  for (const { xAdvance } of buffer.getGlyphPositions()) em += xAdvance / face.upem;
+  return em * run.size * scale * (run.baseline ? 0.65 : 1) + (run.spacing ?? 0) * text.length;
+}
+```
+
+```js
+// rasterize.mjs：按第二个参数给出的目标像素宽度光栅化
+import { Resvg } from '@resvg/resvg-js';
+
+export function rasterize(svg, { width }) {
+  return new Resvg(svg, { background: 'white', fitTo: { mode: 'width', value: width } }).render().asPng();
+}
+```
+
+stdout 只传 JSON-RPC；启动日志写 stderr。stdin EOF、SIGINT、SIGTERM 和 `ppt_close` 都会释放文档资源。
 
 编程宿主可用 `createAgentMcpServer(options)` 注入同一组选项，或直接创建 `AgentMcpSessionManager`。
 
@@ -32,7 +74,7 @@ web-ppt-agent
 | `ppt_describe` | `sessionId` | 当前页面与元素结构 |
 | `ppt_element` | `sessionId`、`id`、`query` | 单元素 describe 或当前样式 |
 | `ppt_lint` | `sessionId`，可选检查项与阈值 | 当前布局报告 |
-| `ppt_render` | `sessionId`、`slideNumber`、`format`，可选输出 `path` | SVG / PNG 数据及可选输出路径 |
+| `ppt_render` | `sessionId`、`slideNumber`、`format`，可选 `scale` 与输出 `path` | SVG / PNG 数据及可选输出路径；需要配置注入，否则返回 `node-measure-required` / `node-rasterizer-required` |
 | `ppt_edit` | `sessionId`、非空 `commands`，可选 lint | 原子编辑、受影响 ID 与页内 lint |
 | `ppt_undo` / `ppt_redo` | `sessionId` | 历史结果与编辑后观察 |
 | `ppt_save` | `sessionId`、输出 `path` | 保存模式、OPC 统计与路径；不返回整份 Base64 |

@@ -83,8 +83,8 @@ import { Viewer } from '@web-ppt/viewer-core';
 const pres = await parse(file);                      // File | Blob | ArrayBuffer | Uint8Array
 const viewer = new Viewer(container, pres, { animate: true });
 viewer.next();                                       // play a pending batch, else advance
-viewer.search('keyword');
-await viewer.exportPng(2);                           // → Blob
+viewer.search('keyword');                            // → array of matching slide indices
+const png = await viewer.exportPng(2, viewer.index); // exportPng(scale, i): scale defaults to 2, slide index defaults to the current slide → Blob
 
 const svg = await slideToSvgFile(pres, pres.slides[0]);
 ```
@@ -120,7 +120,7 @@ Templates, design canvas, selection pane, shortcuts and clipboard, low-level `Ed
 | Comment panel and export opt-ins | [comments](https://github.com/unStone/web-ppt/blob/master/docs/api/comments.md) |
 | Agent command tools, atomic editing and saving | [command tool surface](https://github.com/unStone/web-ppt/blob/master/docs/api/agent-command-tools.md) |
 | Chart editing, SmartArt/OLE/ink, PDF/WebM and native PPT saving | [expanded capabilities](https://github.com/unStone/web-ppt/blob/master/docs/api/expanded-capabilities.md) |
-| Local 1.0.0 integration, unpublished | [API contract and migration](https://github.com/unStone/web-ppt/blob/master/docs/api/api-stability.md) |
+| 1.0.0 candidate `1.0.0-rc.2` is on npm `next` (`latest` is still 0.8.0), stable not released; install the candidate with `npm i @web-ppt/core@next` | [API contract and migration](https://github.com/unStone/web-ppt/blob/master/docs/api/api-stability.md) · [release record](https://github.com/unStone/web-ppt/blob/master/docs/releases/1.0.0.md) |
 | Vector PDF | [scope and remaining validation](https://github.com/unStone/web-ppt/blob/master/docs/wayfinder/ppt-portability-fidelity/notes/vector-pdf-implementation.md) |
 
 ## Packages

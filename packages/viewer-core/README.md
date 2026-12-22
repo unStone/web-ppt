@@ -24,11 +24,12 @@ v.prev();              // rewinds one finished click, otherwise the previous sli
 v.finishAnimations();  // jump to this slide's end state
 v.setZoom(1.5);
 v.search('keyword');   // → array of matching slide indices
-await v.exportPng(2);  // → Blob
+await v.exportPng(2, v.index);  // exportPng(scale, i): scale defaults to 2, slide index defaults to the current slide → Blob
 ```
 
 Internal slide links support both click and `Tab`/`Enter`; external links can be intercepted with `v.onLinkClick`.
-`destroy()` removes both navigation listeners.
+
+Call `destroy()` when the host removes the viewer or opens another deck in the same container. It removes both navigation listeners, unsubscribes from the state machine, stops playback, transitions and auto-advance, and empties the container. The instance no longer repaints afterwards, so create a new `Viewer` to keep showing slides.
 
 ## Bring your own UI
 

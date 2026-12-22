@@ -26,10 +26,12 @@ v.prev();              // 已播过的点击先退回一批，否则回到上一
 v.finishAnimations();  // 跳到本页动画终态
 v.setZoom(1.5);
 v.search('关键词');     // → 命中的页索引数组
-await v.exportPng(2);  // → Blob
+await v.exportPng(2, v.index);  // exportPng(scale, i)：缩放默认 2，页索引默认当前页 → Blob
 ```
 
-内部跳页链接同时支持点击与 `Tab`/`Enter`；外链可通过 `v.onLinkClick` 接管，`destroy()` 会释放两类导航监听器。
+内部跳页链接同时支持点击与 `Tab`/`Enter`；外链可通过 `v.onLinkClick` 接管。
+
+宿主移除查看器或在同一容器里打开另一份文稿之前调用 `destroy()`：它释放两类导航监听器、取消对状态机的订阅、停止播放、切换动画与自动换片，并清空容器。销毁后的实例不再重绘，需要继续显示就在同一容器上新建 `Viewer`。
 
 ## 接自己的 UI
 

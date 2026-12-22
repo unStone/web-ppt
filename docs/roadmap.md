@@ -1,6 +1,6 @@
 # 能力盘点与演进路线
 
-> 本地集成日期 2026-12-21，源基线 `3435bab2`。九个包统一至 1.0.0，尚未发布。单票以 wayfinder 的 status 和 Resolution 为准。查看[兼容与迁移](api/api-stability.md)、[功能边界](api/expanded-capabilities.md)和[本地发布说明](releases/1.0.0.md)。
+> 本地集成日期 2026-12-21，源基线 `3435bab2`。九个包统一至 1.0.0；候选版 `1.0.0-rc.2` 已于 2026-12-22 发布到 npm `next`，`latest` 仍为 0.8.0，正式版未发布。单票以 wayfinder 的 status 和 Resolution 为准。查看[兼容与迁移](api/api-stability.md)、[功能边界](api/expanded-capabilities.md)和[发布记录](releases/1.0.0.md)。
 
 盘点当前的真实完成度，列全「读 / 写 / 交付」三条线的能力和缺口，给出到 1.0 的版本路径。缺口来自三处：现有开放票据、与 [HeyPuter presentation](https://github.com/HeyPuter/everything/tree/007af35ff7e31684d29030c0056c9d5a238dfc62/src/presentation)（2026-11-02 版本）的逐模块对比、上游 [office-kit/pptx](https://github.com/office-kit/pptx/tree/18b7e75cfa7fd1c6e9891ce1285a76c7889b644b) 0.28.0 的能力核对。
 范围与词汇沿用 [编辑能力技术方案](design/editing-design.md) 与 [CONTEXT.md](../CONTEXT.md)。
@@ -16,7 +16,7 @@
 
 | 线 | 状态 |
 |---|---|
-| 发布 | 1.0.0 仅本地冻结，RC 分发、反馈和正式发布待授权。历史发布见 [0.9 记录](releases/0.9.0.md) |
+| 发布 | 候选版 `1.0.0-rc.2` 已发布到 npm `next`（2026-12-22），`latest` 保持 0.8.0；RC 反馈收集中，正式发布待授权。见 [1.0.0 记录](releases/1.0.0.md)与 [0.9 记录](releases/0.9.0.md) |
 | 读：解析与渲染 | `.pptx` / `.ppt` / EMF / WMF / EMF+ / PICT 收敛到统一 Schema；187 个预设几何、三维相机投影、15 种艺术字变形、OMML、ChartEx 与地图、加密文件、嵌入字体读取均已完成 |
 | 写：编辑与保存 | 编辑主线（M0–M7）、七类扩展（图表深度编辑、批注、页面适配、SmartArt / OLE / 墨迹内部编辑、高级渲染、PDF / WebM、原生 `.ppt`、无来源复制）与内容流转（高级文本、多级类别、共享工作簿、字体 Provider、矢量 PDF、视频音轨与内嵌视频合成、旧 PPT 外观写入、OLE 深度编辑）已完成 |
 | Agent 接口 | [研发地图](wayfinder/ppt-agent-interface/map.md) 001–008 全部完成：describe、lint、Node 渲染、命令工具面、MCP 与 Skill、WebMCP、模板填充与任务评测 |
@@ -188,7 +188,7 @@ flowchart LR
 | **0.8.0-beta.1–3**（`next` 为 beta.3） | Agent 第三批、九包发布与安装验收、MCP 握手版本修正 | Agent 004–008（已关闭） | ✅ 2026-11-04 发布；四项门禁、CI、OIDC、隔离安装与真实 CLI 握手通过 |
 | **0.8.0**（九包 `latest`） | Agent 第三批转正；导入安全与 OOXML 门禁 | Agent 004–008、桌面 004 / 005（已关闭） | ✅ 2026-11-06 发布；四项门禁 + OOXML 门禁；原列入本版的桌面 002 / 003 经维护者确认顺延到 0.9.0；Windows 真机经维护者决定延后且未计为通过 |
 | **0.9.0 线** | 创作、放映、打印、字体和形状编辑 | 桌面 001–003 / 006–013 | 版本线已有 beta 记录，八项新增能力并入本地集成 |
-| **1.0.0** | 公开入口、命令与协议冻结 | [兼容契约](api/api-stability.md) | RC 反馈、发布待授权，真机仅本轮豁免 |
+| **1.0.0** | 公开入口、命令与协议冻结 | [兼容契约](api/api-stability.md) | 候选版 `1.0.0-rc.2` 已发到 `next`；RC 反馈收集中，正式发布待授权，真机仅本轮豁免 |
 
 版本分配的理由：
 
@@ -309,7 +309,7 @@ Agent 004–008 随 `0.8.0-beta.3` 交付，桌面 004 导入安全与 005 OOXML
 | 迁移 | 覆盖 0.5–0.9 的接入行为，`tooling/type-contracts/v1.ts` 在源码和 NodeNext 产物执行正反例 |
 | 真实语料 | 漏斗与瀑布有完整原件的哈希、两条渲染及保存重开证据。其余五类见[能力边界](api/chartex-native.md) |
 | 真机 | Windows PowerPoint 本轮经维护者明确豁免，未测，仍有修复提示和跨平台保真风险 |
-| 发布 | 未发布。RC 反馈与正式发布单独申请授权 |
+| 发布 | 候选版 `1.0.0-rc.2` 已发到 `next`（`latest` 保持 0.8.0），安装验收通过；尚无外部反馈，正式版发布需要单独授权 |
 
 #### 不绑定版本
 
@@ -353,4 +353,4 @@ flowchart LR
 | 1 | OOXML 合法性 | [双通道门禁已建立](engineering/testing.md#76-ooxml-合法性门禁) | 保存物经结构与语义校验，负例必须拦截 |
 | 2 | 真实语料 | [逐类记录](api/chartex-native.md) | 继续补充具有可验证来源与许可的 PowerPoint 原件 |
 | 3 | Windows PowerPoint | 本轮豁免，未记为通过 | 实机结果须绑定提交与工件 |
-| 4 | 版本交付 | [1.0.0 本地冻结](releases/1.0.0.md) | 先取得 RC 授权并收集反馈，正式发布另行授权 |
+| 4 | 版本交付 | [1.0.0 发布记录](releases/1.0.0.md) | RC 已分发，正在收集反馈；正式发布另行授权 |

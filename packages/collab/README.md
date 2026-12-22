@@ -3,15 +3,21 @@
 Optional, server-free collaboration for `@web-ppt/edit-core`. It maps the editor's absolute patch stream to field-level LWW registers and keeps transport behind a tiny provider interface.
 
 ```bash
-npm i @web-ppt/edit-core @web-ppt/collab
+npm i @web-ppt/core @web-ppt/edit-core @web-ppt/collab
 ```
 
 Every replica must parse the same source with the same base `idPrefix`, then bind before its first local edit. The binding preserves that recovery prefix and records a replica-specific logical prefix plus exact numeric allocation ranges for identities created afterwards.
 
 ```ts
+import { readFile } from 'node:fs/promises';
+import { parse } from '@web-ppt/core';
 import { Editor, createDoc } from '@web-ppt/edit-core';
 import { bindCollaboration, BroadcastChannelCollabProvider } from '@web-ppt/collab';
 
+// Editing needs both options: `edit` keeps the write anchors, `keepPackage` the original parts.
+// A default parse() yields a read-only document whose first command throws.
+// `lazy: false` parses every slide up front instead of on first access.
+const presentation = await parse(await readFile('deck.pptx'), { edit: true, keepPackage: true, lazy: false });
 const doc = createDoc(presentation, { idPrefix: 'shared-deck-' });
 const editor = new Editor(doc);
 const provider = new BroadcastChannelCollabProvider('web-ppt-two-tab-demo');
@@ -26,7 +32,7 @@ const collaboration = bindCollaboration(editor, {
 // provider.dispose();
 ```
 
-`BroadcastChannelCollabProvider` is the two-tab demo and needs no backend. Production transports implement only `send(message)` and `subscribe(listener)`; storage, authentication and networking stay outside this package. The provider also owns replica membership: each active or offline-writable replica needs a distinct `replicaSlot` (0–4095). The slot exactly partitions logical ids and every global OOXML numeric namespace used by editing: `cNvPr@id`, slide/notes part numbers, presentation slide ids and relationship ids. Concurrent insertions therefore do not rely on hash-collision odds.
+`BroadcastChannelCollabProvider` is the two-tab demo and needs no backend. Node 22+ ships a global `BroadcastChannel`, so the same snippet also runs in one process: give every editor its own `replicaId`, `replicaSlot` and provider instance, and an edit made on one shows up on the others. Production transports implement only `send(message)` and `subscribe(listener)`; storage, authentication and networking stay outside this package. The provider also owns replica membership: each active or offline-writable replica needs a distinct `replicaSlot` (0–4095). The slot exactly partitions logical ids and every global OOXML numeric namespace used by editing: `cNvPr@id`, slide/notes part numbers, presentation slide ids and relationship ids. Concurrent insertions therefore do not rely on hash-collision odds.
 
 Disposing and rebinding the same `Editor` preserves its merge registers. For process recovery, persist `collaboration.checkpoint()` atomically with the latest editor recovery frame, then pass that checkpoint when binding the restored editor:
 
