@@ -1,6 +1,6 @@
 {
   "name": "@web-ppt/agent-mcp",
-  "version": "1.0.0-rc.1",
+  "version": "1.0.0-rc.2",
   "description": "Local-only MCP stdio server and Agent Skill for deterministic PPT reading, editing, rendering and saving.",
   "keywords": [
     "pptx",
@@ -51,8 +51,8 @@
     "prepack": "node ../../tooling/sync-package-docs.mjs"
   },
   "peerDependencies": {
-    "@web-ppt/core": "1.0.0-rc.1",
-    "@web-ppt/edit-core": "1.0.0-rc.1"
+    "@web-ppt/core": "1.0.0-rc.2",
+    "@web-ppt/edit-core": "1.0.0-rc.2"
   },
   "dependencies": {
     "@cfworker/json-schema": "^4.1.8",

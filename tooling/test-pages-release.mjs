@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { parse } from 'yaml';
 
 const root = resolve(import.meta.dirname, '..');
@@ -140,6 +142,57 @@ await check('发布 gate 早于安装与 Python，字体仍常备', async () => 
   assert.equal(steps.find((step) => step.name === '安装中文字体').if, undefined);
   assert.equal(steps.find((step) => step.name === '安装图元真实样本依赖').if, "steps.gate.outputs.ci-green != 'green'");
   assert.equal(steps.filter((step) => step.run === 'npm run test:functional').length, 1);
+});
+await check('发布两条路径都在测试前安装并校验 ffmpeg 与 ffprobe', async () => {
+  const steps = release.jobs.publish.steps;
+  const at = (name) => {
+    const index = steps.findIndex((step) => step.name === name);
+    assert.ok(index >= 0, `release.yml 缺少「${name}」步骤`);
+    return index;
+  };
+  const install = steps[at('安装媒体工具')];
+  const checkTools = steps[at('校验媒体工具')];
+  assert.match(install.run, /apt-get install -y --no-install-recommends ffmpeg$/);
+  // verify 的 --dist 媒体复验不受门禁路径影响，ffmpeg 不能只在全量路径安装。
+  assert.equal(install.if, undefined);
+  assert.equal(checkTools.if, undefined);
+  // 安装复用「安装中文字体」刷新的 apt 索引；校验必须紧跟安装，并早于任何执行媒体测试的步骤。
+  assert.ok(at('安装中文字体') < at('安装媒体工具') && at('安装媒体工具') < at('校验媒体工具'));
+  for (const command of ['npm run fixtures', 'npm run test:functional', 'npm run verify']) {
+    assert.ok(at('校验媒体工具') < steps.findIndex((step) => step.run === command), `校验媒体工具必须早于 ${command}`);
+  }
+  // 直接执行工作流里的脚本：PATH 只放临时目录，结论不依赖本机是否装有 ffmpeg。
+  const directory = mkdtempSync(join(tmpdir(), 'web-ppt-media-tools-'));
+  try {
+    const run = (name, tools, broken) => {
+      const bin = join(directory, name);
+      mkdirSync(bin);
+      for (const tool of tools) {
+        writeFileSync(
+          join(bin, tool),
+          tool === broken ? '#!/bin/sh\nexit 3\n' : `#!/bin/sh\necho "fake ${tool} 7.1"\necho "configuration"\n`,
+          { mode: 0o755 },
+        );
+      }
+      return spawnSync('/bin/bash', ['-e', '-o', 'pipefail', '-c', checkTools.run], { env: { PATH: bin }, encoding: 'utf8' });
+    };
+    const complete = run('complete', ['ffmpeg', 'ffprobe']);
+    assert.equal(complete.status, 0, `${complete.stdout}${complete.stderr}`);
+    assert.deepEqual(complete.stdout.trim().split('\n'), ['ffmpeg fake ffmpeg 7.1', 'ffprobe fake ffprobe 7.1']);
+    // 失败时只产生一条 ::error:: 注解，不带 shell 噪音，步骤日志里直接看到可执行的原因。
+    const rejected = (result, expected) => {
+      assert.equal(result.status, 1, `${result.stdout}${result.stderr}`);
+      assert.equal(result.stderr, '');
+      const annotations = result.stdout.split('\n').filter((line) => line.startsWith('::error::'));
+      assert.equal(annotations.length, 1, result.stdout);
+      assert.match(annotations[0], expected);
+    };
+    rejected(run('no-ffprobe', ['ffmpeg']), /^::error::发布机缺少 ffprobe/);
+    rejected(run('no-ffmpeg', ['ffprobe']), /^::error::发布机缺少 ffmpeg/);
+    rejected(run('broken', ['ffmpeg', 'ffprobe'], 'ffprobe'), /^::error::ffprobe 无法执行/);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });
 const output = resolve(root, 'out/pages-release');
 mkdirSync(output, { recursive: true });

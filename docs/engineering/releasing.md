@@ -26,7 +26,7 @@ PR 连续推送通过 `cancel-in-progress` 取消旧运行；master / main 的 C
 | 4 | `git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z` | OIDC Trusted Publishing，**Secrets 里不存任何 npm 凭据** |
 | 5 | 等待发布流水线成功，逐包查询官方 registry 的版本与 dist-tag，并完成安装验证 | beta 使用 `next`，稳定版使用 `latest`；tag、提交或文档条目不代表 npm 已发布。新包首发与发布授权未完成时，保留待发布状态 |
 
-流水线内部顺序：**门禁信任判定** → `npm ci` → Python / 中文字体与 .NET 环境准备 → [LibreOffice / xmllint 安装] → tag 版本校验 → [`check`] → npm 首发引导校验 → `fixtures` → [`test:functional`] → `build` → [OOXML 门禁] → `verify` → 按 `core → edit-core → viewer-core → editor → react → vue → fonts → collab → agent-mcp` 顺序发布（peer 依赖序，不能反）。
+流水线内部顺序：**门禁信任判定** → `npm ci` → Python / 中文字体 / ffmpeg 与 .NET 环境准备 → 媒体工具校验 → [LibreOffice / xmllint 安装] → tag 版本校验 → [`check`] → npm 首发引导校验 → `fixtures` → [`test:functional`] → `build` → [OOXML 门禁] → `verify` → 按 `core → edit-core → viewer-core → editor → react → vue → fonts → collab → agent-mcp` 顺序发布（peer 依赖序，不能反）。
 
 方括号里的步骤只在**门禁信任判定**拿不到绿色时执行。判定逻辑（`tooling/check-ci-green.mjs`）：查询 tag 指向的 commit 上可信 `push` CI 的完整门禁证据；纯文档跳过的绿色运行不作为全量通过证据。查无完整运行、run 未完成、结论非 success 或 API 请求失败一律全量跑，安全级别与没有信任链时一致；判定用 `git rev-parse "<ref>^{commit}"` 解引用 annotated tag，CI run 按 commit SHA 索引。
 
@@ -70,6 +70,7 @@ npm trust list @web-ppt/agent-mcp --json --registry=https://registry.npmjs.org/
 - release 在根 `build` 和 `verify` 完成后使用 `--verified-build`：运行真实 `npm pack` 保留 `prepack` 的文档同步，校验包身份、完整性及发布文件清单，再从当前包目录发布明确的 `.tgz`，保持 `next` / `latest` 标签。默认调用 helper 及普通本地 `npm publish` 仍执行 `prepublishOnly` 构建；未知或重复参数立即失败。生命周期由本地真实 tarball dry-run 验证，OIDC 交换仍须以正式发布结果为准。
 - 门禁信任判定（§2）只在目标 commit 的 push CI 绿时跳过重复门禁；rerun 失败的 release 时若 CI 也红了，会自动回退全量路径，不需要人工干预。
 - LibreOffice 缺席时图元测试合法跳过 22 项，但 verify 按文档声明的完整 130 项拒绝发布；发布全量路径显式安装 `libreoffice-impress`，快路径复用同提交完整 CI 的证据。中文字体与 PDF 读取依赖始终安装，保持发布产物复验环境一致。
+- 托管镜像 `ubuntu-26.04` 不带 ffmpeg / ffprobe。`test-media-exports` 无条件调用它们，并且同时挂在 `test:functional` 与 `verify` 的 `--dist` 复验上；音轨与内嵌视频套件缺工具时只打印跳过说明。流水线在两条路径上都安装 `ffmpeg`（与 CI 渲染组共用同一个 apt 包），并在测试前校验 `ffmpeg`、`ffprobe` 可执行，缺失时以 `::error::` 明确失败。`tooling/test-pages-release.mjs` 守这两步的顺序、无条件执行与校验脚本本身。
 - 发布流水线不跑性能采样：受宿主负载干扰的 p95 不阻断发布，趋势由 `performance.yml` 观察（见 [testing.md](testing.md#7-性能门禁的现状)）。
 
 ## 5. 常见失败速查
@@ -80,5 +81,6 @@ npm trust list @web-ppt/agent-mcp --json --registry=https://registry.npmjs.org/
 | scoped 包发布报 404（不是 401） | OIDC 没配上或包不存在：新包先本地首发 + 配 trusted publisher。已有包也要**逐包**在 npm 包设置里配 Trusted Publisher（GitHub Actions · `unStone/web-ppt` · `release.yml`，允许直接 publish）——每个包单独配置、互相不继承，0.5.0-beta.7 的 7 个包曾因此全部 404。配完 2 天内须完成一次成功发布，否则配置过期 |
 | verify 报体积 / 断言数漂移 | 数字声明与实测不符：先本地实测（`npm test` 后 `npm run build` 再 `npm run verify`），不要照抄旧值 |
 | verify 跳过体积核对 | 没先 `npm run build`，dist 不存在时体积组整体跳过——「跳过」不等于「通过」 |
+| 全量功能测试报 `spawnSync ffprobe ENOENT` | 发布机缺 ffmpeg / ffprobe：「安装媒体工具」与「校验媒体工具」必须都在两条路径上执行。`v1.0.0-rc.1` 的发布测试在 2026-12-22 因此中止，九步发布全部跳过、没有任何包发布 |
 | CLI 显示成功或 processing，但精确版本尚不可读 | 等待官方 registry 的目标版本与 tarball 可读并比对 integrity，再做全新安装；`0.0.0-stage` 占位版本不计作目标版本发布完成，不据此猜测或执行审批 |
 | `npm whoami` 返回 401 | 当前登录凭据无效，先通过 `npm login --registry=https://registry.npmjs.org/` 刷新身份；`PUT 404` 本身不能判定是身份、scope 还是发布状态问题 |

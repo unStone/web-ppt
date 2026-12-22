@@ -75,6 +75,21 @@ jobs:
       - name: 安装中文字体
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends fonts-noto-cjk
 
+      - name: 安装媒体工具
+        # test-media-exports 无条件调用 ffprobe / ffmpeg，且同时挂在 test:functional 与 verify 的
+        # --dist 复验上，所以快路径也需要；音轨与内嵌视频套件缺工具时只打印跳过说明，
+        # 不装会让发布建立在降级的媒体断言上。与 ci.yml 渲染组（共享 action 的 media）是同一个 apt 包。
+        run: sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: 校验媒体工具
+        # 托管镜像 ubuntu-26.04 不带 ffmpeg；不先校验的话，缺失要到耗时测试末尾才以 ENOENT 暴露。
+        run: |
+          for tool in ffmpeg ffprobe; do
+            command -v "$tool" >/dev/null || { echo "::error::发布机缺少 $tool：媒体导出测试（test-media-exports）需要它，核对「安装媒体工具」步骤的输出"; exit 1; }
+            version="$("$tool" -version)" || { echo "::error::$tool 无法执行：媒体导出测试需要可运行的 ffmpeg 与 ffprobe"; exit 1; }
+            echo "$tool ${version%%$'\n'*}"
+          done
+
       - name: 安装图元真实样本依赖
         # test:metafile 会用 LibreOffice 把 showcase 转成真实 EMF/WMF；缺依赖时会
         # 合法跳过 22 项，但 verify 仍会按发布文档声明的完整 130 项拒绝发布。
