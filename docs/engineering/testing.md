@@ -145,7 +145,7 @@ flowchart LR
 | `node tooling/test-agent-node-render-parity.mjs` | Agent Node 双端对照 4 项断言：同一字体字节双端注册（浏览器 FontFace / Node Provider）下全部固件整页 SVG 指纹比对，差异页必须归因（公式测量源 / textPath 字距放大）；缺字固件不满足同一字体前提，跳过并计数；`--dist` 复验 |
 | 桌面编辑专项 | SmartArt 创建 262 项、动画库 1,197 项、公式编辑 134 项、放映工具 58 项、打印布局 370 项、字体嵌入 127 项、合并形状 119 项。媒体导出对照 H.264/AAC 编码器可用性、FFmpeg 同步与确定性，实测断言数按编码器分支记录。缺编码器时在 `out/media-exports/mp4-results.json` 明示未实测 |
 | 桌面外部读取 | 完整 `npm test` 后运行 `node tooling/test-desktop-office.mjs`。放映件先核对编号和活动引用，再用 LibreOffice 转换四份放映与四份字体文稿，PyMuPDF 和 fontTools 核对 PDF 字体和实际字形。所有转换及版本探测由 `tooling/lib/soffice.mjs` 分配全新无头进程配置，禁止借用用户字体替换 |
-| `npm run test:contract:v1` | 1.0 声明的 NodeNext 消费者正反例，源码另由 `npm run check` 覆盖。`check-api-freeze.mjs` 核对 exports、API 及 Schema 摘要、协议版本与命令分发表 |
+| `npm run test:contract:v1` | 1.0 声明的 NodeNext 消费者正反例，源码另由 `npm run check` 覆盖。`check-api-freeze.mjs` 核对 exports、API 及 Schema 摘要、协议版本与命令分发表；`test-frozen-release.mjs` 核对冻结线版本规则的正反例：只接受正式版或 `rc.N` 候选版、九包实际版本完全一致、内部 peer 精确同版，候选版映射到冻结线后清单字节不变 |
 | `npm run test:animation` | 动画统一验收 809 项断言：全部动画效果与切换共用同一套 Web Animations 驱动，`currentTime` seek 到 t=0 / 0.5 / 1 断言计算样式端点 == 关键帧声明、中点命中精确中间帧或严格介于两端、painted 包围盒按效果族核对（fly 离场 / 伸展锚边 / 运动路径终点位移）；morph 断言子元素级配对进度；代表性效果中间态截图落盘 `out/animation-acceptance/midpoints/`。新效果进 `sample-animation-effects.pptx` 固件矩阵即自动纳入；`test:animation:dist` 复验发布入口 |
 | `npm run test:ole:libreoffice` | OLE 外部打开 11 项断言：嵌入 DOCX run 改字与 XLSX 样式 / 富文本改写后重组为独立文档，LibreOffice 打开转换（fodt / fods / xlsx）核对文字、颜色与 run 边界；CI 在功能测试后单独执行 |
 | `npm run test:ooxml` | OOXML 合法性 4 项断言：全部保存产物过 ECMA-376 XSD 与 OpenXmlValidator 双通道，结构与语义负例各一例必须被拦截（§7.6）；依赖 xmllint 与 .NET 8，先跑功能测试落盘产物 |

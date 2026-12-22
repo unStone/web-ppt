@@ -1,6 +1,6 @@
 {
   "name": "@web-ppt/edit-core",
-  "version": "1.0.0",
+  "version": "1.0.0-rc.1",
   "description": "Headless, framework-agnostic editing document model and render projection for Web-PPT.",
   "keywords": [
     "pptx",
@@ -169,7 +169,7 @@
     "prepack": "node ../../tooling/sync-package-docs.mjs"
   },
   "peerDependencies": {
-    "@web-ppt/core": "1.0.0"
+    "@web-ppt/core": "1.0.0-rc.1"
   },
   "dependencies": {
     "culori": "^4.0.2",

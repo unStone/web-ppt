@@ -1,0 +1,96 @@
+import assert from 'node:assert/strict';
+import { consistentReleaseVersion, frozenReleaseLine, frozenSnapshotMatches } from './lib/frozen-release.mjs';
+
+// 冻结线版本规则的正反例：正式版与 rc.N 候选版通过；其他预发布、非法后缀、构建元数据、不同版本线，
+// 以及混用正式版与候选版、混用不同候选号一律拒绝；公开面、声明、命令或协议漂移使快照不再等于冻结清单。
+const release = '1.0.0';
+const names = ['agent-mcp', 'collab', 'core', 'edit-core', 'editor', 'fonts', 'react', 'viewer-core', 'vue'];
+const nine = (version) => Object.fromEntries(names.map((name) => [`@web-ppt/${name}`, version]));
+let passed = 0;
+const accept = (version) => {
+  assert.equal(frozenReleaseLine(version, release), release);
+  passed++;
+};
+const reject = (version, pattern) => {
+  assert.throws(() => frozenReleaseLine(version, release), pattern);
+  passed++;
+};
+
+for (const version of ['1.0.0', '1.0.0-rc.1', '1.0.0-rc.2', '1.0.0-rc.10']) accept(version);
+for (const [version, pattern] of [
+  ['1.0.0-beta.1', /只接受正式版或 rc\.N 候选版/],
+  ['1.0.0-alpha', /只接受正式版或 rc\.N 候选版/],
+  ['1.0.0-pre', /只接受正式版或 rc\.N 候选版/],
+  ['1.0.0-rc', /只接受正式版或 rc\.N 候选版/],
+  ['1.0.0-RC.1', /只接受正式版或 rc\.N 候选版/],
+  ['1.0.0-rc.1.2', /只接受正式版或 rc\.N 候选版/],
+  ['1.0.0-rc.x', /只接受正式版或 rc\.N 候选版/],
+  ['1.0.0-rc.01', /规范的 semver/],
+  ['1.0.0-rc.1+build', /规范的 semver/],
+  ['1.0.0+build', /规范的 semver/],
+  ['v1.0.0', /规范的 semver/],
+  ['=1.0.0', /规范的 semver/],
+  ['1.0.00', /规范的 semver/],
+  ['1.0.0 ', /规范的 semver/],
+  ['', /规范的 semver/],
+  ['latest', /规范的 semver/],
+  [undefined, /规范的 semver/],
+  [null, /规范的 semver/],
+  [1, /规范的 semver/],
+  ['1.0.1', /不属于冻结线/],
+  ['1.0.1-rc.1', /不属于冻结线/],
+  ['1.1.0', /不属于冻结线/],
+  ['2.0.0', /不属于冻结线/],
+  ['0.9.0', /不属于冻结线/],
+  ['0.9.0-rc.1', /不属于冻结线/],
+])
+  reject(version, pattern);
+
+assert.equal(consistentReleaseVersion(nine('1.0.0'), release), '1.0.0');
+passed++;
+assert.equal(consistentReleaseVersion(nine('1.0.0-rc.1'), release), '1.0.0-rc.1');
+passed++;
+const withOne = (versions, name, version) => ({ ...versions, [`@web-ppt/${name}`]: version });
+assert.throws(() => consistentReleaseVersion(withOne(nine('1.0.0'), 'core', '1.0.0-rc.1'), release), /实际版本不一致/);
+passed++;
+assert.throws(() => consistentReleaseVersion(withOne(nine('1.0.0-rc.1'), 'editor', '1.0.0'), release), /实际版本不一致/);
+passed++;
+assert.throws(() => consistentReleaseVersion(withOne(nine('1.0.0-rc.1'), 'core', '1.0.0-rc.2'), release), /实际版本不一致/);
+passed++;
+assert.throws(() => consistentReleaseVersion(nine('1.0.0-beta.1'), release), /只接受正式版或 rc\.N 候选版/);
+passed++;
+assert.throws(() => consistentReleaseVersion(nine('1.0.1-rc.1'), release), /不属于冻结线/);
+passed++;
+assert.throws(() => consistentReleaseVersion({}, release), /没有可核对的发布包/);
+passed++;
+
+const snapshot = {
+  release,
+  versions: nine(release),
+  paths: {
+    '@web-ppt/core': { target: { types: './dist/index.d.ts', import: './dist/core.js' }, report: 'index.api.md', sha256: 'a'.repeat(64) },
+  },
+  commands: ['AddSlide', 'SetFill'],
+  schemas: { '@web-ppt/edit-core/fill': { type: 'TemplateFillOutline', sha256: 'b'.repeat(64) } },
+  protocols: { RecoveryFrame: 1 },
+};
+frozenSnapshotMatches(snapshot, structuredClone(snapshot));
+passed++;
+const drifts = [
+  ['新增导出', (value) => void (value.paths['@web-ppt/core/zip'] = { target: './dist/zip.js' })],
+  ['删除导出', (value) => void delete value.paths['@web-ppt/core']],
+  ['导出目标变化', (value) => void (value.paths['@web-ppt/core'].target.import = './dist/other.js')],
+  ['声明报告摘要变化', (value) => void (value.paths['@web-ppt/core'].sha256 = 'c'.repeat(64))],
+  ['命令变化', (value) => void value.commands.push('SetEmbeddedFont')],
+  ['Schema 摘要变化', (value) => void (value.schemas['@web-ppt/edit-core/fill'].sha256 = 'd'.repeat(64))],
+  ['协议版本变化', (value) => void (value.protocols.RecoveryFrame = 2)],
+  ['冻结线变化', (value) => void (value.release = '1.0.1')],
+  ['实际版本混入清单', (value) => void (value.versions['@web-ppt/core'] = '1.0.0-rc.1')],
+];
+for (const [label, drift] of drifts) {
+  const drifted = structuredClone(snapshot);
+  drift(drifted);
+  assert.throws(() => frozenSnapshotMatches(snapshot, drifted), /需要重新审查兼容性/, label);
+  passed++;
+}
+console.log(`冻结线版本规则：${passed} 项正反例通过（正式版与 rc.N 候选版、九包同版、冻结清单漂移）`);

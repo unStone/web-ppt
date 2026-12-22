@@ -1,6 +1,6 @@
 {
   "name": "@web-ppt/editor",
-  "version": "1.0.0",
+  "version": "1.0.0-rc.1",
   "description": "Framework-agnostic browser editing session and DOM view for Web-PPT.",
   "keywords": [
     "pptx",
@@ -83,9 +83,9 @@
     "prepack": "node ../../tooling/sync-package-docs.mjs"
   },
   "peerDependencies": {
-    "@web-ppt/core": "1.0.0",
-    "@web-ppt/edit-core": "1.0.0",
-    "@web-ppt/viewer-core": "1.0.0"
+    "@web-ppt/core": "1.0.0-rc.1",
+    "@web-ppt/edit-core": "1.0.0-rc.1",
+    "@web-ppt/viewer-core": "1.0.0-rc.1"
   },
   "publishConfig": {
     "access": "public"
