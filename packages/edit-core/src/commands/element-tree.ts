@@ -79,7 +79,8 @@ export function removeElementPatches(doc: EditDoc, command: RemoveElementCommand
   const remainingAnimations = animations
     .filter((step) => !removedIds.has(step.target))
     .map((step, index) => (index === 0 && step.trigger !== 'click' ? { ...step, trigger: 'click' as const } : step));
-  const sourceNeedsPreservingCleanup = slide.sourceAnimationsReadonly === true && !own(slide.ovr, 'animations');
+  const sourceNeedsPreservingCleanup =
+    !!slide.ovr.extensions?.animations || (slide.sourceAnimationsReadonly === true && !own(slide.ovr, 'animations'));
   const animationPatches =
     remainingAnimations.length === animations.length || sourceNeedsPreservingCleanup
       ? { forward: [], inverse: [] }

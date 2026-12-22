@@ -33,7 +33,8 @@ export function hiddenBefore(groups: AnimStep[][], upTo: number): Set<number> {
   }
   for (let index = 0; index < upTo && index < groups.length; index++) {
     for (const step of groups[index]) {
-      if (step.kind === 'entrance') hidden.delete(step.target);
+      if (step.after === 'hide') hidden.add(step.target);
+      else if (step.kind === 'entrance') hidden.delete(step.target);
       else if (step.kind === 'exit') hidden.add(step.target);
     }
   }

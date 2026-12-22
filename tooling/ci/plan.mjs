@@ -100,7 +100,9 @@ function groupForLeaf(leaf, phase) {
   // 动画统一验收在真实 Chrome 里断言 painted 几何，需要与渲染组相同的中文字体环境
   if (
     from('test:fonts', 'test:fonts:dist', 'test:pdf:vector', 'test:pdf:vector:dist', 'test:animation', 'test:animation:dist')
-    || leaf.args.some((arg) => /^tooling\/test-(?:video-audio|video-overlay|agent-node-render|agent-node-render-parity)\.mjs$/.test(arg))
+    || leaf.args.some((arg) =>
+      /^tooling\/test-(?:video-audio|video-overlay|media-exports|agent-node-render|agent-node-render-parity)\.mjs$/.test(arg),
+    )
   )
     return 'render';
   return phase === 'source' ? 'editing' : 'base';

@@ -5,7 +5,6 @@ import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { parseArgs } from 'node:util';
 import { selectMigrationCases } from './ci/migration-shards.mjs';
-import { bundleBrowser } from './lib/bundle-browser.mjs';
 import { moduleClosure } from './lib/module-closure.mjs';
 import { runLegacyBareModel } from './lib/chart-shared-unresolved-contract.mjs';
 import {
@@ -231,6 +230,8 @@ export * as migration from '@web-ppt/collab/migration';\n`,
     ['@web-ppt/collab', join(root, 'packages/collab/src/index.ts')],
   ];
   if (!dist) {
+    // 只有源码主进程需要读取 tsconfig 并打包。每次冷恢复都加载编译器会放大内存竞争。
+    const { bundleBrowser } = await import('./lib/bundle-browser.mjs');
     await bundleBrowser({ root, entry, output: runtime, aliases });
     await bundleBrowser({ root, entry: lateEntry, output: lateRuntime, aliases });
   }

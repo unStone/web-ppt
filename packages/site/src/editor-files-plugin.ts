@@ -4,7 +4,10 @@ import { createEditorFileActions, type EditorFileActions } from './editor-file-a
 import type { SiteNotice } from './i18n/message';
 
 export interface EditorFileHost {
-  readonly buttons: Record<'save' | 'saveCopy' | 'localSave' | 'saveAs' | 'exportDocument' | 'exportImages', HTMLButtonElement>;
+  readonly buttons: Record<
+    'save' | 'saveCopy' | 'localSave' | 'saveAs' | 'exportDocument' | 'exportImages' | 'printDocument',
+    HTMLButtonElement
+  >;
   snapshot(): { session: EditorSession | null; name: string; writable: boolean; loading: boolean; showComments: boolean };
   sync(): void;
 }
@@ -43,7 +46,7 @@ export const editorFilesPlugin = {
       host.buttons.saveCopy.addEventListener('click', () => save(false), { signal });
       host.buttons.localSave.addEventListener('click', () => save(true), { signal });
       host.buttons.saveAs.addEventListener('click', () => save(true, true), { signal });
-      for (const method of ['exportDocument', 'exportImages'] as const) {
+      for (const method of ['exportDocument', 'exportImages', 'printDocument'] as const) {
         host.buttons[method].addEventListener(
           'click',
           () => {

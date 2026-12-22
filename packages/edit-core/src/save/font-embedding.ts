@@ -9,13 +9,15 @@
 import type { FontEmbedResource } from '../types';
 import type { EditDoc } from '../types';
 import type { XmlElement } from '../xml/types';
-import { wrapEotContainer } from '@web-ppt/core';
+import { resourceRights } from '../font-sources';
+import { OFFICE_RELATIONSHIPS_NS } from '../xml/qname';
+import { sfntEmbeddingRights, wrapEotContainer } from '@web-ppt/core';
 import { base64ToBytes } from '../clipboard-binary';
 import { relativeTarget } from '../clipboard-source';
 import { findXmlChild, xmlElementChildren } from '../xml/query';
 import { insertXmlChildUnchecked, removeXmlChild } from '../xml/nodes';
 import { namespacedElement } from '../save/xml-element';
-import { setXmlAttribute } from '../xml/mutate';
+import { removeXmlAttribute, setXmlAttribute } from '../xml/mutate';
 import { parseXmlTree, serializeXmlTreeBytes } from '../xml/tree';
 import { PRESENTATIONML_NS } from '../xml/qname';
 import { patchContentTypes, patchRelationshipPart } from './clipboard-parts';
@@ -31,6 +33,7 @@ export interface FontEmbedPart {
   readonly family: string;
   readonly bold: boolean;
   readonly italic: boolean;
+  readonly subset: boolean;
 }
 
 export interface FontEmbedPlan {
@@ -47,6 +50,9 @@ function slotOf(bold: boolean, italic: boolean): 'regular' | 'bold' | 'italic' |
 
 function eotBytes(resource: FontEmbedResource, bold: boolean, italic: boolean): Uint8Array {
   const bytes = base64ToBytes(resource.bytes);
+  const rights = sfntEmbeddingRights(bytes);
+  if (!rights.ok || resourceRights(rights.rights) !== resource.fsType || (resource.subset && !rights.rights.subsetAllowed))
+    throw new Error('保存时字体嵌入许可无效');
   // 每个槽位对应同一 sfnt 的一个样式；PowerPoint 的四槽模型要求样式名与槽匹配
   return wrapEotContainer(bytes, {
     family: resource.family,
@@ -54,6 +60,7 @@ function eotBytes(resource: FontEmbedResource, bold: boolean, italic: boolean): 
     bold,
     italic,
     fsType: resource.fsType,
+    subset: resource.subset,
   });
 }
 
@@ -64,18 +71,20 @@ function eotBytes(resource: FontEmbedResource, bold: boolean, italic: boolean): 
 export function fontEmbedSavePlan(doc: EditDoc, existingParts: Readonly<Record<string, unknown>> = {}): FontEmbedPlan {
   const resources = Object.values(doc.fontResources ?? {});
   if (!resources.length) return { parts: [] };
-  const used = new Set<string>();
-  for (const part of Object.keys(existingParts)) {
-    if (part.startsWith(FONT_PART_DIR)) used.add(part);
-  }
   const parts: FontEmbedPart[] = [];
+  const slots = new Set<string>();
   for (const resource of resources) {
-    const { bold, italic } = resource.styles.length ? resource.styles[resource.styles.length - 1] : { bold: false, italic: false };
-    // 一个资源一个槽位：多样式以多次登记表达，避免在单条目里拼四槽。
-    // 已存在的部件仍要写回——created part 未出现在 changes 里会被保存计划当作回收删除
-    const part = `${FONT_PART_DIR}${resource.hash.replace(/[^a-z0-9-]/gi, '')}.fntdata`;
-    used.add(part);
-    parts.push({ part, bytes: eotBytes(resource, bold, italic), family: resource.family, bold, italic });
+    if (!resource.styles.length || !/^[a-z0-9-]+$/i.test(resource.hash)) throw new Error('字体槽位或资源名无效');
+    for (const { bold, italic } of resource.styles) {
+      const slot = slotOf(bold, italic),
+        key = resource.family.toLowerCase() + '#' + slot;
+      if (slots.has(key)) throw new Error('字体槽位重复 ' + key);
+      slots.add(key);
+      const suffix = resource.styles.length > 1 ? '-' + slot : '';
+      const part = FONT_PART_DIR + resource.hash + suffix + '.fntdata';
+      if (existingParts[part] && !doc.saveState.createdParts.includes(part)) throw new Error('字体部件名与原稿冲突 ' + part);
+      parts.push({ part, bytes: eotBytes(resource, bold, italic), family: resource.family, bold, italic, subset: !!resource.subset });
+    }
   }
   return { parts };
 }
@@ -83,7 +92,7 @@ export function fontEmbedSavePlan(doc: EditDoc, existingParts: Readonly<Record<s
 /** presentation.xml 的 `p:embeddedFontLst`：按字体族合并条目并写入槽位关系 */
 export function patchEmbeddedFontList(
   source: Uint8Array,
-  parts: readonly { family: string; bold: boolean; italic: boolean; relationshipId: string }[],
+  parts: readonly { family: string; bold: boolean; italic: boolean; subset: boolean; relationshipId: string }[],
 ): Uint8Array {
   const tree = parseXmlTree(source);
   const root = tree.root;
@@ -91,14 +100,17 @@ export function patchEmbeddedFontList(
     findXmlChild(root, { localName: 'embeddedFontLst', namespaceUri: PRESENTATIONML_NS })
     ?? (() => {
       const created = namespacedElement(root, PRESENTATIONML_NS, 'embeddedFontLst');
-      // schema 顺序：embeddedFontLst 紧跟 notesSz；取 notesSz 的下一个元素作插入锚
-      const notesSize = findXmlChild(root, { localName: 'notesSz', namespaceUri: PRESENTATIONML_NS });
-      const children = notesSize ? root.children : [];
-      const index = notesSize ? children.indexOf(notesSize) : -1;
-      const next = children[index + 1];
-      insertXmlChildUnchecked(root, created, next?.type === 'element' ? next : null);
+      const next = xmlElementChildren(root).find((node) =>
+        ['custShowLst', 'photoAlbum', 'custDataLst', 'kinsoku', 'defaultTextStyle', 'modifyVerifier', 'extLst'].includes(node.localName),
+      );
+      insertXmlChildUnchecked(root, created, next ?? null);
       return created;
     })();
+  setXmlAttribute(root, 'embedTrueTypeFonts', '1');
+  if (parts.some((p) => p.subset)) setXmlAttribute(root, 'saveSubsetFonts', '1');
+  else if (!xmlElementChildren(list).length) removeXmlAttribute(root, 'saveSubsetFonts');
+  const rank = ['regular', 'bold', 'italic', 'boldItalic'];
+  if (!root.attributes.some((a) => a.name === 'xmlns:r')) setXmlAttribute(root, 'xmlns:r', OFFICE_RELATIONSHIPS_NS);
   const byFamily = new Map<string, XmlElement>();
   // 动态创建的子元素 namespaceUri 字段恒为 null（由序列化按 xmlns 解析），
   // 按 localName 匹配；这些名称在 presentation.xml 的 p 命名空间外无歧义
@@ -106,17 +118,17 @@ export function patchEmbeddedFontList(
     const typeface = xmlElementChildren(entry, { localName: 'font' })[0]?.attributes?.find(
       (attribute) => attribute.localName === 'typeface',
     )?.value;
-    if (typeface) byFamily.set(typeface, entry);
+    if (typeface) byFamily.set(typeface.toLowerCase(), entry);
   }
   for (const part of parts) {
-    let entry = byFamily.get(part.family);
+    let entry = byFamily.get(part.family.toLowerCase());
     if (!entry) {
       const created = namespacedElement(list, PRESENTATIONML_NS, 'embeddedFont');
       insertXmlChildUnchecked(list, created);
       const font = namespacedElement(created, PRESENTATIONML_NS, 'font');
       insertXmlChildUnchecked(created, font);
       setXmlAttribute(font, 'typeface', part.family);
-      byFamily.set(part.family, created);
+      byFamily.set(part.family.toLowerCase(), created);
       entry = created;
     }
     // 幂等：已有槽位（内容寻址部件名不变）保持原关系 id，不重复插条目
@@ -124,9 +136,10 @@ export function patchEmbeddedFontList(
     const existingSlot = xmlElementChildren(entry, { localName: slotName })[0];
     if (!existingSlot) {
       const slot = namespacedElement(entry, PRESENTATIONML_NS, slotName);
-      insertXmlChildUnchecked(entry, slot);
+      const next = xmlElementChildren(entry).find((s) => rank.indexOf(s.localName) > rank.indexOf(slotName));
+      insertXmlChildUnchecked(entry, slot, next ?? null);
       setXmlAttribute(slot, 'r:id', part.relationshipId);
-    }
+    } else setXmlAttribute(existingSlot, 'r:id', part.relationshipId);
   }
   return serializeXmlTreeBytes(tree);
 }
@@ -179,6 +192,7 @@ export function pruneEmbeddedFontReferences(
   presentation: Uint8Array,
   rels: Uint8Array,
   orphanParts: readonly string[],
+  hasSubset: boolean,
 ): { presentation: Uint8Array; rels: Uint8Array } {
   const orphanTargets = new Set(orphanParts.map((part) => relativeTarget('ppt/presentation.xml', part)));
   const relsTree = parseXmlTree(rels);
@@ -215,7 +229,15 @@ export function pruneEmbeddedFontReferences(
           if (rid && removedIds.has(rid)) removeXmlChild(entry, slot);
         }
       }
-      if (!xmlElementChildren(list).length) removeXmlChild(tree.root, list);
+      if (!xmlElementChildren(list).length) {
+        removeXmlChild(tree.root, list);
+        removeXmlAttribute(tree.root, 'embedTrueTypeFonts');
+        removeXmlAttribute(tree.root, 'saveSubsetFonts');
+      } else {
+        setXmlAttribute(tree.root, 'embedTrueTypeFonts', '1');
+        if (hasSubset) setXmlAttribute(tree.root, 'saveSubsetFonts', '1');
+        else removeXmlAttribute(tree.root, 'saveSubsetFonts');
+      }
     }
     presentationBytes = serializeXmlTreeBytes(tree);
   }

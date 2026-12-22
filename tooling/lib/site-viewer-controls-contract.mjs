@@ -214,6 +214,15 @@ export async function runViewerSwipeNavContract({ evaluate, request, click, wait
   }
   await click(`${host} .speaker-aids-close`);
   await waitFor(`!document.querySelector(${JSON.stringify(host)}).classList.contains('has-speaker-aids')`, '滑动契约关掉备注');
+  const closed = await evaluate(`(() => {
+    document.querySelector(${JSON.stringify(notesBtn)}).click();
+    const wrap = document.querySelector(${JSON.stringify(host)});
+    if (!wrap.classList.contains('has-speaker-aids')) throw new Error('备注重开失败');
+    ${dispatchSwipeScript(stage, -20, 0)};
+    wrap.querySelector('.speaker-aids-close').click();
+    return !wrap.classList.contains('has-speaker-aids');
+  })()`);
+  if (!closed) throw new Error('横滑后的兼容点击去重误拦截了备注关闭');
 
   await evaluate(`(() => {
     const el = document.querySelector(${JSON.stringify(host)});

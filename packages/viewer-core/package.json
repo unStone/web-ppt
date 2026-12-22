@@ -1,6 +1,6 @@
 {
   "name": "@web-ppt/viewer-core",
-  "version": "0.9.0-beta.6",
+  "version": "1.0.0",
   "description": "Headless presentation state machine for Web-PPT: navigation, zoom, search and click-batched animation playback, drivable from any UI framework.",
   "keywords": [
     "pptx",
@@ -44,6 +44,18 @@
       "types": "./dist/comments.d.ts",
       "import": "./dist/comments.js"
     },
+    "./present": {
+      "types": "./dist/present/index.d.ts",
+      "import": "./dist/present.js"
+    },
+    "./gif": {
+      "types": "./dist/gif.d.ts",
+      "import": "./dist/gif.js"
+    },
+    "./mp4": {
+      "types": "./dist/mp4.d.ts",
+      "import": "./dist/mp4.js"
+    },
     "./video": {
       "types": "./dist/video.d.ts",
       "import": "./dist/video.js"
@@ -56,14 +68,17 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "vite build && vite build --config vite.comments.config.ts && vite build --config vite.video.config.ts && tsc -p tsconfig.build.json && node ../../tooling/fix-dts-import-extensions.mjs",
+    "build": "vite build && vite build --config vite.comments.config.ts && vite build --config vite.video.config.ts && vite build --config vite.mp4.config.ts && vite build --config vite.gif.config.ts && vite build --config vite.present.config.ts && node ../../node_modules/typescript/bin/tsc -p tsconfig.build.json && node ../../tooling/fix-dts-import-extensions.mjs",
     "prepublishOnly": "npm run build",
     "prepack": "node ../../tooling/sync-package-docs.mjs"
   },
   "peerDependencies": {
-    "@web-ppt/core": "0.9.0-beta.6"
+    "@web-ppt/core": "1.0.0"
   },
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "gifenc": "1.0.3"
   }
 }

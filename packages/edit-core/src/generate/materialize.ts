@@ -1,3 +1,6 @@
+import { sourcePartBytes } from '@web-ppt/edit-core';
+import { effectiveFonts } from '../font-sources';
+import { fontEmbedSavePlan, patchFontPresentationRelationships, patchEmbeddedFontList, patchFontContentType } from '../save/font-embedding';
 import { textOverride } from './text-override';
 import type { GeneratedTextContext } from './text-override';
 import { generatedTextBody } from './text-body';
@@ -275,6 +278,8 @@ function materializeSlide(
       try {
         record.meta.insertion = elementInsertion(doc, record, spids.get(id)!, part);
         record.ovr = fullOverrides(doc, slideId, record, part, generatedTextResources);
+        // 投影后的图片路径可能来自自定义裁剪，原始预设几何不再代表有效轮廓。
+        if (source.kind === 'image' && sourceRecord.ovr.extensions) record.ovr.extensions = structuredClone(sourceRecord.ovr.extensions);
       } catch (error) {
         throw new Error(`元素 ${id}（${source.name ?? source.kind}）：${error instanceof Error ? error.message : String(error)}`);
       }
@@ -431,6 +436,23 @@ export function materializeGeneratedParts(
   parts['[Content_Types].xml'] = patchContentTypes(parts['[Content_Types].xml'], [...resources.values()]);
   parts['ppt/presentation.xml'] = patchGeneratedPresentationMetadata(parts['ppt/presentation.xml'], doc);
   compatibility.mergeInto(parts);
+  const fonts = effectiveFonts(resourceSource, sourcePartBytes);
+  if (fonts.length) {
+    const plan = fontEmbedSavePlan({
+      ...resourceSource,
+      fontResources: Object.fromEntries(fonts.map((resource) => [resource.hash, resource])),
+    });
+    for (const font of plan.parts) parts[font.part] = font.bytes;
+    const r = 'ppt/_rels/presentation.xml.rels',
+      p = 'ppt/presentation.xml';
+    const rels = patchFontPresentationRelationships(parts[r], plan.parts);
+    parts[r] = rels.bytes;
+    parts[p] = patchEmbeddedFontList(
+      parts[p],
+      plan.parts.map((font, i) => ({ ...font, relationshipId: rels.ids[i] })),
+    );
+    parts['[Content_Types].xml'] = patchFontContentType(parts['[Content_Types].xml']);
+  }
   // 选区只裁剪页面宿主；共享资源仍由完整文稿的依赖关系物化，不能因少选框架改变数据身份。
   for (const extension of registeredEditExtensions().values()) extension.generateParts?.(resourceSource, parts);
   materializeGeneratedComments(parts, projections);

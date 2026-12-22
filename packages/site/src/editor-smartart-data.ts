@@ -3,6 +3,15 @@ import { message, type SiteNotice } from './i18n/message';
 import { setText, setAttributeMessage, t } from './i18n/runtime';
 
 type Module = typeof import('@web-ppt/edit-core/smartart');
+export const layoutNames = {
+  list: '列表',
+  process: '流程',
+  cycle: '循环',
+  hierarchy: '层次结构',
+  relationship: '关系',
+  matrix: '矩阵',
+  pyramid: '棱锥',
+} as const;
 export function smartArtControls(
   module: Module,
   session: EditorSession,
@@ -103,6 +112,26 @@ export function smartArtControls(
   select.addEventListener('change', render);
   form.addEventListener('submit', (e) => e.preventDefault());
   render();
-  root.append(select, form);
+  const layout = document.createElement('select');
+  layout.name = 'layout';
+  layout.disabled = !writable;
+  setAttributeMessage(layout, 'aria-label', message('选择 SmartArt 布局'));
+  const active = api.layout(id);
+  if (!active) {
+    const source = document.createElement('option');
+    source.disabled = true;
+    source.selected = true;
+    setText(source, '源文件布局');
+    layout.append(source);
+  }
+  for (const kind of module.SMART_ART_LAYOUTS) {
+    const option = document.createElement('option');
+    option.value = kind;
+    option.selected = kind === active;
+    setText(option, layoutNames[kind]);
+    layout.append(option);
+  }
+  layout.addEventListener('change', () => act(() => api.switchLayout(id, layout.value as keyof typeof layoutNames)));
+  root.append(layout, select, form);
   return root;
 }

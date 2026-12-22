@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { spawnSoffice } from './soffice.mjs';
 import { existsSync, readFileSync, unlinkSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { unzipSync, unzlibSync } from 'fflate';
@@ -171,7 +171,7 @@ function close(actual, expected, tolerance) {
 function roundTripWithLibreOffice(savedPath, out, soffice) {
   const output = join(out, basename(savedPath));
   if (existsSync(output)) unlinkSync(output);
-  const converted = spawnSync(soffice, ['--headless', '--norestore', '--convert-to', 'pptx', '--outdir', out, savedPath], {
+  const converted = spawnSoffice(soffice, ['--convert-to', 'pptx', '--outdir', out, savedPath], {
     encoding: 'utf8',
     timeout: 300_000,
   });

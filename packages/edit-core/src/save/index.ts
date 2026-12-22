@@ -1,3 +1,4 @@
+import { effectiveFonts } from '../font-sources';
 import { assertSaveExtensions } from './extension-availability';
 import { materializeDuplicateComments } from './comments';
 import { commitSavedPackage } from '../document';
@@ -242,6 +243,13 @@ export function saveEditDoc(doc: EditDoc, extensionPlan: EditExtensionSavePlan =
   // 基线一并清除：部件字节可由 fontResources 重新生成，留着会让模型校验撞上
   // 「基线不在包内」
   const fontPlan = fontEmbedSavePlan(doc, { ...doc.package.parts, ...nextBaselines });
+  if (fontPlan.parts.length) {
+    for (const part of [contentTypesPart, presentationPart, presentationRelsPart]) {
+      const source = doc.package.parts[part];
+      if (!source) throw new Error('字体保存缺失基线 ' + part);
+      nextBaselines[part] ??= source.slice();
+    }
+  }
   const plannedFontParts = new Set(fontPlan.parts.map((font) => font.part));
   const orphanFontParts = [...nextCreatedParts].filter(
     (part) => part.startsWith('ppt/fonts/') && part.endsWith('.fntdata') && !plannedFontParts.has(part),
@@ -539,7 +547,7 @@ export function saveEditDoc(doc: EditDoc, extensionPlan: EditExtensionSavePlan =
   if (fontPlan.parts.length) {
     const contentTypes = changes[contentTypesPart] ?? nextBaselines[contentTypesPart] ?? doc.package.parts[contentTypesPart];
     const relationships = changes[presentationRelsPart] ?? nextBaselines[presentationRelsPart] ?? doc.package.parts[presentationRelsPart];
-    const presentation = nextBaselines[presentationPart] ?? doc.package.parts[presentationPart];
+    const presentation = changes[presentationPart] ?? nextBaselines[presentationPart] ?? doc.package.parts[presentationPart];
     if (!(contentTypes instanceof Uint8Array) || !(relationships instanceof Uint8Array) || !(presentation instanceof Uint8Array)) {
       throw new Error(
         `写入嵌入字体缺少 OPC 闭包基线：contentTypes=${contentTypes?.constructor?.name} relationships=${relationships?.constructor?.name} presentation=${presentation?.constructor?.name}`,
@@ -555,6 +563,7 @@ export function saveEditDoc(doc: EditDoc, extensionPlan: EditExtensionSavePlan =
         family: font.family,
         bold: font.bold,
         italic: font.italic,
+        subset: font.subset,
         relationshipId: fontRels.ids[index],
       })),
     );
@@ -573,11 +582,16 @@ export function saveEditDoc(doc: EditDoc, extensionPlan: EditExtensionSavePlan =
   if (orphanFontParts.length) {
     // 资源全部移除：部件已按 created 回收置 null，这里剪掉 presentation 的悬空引用
     const relationships = changes[presentationRelsPart] ?? nextBaselines[presentationRelsPart] ?? doc.package.parts[presentationRelsPart];
-    const presentation = nextBaselines[presentationPart] ?? doc.package.parts[presentationPart];
+    const presentation = changes[presentationPart] ?? nextBaselines[presentationPart] ?? doc.package.parts[presentationPart];
     if (!(relationships instanceof Uint8Array) || !(presentation instanceof Uint8Array)) {
       throw new Error('回收嵌入字体缺少 OPC 闭包基线');
     }
-    const pruned = pruneEmbeddedFontReferences(presentation, relationships, orphanFontParts);
+    const pruned = pruneEmbeddedFontReferences(
+      presentation,
+      relationships,
+      orphanFontParts,
+      effectiveFonts(doc).some((f) => f.subset),
+    );
     changes[presentationRelsPart] = pruned.rels;
     changes[presentationPart] = pruned.presentation;
   }

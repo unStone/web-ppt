@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { execSoffice, requireSoffice } from './lib/soffice.mjs';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { unzipSync } from 'fflate';
@@ -11,7 +12,7 @@ import { measureText } from './lib/agent-mcp-runtime.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const replacement = readFileSync(join(root, 'fixtures/agent-mcp-replacement.png'));
-const evidence = { libreOffice: execFileSync('soffice', ['--version'], { encoding: 'utf8' }).trim(), agents: {} };
+const evidence = { libreOffice: execSoffice(requireSoffice(), ['--version'], { encoding: 'utf8' }).trim(), agents: {} };
 for (const agent of ['claude', 'codex']) {
   const directory = join(root, 'out/agent-mcp/evaluations', agent);
   const file = join(directory, 'final.pptx');

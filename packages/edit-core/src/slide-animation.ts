@@ -254,7 +254,7 @@ export function querySlideAnimations(doc: EditDoc, ids: readonly SlideId[]): Sli
     mixed: values.some((value) => JSON.stringify(value) !== valueSignature),
     sourceMixed: sources.some((value) => JSON.stringify(value) !== sourceSignature),
     direct: selected.some((record) => own(record.ovr, 'animations')),
-    sourceReadonly: selected.some((record) => record.sourceAnimationsReadonly === true),
+    sourceReadonly: selected.some((record) => record.sourceAnimationsReadonly === true || !!record.ovr.extensions?.animations),
   };
 }
 

@@ -36,16 +36,23 @@ const be16 = (bytes: Uint8Array, at: number): number => (bytes[at] << 8) | bytes
 const be32 = (bytes: Uint8Array, at: number): number =>
   ((bytes[at] << 24) | (bytes[at + 1] << 16) | (bytes[at + 2] << 8) | bytes[at + 3]) >>> 0;
 
-/** sfnt 表目录里找一张表；TTC 首个 face（offset 0 的表目录） */
+/** 许可只能来自完整、唯一的 OS/2 表。越界的 typed array 读取会在位运算时变成 0。 */
 function tableOffset(bytes: Uint8Array, tag: string): { offset: number; length: number } | null {
   const count = be16(bytes, 4);
+  const directoryEnd = 12 + count * 16;
+  if (!count || directoryEnd > bytes.length) return null;
+  let result = null;
   for (let i = 0; i < count; i++) {
     const record = 12 + i * 16;
+    const offset = be32(bytes, record + 8),
+      length = be32(bytes, record + 12);
+    if (offset < directoryEnd || offset + length > bytes.length) return null;
     if (String.fromCharCode(bytes[record], bytes[record + 1], bytes[record + 2], bytes[record + 3]) === tag) {
-      return { offset: be32(bytes, record + 8), length: be32(bytes, record + 12) };
+      if (result) return null;
+      result = { offset, length };
     }
   }
-  return null;
+  return result;
 }
 
 /**
@@ -55,11 +62,10 @@ function tableOffset(bytes: Uint8Array, tag: string): { offset: number; length: 
  * （usage 低四位按 OS/2 版本解释、0x100/0x200 限制位 version 2 起），实现独立于
  * fonts 包：依赖方向是 fonts → core，core 不能反向 import。`writable` 是**写入
  * 边界**的判定：restricted 与 outline 限制（bitmap-only）一律不可写；view-print
- * 允许写入——PowerPoint 对这类字体的编辑限制由读方按嵌入位自判。TTC 只读首个
- * face——写入按单 face 处理。
+ * 允许写入，读方按许可限制编辑。集合必须先由调用者取得有授权的独立字体。
  */
 export function sfntEmbeddingRights(bytes: Uint8Array): EmbeddingCheck {
-  if (bytes.length < 12) return { ok: false, reason: 'invalid-font' };
+  if (bytes.length < 12 || ![0x00010000, 0x74727565, 0x4f54544f].includes(be32(bytes, 0))) return { ok: false, reason: 'invalid-font' };
   const os2 = tableOffset(bytes, 'OS/2');
   if (!os2 || os2.length < 10) return { ok: false, reason: 'invalid-font' };
   const version = be16(bytes, os2.offset);
@@ -120,16 +126,16 @@ export function wrapEotContainer(fontData: Uint8Array, options: EotContainerOpti
   le32(head, bold ? 700 : 400); // Weight
   le16(head, options.fsType ?? 0);
   le16(head, 0x504c); // MagicNumber，固定在偏移 34
-  for (let i = 0; i < 8; i++) le32(head, 0); // UnicodeRange 1..4
+  for (let i = 0; i < 4; i++) le32(head, 0); // UnicodeRange 1..4
   for (let i = 0; i < 2; i++) le32(head, 0); // CodePageRange 1..2
   le32(head, 0); // CheckSumAdjustment
   for (let i = 0; i < 4; i++) le32(head, 0); // Reserved 1..4
   const str = (s: string): void => {
     le16(head, 0); // USHORT Padding，格式规定如此
-    const units: number[] = [];
-    for (const ch of s) units.push(ch.codePointAt(0) ?? 0);
-    le16(head, units.length * 2);
-    for (const unit of units) le16(head, unit);
+    // 长度按 UTF-16 码元计，补充平面字符要写入两个代理项。
+    if (s.length > 0x7fff) throw new Error('EOT 名称过长');
+    le16(head, s.length * 2);
+    for (let i = 0; i < s.length; i++) le16(head, s.charCodeAt(i));
   };
   str(family);
   str(style);

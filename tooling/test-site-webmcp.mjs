@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join, resolve } from 'node:path';
 import { sourceAliasArgs } from './lib/bundle-browser.mjs';
+import { pathKitAlias } from './lib/pathkit-loader.mjs';
 import { withChartBrowser } from './lib/chart-browser-lab.mjs';
 import { recordCount } from './lib/measured.mjs';
 
@@ -21,7 +22,7 @@ execFileSync(
     '--splitting',
     '--log-level=error',
     ...(mutation ? ['--define:document.modelContext=undefined'] : []),
-    ...sourceAliasArgs(root),
+    ...sourceAliasArgs(root, [pathKitAlias(out)]),
     `--outdir=${join(out, 'browser')}`,
     `--metafile=${join(out, 'meta.json')}`,
   ],

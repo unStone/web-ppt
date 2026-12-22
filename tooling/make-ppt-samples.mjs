@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { findSoffice } from './lib/soffice.mjs';
+import { execSoffice, findSoffice } from './lib/soffice.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -65,7 +65,7 @@ for (const name of TARGETS) {
   }
   rmSync(tmp, { recursive: true, force: true });
   mkdirSync(tmp, { recursive: true });
-  execFileSync(SOFFICE, ['--headless', '--norestore', '--convert-to', 'ppt', '--outdir', tmp, src], {
+  execSoffice(SOFFICE, ['--convert-to', 'ppt', '--outdir', tmp, src], {
     stdio: 'ignore',
     timeout: 300_000,
   });

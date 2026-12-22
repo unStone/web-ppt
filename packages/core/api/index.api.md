@@ -14,6 +14,10 @@ export type AnimEffect = 'appear' | 'fade' | 'fly' | 'wipe' | 'zoom' | 'split' |
 
 // @public (undocumented)
 export interface AnimStep {
+    // (undocumented)
+    after?: 'hide' | 'dim';
+    // (undocumented)
+    buildGroup?: number;
     clickGroup?: number;
     // (undocumented)
     delayMs: number;
@@ -23,16 +27,43 @@ export interface AnimStep {
     durationMs: number;
     // (undocumented)
     effect: AnimEffect;
+    // (undocumented)
+    fallbackReason?: 'unsupported-animation-preset';
+    // (undocumented)
+    iterate?: 'word' | 'letter';
     kind: 'entrance' | 'exit' | 'emphasis' | 'motion';
     mediaCommand?: {
         action: 'play' | 'pause' | 'resume' | 'stop' | 'togglePause';
         fromSeconds?: number;
     };
+    // (undocumented)
+    motionLocked?: boolean;
     motionPath?: [number, number][];
+    // (undocumented)
+    motionSegments?: ({
+        kind: 'line';
+        x: number;
+        y: number;
+    } | {
+        kind: 'cubic';
+        x1: number;
+        y1: number;
+        x2: number;
+        y2: number;
+        x: number;
+        y: number;
+    })[];
+    // (undocumented)
+    paragraphLevel?: number;
     paragraphRange?: {
         start: number;
         end: number;
     };
+    presetId?: number;
+    // (undocumented)
+    presetSubtype?: number;
+    // (undocumented)
+    repeat?: number;
     rotation?: {
         from: number;
         to: number;
@@ -427,6 +458,7 @@ export interface GroupElement extends ElementBase {
     childX: number;
     // (undocumented)
     childY: number;
+    colorMode?: 'gray' | 'bw';
     // (undocumented)
     kind: 'group';
     // (undocumented)
@@ -832,6 +864,8 @@ export interface Presentation {
     package?: OpcPackage;
     sections?: Section[];
     // (undocumented)
+    show?: ShowSettings;
+    // (undocumented)
     slides: Slide[];
     // (undocumented)
     source: 'pptx' | 'ppt';
@@ -1063,6 +1097,37 @@ export interface ShapeElement extends ElementBase {
     stroke: Stroke | null;
     // (undocumented)
     text: TextBody | null;
+}
+
+// @public (undocumented)
+export interface ShowSettings {
+    // (undocumented)
+    customShows: {
+        id: number;
+        name: string;
+        pages: number[];
+    }[];
+    // (undocumented)
+    laserColor: string;
+    // (undocumented)
+    loop: boolean;
+    // (undocumented)
+    mode: 'present' | 'browse' | 'kiosk';
+    // (undocumented)
+    penColor: string;
+    // (undocumented)
+    range: 'all' | {
+        start: number;
+        end: number;
+    } | {
+        custom: number;
+    };
+    // (undocumented)
+    showAnimation: boolean;
+    // (undocumented)
+    showNarration: boolean;
+    // (undocumented)
+    useTimings: boolean;
 }
 
 // @public (undocumented)
@@ -1616,7 +1681,7 @@ export interface TextWarp {
 }
 
 // @public (undocumented)
-export const THEME_COLOR_SLOTS: readonly ["dk1", "lt1", "dk2", "lt2", "accent1", "accent2", "accent3", "accent4", "accent5", "accent6", "hlink", "folHlink"];
+export const THEME_COLOR_SLOTS: readonly ['dk1', 'lt1', 'dk2', 'lt2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hlink', 'folHlink'];
 
 // @public (undocumented)
 export type ThemeColorScheme = Readonly<Record<ThemeColorSlot, string>>;

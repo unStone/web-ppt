@@ -66,6 +66,11 @@ export function bindSwipeNav(options: {
   };
 
   const onDown = (event: PointerEvent): void => {
+    // 新手势不会生成上一次横滑的兼容点击。
+    if (ignoreClick) {
+      ignoreClick = false;
+      window.clearTimeout(ignoreTimer);
+    }
     if (pointerId !== null) {
       // 第二指落下：取消，避免捏合或双指拖被当成翻页。
       if (event.pointerId !== pointerId) clear();
@@ -129,8 +134,8 @@ export function bindSwipeNav(options: {
     if (!ignoreClick) return;
     ignoreClick = false;
     window.clearTimeout(ignoreTimer);
-    // 黑层还盖着：这次 click 是取消黑屏，不是滑完误触的翻页。
-    if (event.target instanceof Element && event.target.closest('.present-blank')) return;
+    // 去重只覆盖可翻页区域，保留备注、黑屏和工具栏的独立操作。
+    if (!isAdvanceTarget(event.target)) return;
     event.preventDefault();
     event.stopImmediatePropagation();
   };

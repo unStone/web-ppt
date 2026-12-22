@@ -38,12 +38,12 @@ export async function runListLevelContract({ edit, core, load, check }) {
     'SetParaProps 改级后重算缩进、符号、字号与后续自动编号',
     JSON.stringify(promoted)
       === JSON.stringify([
-        [0, 48, -18, '1.', 32],
-        [0, 48, -18, '2.', 32],
-        [0, 48, -18, '3.', 32],
-        [0, 48, -18, '4.', 32],
-        [2, 144, -18, 'a)', 24],
-        [2, 144, -18, 'b)', 24],
+        [0, 48, -32, '1.', 32],
+        [0, 48, -32, '2.', 32],
+        [0, 48, -32, '3.', 32],
+        [0, 48, -32, '4.', 32],
+        [2, 144, -24, 'a)', 24],
+        [2, 144, -24, 'b)', 24],
       ]),
     JSON.stringify(promoted),
   );
@@ -55,12 +55,12 @@ export async function runListLevelContract({ edit, core, load, check }) {
   const nativeSvg = core.renderSlideToSvg(presentation, projectedSlide, { textMode: 'svg' });
   check(
     'foreignObject 与原生 text 两条渲染路径消费同一改级后几何',
-    htmlSvg.includes('padding-left:48px;text-indent:-18px')
+    htmlSvg.includes('padding-left:48px;text-indent:-32px')
       && htmlSvg.includes('font-size:32px')
       && htmlSvg.includes('3.&#160;')
       && htmlSvg.includes('4.&#160;')
       && htmlSvg.includes('二级符号')
-      && nativeSvg.includes('<text x="39.6"')
+      && nativeSvg.includes('<text x="25.6"')
       && nativeSvg.includes('font-size="32"')
       && nativeSvg.includes('3. ')
       && nativeSvg.includes('4. ')
@@ -154,7 +154,7 @@ export async function runListLevelContract({ edit, core, load, check }) {
     '先清来源直设再改级时预览采用新级继承值',
     clearedThenChanged.lvl === 2
       && clearedThenChanged.marL === 144
-      && clearedThenChanged.indent === -18
+      && clearedThenChanged.indent === -24
       && clearedThenChanged.bullet === '★'
       && clearedThenChanged.runs[0].size === 24
       && clearedThenChanged.runs[0].editInfo?.inheritedRunProps.size === 24

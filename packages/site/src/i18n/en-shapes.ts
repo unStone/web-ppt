@@ -1,5 +1,18 @@
 /** 只翻译显示名称；OOXML 预设标识符由 HTML 的显式 value 保持稳定。 */
 export const shapeMessages = {
+  '合并形状': 'Merge shapes',
+  '首选对象': 'Primary object',
+  '结合': 'Union',
+  '组合': 'Combine',
+  '相交': 'Intersect',
+  '剪除': 'Subtract',
+  '请选择同一层级且未锁定的形状或图片': 'Choose unlocked shapes or pictures with the same parent',
+  '正在计算形状…': 'Computing shapes…',
+  '保留首选对象的样式和文字，剪除时从它减去其他对象': 'Keep the primary style and text. Subtract removes the other objects from it',
+  '选区或文稿已变化，请重新合并': 'Selection or document changed. Merge again',
+  '已合并为 {count} 个对象': 'Merged into {count} object(s)',
+  '结果为空，已保留原对象': 'Empty result. The original objects are unchanged',
+  '合并形状失败：{detail}': 'Could not merge shapes: {detail}',
   '带边框和强调线的标注 1': 'Bordered accent callout 1',
   '带边框和强调线的标注 2': 'Bordered accent callout 2',
   '带边框和强调线的标注 3': 'Bordered accent callout 3',

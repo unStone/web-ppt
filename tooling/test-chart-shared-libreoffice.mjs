@@ -1,11 +1,10 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, join, basename, posix } from 'node:path';
 import { unzipSync, strFromU8 } from 'fflate';
 import { JSDOM } from 'jsdom';
 import { createHash } from 'node:crypto';
-import { requireSoffice } from './lib/soffice.mjs';
+import { execSoffice, requireSoffice } from './lib/soffice.mjs';
 
 const out = resolve('out/chart-shared'),
   soffice = requireSoffice();
@@ -55,7 +54,7 @@ const snapshot = (bytes) => {
   return result;
 };
 
-const evidence = { version: execFileSync(soffice, ['--version'], { encoding: 'utf8' }).trim(), readers: {} };
+const evidence = { version: execSoffice(soffice, ['--version'], { encoding: 'utf8' }).trim(), readers: {} };
 for (const { stem, officeDropsEmptySeries } of JSON.parse(readFileSync(cases, 'utf8')).filter((item) => item.office)) {
   const views = [];
   for (const mode of ['patched', 'generated']) {
@@ -66,11 +65,7 @@ for (const { stem, officeDropsEmptySeries } of JSON.parse(readFileSync(cases, 'u
     mkdirSync(dir, { recursive: true });
     const target = join(dir, basename(file));
     rmSync(target, { force: true });
-    execFileSync(
-      soffice,
-      [`-env:UserInstallation=file://${out}/lo-profile`, '--headless', '--norestore', '--convert-to', 'pptx', '--outdir', dir, file],
-      { timeout: 60000, stdio: 'pipe' },
-    );
+    execSoffice(soffice, ['--convert-to', 'pptx', '--outdir', dir, file], { timeout: 60000, stdio: 'pipe' });
     assert(existsSync(target), '独立读取器实际生成文件');
     const before = snapshot(input),
       after = snapshot(readFileSync(target));

@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, join, posix } from 'node:path';
-import { spawnSync } from 'node:child_process';
+import { spawnSoffice } from './soffice.mjs';
 import { unzipSync, zipSync } from 'fflate';
 
 const decoder = new TextDecoder();
@@ -76,7 +76,7 @@ export function runChangeLayoutLibreOfficeContract({ savedPath, out, root, soffi
   mkdirSync(resaveDir, { recursive: true });
   const resavedPath = join(resaveDir, basename(savedPath));
   if (existsSync(resavedPath)) unlinkSync(resavedPath);
-  const resaved = spawnSync(soffice, ['--headless', '--norestore', '--convert-to', 'pptx', '--outdir', resaveDir, savedPath], {
+  const resaved = spawnSoffice(soffice, ['--convert-to', 'pptx', '--outdir', resaveDir, savedPath], {
     cwd: root,
     encoding: 'utf8',
     timeout: 300_000,

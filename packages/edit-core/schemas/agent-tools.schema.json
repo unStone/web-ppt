@@ -985,6 +985,12 @@
     "ElementClipboardPayload": {
       "type": "object",
       "properties": {
+        "fonts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/SetEmbeddedFontCommand"
+          }
+        },
         "format": {
           "type": "string",
           "const": "web-ppt-elements"
@@ -1072,6 +1078,60 @@
         "records",
         "ooxml",
         "resources"
+      ],
+      "additionalProperties": false
+    },
+    "SetEmbeddedFontCommand": {
+      "type": "object",
+      "properties": {
+        "subset": {
+          "type": "boolean"
+        },
+        "type": {
+          "type": "string",
+          "const": "SetEmbeddedFont"
+        },
+        "family": {
+          "type": "string"
+        },
+        "styles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "bold": {
+                "type": "boolean"
+              },
+              "italic": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "bold",
+              "italic"
+            ],
+            "additionalProperties": false
+          },
+          "description": "本条目覆盖的样式槽；至少一个"
+        },
+        "bytes": {
+          "type": "string",
+          "description": "base64 编码的 sfnt 字节（还原后的 TTF / OTF）"
+        },
+        "mime": {
+          "type": "string",
+          "enum": [
+            "font/ttf",
+            "font/otf"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "family",
+        "styles",
+        "bytes",
+        "mime"
       ],
       "additionalProperties": false
     },
@@ -3966,6 +4026,14 @@
           "type": "string",
           "const": "group"
         },
+        "colorMode": {
+          "type": "string",
+          "enum": [
+            "gray",
+            "bw"
+          ],
+          "description": "组合完成后对图像填充、渐变和特效整体调色；默认保留原色。"
+        },
         "childX": {
           "type": "number",
           "description": "子坐标系原点与缩放：child 坐标先减 (childX,childY) 再乘 scale"
@@ -4171,6 +4239,23 @@
         },
         "geom": {
           "$ref": "#/definitions/GeomSpec"
+        },
+        "frameData": {
+          "type": "object",
+          "properties": {
+            "namespace": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "namespace",
+            "value"
+          ],
+          "additionalProperties": false,
+          "description": "无独立来源部件的新建框架由注册扩展验证并重建。"
         },
         "frameToSlide": {
           "$ref": "#/definitions/AffineMatrix",
@@ -7829,57 +7914,6 @@
           ]
         }
       },
-      "additionalProperties": false
-    },
-    "SetEmbeddedFontCommand": {
-      "type": "object",
-      "properties": {
-        "type": {
-          "type": "string",
-          "const": "SetEmbeddedFont"
-        },
-        "family": {
-          "type": "string"
-        },
-        "styles": {
-          "type": "array",
-          "items": {
-            "type": "object",
-            "properties": {
-              "bold": {
-                "type": "boolean"
-              },
-              "italic": {
-                "type": "boolean"
-              }
-            },
-            "required": [
-              "bold",
-              "italic"
-            ],
-            "additionalProperties": false
-          },
-          "description": "本条目覆盖的样式槽；至少一个"
-        },
-        "bytes": {
-          "type": "string",
-          "description": "base64 编码的 sfnt 字节（还原后的 TTF / OTF）"
-        },
-        "mime": {
-          "type": "string",
-          "enum": [
-            "font/ttf",
-            "font/otf"
-          ]
-        }
-      },
-      "required": [
-        "type",
-        "family",
-        "styles",
-        "bytes",
-        "mime"
-      ],
       "additionalProperties": false
     },
     "RemoveEmbeddedFontCommand": {

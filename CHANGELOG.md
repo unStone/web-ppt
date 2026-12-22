@@ -4,6 +4,17 @@
 
 ## 未发布
 
+## 1.0.0 - 本地集成候选，未发布
+
+九包统一为 1.0.0，内部 peer 精确锁定。公开路径、四份 Schema、编辑命令及消息版本见[迁移表与冻结清单](docs/api/api-stability.md)。[发布说明](docs/releases/1.0.0.md)列出待验证边界，尚未投放 RC 或正式包。
+
+- 新增七类 SmartArt 创建、布局切换和文字转换，95 项动画预设、路径和时间轴编辑，以及 UnicodeMath / LaTeX 子集与 OMML 的双向转换和行内编辑。
+- 增加双窗口演讲者视图、墨迹与形状转换、放映设置和排练计时。字幕只使用浏览器可用的本机识别。
+- 增加 MP4、JPEG、GIF、讲义、备注页与大纲。宣告不支持编码器时停止对应导出。打印与两种 PDF 使用同一份排版。
+- 字体面板支持许可检查、可选子集、嵌入和移除。字体随引用对象跨文稿复制，损坏的 OS/2 表偏移将被拒绝。形状格式面板提供五种曲线布尔运算和图片轮廓裁剪。
+- 修正自定义放映目录与活动引用、公式可见括号、EOT 名称与嵌入标志。MP4 音轨按同配置编解码实测延迟裁剪。动画入口随包附带 office-kit 许可，浏览器播放回退见[清单](docs/api/expanded-capabilities.md#动画库播放边界)。
+- 回归验证新增两份原始 PowerPoint 瀑布图。校验图表样式及 Dublin Core 的完整 XSD 依赖，避免校验器自身失败被漏报。
+
 - SmartArt 布局定义引擎补齐 ECMA-376 §21.4.2 全部十种标准算法（桌面 001）：新增 `lin`、`cycle`（含径向中心映射与相邻连线）、`pyra`、`hierRoot` / `hierChild`（含助理节点与横向 / 侧挂自适应）和 `conn` 连线。组织结构图、流程图、循环图、金字塔等没有缓存 drawing 的 SmartArt 按文件自带的 `dgm:layoutDef` 排布，不再回退到布局族启发式。
 - SmartArt 布局定义引擎的求值范围扩大：过渡点轴（`parTrans` / `sibTrans`）、`step` 与 `hideLastTrans`，条件函数 `pos` / `revPos` / `posOdd` / `posEven`，全部 64 种约束类型（含 `userA`–`userZ`）与 `ruleLst` 收缩规则。
 - SmartArt 编辑：读写保留助理节点（`type="asst"`），重排后的连线带唯一 `modelId`。

@@ -1,6 +1,6 @@
 {
   "name": "@web-ppt/edit-core",
-  "version": "0.9.0-beta.6",
+  "version": "1.0.0",
   "description": "Headless, framework-agnostic editing document model and render projection for Web-PPT.",
   "keywords": [
     "pptx",
@@ -90,6 +90,14 @@
       "types": "./dist/chart-ex/index.d.ts",
       "import": "./dist/chart-ex.js"
     },
+    "./equations": {
+      "types": "./dist/equations/index.d.ts",
+      "import": "./dist/equations.js"
+    },
+    "./animations": {
+      "types": "./dist/animations/index.d.ts",
+      "import": "./dist/animations.js"
+    },
     "./smartart": {
       "types": "./dist/smartart/index.d.ts",
       "import": "./dist/smartart.js"
@@ -101,6 +109,18 @@
     "./ole": {
       "types": "./dist/ole/index.d.ts",
       "import": "./dist/ole.js"
+    },
+    "./font-embedding": {
+      "types": "./dist/font-embedding/index.d.ts",
+      "import": "./dist/font-embedding.js"
+    },
+    "./merge": {
+      "types": "./dist/merge/index.d.ts",
+      "import": "./dist/merge.js"
+    },
+    "./show": {
+      "types": "./dist/show/index.d.ts",
+      "import": "./dist/show.js"
     },
     "./ink": {
       "types": "./dist/ink/index.d.ts",
@@ -144,12 +164,12 @@
   ],
   "scripts": {
     "postbuild": "node ../../tooling/build-agent-describe.mjs && vite build --config vite.lint.config.ts && node ../../tooling/build-agent-tools.mjs && node ../../tooling/build-template-fill.mjs",
-    "build": "vite build && vite build --config vite.templates.config.ts && vite build --config vite.chart.config.ts && vite build --config vite.media.config.ts && vite build --config vite.appearance.config.ts && vite build --config vite.resize.config.ts && node ../../tooling/check-preset-handles-boundary.mjs edit-core && tsc -p tsconfig.build.json && node ../../tooling/fix-dts-import-extensions.mjs && vite build --config vite.comments.config.ts && vite build --config vite.chart-authoring.config.ts && vite build --config vite.chart-design.config.ts && vite build --config vite.chart-ex.config.ts && vite build --config vite.smartart.config.ts && vite build --config vite.cfb.config.ts && vite build --config vite.ole.config.ts && vite build --config vite.ink.config.ts && vite build --config vite.ppt.config.ts",
+    "build": "vite build && vite build --config vite.templates.config.ts && vite build --config vite.chart.config.ts && vite build --config vite.media.config.ts && vite build --config vite.appearance.config.ts && vite build --config vite.resize.config.ts && node ../../tooling/check-preset-handles-boundary.mjs edit-core && node ../../node_modules/typescript/bin/tsc -p tsconfig.build.json && node ../../tooling/fix-dts-import-extensions.mjs && vite build --config vite.comments.config.ts && vite build --config vite.chart-authoring.config.ts && vite build --config vite.chart-design.config.ts && vite build --config vite.chart-ex.config.ts && vite build --config vite.smartart.config.ts && vite build --config vite.animations.config.ts && vite build --config vite.equations.config.ts && vite build --config vite.cfb.config.ts && vite build --config vite.ole.config.ts && vite build --config vite.ink.config.ts && vite build --config vite.merge.config.ts && vite build --config vite.show.config.ts && vite build --config vite.font-embedding.config.ts && vite build --config vite.ppt.config.ts",
     "prepublishOnly": "npm run build",
     "prepack": "node ../../tooling/sync-package-docs.mjs"
   },
   "peerDependencies": {
-    "@web-ppt/core": "0.9.0-beta.6"
+    "@web-ppt/core": "1.0.0"
   },
   "dependencies": {
     "culori": "^4.0.2",
@@ -158,5 +178,8 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "pathkit-wasm": "1.0.0"
   }
 }

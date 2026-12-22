@@ -46,8 +46,13 @@ export async function prepareEditorDocument(source: File | Blob | ArrayBuffer | 
     if (has('chart-design')) await import('@web-ppt/edit-core/chart-design');
     if (has('chart-ex-data')) await import('@web-ppt/edit-core/chart-ex');
     if (has('ink')) await import('@web-ppt/edit-core/ink');
+    if (has('merge-image')) await import('@web-ppt/edit-core/merge');
+    if (doc.extensions?.show) await import('@web-ppt/edit-core/show');
+    if (doc.extensions?.['font-removal']) await import('@web-ppt/edit-core/font-embedding');
     if (has('ole')) await import('@web-ppt/edit-core/ole');
     if (has('smartart')) await import('@web-ppt/edit-core/smartart');
+    if (has('equations')) await import('@web-ppt/edit-core/equations');
+    if (Object.values(doc.slides).some((slide) => slide.ovr.extensions?.animations)) await import('@web-ppt/edit-core/animations');
     assertOpenActive(signal);
     const modules: DocumentModules = { adjustments, accessibility, inputEnhancement };
     return { session, modules };

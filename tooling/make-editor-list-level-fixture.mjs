@@ -6,7 +6,14 @@ import { deck, px, slideXml, solid, sp } from './lib/ooxml.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-const levelStyle = (level, margin, bullet, size, color) => `<a:lvl${level + 1}pPr marL="${px(margin)}" indent="${px(-18)}">
+// 一、三级自动编号各预留完整一 em。若悬挂区比编号窄，正文起点由系统字体中各数字的宽度决定。
+const levelStyle = (
+  level,
+  margin,
+  bullet,
+  size,
+  color,
+) => `<a:lvl${level + 1}pPr marL="${px(margin)}" indent="${px(level === 0 ? -32 : level === 2 ? -24 : -18)}">
 ${bullet}<a:defRPr sz="${size}"><a:solidFill><a:srgbClr val="${color}"/></a:solidFill></a:defRPr>
 </a:lvl${level + 1}pPr>`;
 

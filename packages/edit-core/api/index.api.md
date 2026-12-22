@@ -21,6 +21,7 @@ import type { PlaceholderDirectFlags } from '@web-ppt/core';
 import { Presentation } from '@web-ppt/core';
 import type { ShapeCreationDefaults } from '@web-ppt/core';
 import type { ShapeElement } from '@web-ppt/core';
+import type { ShowSettings } from '@web-ppt/core';
 import { Slide } from '@web-ppt/core';
 import { SlideElement } from '@web-ppt/core';
 import type { SlideLayoutTemplate } from '@web-ppt/core';
@@ -514,8 +515,14 @@ export interface EditDocMeta {
     readonly: boolean;
     // (undocumented)
     source: Presentation['source'];
+    readonly sourceFontParts?: readonly string[];
     // (undocumented)
     sourceHeight: number;
+    // (undocumented)
+    sourceShow?: {
+        options: NonNullable<Presentation['show']>;
+        order: string[];
+    };
     // (undocumented)
     sourceWidth: number;
     tableStylesPart?: string;
@@ -757,6 +764,8 @@ export interface ElementClipboardPayload {
         readonly top: number;
     };
     // (undocumented)
+    readonly fonts?: readonly SetEmbeddedFontCommand[];
+    // (undocumented)
     readonly format: 'web-ppt-elements';
     // (undocumented)
     readonly ooxml: {
@@ -785,6 +794,10 @@ export interface ElementClipboardRecordMeta {
     readonly copyBatchId: string;
     // (undocumented)
     readonly editable: EditableKind;
+    readonly frameData?: {
+        readonly namespace: string;
+        readonly value: string;
+    };
     readonly frameToSlide?: AffineMatrix;
     // (undocumented)
     readonly geom?: GeomSpec;
@@ -1978,6 +1991,9 @@ export function presentationSlideIdsByPart(doc: EditDoc): ReadonlyMap<string, nu
 export function projectAnimationSteps(doc: EditDoc, steps: readonly EditAnimationStep[]): AnimStep[] | undefined;
 
 // @public
+export function projectedShow(doc: EditDoc): ShowSettings | undefined;
+
+// @public
 export function projectedSlideElementIds(doc: EditDoc, slideId: SlideId): Array<ElementId | null>;
 
 // @public (undocumented)
@@ -2853,7 +2869,7 @@ export interface SetZCommand {
 }
 
 // @public (undocumented)
-export const SHAPE_PATTERN_PRESETS: readonly ["pct5", "pct10", "pct20", "pct25", "pct30", "pct40", "pct50", "pct60", "pct70", "pct75", "pct80", "pct90", "ltHorz", "horz", "dkHorz", "ltVert", "vert", "dkVert", "ltUpDiag", "upDiag", "ltDnDiag", "dnDiag", "smGrid", "lgGrid", "cross", "diagCross", "trellis", "wave"];
+export const SHAPE_PATTERN_PRESETS: readonly ['pct5', 'pct10', 'pct20', 'pct25', 'pct30', 'pct40', 'pct50', 'pct60', 'pct70', 'pct75', 'pct80', 'pct90', 'ltHorz', 'horz', 'dkHorz', 'ltVert', 'vert', 'dkVert', 'ltUpDiag', 'upDiag', 'ltDnDiag', 'dnDiag', 'smGrid', 'lgGrid', 'cross', 'diagCross', 'trellis', 'wave'];
 
 // @public
 export const SLIDE_TRANSITION_TYPES: readonly ["none", "fade", "cut", "push", "pull", "cover", "wipe", "split", "zoom", "dissolve", "checker", "blinds", "comb", "wheel", "circle", "diamond", "plus", "wedge", "newsflash", "randomBar", "strips", "vortex", "switch", "flip", "ripple", "honeycomb", "glitter", "warp", "flythrough", "flash", "shred", "reveal", "wheelReverse", "ferris", "gallery", "conveyor", "pan", "doors", "window", "prism", "morph"];

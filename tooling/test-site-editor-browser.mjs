@@ -1,4 +1,5 @@
 import { runSiteChartHierarchyBrowserContract } from './lib/site-chart-hierarchy-browser-contract.mjs';
+import { pathKitAlias } from './lib/pathkit-loader.mjs';
 import { runSiteFontBrowserContract } from './lib/site-font-browser-contract.mjs';
 import { runSiteEditorLifecycleBrowserContract } from './lib/site-editor-lifecycle-browser-contract.mjs';
 import { runSiteEditorOpenKindContract } from './lib/site-editor-open-kind-browser-contract.mjs';
@@ -90,6 +91,8 @@ rmSync(bundleDir, { recursive: true, force: true });
 mkdirSync(bundleDir, { recursive: true });
 const metafile = join(bundleDir, 'meta.json');
 const aliases = [
+  pathKitAlias(out),
+  ['@web-ppt/edit-core/merge', join(root, 'packages/edit-core/src/merge/index.ts')],
   ['@web-ppt/fonts/glyphs/browser', join(root, 'packages/fonts/src/glyphs/browser.ts')],
   ['@web-ppt/fonts/glyphs/worker', join(root, 'packages/fonts/src/glyphs/worker.ts')],
   ['@web-ppt/fonts/glyphs/harfbuzz', join(root, 'packages/fonts/src/glyphs/harfbuzz.ts')],
@@ -97,13 +100,21 @@ const aliases = [
   ['@web-ppt/fonts/subset', join(root, 'packages/fonts/src/subset/index.ts')],
   ['@web-ppt/fonts', join(root, 'packages/fonts/src/index.ts')],
   ['@web-ppt/edit-core/ppt', join(root, 'packages/edit-core/src/ppt/index.ts')],
+  ['@web-ppt/viewer-core/mp4', join(root, 'packages/viewer-core/src/mp4.ts')],
+  ['@web-ppt/viewer-core/gif', join(root, 'packages/viewer-core/src/gif.ts')],
   ['@web-ppt/viewer-core/video', join(root, 'packages/viewer-core/src/video.ts')],
+  ['@web-ppt/viewer-core/present', join(root, 'packages/viewer-core/src/present/index.ts')],
+  ['@web-ppt/edit-core/show', join(root, 'packages/edit-core/src/show/index.ts')],
   ['@web-ppt/viewer-core/comments', join(root, 'packages/viewer-core/src/comments.ts')],
   ['@web-ppt/core/three-d', join(root, 'packages/core/src/three-d.ts')],
   ['@web-ppt/core/emf-plus', join(root, 'packages/core/src/emf-plus.ts')],
   ['@web-ppt/core/advanced-rendering', join(root, 'packages/core/src/advanced-rendering.ts')],
   ['@web-ppt/core/modern-charts', join(root, 'packages/core/src/modern-charts.ts')],
   ['@web-ppt/core/ink-edit', join(root, 'packages/core/src/ink-edit.ts')],
+  ['@web-ppt/core/animation-timing', join(root, 'packages/core/src/animation-timing.ts')],
+  ['@web-ppt/edit-core/animations', join(root, 'packages/edit-core/src/animations/index.ts')],
+  ['@web-ppt/edit-core/font-embedding', join(root, 'packages/edit-core/src/font-embedding/index.ts')],
+  ['@web-ppt/edit-core/equations', join(root, 'packages/edit-core/src/equations/index.ts')],
   ['@web-ppt/core/chart-ex', join(root, 'packages/core/src/chart-ex.ts')],
   ['@web-ppt/core/diagram-edit', join(root, 'packages/core/src/diagram-edit.ts')],
   ['@web-ppt/edit-core/comments', join(root, 'packages/edit-core/src/comments/index.ts')],
@@ -126,6 +137,8 @@ const aliases = [
   ['@web-ppt/core/pdf', join(root, 'packages/core/src/pdf.ts')],
   ['@web-ppt/core/pdf/vector', join(root, 'packages/core/src/pdf/vector.ts')],
   ['@web-ppt/core/pdf/vector/browser', join(root, 'packages/core/src/pdf/vector-browser.ts')],
+  ['@web-ppt/core/print', join(root, 'packages/core/src/print/index.ts')],
+  ['@web-ppt/core/jpeg', join(root, 'packages/core/src/jpeg.ts')],
   ['@web-ppt/core/image-zip', join(root, 'packages/core/src/image-zip.ts')],
   ['@web-ppt/core/geometry/handles', join(root, 'packages/core/src/geometry/handles/index.ts')],
   ['@web-ppt/core/geometry', join(root, 'packages/core/src/geometry/index.ts')],
@@ -347,6 +360,7 @@ const editorHtml = productionLanguages
   ? readFileSync(join(productionDirectory, 'editor.html'), 'utf8')
   : editorShell.replace('./src/editor-page.css', './editor-page.css').replace('./src/editor-page.ts', './editor-page.js');
 const routes = new Map([
+  ['/fixtures/sample-editor-bullets.pptx', ['application/octet-stream', readFileSync(join(root, 'fixtures/sample-editor-bullets.pptx'))]],
   ...(await siteFontWorkerFixture(root, out, aliases)),
   ...['cache', 'scatter-horizontal'].map((name) => [
     `/fixtures/sample-chart-shared-transition-${name}.pptx`,
@@ -397,6 +411,10 @@ const routes = new Map([
   ['/fixtures/sample-editor-media.mp4', ['video/mp4', readFileSync(join(root, 'fixtures/sample-editor-media.mp4'))]],
   ['/editor.html', ['text/html; charset=utf-8', editorHtml]],
   ['/fixtures/sample-font-glyphs.pptx', ['application/octet-stream', readFileSync(join(root, 'fixtures/sample-font-glyphs.pptx'))]],
+  ['/fixtures/fonts/embed.pptx', ['application/octet-stream', readFileSync(join(root, 'fixtures/fonts/embed.pptx'))]],
+  ['/fixtures/font-restricted.ttf', ['font/ttf', readFileSync(join(root, 'tooling/font-glyph-samples/restricted.ttf'))]],
+  ['/vendor/harfbuzz-subset.wasm', ['application/wasm', readFileSync(join(root, 'node_modules/harfbuzzjs/dist/harfbuzz-subset.wasm'))]],
+  ['/fixtures/merge/operands.pptx', ['application/octet-stream', readFileSync(join(root, 'fixtures/merge/operands.pptx'))]],
   ['/fixtures/font-latin.ttf', ['font/ttf', readFileSync(join(root, 'tooling/font-glyph-samples/latin.ttf'))]],
   ['/fixtures/font-chinese.ttf', ['font/ttf', readFileSync(join(root, 'tooling/font-glyph-samples/chinese.ttf'))]],
   ['/fixtures/sample-vector-pdf-text.pptx', ['application/octet-stream', readFileSync(join(root, 'fixtures/sample-vector-pdf-text.pptx'))]],

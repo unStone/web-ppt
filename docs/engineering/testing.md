@@ -117,6 +117,8 @@ flowchart LR
 | 结构校验 | `xmllint` + ECMA-376 5th edition Transitional XSD（下载经 SHA256 钉版，见 `prepare-ooxml-schemas.mjs`） | 每个部件按根命名空间映射到 XSD，sequence 顺序、必填子元素、枚举与取值范围 |
 | 语义校验 | .NET `OpenXmlValidator`（`tooling/ooxml-validate/`，Microsoft365 档案） | 属性共存约束、关系目标存在性、跨部件不变量 |
 
+原始 PowerPoint 语料经 `node tooling/test-chartex-powerpoint.mjs --fetch` 核验后，其两条保存路径的文件也进入双通道。图表样式与颜色部件按[微软 MS-ODRAWXML §5.15](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-odrawxml/a7bb9c01-d274-47ee-a16a-90e26877e8a4)单独下载并校验 Schema 哈希。Dublin Core、XML 和 DrawingML 导入均在本地解析，Schema 编译失败直接终止。不同套件的同名文件独立编号，SDK 必须逐份返回结果。
+
 输入集是 `out/edit-save`、`out/v07-integration`、`out/v08-integration` 的 office-artifacts 清单加 `out/agent-tools`、`out/agent-mcp`、`out/template-fill` 的生成产物——所以必须**先跑功能测试**再跑本门禁（`pretest:ooxml` 只负责 build 与 .NET 还原）。人为注入的结构错误（改坏根元素）与语义错误（关系目标缺失）各一例必须被拦截（负例测试）。CI 中作为 `external/ooxml` 分组在构建与产出这些产物的分组之后执行；依赖 `xmllint`（Ubuntu: `libxml2-utils`）与 .NET SDK 8。
 
 两道通道校验**同一份等价归一化副本**（SDK 通道把归一化后的部件重新打包，包结构与关系不变），归一化只剥非 OOXML 词汇：MCE `AlternateContent` 取 Fallback 展开并按根 `mc:Ignorable` 丢弃可忽略前缀；`urn:web-ppt:*` 的测试标记（固件用来证明未知内容被保留的探针，其存活性由功能断言负责），标记剥空后的 `ext` 空壳整只移除，但 `<ext uri="urn:web-ppt:*">` 是产品写入的真实扩展（如图表数据身份清单），内容原样保留；`a:t` 上的 `xml:space="preserve"`。SDK 的 `[load-error]`（包无法加载）与 `[Sch_*]` / `[Sem_*]` 一样计为失败。例外逐条登记在 `tooling/lib/ooxml-validation.mjs`（XSD 与生态实践的已知分歧，如 `buSzPct` 千分比整数；`a:p` 内的裸 `m:oMath` 两个校验器都不认，双通道放行；无 ECMA XSD 的 chartex / InkML 部件），**不允许按部件或文件整类忽略**，新增例外必须写明规则形态与原因。
@@ -141,6 +143,9 @@ flowchart LR
 | `npm run test:fonts` | 字体 Provider 100 + Worker 136 + 文稿 30 + 测量 15 + 子集 12 项断言；另含真实浏览器字体文稿 112 项 + 导出子集浏览器 5 项断言（真实 wasm、PNG 字节一致）、缺字诊断及取消 / 释放验收，[接口与边界](../api/font-glyphs.md) |
 | `node tooling/test-agent-node-render.mjs` | Agent Node 渲染 21 项断言：缺测字 / 光栅化注入的稳定 reason、注入渲染、跨进程确定性、HarfBuzz 真实测量整页渲染与 PNG 尺寸换算；`--dist` 复验 `@web-ppt/core/node` 发布入口 |
 | `node tooling/test-agent-node-render-parity.mjs` | Agent Node 双端对照 4 项断言：同一字体字节双端注册（浏览器 FontFace / Node Provider）下全部固件整页 SVG 指纹比对，差异页必须归因（公式测量源 / textPath 字距放大）；缺字固件不满足同一字体前提，跳过并计数；`--dist` 复验 |
+| 桌面编辑专项 | SmartArt 创建 262 项、动画库 1,197 项、公式编辑 134 项、放映工具 58 项、打印布局 370 项、字体嵌入 127 项、合并形状 119 项。媒体导出对照 H.264/AAC 编码器可用性、FFmpeg 同步与确定性，实测断言数按编码器分支记录。缺编码器时在 `out/media-exports/mp4-results.json` 明示未实测 |
+| 桌面外部读取 | 完整 `npm test` 后运行 `node tooling/test-desktop-office.mjs`。放映件先核对编号和活动引用，再用 LibreOffice 转换四份放映与四份字体文稿，PyMuPDF 和 fontTools 核对 PDF 字体和实际字形。所有转换及版本探测由 `tooling/lib/soffice.mjs` 分配全新无头进程配置，禁止借用用户字体替换 |
+| `npm run test:contract:v1` | 1.0 声明的 NodeNext 消费者正反例，源码另由 `npm run check` 覆盖。`check-api-freeze.mjs` 核对 exports、API 及 Schema 摘要、协议版本与命令分发表 |
 | `npm run test:animation` | 动画统一验收 809 项断言：全部动画效果与切换共用同一套 Web Animations 驱动，`currentTime` seek 到 t=0 / 0.5 / 1 断言计算样式端点 == 关键帧声明、中点命中精确中间帧或严格介于两端、painted 包围盒按效果族核对（fly 离场 / 伸展锚边 / 运动路径终点位移）；morph 断言子元素级配对进度；代表性效果中间态截图落盘 `out/animation-acceptance/midpoints/`。新效果进 `sample-animation-effects.pptx` 固件矩阵即自动纳入；`test:animation:dist` 复验发布入口 |
 | `npm run test:ole:libreoffice` | OLE 外部打开 11 项断言：嵌入 DOCX run 改字与 XLSX 样式 / 富文本改写后重组为独立文档，LibreOffice 打开转换（fodt / fods / xlsx）核对文字、颜色与 run 边界；CI 在功能测试后单独执行 |
 | `npm run test:ooxml` | OOXML 合法性 4 项断言：全部保存产物过 ECMA-376 XSD 与 OpenXmlValidator 双通道，结构与语义负例各一例必须被拦截（§7.6）；依赖 xmllint 与 .NET 8，先跑功能测试落盘产物 |
@@ -221,6 +226,10 @@ flowchart LR
 | `sample-wps-interop.pptx` | WPS / PowerPoint 默认结构：fontRef 白字与显式颜色对照、仅 svgBlip 图标、两种楔形标注尾巴方向、归一化组合内标注、bgRef 1001 背景、拉丁与阿拉伯文的 cs 字体 |
 | `sample-ole.pptx` | OLE 预览图：可解码格式渲染成图片 / 认不出的格式退回占位框 |
 | `sample-embedfont.pptx` | 嵌入字体的四种容器：未压缩 EOT / 未压缩+异或 / 标记 MTX 压缩 / 裸 TTF |
+| `equation-inputs.json` | 成对的 UnicodeMath 和 LaTeX 输入、非法语法与字符位置。`node tooling/test-equation-edit.mjs` 同时读取 OMML 固件并生成保存产物 |
+| `shows/browse.pptx` | 窗口模式和自定义放映。运行 `node tooling/test-presenting-tools.mjs` 校验放映顺序、计时、原生墨迹与形状拟合 |
+| `animation-gallery.json` | 进入、强调、退出三类的预设编号和选项。`node tooling/test-animation-gallery.mjs` 逐项保存重开、核对播放关键帧和回退原因，另生成触发器与运动路径的混合样例 |
+| `smartart-authoring.json` | 七类原创 SmartArt 的布局、样式、颜色和许可。`node tooling/test-smartart-authoring.mjs` 生成实际补丁与生成保存产物，加入 OOXML 读取清单 |
 | `sample-animation-trigger.pptx` | 交互序列（触发器动画）：主序列与两个交互序列并存、只有交互序列、只有主序列的对照页；三种 `restart` |
 
 `.ppt` 样本由 `npm run ppt-samples` 用 LibreOffice 从 pptx 转换（pptx 固件变更后需重跑），保留策略见 §4。

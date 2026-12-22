@@ -5,6 +5,8 @@ import { registerEditExtension } from '../extension-runtime';
 import { inkSource } from './source';
 import { normalizeInkData, writeInkData } from './model';
 import { saveInk, storedInk } from './save';
+import { addInkPatches, type DrawnStroke } from './insert';
+export type { DrawnStroke } from './insert';
 export type { InkData, InkPoint, InkStroke } from '@web-ppt/core/ink-edit';
 const source = (doc: EditDoc, id: string) => {
   const original = inkSource(doc, id);
@@ -22,9 +24,10 @@ function validate(doc: EditDoc, id: string, value: unknown) {
 }
 function command(doc: EditDoc, cmd: ExtensionCommand, origin: string) {
   if (doc.meta.readonly) throw new Error('文稿只读');
+  if (doc.slides[cmd.id]) return addInkPatches(doc, cmd, origin);
   const before = storedInk(doc, cmd.id),
     state = cmd.payload === null ? undefined : validate(doc, cmd.id, cmd.payload);
-  let value = state ? JSON.stringify(state) : undefined;
+  let value = state ? JSON.stringify(state) : (doc.elements[cmd.id]?.ovr.extensions?.ink as { seed?: string } | undefined)?.seed;
   if (value === JSON.stringify(readInkData(source(doc, cmd.id).xml))) value = undefined;
   const path = ['elements', cmd.id, 'ovr', 'extensions', 'ink', 'value'] as const;
   const patch = (value: string | undefined) =>
@@ -32,6 +35,13 @@ function command(doc: EditDoc, cmd: ExtensionCommand, origin: string) {
   return before === value ? { forward: [], inverse: [] } : { forward: [patch(value)], inverse: [patch(before)] };
 }
 registerEditExtension('ink', {
+  copyFrame(doc, id) {
+    return (doc.elements[id].ovr.extensions?.ink as { seed?: string } | undefined)?.seed ? storedInk(doc, id) : undefined;
+  },
+  pasteFrame(value) {
+    const seed = JSON.stringify(normalizeInkData(JSON.parse(value)));
+    return { seed, value: seed };
+  },
   command,
   validatePatch(doc: EditDoc, patch: ExtensionPatch) {
     if (patch.path[0] !== 'elements' || patch.path.length !== 6 || patch.path[5] !== 'value') throw new Error('墨迹补丁路径无效');
@@ -73,6 +83,12 @@ export function listEditableInk(doc: EditDoc) {
     .map((r) => ({ id: r.id, name: r.src.name ?? '墨迹' }));
 }
 export function createInkEditor(editor: Pick<Editor, 'doc' | 'exec'>) {
+  const insertion = (id: string, payload: readonly DrawnStroke[]): ExtensionCommand => ({
+    type: 'Extension',
+    namespace: 'ink',
+    id,
+    payload,
+  });
   const change = (id: ElementId, action: (data: InkData) => void) => {
     const state = queryInk(editor.doc, id);
     action(state);
@@ -84,6 +100,11 @@ export function createInkEditor(editor: Pick<Editor, 'doc' | 'exec'>) {
     return s;
   };
   return {
+    insertion,
+    add(slideId: string, strokes: readonly DrawnStroke[]) {
+      const result = editor.exec(insertion(slideId, strokes));
+      return result.forward.find((p) => p.op === 'insert' && p.path[0] === 'elements')!.path[1] as string;
+    },
     query: (id: ElementId) => queryInk(editor.doc, id),
     setStyle(id: ElementId, strokeId: string, style: { color?: string; width?: number }) {
       change(id, (data) => {

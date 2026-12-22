@@ -1,4 +1,5 @@
 import type { AnimStep } from '@web-ppt/core';
+import { splitPlaybackText } from './text-playback';
 import {
   blindsClip,
   boxInMask,
@@ -336,6 +337,7 @@ function emphasisFrames(step: AnimStep): Keyframes {
 }
 
 export function framesFor(step: AnimStep): Keyframes {
+  if (step.fallbackReason && step.kind === 'emphasis') return { from: { opacity: 0 }, to: { opacity: 1 } };
   if (step.kind === 'exit') return exitFrames(step);
   if (step.kind === 'emphasis') return emphasisFrames(step);
   // 路径动画的位移由 motionPath 铺关键帧；解不出路径时保持原样，不该退化成淡入
@@ -363,7 +365,7 @@ export function playGroup(container: Element, group: AnimStep[]): PlayHandle {
     const start =
       step.trigger === 'afterPrev' ? previousEnd + step.delayMs : step.trigger === 'withPrev' ? previousStart + step.delayMs : step.delayMs;
     previousStart = start;
-    previousEnd = start + step.durationMs;
+    previousEnd = start + step.durationMs * (step.repeat ?? 1);
     const node = container.querySelector(`[data-el="${step.target}"]`) as HTMLElement | null;
     if (!node) continue;
 
@@ -372,7 +374,7 @@ export function playGroup(container: Element, group: AnimStep[]): PlayHandle {
       if (scheduled) mediaCommands.push(scheduled);
       continue;
     }
-    if (step.kind === 'exit') exits.push(node);
+    if (step.kind === 'exit' || step.after === 'hide') exits.push(node);
 
     const { from, to } = framesFor(step);
     node.style.visibility = 'visible';
@@ -456,8 +458,30 @@ export function playGroup(container: Element, group: AnimStep[]): PlayHandle {
             : step.effect === 'appear' && step.kind === 'exit'
               ? 'steps(1, end)'
               : 'cubic-bezier(0.25, 0.46, 0.45, 0.94)';
+      const parts = paragraphElements(node, step.paragraphRange);
+      if (step.after) {
+        const end = step.after === 'hide' ? { visibility: 'hidden' } : { opacity: 0.4 };
+        anims.push(node.animate([end, end], { duration: 1, delay: previousEnd - 1, fill: 'forwards' }));
+      }
+      if (step.iterate || step.paragraphLevel !== undefined) {
+        const roots = parts.length ? parts : [...node.querySelectorAll('foreignObject > :first-child, text')];
+        const split = step.iterate ? splitPlaybackText(roots, step.iterate) : undefined;
+        const targets = split?.spans ?? roots;
+        if (targets.length) {
+          const stagger = Math.min(60, step.durationMs / (2 * targets.length));
+          const duration = step.durationMs - (targets.length - 1) * stagger;
+          const effects = targets.map((target, i) =>
+            target.animate(frames, { duration, delay: start + i * stagger, easing, iterations: step.repeat ?? 1, fill: 'both' }),
+          );
+          anims.push(...effects);
+          if (split) void Promise.allSettled(effects.map((a) => a.finished)).then(split.restore);
+          continue;
+        }
+        split?.restore();
+      }
       const anim = node.animate(frames, {
         duration: step.durationMs,
+        iterations: step.repeat ?? 1,
         delay: start,
         // 路径动画在 PowerPoint 里是匀速，不能套入场用的缓动
         easing,
@@ -482,6 +506,7 @@ export function playGroup(container: Element, group: AnimStep[]): PlayHandle {
         anims.push(
           host.animate(local, {
             duration: step.durationMs,
+            iterations: step.repeat ?? 1,
             delay: start,
             easing,
             fill: 'both',

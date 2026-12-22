@@ -382,7 +382,13 @@ export function textBodyFromOverride(
         runs: paragraph.marks.map((mark, markIndex) => {
           const sourceRun =
             source?.paragraphs[mark.source?.paragraph ?? paragraph.sourceParagraph ?? paragraphIndex]?.runs[mark.source?.run ?? markIndex];
-          const run = textRun(mark, paragraph.text.slice(mark.from, mark.to), sourceRun, levelChanged);
+          // 新公式与空文本模板碰巧同序时，不能从模板借回普通字符样式。
+          const run = textRun(
+            mark,
+            paragraph.text.slice(mark.from, mark.to),
+            sourceRun,
+            levelChanged || (mark.atomText !== undefined && !mark.source),
+          );
           const overrideLink = mark.runOverrides?.link;
           if (overrideLink === undefined || overrideLink === null) return run;
           if (overrideLink.kind === 'none') {

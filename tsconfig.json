@@ -34,6 +34,12 @@
       "@web-ppt/core/pdf/vector/browser": [
         "./packages/core/src/pdf/vector-browser.ts"
       ],
+      "@web-ppt/core/print": [
+        "./packages/core/src/print/index.ts"
+      ],
+      "@web-ppt/core/jpeg": [
+        "./packages/core/src/jpeg.ts"
+      ],
       "@web-ppt/core/image-zip": [
         "./packages/core/src/image-zip.ts"
       ],
@@ -48,6 +54,9 @@
       ],
       "@web-ppt/core/modern-charts": [
         "./packages/core/src/modern-charts.ts"
+      ],
+      "@web-ppt/core/animation-timing": [
+        "./packages/core/src/animation-timing.ts"
       ],
       "@web-ppt/core/ink-edit": [
         "./packages/core/src/ink-edit.ts"
@@ -100,11 +109,23 @@
       "@web-ppt/edit-core/chart": [
         "./packages/edit-core/src/chart/index.ts"
       ],
+      "@web-ppt/edit-core/chart-authoring": [
+        "./packages/edit-core/src/chart-authoring/index.ts"
+      ],
       "@web-ppt/edit-core/chart-shared": [
         "./packages/edit-core/src/chart-shared/index.ts"
       ],
       "@web-ppt/edit-core/appearance": [
         "./packages/edit-core/src/appearance/index.ts"
+      ],
+      "@web-ppt/edit-core/font-embedding": [
+        "./packages/edit-core/src/font-embedding/index.ts"
+      ],
+      "@web-ppt/edit-core/merge": [
+        "./packages/edit-core/src/merge/index.ts"
+      ],
+      "@web-ppt/edit-core/show": [
+        "./packages/edit-core/src/show/index.ts"
       ],
       "@web-ppt/edit-core/ink": [
         "./packages/edit-core/src/ink/index.ts"
@@ -117,6 +138,12 @@
       ],
       "@web-ppt/edit-core/ole": [
         "./packages/edit-core/src/ole/index.ts"
+      ],
+      "@web-ppt/edit-core/equations": [
+        "./packages/edit-core/src/equations/index.ts"
+      ],
+      "@web-ppt/edit-core/animations": [
+        "./packages/edit-core/src/animations/index.ts"
       ],
       "@web-ppt/edit-core/smartart": [
         "./packages/edit-core/src/smartart/index.ts"
@@ -202,6 +229,15 @@
       "@web-ppt/viewer-core/comments": [
         "./packages/viewer-core/src/comments.ts"
       ],
+      "@web-ppt/viewer-core/present": [
+        "./packages/viewer-core/src/present/index.ts"
+      ],
+      "@web-ppt/viewer-core/gif": [
+        "./packages/viewer-core/src/gif.ts"
+      ],
+      "@web-ppt/viewer-core/mp4": [
+        "./packages/viewer-core/src/mp4.ts"
+      ],
       "@web-ppt/viewer-core/video": [
         "./packages/viewer-core/src/video.ts"
       ],
@@ -244,7 +280,8 @@
     "tooling/type-contracts/chartex.ts",
     "tooling/type-contracts/comments.ts",
     "tooling/type-contracts/site-i18n.ts",
-    "tooling/type-contracts/agent-tools.ts"
+    "tooling/type-contracts/agent-tools.ts",
+    "tooling/type-contracts/v1.ts"
   ],
   "exclude": [
     "packages/agent-mcp/src"

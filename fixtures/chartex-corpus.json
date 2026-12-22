@@ -4,6 +4,31 @@
   "upstream": "https://github.com/LibreOffice/core",
   "pin": "5c7c41ef9e216bbe95dd6b5e8770ee6483728d55",
   "licenseBoundary": "上游仓库含 MPL/GPL/LGPL 许可文本，但未核清各二进制文件独立权利；仅从原址获取作本地测试，不纳入 MIT 发布包。",
+  "additionalPowerPoint": [
+    {
+      "name": "ChartWaterfall.pptx",
+      "kind": "waterfall",
+      "pin": "7b8bc72508c14c99298f814b1a2f44bc1aeecd0a",
+      "evidence": "PowerPoint 16.0000，德文工作表，cx1、PNG 回退及八点缓存",
+      "url": "https://raw.githubusercontent.com/singerla/pptx-automizer/7b8bc72508c14c99298f814b1a2f44bc1aeecd0a/__tests__/pptx-templates/ChartWaterfall.pptx",
+      "licenseBoundary": "上游仓库 MIT，Copyright (c) 2021 Thomas Singer。模板未单列再分发许可，仅本地核验。",
+      "downloadPath": "corpus/chartex/automizer-waterfall.pptx",
+      "bytes": 70844,
+      "sha256": "8a92aff295f775ffd61f3eb131b73bc85aedeb13295eaba1e098cbdb264dfdfb"
+    },
+    {
+      "name": "waterfall.pptx",
+      "kind": "waterfall",
+      "pin": "scanny/python-pptx#583/570254017",
+      "evidence": "PowerPoint 16.0000，公开附件内的完整原始 PPTX，英文工作表及八点缓存",
+      "url": "https://github.com/scanny/python-pptx/files/4016472/waterfall.zip",
+      "archiveSha256": "bfac8e1c1137b3b0f5be722fa0da234aabd0b0250a2ebc92eb108e3b50c7622a",
+      "licenseBoundary": "作者在图表支持讨论中提供的测试附件，无独立再分发许可，仅本地核验。",
+      "downloadPath": "corpus/chartex/issue583-waterfall.pptx",
+      "bytes": 66187,
+      "sha256": "9f03a034bf06ea7a9c774d135d2a92de183c524b1b8644536637263c7ded19e8"
+    }
+  ],
   "files": [
     {
       "name": "funnel-pp1.pptx",

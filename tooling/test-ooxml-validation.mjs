@@ -1,10 +1,10 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { zipSync } from 'fflate';
 import { safeUnzipSync } from '../packages/core/dist/zip.js';
-import { prepareOoxmlSchemas } from './prepare-ooxml-schemas.mjs';
+import { prepareOoxmlSchemas, prepareChartStyleSchema } from './prepare-ooxml-schemas.mjs';
 import { collectOoxmlArtifacts, filterSdkErrors, validateXsdParts, writeNormalizedPackage } from './lib/ooxml-validation.mjs';
 import { countedAssert } from './lib/counted-assert.mjs';
 
@@ -25,6 +25,7 @@ for (const [tool, hint] of [
 
 const schemaDirectory = await prepareOoxmlSchemas();
 const files = collectOoxmlArtifacts(root);
+if (files.some((file) => dirname(file) === join(root, 'out/chartex-powerpoint'))) await prepareChartStyleSchema();
 const xsdErrors = files.flatMap((file) => validateXsdParts(file, schemaDirectory));
 writeFileSync(join(out, 'xsd-errors.json'), `${JSON.stringify(xsdErrors, null, 2)}\n`);
 for (const error of xsdErrors) console.error(`[xsd] ${error.file} ${error.part} (${error.schema})\n${error.message}`);
@@ -35,7 +36,12 @@ const dotnet = process.env.DOTNET ?? 'dotnet';
 // 与 XSD 通道同一口径剥除，不让 SDK 把同一批内容再报一遍
 const normalizedDirectory = join(out, 'normalized');
 mkdirSync(normalizedDirectory, { recursive: true });
-const normalizedFiles = files.map((file) => writeNormalizedPackage(file, join(normalizedDirectory, file.split('/').pop())));
+const normalizedFiles = files.map((file, i) => {
+  // 不同套件可以产出同名 PPTX，不能在交给 SDK 前相互覆盖。
+  const folder = join(normalizedDirectory, String(i));
+  mkdirSync(folder, { recursive: true });
+  return writeNormalizedPackage(file, join(folder, basename(file)));
+});
 const sdk = spawnSync(dotnet, ['run', '--project', 'tooling/ooxml-validate', '--no-restore', '--', ...normalizedFiles], {
   cwd: root,
   encoding: 'utf8',
@@ -48,6 +54,10 @@ if (sdk.status !== 0 && sdk.status !== 1) {
 }
 // 退出码只区分「有无错误」；例外在 Node 侧按登记过滤，与 XSD 通道共用同一套例外原则
 const { rejected, total, exempted } = filterSdkErrors(`${sdk.stdout}${sdk.stderr}`);
+const results = sdk.stdout.match(/^(?:OK|FAIL) +.+$/gm) ?? [];
+if (results.length !== files.length || (sdk.status === 1 && !total)) {
+  throw new Error(`SDK 报告不完整，收到 ${results.length}/${files.length} 份结果和 ${total} 条可解析诊断`);
+}
 for (const block of rejected) console.error(`[sdk] ${block.trim()}`);
 assert.equal(rejected.length, 0, `全部保存产物必须通过 OpenXmlValidator（Microsoft365）：${total} 条错误中 ${exempted} 条为登记例外`);
 

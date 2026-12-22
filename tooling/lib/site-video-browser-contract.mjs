@@ -50,6 +50,39 @@ export async function runSiteVideoBrowserContract(context) {
     );
     assert(playback.samples.after[1] > playback.samples.after[0] + 50, '切换后的绿色页面');
     await waitFor(`!document.querySelector('#documentExportDialog [type=submit]').disabled`, '视频释放编码器');
+    for (const [kind, extension, magic] of [
+      ['mp4', 'mp4', 'ftyp'],
+      ['gif', 'gif', 'GIF89a'],
+      ['jpeg', 'jpg', 'ffd8'],
+      ['jpegZip', 'zip', 'PK'],
+    ]) {
+      await changeValue(context, '#documentExportDialog [name=format]', kind);
+      if (kind === 'mp4') {
+        assert.equal(await evaluate(`document.querySelector('#documentExportDialog [role=status]').textContent`), '');
+        const shot = await context.request('Page.captureScreenshot', { format: 'png' });
+        writeFileSync('out/video/export.png', Buffer.from(shot.result.data, 'base64'));
+      }
+      await evaluate('globalThis.__videoDownload=null');
+      await click('#documentExportDialog [type=submit]');
+      await waitFor(
+        `!!globalThis.__videoDownload || document.querySelector('#documentExportDialog [role=status]').textContent.startsWith('导出失败')`,
+        kind,
+      );
+      const file = await evaluate('globalThis.__videoDownload', true);
+      const status = await evaluate(`document.querySelector('#documentExportDialog [role=status]').textContent`);
+      if (!file && kind === 'mp4' && status.includes('h264-unavailable')) continue;
+      assert(file, status);
+      assert.equal(file.name, 'video-ui-edited.' + extension);
+      const content = Buffer.from(file.bytes);
+      assert.equal(
+        kind === 'jpeg'
+          ? content.subarray(0, 2).toString('hex')
+          : content.toString('ascii', kind === 'mp4' ? 4 : 0, kind === 'mp4' ? 8 : magic.length),
+        magic,
+      );
+      writeFileSync('out/video/browser.' + extension, content);
+    }
+    await changeValue(context, '#documentExportDialog [name=format]', 'video');
     await evaluate(
       `(() => {globalThis.__videoDownload=null;document.querySelector('#documentExportDialog [type=submit]').click();document.querySelector('#documentExportDialog [data-close]').click();})()`,
     );
@@ -59,5 +92,5 @@ export async function runSiteVideoBrowserContract(context) {
   } finally {
     await evaluate('globalThis.__restoreVideoDownload()');
   }
-  console.log('  WebM 实际编码、独立视频解码、动画像素、切换及取消通过');
+  console.log('  视频与图片导出文件、独立视频解码、动画像素、切换及取消通过');
 }

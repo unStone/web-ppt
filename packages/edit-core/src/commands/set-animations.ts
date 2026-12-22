@@ -6,6 +6,7 @@ import type { CommandPatches, SetAnimationsCommand, SlideAnimationsPatch } from 
 export function setAnimationsPatches(doc: EditDoc, command: SetAnimationsCommand, origin: string): CommandPatches {
   if (doc.meta.readonly) throw new Error('只读编辑文档不能修改元素动画');
   const record = doc.slides[command.slideId];
+  if (record?.ovr.extensions?.animations) throw new Error('请使用动画库修改高级时间线');
   if (!record) throw new Error(`找不到幻灯片：${String(command.slideId)}`);
   const path = ['slides', command.slideId, 'ovr', 'animations'] as const;
   const hadOverride = own(record.ovr, 'animations');
