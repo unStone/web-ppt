@@ -135,7 +135,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@microsoft/api-extractor": "7.60.2",
-    "@modelcontextprotocol/sdk": "1.32.2",
+    "@modelcontextprotocol/sdk": "1.32.3",
     "@npmcli/arborist": "9.9.1",
     "@npmcli/map-workspaces": "5.0.3",
     "@resvg/resvg-js": "^2.6.2",
