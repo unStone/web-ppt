@@ -38,6 +38,14 @@ const SPACED =
   + '<a:p><a:pPr><a:lnSpc><a:spcPts val="2400"/></a:lnSpc></a:pPr>'
   + '<a:r><a:rPr sz="1400"/><a:t>绝对行距 24pt：同样三行，换算方式与百分比行距不同。</a:t></a:r></a:p>';
 
+/** 百分比段距：首段段前与末段段后不占高度，第三段的 150% 行距不放大段前 */
+const paragraph = (pPr, text) => `<a:p><a:pPr>${pPr}</a:pPr><a:r><a:rPr sz="1500"/><a:t>${text}</a:t></a:r></a:p>`;
+const PARA_SPACED =
+  paragraph('<a:spcBef><a:spcPct val="50000"/></a:spcBef>', '首段段前 50%')
+  + paragraph('<a:spcBef><a:spcPct val="50000"/></a:spcBef>', '段前 50%')
+  + paragraph('<a:lnSpc><a:spcPct val="150000"/></a:lnSpc><a:spcBef><a:spcPct val="50000"/></a:spcBef>', '行距 150%，段前 50%')
+  + paragraph('<a:spcBef><a:spcPts val="600"/></a:spcBef><a:spcAft><a:spcPct val="50000"/></a:spcAft>', '段前 6pt，段后 50%');
+
 const page = (title, text, bodyPr) =>
   slideXml(
     sp({
@@ -79,6 +87,7 @@ const PAGES = [
   // 把 150% 直接当 CSS line-height:1.5 用，每行会矮两成；spcPts 则是绝对点值，
   // 两条必须走不同的换算，放在一页里对照着看。
   ['行距 150% (spcPct) 与 24pt (spcPts) 对照', SPACED, '<a:bodyPr/>'],
+  ['段前 / 段后 50% (spcPct) 与 6pt (spcPts) 对照', PARA_SPACED, '<a:bodyPr anchor="t"/>'],
 ];
 const SLIDES = PAGES.map(([t, txt, bp]) => page(t, txt, bp));
 

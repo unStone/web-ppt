@@ -12,7 +12,7 @@
 <path d="M 0 0 L 600 0 L 600 34 L 0 34 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="600" height="34" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:600px;height:34px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:24px;color:rgb(31,56,100);font-weight:700;font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">文字特性</span>
 </div>
 </div>
@@ -83,7 +83,7 @@
 <span style="font-size:17.33px;color:rgb(0,0,0);">ii.&#160;</span>
 <span style="font-size:17.33px;color:rgb(0,0,0);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">罗马数字编号二</span>
 </div>
-<div style="margin:0px 0 2px 0;text-align:left;padding-left:36px;text-indent:-24px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:36px;text-indent:-24px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:17.33px;color:rgb(0,0,0);">(c)&#160;</span>
 <span style="font-size:17.33px;color:rgb(0,0,0);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">带括号编号</span>
 </div>
@@ -96,7 +96,7 @@
 <path d="M 0 0 L 90 0 L 90 280 L 0 280 Z" fill="rgb(91,155,213)" fill-rule="nonzero"/>
 <foreignObject width="90" height="280" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:90px;height:280px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:21.33px;color:rgb(255,255,255);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">竖排文字测试</span>
 </div>
 </div>
@@ -119,7 +119,7 @@
 <div style="margin:0px 0 2px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:14.67px;color:rgb(0,0,0);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">第二段继续填充，确保分栏高度计算正确。</span>
 </div>
-<div style="margin:0px 0 2px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:14.67px;color:rgb(0,0,0);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">文本要足够长才会真的溢出左栏流进右栏<span style="margin-right:-0.5em">：</span>只有发生换栏<span style="margin-right:-0.5em">，</span>分栏的断点计算与右栏的横向偏移才算被验证过<span style="margin-right:-0.5em">。</span>
 </span>
 </div>
@@ -132,7 +132,7 @@
 <path d="M 0 0 L 450 0 L 450 120 L 0 120 Z" fill="rgb(255,248,225)" fill-rule="nonzero"/>
 <foreignObject width="450" height="120" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:450px;height:120px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:26.67px;color:rgb(0,0,0);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">normAutofit</span>
 <span style="font-size:26.67px;color:rgb(0,0,0);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
 <span style="margin-right:-0.5em">：</span>字号缩放到 </span>
@@ -160,7 +160,7 @@
 </span>
 </a>
 </div>
-<div style="margin:0px 0 2px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <a data-slide="1" tabindex="0" role="link" style="cursor:pointer;text-decoration:underline">
 <span style="font-size:18.67px;color:rgb(5,99,193);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
 <span style="text-decoration-line:underline;text-decoration-style:solid">跳转到第 1 页</span>
@@ -176,7 +176,7 @@
 <path d="M 0 0 L 85 0 L 120 35 L 85 70 L 0 70 Z" fill="rgb(68,114,196)" fill-rule="nonzero"/>
 <foreignObject width="120" height="70" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:120px;height:70px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:10.67px;color:rgb(255,255,255);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">rot=1800000</span>
 </div>
 </div>
@@ -188,7 +188,7 @@
 <path d="M 0 0 L 85 0 L 120 35 L 85 70 L 0 70 Z" fill="rgb(237,125,49)" fill-rule="nonzero"/>
 <foreignObject width="120" height="70" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:120px;height:70px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:10.67px;color:rgb(255,255,255);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">rot=-1800000</span>
 </div>
 </div>
@@ -202,7 +202,7 @@
 </g>
 <foreignObject width="120" height="70" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:120px;height:70px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:10.67px;color:rgb(255,255,255);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">flipH</span>
 </div>
 </div>
@@ -216,7 +216,7 @@
 </g>
 <foreignObject width="120" height="70" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:120px;height:70px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:10.67px;color:rgb(255,255,255);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">flipV</span>
 </div>
 </div>

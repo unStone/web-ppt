@@ -261,7 +261,8 @@ interface RenderItem {
 
 /** 段落排版：把每段拆成行并算出行高。renderTextSvg 与自动缩放测量共用。 */
 function layoutParagraphs(t: TextBody, boxW: number, scale: number, measurer?: TextMeasure): LaidPara[] {
-  return t.paragraphs.map((p) => {
+  const last = t.paragraphs.length - 1;
+  return t.paragraphs.map((p, pi) => {
     const first = p.runs[0];
     const bulletRun: TextRun | null =
       p.bullet && first
@@ -282,7 +283,8 @@ function layoutParagraphs(t: TextBody, boxW: number, scale: number, measurer?: T
       const base = (l.size || first?.size || 18) * scale;
       return base * (p.lineHeight ?? 1.2);
     });
-    return { lines, para: p, before: p.spaceBefore, after: p.spaceAfter, lineHeights };
+    // PowerPoint 不画文本框首段的段前和末段的段后，text-html.ts 与此一致。
+    return { lines, para: p, before: pi === 0 ? 0 : p.spaceBefore, after: pi === last ? 0 : p.spaceAfter, lineHeights };
   });
 }
 

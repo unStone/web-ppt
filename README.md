@@ -147,7 +147,7 @@ session.dispose();
 | 文本渲染 | `foreignObject` + HTML 排版用于屏幕预览；原生 `<text>` + 自实现断行用于独立 SVG 与打印，交出去的文件不依赖浏览器 |
 | 编辑闭环 | 源值 + 覆盖、命令历史、补丁 / 生成保存、恢复与协同；普通页面不能越权修改母版 / 版式 |
 | 性能 | 210 页 / 11280 元素：惰性首屏 **42ms**，全量解析 376ms，单页渲染 0.09ms，JS 堆 40MB |
-| 回归 | 234 个渲染快照（32 个测试文件 × 全部页 × 两条文本路径）逐字节比对；`npm run compare` 再用 LibreOffice 做 ground truth |
+| 回归 | 236 个渲染快照（32 个测试文件 × 全部页 × 两条文本路径）逐字节比对；`npm run compare` 再用 LibreOffice 做 ground truth |
 | 主线程 | Worker 解析主线程零阻塞；图片以 `asset:N` 令牌跨线程传递 |
 
 完整矩阵见[格式能力](docs/api/format-capabilities.md)，缺失与近似实现见[格式限制](docs/api/format-limitations.md)，基准方法见[性能与保真基准](docs/engineering/performance.md)。

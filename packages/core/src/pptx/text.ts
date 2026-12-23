@@ -62,7 +62,9 @@ export interface ParaProps {
   lnPct?: number;
   lnPx?: number;
   spcBef?: number;
+  spcBefPct?: number;
   spcAft?: number;
+  spcAftPct?: number;
   rtl?: boolean;
   rp: RunProps;
 }
@@ -134,10 +136,16 @@ export function parseParaPropsDetailed(
   if (lnPct !== null) out.lnPct = lnPct / 100000;
   const lnPts = numAttr(kid(lnSpc, 'spcPts'), 'val');
   if (lnPts !== null) out.lnPx = pt100(lnPts);
-  const bef = numAttr(kid(kid(pPr, 'spcBef'), 'spcPts'), 'val');
-  if (bef !== null) out.spcBef = pt100(bef);
-  const aft = numAttr(kid(kid(pPr, 'spcAft'), 'spcPts'), 'val');
-  if (aft !== null) out.spcAft = pt100(aft);
+  const spcBef = kid(pPr, 'spcBef');
+  const befPct = numAttr(kid(spcBef, 'spcPct'), 'val');
+  if (befPct !== null) out.spcBefPct = befPct / 100000;
+  const befPts = numAttr(kid(spcBef, 'spcPts'), 'val');
+  if (befPts !== null) out.spcBef = pt100(befPts);
+  const spcAft = kid(pPr, 'spcAft');
+  const aftPct = numAttr(kid(spcAft, 'spcPct'), 'val');
+  if (aftPct !== null) out.spcAftPct = aftPct / 100000;
+  const aftPts = numAttr(kid(spcAft, 'spcPts'), 'val');
+  if (aftPts !== null) out.spcAft = pt100(aftPts);
 
   if (kid(pPr, 'buNone')) out.bullet = { kind: 'none' };
   const buChar = kid(pPr, 'buChar');
