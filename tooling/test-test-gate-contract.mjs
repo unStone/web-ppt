@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createPlan, shardCountForLeaf } from './ci/plan.mjs';
+import { expectedCountKeys } from './ci/count-claims.mjs';
 
 const root = resolve(import.meta.dirname, '..');
 const scripts = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).scripts;
@@ -23,6 +24,9 @@ for (const phase of ['source', 'dist']) {
       `${phase} 唯一门禁命令必须完整进入 CI：${leaf.command}`,
     );
   }
+  // CI 合并计数前按执行文件静态读取计数键（count-claims.mjs）；本地门禁对同一份计划先做这一检查，
+  // 否则非字面量的计数键只在 CI 的合并步骤才失败，本地 check / test / verify 全部照常通过
+  expectedCountKeys(root, plan.leaves);
 }
 const ci = readFileSync(resolve(root, '.github/workflows/ci.yml'), 'utf8');
 for (const command of ['run-group.mjs source', 'run-group.mjs dist', 'merge-results.mjs source', 'merge-results.mjs all']) {

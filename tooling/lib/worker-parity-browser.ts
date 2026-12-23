@@ -1,4 +1,4 @@
-// 真实浏览器里的 Worker 解析契约，由 test-worker-parity.mjs 打包后在 headless Chrome 中调用：
+// 真实浏览器里的 Worker 解析契约，由 worker-parity-suite.mjs 打包后在 headless Chrome 中调用：
 // 同一份固件分别走主线程 parse() 与模块 Worker 的 parseInWorker()，归一化后逐项比较，并给出图表与图元的事实。
 // 模块级状态在页面的整个生命周期内保留：Worker 与主线程按同一顺序解析同一批文稿，
 // 因为 SVG 里的 id 来自各线程自己的累加计数器，两边的解析序列一旦不同，id 就会对不上。

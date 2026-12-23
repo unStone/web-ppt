@@ -1,5 +1,5 @@
-// Worker 解析入口契约的样本、期望值与断言。仓库测试（test-worker-parity.mjs）与对发布 tarball 的隔离核对共用这一份，
-// 保证「发布包」与「工作区」按同一标准判定。
+// Worker 解析入口契约的样本、期望值与断言。仓库测试（worker-parity-suite.mjs，入口是 test-worker-parity.mjs 与 test-worker-parity-dist.mjs）
+// 与对发布 tarball 的隔离核对共用这一份，保证「发布包」与「工作区」按同一标准判定。
 // 页面模块 worker-parity-browser.ts 负责在真实浏览器里取数，这里的函数只做判定。
 
 /** 加密样本：主线程要求密码，Worker 只收 .pptx（Zip），按魔数拒绝 */

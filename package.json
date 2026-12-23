@@ -132,7 +132,7 @@
     "test:animation": "node tooling/test-animation-gallery.mjs && node tooling/test-animation-acceptance.mjs",
     "test:animation:dist": "node tooling/test-animation-gallery.mjs --dist && node tooling/test-animation-acceptance.mjs --dist",
     "test:worker": "node tooling/test-worker-parity.mjs",
-    "test:worker:dist": "node tooling/test-worker-parity.mjs --dist"
+    "test:worker:dist": "node tooling/test-worker-parity-dist.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
