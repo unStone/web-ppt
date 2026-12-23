@@ -83,6 +83,7 @@
 | **TypeScript 7 主包没有 JS API** | `typescript@7` 的主入口只剩版本信息（`ts.sys`、`ts.createSourceFile` 都是 `undefined`），新 API 预计 7.1 才提供。类型检查与声明产出走原生 `tsc`；工具脚本里的语法解析、tsconfig 读取、模块解析一律从官方兼容包 `@typescript/typescript6` 导入。另一个 CLI 差异：命令行传文件时若发现 tsconfig.json 会报 TS5112，需要 `--ignoreConfig` |
 | **声明文件的相对导入要带扩展名** | 九个包都是 ESM。`tsc` 按 bundler 解析原样输出无扩展名的相对导入，`node16` / `nodenext` 下解析失败、导出静默变成 `any`，开着 `skipLibCheck` 时连报错都没有（issue #74）。声明产出后由 `tooling/fix-dts-import-extensions.mjs` 按实际产出的声明文件补扩展名，目录导入必须写成 `X/index.js`——dist 里同名还有 Vite 入口 `X.js`。新增声明产出步骤时带上它；`check-dts-resolution` 与 `check-dts-consumer` 在 verify 复核 |
 | **Chrome 158 改了两处计算样式** | ① 没有 `mask-image` 时，mask 各 longhand 的计算值只保留第一层（157 原样返回整串）。把关键帧声明喂给探针元素做归一化时必须**先全部赋值再读**：`getKeyframes()` 返回的键是字母序，`maskImage` 排在 `maskSize` 之后，逐个赋值后立刻读会让多层蒙版丢层。② `justify-content: flex-start` / `flex-end` 的计算值序列化成 `flow-start` / `flow-end`。断言计算样式时别写死其中一种写法。runner 滚动升级期间同一提交时红时绿，先查失败作业日志里的 UA 是 `Chrome/157` 还是 `Chrome/158` |
+| **`seeked` 不等于帧可画** | 用脱离文档的 `<video>` 取导出视频的像素时，`drawImage` 画的是合成器最近一次呈现的帧；`loadeddata`、`seeked`、`readyState` 只说明解码与缓冲到位。帧由 Chromium 在另一条线程呈现，首帧可能晚于 `seeked`（兜底定时器 250ms），此前画布上什么都没有，读到的是 `[0,0,0,0]`；截断在 Cluster 内的 WebM 还会触发 `loadeddata` 却一帧都解不出来。浏览器测试里取像素一律经 `tooling/lib/video-frame-sampler.mjs`：用 `requestVideoFrameCallback` 等已呈现帧覆盖目标时刻，拒绝透明结果，等待有上限。采样时刻取帧中点：`currentTime` 正落在帧起点上时，帧时间戳按微秒取整可能比目标晚 1µs，浏览器选到前一帧（12fps 视频每三帧出现一次） |
 
 ## 分层
 

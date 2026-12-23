@@ -9,6 +9,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { bundleBrowser } from './lib/bundle-browser.mjs';
 import { withChartBrowser } from './lib/chart-browser-lab.mjs';
+import { createVideoFrameSampler } from './lib/video-frame-sampler.mjs';
 
 const root = resolve('.');
 const out = join(root, 'out/video-audio');
@@ -90,38 +91,120 @@ await withChartBrowser(root, async (browser) => {
   check('播放语义在场（0.8/组0 与 0/循环/组1）', JSON.stringify(bytes.names) === '[[0.8,false,0],[0,true,1]]', JSON.stringify(bytes.names));
 
   // 触发器动画不在线性时间轴上：开动画导出时，只有交互序列的那页里入场目标全程不出现；
-  // 关掉动画后视频取静态终态，同一个点就是形状本身的红色
+  // 关掉动画后视频取静态终态，同一个点就是形状本身的红色。
+  // 取帧经 tooling/lib/video-frame-sampler.mjs：等已呈现帧覆盖目标时刻再画，开头、中间、结尾各取一帧的帧中点；
+  // 五个负例确认取帧与判定能检出错误可见、漏渲染、空白、未解码与有 loadeddata 却没有帧
   const triggerVideo = await browser.evaluate(`(async()=>{
     const { parse, presentationToVideo } = await import('/out/video-audio/contract.mjs');
     const pres = await parse(new Uint8Array(await (await fetch('/fixtures/sample-animation-trigger.pptx')).arrayBuffer()), { lazy: false });
     const slide = pres.slides[1];
     const target = slide.elements[1];
-    const sample = async (animations) => {
-      const blob = await presentationToVideo({ ...pres, slides: [slide] }, { fps: 12, slideDurationMs: 600, animations });
-      const video = document.createElement('video'); video.muted = true;
-      video.src = URL.createObjectURL(blob);
-      await new Promise((resolve, reject) => { video.onloadeddata = resolve; video.onerror = () => reject(new Error('导出视频不能播放')); });
-      const canvas = document.createElement('canvas'); canvas.width = video.videoWidth; canvas.height = video.videoHeight;
-      await new Promise((resolve) => { video.onseeked = resolve; video.currentTime = video.duration - 0.1; });
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      const ctx = canvas.getContext('2d'); ctx.drawImage(video, 0, 0);
-      // 取顶边中点：在形状内，又避开居中的白色文字与圆角
-      const x = Math.round((target.x + target.w / 2) * video.videoWidth / pres.width);
-      const y = Math.round((target.y + 12) * video.videoHeight / pres.height);
-      const pixel = Array.from(ctx.getImageData(x, y, 1, 1).data);
-      URL.revokeObjectURL(video.src);
-      return pixel;
+    // 取顶边中点：在形状内，又避开居中的白色文字与圆角
+    const point = [(target.x + target.w / 2) / pres.width, (target.y + 12) / pres.height];
+    const fps = 12;
+    const sampler = (${createVideoFrameSampler.toString()})();
+    const exportSlide = (page, animations) => presentationToVideo({ ...pres, slides: [page] }, { fps, slideDurationMs: 600, animations });
+    const base64 = async (blob) => {
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      let binary = '';
+      for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return btoa(binary);
     };
-    return { animated: await sample(true), plain: await sample(false) };
+    let size = null;
+    const sampleAll = async (blob) => {
+      const clip = await sampler.open(blob, 1 / fps);
+      try {
+        size ??= [clip.width, clip.height];
+        // 取第 0、中间、最后一帧的帧中点：正落在帧起点上的时刻，浏览器可能因时间戳取整选到前一帧
+        const frameCount = Math.round(clip.duration * fps);
+        if (frameCount !== 8) throw new Error('导出的单页视频应为 8 帧，实际 ' + clip.duration + 's');
+        const times = [0, Math.floor(frameCount / 2), frameCount - 1].map((index) => (index + 0.5) / fps);
+        const pixels = [];
+        for (const time of times) pixels.push(await clip.at(time, point[0], point[1]));
+        return pixels;
+      } finally { clip.dispose(); }
+    };
+    const animated = await exportSlide(slide, true), plain = await exportSlide(slide, false);
+    const animatedPixels = await sampleAll(animated), plainPixels = await sampleAll(plain);
+    // 截断在第一个 Cluster（标识 0x1F43B675）内的 WebM：loadeddata 照常触发，但一个帧都解不出来
+    const webm = new Uint8Array(await animated.arrayBuffer());
+    const cluster = webm.findIndex((_, index) => webm[index] === 0x1f && webm[index + 1] === 0x43 && webm[index + 2] === 0xb6 && webm[index + 3] === 0x75);
+    if (cluster < 0) throw new Error('导出的 WebM 里找不到 Cluster 标识');
+    return {
+      point, size,
+      animated: animatedPixels, plain: plainPixels,
+      animatedBytes: await base64(animated), plainBytes: await base64(plain),
+      // 负例：没有交互序列时入场目标始终可见；终态页里没有目标形状；坏字节；截断在 Cluster 内；从未呈现帧的 <video>
+      negativeVisible: await sampleAll(await exportSlide({ ...slide, interactiveSequences: undefined }, true)),
+      negativeMissing: await sampleAll(await exportSlide({ ...slide, interactiveSequences: undefined, elements: slide.elements.filter((element) => element !== target) }, false)),
+      negativeUndecodable: await sampler.open(new Blob([new Uint8Array([0, 1, 2, 3, 4, 5, 6, 7])], { type: 'video/webm' }), 1 / fps).then(() => 'resolved', (error) => error.message),
+      negativeNoFrames: await sampler.open(new Blob([webm.subarray(0, cluster + 24)], { type: 'video/webm' }), 1 / fps, 1500)
+        .then((clip) => clip.at(clip.duration - 0.1, point[0], point[1]))
+        .then(() => 'resolved', (error) => error.message),
+      negativeBlank: (() => { try { sampler.read(document.createElement('video')); return 'resolved'; } catch (error) { return error.message; } })(),
+    };
   })()`);
+  const hidden = (pixel) => pixel[3] === 255 && pixel.slice(0, 3).every((channel) => channel > 240);
+  const finalState = (pixel) => pixel[3] === 255 && pixel[0] > 150 && pixel[1] < 80 && pixel[2] < 80;
   check(
-    '触发器动画不进视频：入场目标全程隐藏，关掉动画后取终态',
-    triggerVideo.animated.slice(0, 3).every((channel) => channel > 240)
-      && triggerVideo.plain[0] > 150
-      && triggerVideo.plain[1] < 80
-      && triggerVideo.plain[2] < 80,
-    JSON.stringify(triggerVideo),
+    '触发器动画不进视频：开启动画时入场目标在开头、中间、结尾都不出现',
+    triggerVideo.animated.length === 3 && triggerVideo.animated.every(hidden),
+    JSON.stringify(triggerVideo.animated),
   );
+  check(
+    '关掉动画后视频取终态：入场目标在开头、中间、结尾都是形状的红色',
+    triggerVideo.plain.length === 3 && triggerVideo.plain.every(finalState),
+    JSON.stringify(triggerVideo.plain),
+  );
+  check(
+    '负例（错误可见）：没有交互序列时同一个采样点是红色，不满足隐藏判定',
+    triggerVideo.negativeVisible.length === 3 && triggerVideo.negativeVisible.every((pixel) => !hidden(pixel) && finalState(pixel)),
+    JSON.stringify(triggerVideo.negativeVisible),
+  );
+  check(
+    '负例（漏渲染）：终态页没有目标形状时不满足终态判定',
+    triggerVideo.negativeMissing.length === 3 && triggerVideo.negativeMissing.every((pixel) => !finalState(pixel) && hidden(pixel)),
+    JSON.stringify(triggerVideo.negativeMissing),
+  );
+  check(
+    '负例（未解码）：坏字节的视频以明确错误失败',
+    triggerVideo.negativeUndecodable.startsWith('导出视频不能播放'),
+    triggerVideo.negativeUndecodable,
+  );
+  check(
+    '负例（有 loadeddata 但没有帧）：截断在 Cluster 内的视频取帧时以明确错误失败',
+    /^导出视频(不能播放| seek 到|在 \d+ms 内没有)/.test(triggerVideo.negativeNoFrames),
+    triggerVideo.negativeNoFrames,
+  );
+  check(
+    '负例（空白）：没有呈现过帧的 <video> 取像素被拒绝，不返回透明像素',
+    triggerVideo.negativeBlank.startsWith('没有呈现过帧的 <video>，drawImage 画不出内容'),
+    triggerVideo.negativeBlank,
+  );
+  if (ffmpeg) {
+    // 浏览器取帧只看三个时刻；这里用独立解码器核对同一段视频的全部帧
+    const decodeAll = (name) => {
+      const file = join(out, `trigger-${name}.webm`);
+      writeFileSync(file, Buffer.from(triggerVideo[`${name}Bytes`], 'base64'));
+      const [width, height] = triggerVideo.size;
+      const raw = execFileSync('ffmpeg', ['-v', 'error', '-i', file, '-f', 'rawvideo', '-pix_fmt', 'rgba', '-'], { maxBuffer: 1 << 28 });
+      const frameBytes = width * height * 4;
+      if (!raw.length || raw.length % frameBytes) throw new Error(`${name}：解码字节数 ${raw.length} 不是 ${frameBytes} 的整数倍`);
+      const offset = (Math.round(triggerVideo.point[1] * height) * width + Math.round(triggerVideo.point[0] * width)) * 4;
+      return Array.from({ length: raw.length / frameBytes }, (_, index) => [
+        ...raw.subarray(index * frameBytes + offset, index * frameBytes + offset + 4),
+      ]);
+    };
+    const decoded = { animated: decodeAll('animated'), plain: decodeAll('plain') };
+    check(
+      `FFmpeg 独立解码：开启动画的 ${decoded.animated.length} 帧采样点都是背景色，关掉动画的 ${decoded.plain.length} 帧都是形状的红色`,
+      decoded.animated.length > 0
+        && decoded.animated.length === decoded.plain.length
+        && decoded.animated.every(hidden)
+        && decoded.plain.every(finalState),
+      JSON.stringify(decoded),
+    );
+  } else console.log('  ffmpeg 缺失：逐帧独立解码跳过（浏览器取帧与负例已执行）');
 
   // 内嵌视频合成（videoOverlay）：真 MP4 帧叠加到画面（替代海报）
   if (ffmpeg) {
