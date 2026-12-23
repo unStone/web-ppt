@@ -148,6 +148,7 @@ flowchart LR
 | `npm run test:contract:v1` | 1.0 声明的 NodeNext 消费者正反例，源码另由 `npm run check` 覆盖。`check-api-freeze.mjs` 核对 exports、API 及 Schema 摘要、协议版本与命令分发表；`test-frozen-release.mjs` 核对冻结线版本规则的正反例：只接受正式版或 `rc.N` 候选版、九包实际版本完全一致、内部 peer 精确同版，候选版映射到冻结线后清单字节不变 |
 | `npm run test:animation` | 动画统一验收 809 项断言：全部动画效果与切换共用同一套 Web Animations 驱动，`currentTime` seek 到 t=0 / 0.5 / 1 断言计算样式端点 == 关键帧声明、中点命中精确中间帧或严格介于两端、painted 包围盒按效果族核对（fly 离场 / 伸展锚边 / 运动路径终点位移）；morph 断言子元素级配对进度；代表性效果中间态截图落盘 `out/animation-acceptance/midpoints/`。新效果进 `sample-animation-effects.pptx` 固件矩阵即自动纳入；`test:animation:dist` 复验发布入口 |
 | `npm run test:ole:libreoffice` | OLE 外部打开 11 项断言：嵌入 DOCX run 改字与 XLSX 样式 / 富文本改写后重组为独立文档，LibreOffice 打开转换（fodt / fods / xlsx）核对文字、颜色与 run 边界；CI 在功能测试后单独执行 |
+| `npm run test:worker` | Worker 解析入口 93 项断言：`@web-ppt/core/worker` 与主线程在真实 Chrome 里逐份对照全部可解析固件（图表类型与系列数据、EMF / WMF 图像内容、普通页面），`.ppt` 与加密文件保持既有拒绝边界，分别撤去解析器注册与图元解码器的失败对照必须被检出，共用的注册函数不覆盖宿主已有注册且缺省时注册的就是主解析路径的实现，包清单 `sideEffects` 登记入口，esbuild 与 Vite 把「只 import 入口」的自写 Worker 按生产配置打包后仍能解析；`test:worker:dist` 共 108 项断言，复验发布入口 |
 | `npm run test:ooxml` | OOXML 合法性 4 项断言：全部保存产物过 ECMA-376 XSD 与 OpenXmlValidator 双通道，结构与语义负例各一例必须被拦截（§7.6）；依赖 xmllint 与 .NET 8，先跑功能测试落盘产物 |
 | `npm run test:edit` | 编辑模型 1154 项 + 保存 606 项 + PowerPoint 证据 9 项 + 185 份固件、1252 对独立进程 SVG 指纹 |
 | `npm run test:templates` | 内置模板 29 项断言：确定性生成、编辑/恢复、保存与双文字路径指纹 |

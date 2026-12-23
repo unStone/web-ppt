@@ -1,6 +1,6 @@
 {
   "name": "@web-ppt/core",
-  "version": "1.0.0-rc.2",
+  "version": "1.0.0-rc.3",
   "description": "Render .pptx and .ppt entirely in the browser — no server, no Office, no upload. OOXML and binary OfficeArt into one JSON schema, out as SVG.",
   "keywords": [
     "pptx",
@@ -46,7 +46,8 @@
     "node": ">=22"
   },
   "sideEffects": [
-    "./dist/core.js"
+    "./dist/core.js",
+    "./dist/worker.js"
   ],
   "main": "./dist/core.js",
   "module": "./dist/core.js",

@@ -58,7 +58,7 @@ export function supportsChartEx(namespace: string, source: object): boolean {
   );
 }
 
-/** 由 index.ts 在启动时注入真正的图表解析器 */
+/** 由 parse-defaults.ts 在主入口与 Worker 入口启动时注入默认实现；宿主可随时替换 */
 export function setChartParser(fn: ChartParser): void {
   parser = fn;
 }

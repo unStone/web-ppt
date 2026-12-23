@@ -38,7 +38,7 @@ provider.dispose();
 ```
 
 Worker 入口由宿主构建工具处理；HarfBuzz 和 EOT 解码器也由宿主安装并按需导入。
-本仓库验证 HarfBuzz 1.6.1；该版本声明引用全局 `EmscriptenModule`。宿主启用严格依赖声明检查时，需安装开发依赖 `@types/emscripten`（已验证 1.41.5）；若配置了 `compilerOptions.types`，将 `emscripten` 加入其中。仅使用本包接口无需这些第三方类型。
+本仓库验证 HarfBuzz 1.6.4；该版本声明引用全局 `EmscriptenModule`。宿主启用严格依赖声明检查时，需安装开发依赖 `@types/emscripten`（已验证 1.41.6）；若配置了 `compilerOptions.types`，将 `emscripten` 加入其中。仅使用本包接口无需这些第三方类型。
 
 ```ts
 import { serveFontWorker } from '@web-ppt/fonts/glyphs/worker';
@@ -65,7 +65,7 @@ serveFontWorker(self, {
 | 不支持 | 可变字体、TTC、CFF、彩色字形、WOFF 解压、复杂脚本、RTL、竖排、艺术字变形返回明确原因 |
 | 预算 | 默认单字体 32 MiB、累计 64 MiB、64 faces、65,535 glyphs、单次 100,000 UTF-16 单位；可通过 `limits` 降低。注册并发预留也计入预算 |
 | 取消 | 字体校验分段让出事件循环；取消活跃 Worker 请求会终止该 Worker，其他请求从 Provider 字节重建。排队取消不影响活跃请求 |
-| 关闭 | HarfBuzz 1.6.1 没有公开立即销毁 API，独占 Worker 的终止才是 WASM 生命周期边界。计数归零不等于进程 RSS 为零 |
+| 关闭 | HarfBuzz 1.6.4 没有公开立即销毁 API，独占 Worker 的终止才是 WASM 生命周期边界。计数归零不等于进程 RSS 为零 |
 | 单字体释放 | `release(faceId)` 释放注册与整形资源；已释放 ID 在同文稿内不可复用。Worker 重建其他只读请求，避免旧字体继续占用 WASM；安装失败和旧本机替换字体由产品自动释放 |
 
 `withFontMeasurement` 接受沿用既有算法的同步布局回调，异步准备字宽后重放；返回的 `measureText` 可传给 core 的 HTML 和原生 SVG 渲染选项。字体样式必须与所选 face 相符，未准备的文本会报错。它不替代断行器，也不处理任意复杂排版。

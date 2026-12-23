@@ -6,8 +6,12 @@
  *
  * 图片不能在 Worker 里建 blob URL——那样的 URL 主线程用不了。
  * 因此 Worker 输出 `asset:N` 令牌 + 原始字节，由主线程兑现成真实 URL。
+ *
+ * 解析器经 hook 取用默认图表解析器与图元解码器，这个入口与主入口一样要注册，
+ * 否则同一份文件在这里的图表与图元会退回 unsupported。
  */
 import { parsePptxDeferred } from './pptx/parser';
+import { registerDefaultParsers } from './parse-defaults';
 import type { ZipLimitOptions, ZipSafetyReason } from './zip';
 
 export interface WorkerRequest {
@@ -25,6 +29,8 @@ export interface WorkerResponse {
   error?: string;
   reason?: ZipSafetyReason;
 }
+
+registerDefaultParsers();
 
 self.onmessage = (e: MessageEvent<WorkerRequest>) => {
   const { id, bytes, zip } = e.data;

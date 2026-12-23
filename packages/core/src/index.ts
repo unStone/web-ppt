@@ -1,13 +1,10 @@
-import { parseChart } from './chart';
-import { metafileToSvg } from './image';
 import { readImageMetadata } from './image-metadata';
-import { setChartParser } from './chart/hook';
-import { setMetafileDecoder } from './metafile';
 import { Cfb } from './ppt/cfb';
 import { getDecryptor, setDecryptor, setPptDecryptor } from './crypto/hook';
 import { decryptOoxml, PasswordRequiredError } from './crypto/ooxml';
 import { decryptPptStream } from './crypto/ppt';
 import { parsePptx } from './pptx/parser';
+import { registerDefaultParsers } from './parse-defaults';
 import {
   releasePptxLayoutReparseSession,
   reparsePptxLayoutTemplate,
@@ -96,9 +93,8 @@ export { metafileToSvg, detectMetafile } from './image';
 export { readImageMetadata };
 export type { ImageMetadata } from './image-metadata';
 
-// 接入图表渲染器与图元文件解码器（解析器通过 hook 解耦调用）
-setChartParser(parseChart);
-setMetafileDecoder(metafileToSvg);
+// 默认图表解析器与图元解码器与 Worker 入口共用同一处注册；解密器只在这个入口的 parse() 里使用
+registerDefaultParsers();
 setDecryptor(decryptOoxml);
 setPptDecryptor(decryptPptStream);
 

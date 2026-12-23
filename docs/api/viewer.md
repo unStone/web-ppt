@@ -88,9 +88,11 @@ const worker = new Worker(new URL('@web-ppt/core/worker', import.meta.url), { ty
 const pres = await parseInWorker(worker, bytes);   // 主线程零阻塞
 ```
 
+入口只接收 `.pptx`，`.ppt` 与加密文件在这里被拒绝，需要在主线程解析；经典图表与 EMF / WMF 图片的解析结果与主线程相同。自写 Worker 文件只写 `import '@web-ppt/core/worker'` 时，按 `sideEffects` 摇树的打包器不会丢弃这个导入。
+
 ## 接自己的 UI
 
-`Viewer` 只是 `PresentationState` 之上约 24 行 DOM 绑定。React / Vue / Svelte 可以直接驱动状态机：
+`Viewer` 只是 `PresentationState` 之上的薄 DOM 绑定。React / Vue / Svelte 可以直接驱动状态机：
 
 ```ts
 import { PresentationState, playGroup, playTransition } from '@web-ppt/viewer-core';

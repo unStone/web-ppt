@@ -4,9 +4,16 @@
 
 ## 未发布
 
+## 1.0.0-rc.3 - 2026-12-22
+
+待发布到 npm `next`，`latest` 保持 0.8.0。本版修复 `@web-ppt/core/worker` 的两处缺陷，公开 API、Schema 与 1.0.0-rc.2 相同；1.0.0-rc.2 的流水线修复（发布机安装并校验 ffmpeg）保留。
+
+- Worker 入口没有注册默认经典图表解析器与 EMF / WMF 解码器，同一份 `.pptx` 在主线程与 Worker 里的解析结果不同：含经典图表的页面在 Worker 里是 `unsupported` 元素，EMF / WMF 图片的 SVG 内容丢失。主入口与 Worker 入口现在共用同一处注册；宿主已有的 `setChartParser` / `setMetafileDecoder` 注册不被覆盖，ChartEx、EMF+ 与解密器仍只经原有入口和 `prepare*` 函数接入。Worker 仍只接收 `.pptx`，`.ppt` 与加密文件的拒绝原因不变。
+- `@web-ppt/core` 的 `sideEffects` 没有登记 `dist/worker.js`，按 `sideEffects` 摇树的打包器（esbuild 0.28、Vite 8.4 均复现）会丢弃自写 Worker 文件里的 `import '@web-ppt/core/worker'`：Worker 不安装 `onmessage`，`parseInWorker` 返回的 Promise 一直不结束。包清单现在登记该入口，其他入口仍可摇树。
+
 ## 1.0.0-rc.2 - 2026-12-22
 
-九包发布到 npm `next`，`latest` 保持 0.8.0。包内容与 1.0.0-rc.1 相同，本版只修正发布流水线：`release.yml` 在两条路径上安装 ffmpeg，并在测试前校验 ffmpeg 与 ffprobe 可用；此前托管镜像不带它们，全量功能测试在 `test-media-exports` 处中止。
+九包发布到 npm `next`，`latest` 保持 0.8.0。包内容与 1.0.0-rc.1 相同，本版只修正发布流水线：`release.yml` 在两条路径上安装 ffmpeg，并在测试前校验 ffmpeg 与 ffprobe 可用；此前托管镜像不带它们，全量功能测试在 `test-media-exports` 处中止。本版 `@web-ppt/core/worker` 有两处缺陷，由 1.0.0-rc.3 修复。
 
 ## 1.0.0-rc.1 - 2026-12-22
 

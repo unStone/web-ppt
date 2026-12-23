@@ -6,7 +6,7 @@
 
 `PresentationState` 是零 DOM 的纯状态机——导航 / 缩放 / 搜索 / 动画批次 / 自动换片，
 可被原生 DOM、React、Vue、Svelte 任意 UI 驱动，也能在 Node 里直接跑测试。
-`Viewer` 是它之上最薄的一层 DOM 绑定（塞 SVG、设可见性、调播放，约 24 行）。
+`Viewer` 是它之上最薄的一层 DOM 绑定（塞 SVG、设可见性、调播放）。
 
 ```bash
 npm i @web-ppt/core @web-ppt/viewer-core
