@@ -98,6 +98,7 @@ flowchart LR
 ## 6. 边界审计与门禁契约
 
 - `tooling/check-*-boundary.mjs` 系列守模块边界：模板配方必须只在 `edit-core/templates` 动态入口（默认入口不许碰运气靠 tree-shaking）、图表数据、媒体、chartex、字体字形、站点 i18n 等，多数在 `npm run build` 末尾对 dist 产物做 sentinel 检查；`check-architecture-boundary.mjs` 则审计源码的分层依赖方向（render 白名单、geometry 零依赖、DOM 边界、包依赖单向），规则见 [architecture-rules.md](architecture-rules.md)，build 与 verify 双挂。
+- `check-core-entry-closure.mjs`（build 与 verify 双挂）守 `@web-ppt/core` 默认入口的全量：入口文件加它全部相对静态分块的去重总量不得超过已发布的 `1.0.0-rc.2`（395,889 B raw / 142,333 B gzip，来源与算法写在 `tooling/lib/entry-budget.mjs`），并对整个静态闭包复查两处单文件检查守的实现标识。两处既有预算（`check-chart-data-boundary.mjs`、`check-image-zip-boundary.mjs`）量的是 `core.js` 单文件，阈值是 2026-09 单文件时代的读数，保持不变。复核对照值：`npm pack @web-ppt/core@1.0.0-rc.2` 后解包，运行 `node tooling/measure-entry-closure.mjs <解包目录>/package/dist/core.js`。
 - `test-test-gate-contract.mjs`（verify 第一步）守的是测试框架自身的契约——失败用例必须把 request 传给后续打开检查这类门禁有效性，属于「测试自己的测试」。
 - 测试套件经过变异验证：把已修复的 bug 逐个改回去确认能被抓到，新增回归锚点时照此自检。
 
@@ -150,6 +151,7 @@ flowchart LR
 | `npm run test:animation` | 动画统一验收 809 项断言：全部动画效果与切换共用同一套 Web Animations 驱动，`currentTime` seek 到 t=0 / 0.5 / 1 断言计算样式端点 == 关键帧声明、中点命中精确中间帧或严格介于两端、painted 包围盒按效果族核对（fly 离场 / 伸展锚边 / 运动路径终点位移）；morph 断言子元素级配对进度；代表性效果中间态截图落盘 `out/animation-acceptance/midpoints/`。新效果进 `sample-animation-effects.pptx` 固件矩阵即自动纳入；`test:animation:dist` 复验发布入口 |
 | `npm run test:ole:libreoffice` | OLE 外部打开 11 项断言：嵌入 DOCX run 改字与 XLSX 样式 / 富文本改写后重组为独立文档，LibreOffice 打开转换（fodt / fods / xlsx）核对文字、颜色与 run 边界；CI 在功能测试后单独执行 |
 | `npm run test:worker` | Worker 解析入口 93 项断言：`@web-ppt/core/worker` 与主线程在真实 Chrome 里逐份对照全部可解析固件（图表类型与系列数据、EMF / WMF 图像内容、普通页面），`.ppt` 与加密文件保持既有拒绝边界，分别撤去解析器注册与图元解码器的失败对照必须被检出，共用的注册函数不覆盖宿主已有注册且缺省时注册的就是主解析路径的实现，包清单 `sideEffects` 登记入口，esbuild 与 Vite 把「只 import 入口」的自写 Worker 按生产配置打包后仍能解析；`test:worker:dist` 共 108 项断言，复验发布入口（两个入口文件 `tooling/test-worker-parity.mjs` / `tooling/test-worker-parity-dist.mjs` 共用 `tooling/lib/worker-parity-suite.mjs`，各自登记计数键） |
+| `npm run test:entry-closure` | 默认入口全量非增长 46 项断言：在合成仓库里真实运行 `check-core-entry-closure.mjs` 与两处单文件检查——单文件超过原阈值时两处原检查失败；入口换成转发文件、或增长落在被两个文件共享的静态分块里时两处原检查通过而全量检查失败，失败信息里的合计是去重后的总量；动态 `import()` 与裸导入不计入；实现标识只在静态分块里时全量检查失败 |
 | `npm run test:ooxml` | OOXML 合法性 4 项断言：全部保存产物过 ECMA-376 XSD 与 OpenXmlValidator 双通道，结构与语义负例各一例必须被拦截（§7.6）；依赖 xmllint 与 .NET 8，先跑功能测试落盘产物 |
 | `npm run test:edit` | 编辑模型 1154 项 + 保存 606 项 + PowerPoint 证据 9 项 + 185 份固件、1252 对独立进程 SVG 指纹 |
 | `npm run test:templates` | 内置模板 29 项断言：确定性生成、编辑/恢复、保存与双文字路径指纹 |

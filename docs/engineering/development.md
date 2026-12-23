@@ -20,6 +20,7 @@
 | `npm run test:zip` / `npm run test:zip:dist` | 验证恶意 ZIP、声明与实际大小、名称安全、真实 parse / 保存 / OLE 边界及内存上限；分别走源码与发布产物 |
 | `npm run test:animation` / `npm run test:animation:dist` | 动画统一验收：真实 Chrome 里用 Web Animations seek 断言全部动画效果与切换的中间态（计算样式端点、精确中间帧、painted 几何）；分别走源码与发布产物 |
 | `npm run test:worker` / `npm run test:worker:dist` | Worker 解析入口回归（入口 `tooling/test-worker-parity.mjs` / `tooling/test-worker-parity-dist.mjs`）：真实 Chrome 里逐份对照模块 Worker 与主线程的解析结果、既有拒绝边界与失败对照，并验证包清单 `sideEffects` 与 esbuild / Vite 生产构建的自写 Worker；分别走源码与发布产物 |
+| `npm run test:entry-closure` | 默认入口全量非增长检查的回归（`tooling/check-core-entry-closure.mjs` 对照已发布的 `1.0.0-rc.2`）：在合成仓库里真实运行全量检查与两处单文件检查，覆盖单文件超阈值、转发文件、共享分块增长、动态导入与裸导入、静态分块里的实现标识 |
 | `npm run test:ooxml` | 用 ECMA-376 XSD（xmllint）与 Open XML SDK 双通道校验全部保存产物；先跑 `npm test` 落盘产物，需要 xmllint 与 .NET SDK 8（[测试规范 §7.6](testing.md)） |
 | `npm run schema:describe` | 从 TypeScript 输出类型重新生成 Agent describe 的发布 Schema |
 | `npm run schema:lint` / `npm run test:lint` | 生成布局报告 Schema / 验证七项检查、字体服务、实际像素采样和全固件环境对照 |

@@ -449,6 +449,7 @@ if (!counts) {
     ['docs/engineering/testing.md', /动画统一验收 ([\d,]+) 项断言/, ['animationAcceptance']],
     ['docs/engineering/testing.md', /Worker 解析入口 ([\d,]+) 项断言/, ['workerParity']],
     ['docs/engineering/testing.md', /`test:worker:dist` 共 ([\d,]+) 项断言/, ['workerParityDist']],
+    ['docs/engineering/testing.md', /默认入口全量非增长 ([\d,]+) 项断言/, ['coreEntryClosure']],
     ['docs/engineering/testing.md', /OOXML 合法性 ([\d,]+) 项断言/, ['ooxmlValidation']],
     ['docs/engineering/testing.md', /多级类别 ([\d,]+) 项断言/, ['chartHierarchy']],
     ['docs/engineering/testing.md', /扩展能力 ([\d,]+) 项断言/, ['expanded']],
