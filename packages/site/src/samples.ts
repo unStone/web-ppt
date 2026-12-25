@@ -139,7 +139,12 @@ overlay.innerHTML =
   + '</div>'
   + '<div class="preview-split">'
   + '<div class="preview-pane preview-pane-local">'
-  + '<div class="preview-pane-head" hidden><span class="preview-pane-label"></span></div>'
+  + '<div class="preview-pane-head" hidden>'
+  + '<span class="preview-pane-label"></span>'
+  + '<div class="preview-pane-actions">'
+  + '<span class="preview-anim-step" hidden></span>'
+  + '<button class="chip preview-anim-toggle" type="button" aria-pressed="true"></button>'
+  + '</div></div>'
   + '<div class="stage-wrap preview-wrap"><div class="stage preview-stage"></div>'
   + '<div class="present-bar">'
   + '<button class="icon preview-p-prev" title="上一页" aria-label="上一页">‹</button>'
@@ -150,14 +155,14 @@ overlay.innerHTML =
   + '<button class="icon preview-p-blank" aria-pressed="false">B</button>'
   + '<button class="icon preview-p-exit" title="退出演示（Esc）" aria-label="退出演示">⨯</button>'
   + '</div></div>'
-  + '</div>'
-  + '<div class="preview-pane preview-pane-office" hidden></div>'
-  + '</div>'
   + '<div class="demo-foot">'
   + '<button class="icon preview-prev" title="上一页" aria-label="上一页">‹</button>'
   + '<span class="pager preview-pager">— / —</span>'
   + '<button class="icon preview-next" title="下一页" aria-label="下一页">›</button>'
   + '<button class="chip preview-grid" hidden disabled></button>'
+  + '</div>'
+  + '</div>'
+  + '<div class="preview-pane preview-pane-office" hidden></div>'
   + '</div></div>';
 document.body.append(overlay);
 
@@ -169,6 +174,8 @@ const pStage = q<HTMLElement>('.preview-stage');
 const pWrap = q<HTMLElement>('.preview-wrap');
 const pLocalHead = q<HTMLElement>('.preview-pane-local .preview-pane-head');
 const pLocalLabel = q<HTMLElement>('.preview-pane-local .preview-pane-label');
+const pAnimStep = q<HTMLElement>('.preview-anim-step');
+const pAnimToggle = q<HTMLButtonElement>('.preview-anim-toggle');
 const pOffice = q<HTMLElement>('.preview-pane-office');
 const pCompare = q<HTMLButtonElement>('.preview-compare');
 const pPager = q<HTMLElement>('.preview-pager');
@@ -269,6 +276,8 @@ bindSwipeNav({
 });
 setAttributeText(q('[role="dialog"]'), 'aria-label', '样本预览');
 setText(pLocalLabel, 'Web-PPT（本地）');
+setText(pAnimToggle, '动画演示');
+setAttributeText(pAnimToggle, 'title', '切换动画演示或静态终态，默认与 Office 演示模式一致');
 setText(pCompare, '对比 Office');
 setAttributeText(pCompare, 'title', '与 Office 在线渲染分屏对比');
 setText(pDl, '下载');
@@ -316,10 +325,30 @@ const commentsTools = bindCommentsTools(commentsButton, () => {
     : null;
 });
 
+function syncAnimUi(): void {
+  const comparing = officePane.isOpen();
+  const animate = Boolean(comparing && viewer?.state.animate);
+  pBox.classList.toggle('is-compare-animate', animate);
+  pAnimToggle.disabled = !viewer || !comparing;
+  pAnimToggle.setAttribute('aria-pressed', String(animate));
+  setText(pAnimToggle, animate ? '动画演示' : '静态终态');
+  if (comparing && viewer && animate) {
+    pAnimStep.hidden = false;
+    if (viewer.animationTotal > 0) {
+      setText(pAnimStep, '动画 {done} / {total}', { done: viewer.animationDone, total: viewer.animationTotal });
+    } else {
+      setText(pAnimStep, '无动画');
+    }
+  } else {
+    pAnimStep.hidden = true;
+  }
+}
+
 function syncPager(): void {
   commentsTools.sync();
   pFull.disabled = !viewer;
   pFull.setAttribute('aria-pressed', String(present.presenting()));
+  syncAnimUi();
   if (!viewer) return;
   const text = `${viewer.index + 1} / ${viewer.count}`;
   pPager.textContent = text;
@@ -348,12 +377,18 @@ function setCompareActive(active: boolean, updateUrl = true): void {
     officePane.open(currentCompareEligibility);
     pBox.classList.add('is-comparing');
     pLocalHead.hidden = false;
+    // Office 在线嵌入固定运行在演示模式（含动画步进与切换），左侧对比默认同步开启动画演示以对齐语义。
+    viewer.setAnimate(true);
   } else {
     officePane.close();
     pBox.classList.remove('is-comparing');
+    pBox.classList.remove('is-compare-animate');
     pLocalHead.hidden = true;
+    // 全屏演示回调里会先 setAnimate(true) 再收起对比，不能把放映态的动画关掉。
+    if (!present.presenting()) viewer?.setAnimate(false);
   }
   syncCompareButton();
+  syncAnimUi();
   if (updateUrl && currentSample) {
     syncUrl(currentSample.file, true, officePane.isOpen());
   }
@@ -509,6 +544,9 @@ async function openSample(s: Sample, applyAddressPage = false): Promise<void> {
     speaker.sync();
     void ensureFonts();
   };
+  viewer.onAnimStep = () => {
+    syncAnimUi();
+  };
   // 浮层里点到幻灯片自带的外链会把人从站点带走，放映时才放行
   viewer.onLinkClick = () => !present.presenting();
   syncPager();
@@ -545,6 +583,17 @@ pCompare.addEventListener('click', () => {
   if (!viewer || !currentCompareEligibility?.allowed) return;
   setCompareActive(!officePane.isOpen(), true);
 });
+pAnimToggle.addEventListener('click', () => {
+  if (!viewer || !officePane.isOpen()) return;
+  viewer.setAnimate(!viewer.state.animate);
+  syncAnimUi();
+});
+// 对比动画演示模式下，点击左侧画布本身直接推进下一步动画/翻页，与右侧 Office 演示交互保持一致。
+pStage.addEventListener('click', (e) => {
+  if (!viewer || !officePane.isOpen() || present.presenting()) return;
+  if (!viewer.state.animate || !isPresentAdvanceTarget(e.target)) return;
+  viewer.next();
+});
 q<HTMLButtonElement>('.preview-prev').addEventListener('click', () => viewer?.prev());
 q<HTMLButtonElement>('.preview-next').addEventListener('click', () => viewer?.next());
 q<HTMLButtonElement>('.preview-p-prev').addEventListener('click', () => viewer?.prev());
@@ -573,7 +622,13 @@ addEventListener('keydown', (e) => {
     viewer.next();
     e.preventDefault();
   }
-  if (e.key === 'ArrowLeft' || e.key === 'PageUp' || vertical === 'prev' || (present.presenting() && presentRewindKey(e))) {
+  const animatingCompare = officePane.isOpen() && viewer.state.animate;
+  if (
+    e.key === 'ArrowLeft'
+    || e.key === 'PageUp'
+    || vertical === 'prev'
+    || ((present.presenting() || animatingCompare) && presentRewindKey(e))
+  ) {
     viewer.prev();
     e.preventDefault();
   }

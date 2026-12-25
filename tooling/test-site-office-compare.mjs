@@ -196,17 +196,32 @@ assert.equal(office.parseCompareParam('?sample=wikipedia-education.pptx&p=37&com
   assert.match(samplesSrc, /parseCompareParam/);
   assert.match(samplesSrc, /preview-compare/);
   assert.match(samplesSrc, /setCompareActive\(false/);
+  // 对比模式交互对齐：默认切换左侧为动画演示模式，翻页条归属左侧分栏而非跨双栏底部
+  assert.match(samplesSrc, /viewer\.setAnimate\(true\)/);
+  assert.match(samplesSrc, /if \(!present\.presenting\(\)\) viewer\?\.setAnimate\(false\)/);
+  assert.match(samplesSrc, /viewer\.onAnimStep/);
+  assert.match(samplesSrc, /preview-anim-toggle/);
+  assert.ok(
+    samplesSrc.indexOf('<div class="demo-foot">') < samplesSrc.indexOf('<div class="preview-pane preview-pane-office"'),
+    '.demo-foot 必须位于左侧 .preview-pane-local 内，避免对比模式下横跨左右两栏底部',
+  );
 
   const cssSrc = readFileSync(join(root, 'packages/site/src/style.css'), 'utf8');
   assert.match(cssSrc, /\.preview-box\.is-comparing\s*\{/);
   assert.match(cssSrc, /grid-template-columns:\s*minmax\(0,\s*1fr\)\s*minmax\(0,\s*1fr\)/);
   assert.match(cssSrc, /@media\s*\(max-width:\s*900px\)/);
+  assert.match(cssSrc, /\.preview-box\.is-compare-animate\s+\.preview-stage/);
 
   const requiredKeys = [
     '对比 Office',
     '与 Office 在线渲染分屏对比',
     '退出对比',
     'Web-PPT（本地）',
+    '动画演示',
+    '静态终态',
+    '切换动画演示或静态终态，默认与 Office 演示模式一致',
+    '动画 {done} / {total}',
+    '无动画',
     'Office 在线（独立翻页）',
     'Office 在线预览',
     '正在载入 Office 预览…',

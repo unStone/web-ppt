@@ -28,6 +28,12 @@ export const sampleMessages = {
   '与 Office 在线渲染分屏对比': 'Compare side by side with Office Online',
   '退出对比': 'Exit compare',
   'Web-PPT（本地）': 'Web-PPT (local)',
+  '动画演示': 'Animate',
+  '静态终态': 'Final frame',
+  '切换动画演示或静态终态，默认与 Office 演示模式一致':
+    'Switch between animation playback and static final frame (matches Office presentation mode by default)',
+  '动画 {done} / {total}': 'Step {done} / {total}',
+  '无动画': 'No animations',
   'Office 在线（独立翻页）': 'Office Online (independent)',
   'Office 在线预览': 'Office Online preview',
   '正在载入 Office 预览…': 'Loading Office preview…',
