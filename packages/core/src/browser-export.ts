@@ -1,7 +1,7 @@
 import { canvasToPngBytes } from './canvas-png';
 import { validateRasterSize } from './raster-size';
 import { escapeXml } from './render/serialize';
-import { groupSteps, playbackHidden, staticHidden } from './anim-steps';
+import { autoStartGroups, groupSteps, playbackHidden, staticHidden } from './anim-steps';
 import { renderSlideToSvg } from './render/svg';
 import { collectFonts } from './font/collect';
 import type { FontUsage } from './font/collect';
@@ -358,7 +358,8 @@ export async function presentationToPrintableHtml(pres: Presentation, options: P
       jobs.push(inlineSvgPage(pres, slide, options, [...hidden], pipeline));
       continue;
     }
-    for (let index = 0; index <= groups.length; index++) {
+    // 进页自动批次播放前的画面放映里看不到，从它播完的状态开始展开。
+    for (let index = autoStartGroups(groups); index <= groups.length; index++) {
       jobs.push(inlineSvgPage(pres, slide, options, [...playbackHidden(slide, index)], pipeline));
     }
   }

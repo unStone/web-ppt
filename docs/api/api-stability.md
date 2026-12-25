@@ -18,7 +18,7 @@
 | 0.8 模板和工具 | `fillTemplate` 输入大纲使用版本 1，生成并校验副本。Agent `SetLink` 的链接目标与设计画布目标分开，保存和渲染均经过同一会话队列。产品 WebMCP 依赖浏览器能力探测 | 下方四份 Schema、模板填充与会话测试 |
 | 0.9 图表与布局 | `chart-authoring` 创建图表，`chart-design` 设置趋势线、误差线和数据表。现代图表需在解析前调用 `prepareModernCharts` 或注册 `parseChartEx`，默认保留 Office 回退。SmartArt 优先使用有效 drawing，未缓存时解释布局定义，保持助理和连接身份 | [ChartEx 能力边界](chartex-native.md)与 SmartArt 布局测试 |
 | 0.9 字体与构建 | 预览资源仍由会话释放。显式嵌入才写入 EOT，子集器由宿主注入。跨稿时保留所用样式，目标槽位冲突拒绝。发布包使用 ESM，声明相对路径含 .js；不要引用构建分块名，部署时需保留相对分块，包括按魔数加载的旧 PPT 解析器 | [字体接口](font-glyphs.md)、bundler、node16、nodenext 消费者 |
-| 1.0 交互与输出 | 形状触发器点击只推进对应序列，宿主不要重复翻页；线性导出不模拟点击触发形状。静态输出取终态。WebM 与 MP4 按实际帧计时。打印范围按原稿一基页码计算。自定义放映由页面顺序驱动，保存时解析到原生页面身份 | v1 类型契约、两条文本路径与编辑器旅程 |
+| 1.0 交互与输出 | 形状触发器点击只推进对应序列，宿主不要重复翻页；首批进页自动动画（`autoStartGroups` / `autoStartPending` / `playAutoStart`）随入页或切换结束自动起播；线性导出不模拟点击触发形状。静态输出取终态。WebM、MP4 与 GIF 按实际帧与按批停顿（`pauses`，保留 `click` 兼容）计时。打印范围按原稿一基页码计算。自定义放映由页面顺序驱动，保存时解析到原生页面身份 | v1 类型契约、两条文本路径与编辑器旅程 |
 
 ## 命令和协议
 
@@ -75,7 +75,7 @@
 | `@web-ppt/collab` | 稳定 | 字段级 LWW、文档与副本身份、消息和检查点 |
 | `@web-ppt/collab/migration` | 稳定 | 旧扩展地址迁移、身份复制与冲突证据 |
 | `@web-ppt/collab/package.json` | 稳定 | 包身份、版本与公开路径元数据 |
-| `@web-ppt/core` | 稳定 | 魔数解析、统一 Schema、渲染、PNG、独立 SVG 和可打印 HTML |
+| `@web-ppt/core` | 稳定 | 魔数解析、统一 Schema、渲染、动画分批（含 `autoStartGroups`）、PNG、独立 SVG 和可打印 HTML |
 | `@web-ppt/core/advanced-rendering` | 稳定 | 高级绘图处理器的显式注册与资源准备 |
 | `@web-ppt/core/animation-timing` | 稳定 | 时间树与动画播放步骤转换 |
 | `@web-ppt/core/chart-edit` | 稳定 | 图表内部结构和数据读取 |
@@ -151,13 +151,13 @@
 | `@web-ppt/fonts/glyphs/worker` | 稳定 | 字体 Worker 请求、取消与释放 |
 | `@web-ppt/fonts/package.json` | 稳定 | 包身份、版本与公开路径元数据 |
 | `@web-ppt/fonts/subset` | 稳定 | 宿主提供 WASM 的字体子集化 |
-| `@web-ppt/viewer-core` | 稳定 | 查看状态、搜索、缩放、分批与交互触发播放 |
+| `@web-ppt/viewer-core` | 稳定 | 查看状态、搜索、缩放、分批、进页自动播放（`autoStartGroups` / `autoStartPending` / `playAutoStart`）与交互触发播放 |
 | `@web-ppt/viewer-core/comments` | 稳定 | 只读批注展示 |
 | `@web-ppt/viewer-core/gif` | 稳定 | 调色板、帧率限制、延时与取消 |
 | `@web-ppt/viewer-core/mp4` | 稳定 | H.264、AAC 探测与快启封装 |
 | `@web-ppt/viewer-core/package.json` | 稳定 | 包身份、版本与公开路径元数据 |
 | `@web-ppt/viewer-core/present` | 稳定 | 文件页序、定时、导航及演讲者状态 |
-| `@web-ppt/viewer-core/video` | 稳定 | WebM、可选 Opus、时间轴、警告与取消 |
+| `@web-ppt/viewer-core/video` | 稳定 | WebM、可选 Opus、时间轴（`videoPlan` 含 `pauses` 与兼容字段 `click`）、警告与取消 |
 | `@web-ppt/react` | 稳定 | React 组件、Hook 与会话所有权 |
 | `@web-ppt/react/chart` | 稳定 | 图表适配 |
 | `@web-ppt/react/chart-shared` | 稳定 | 共享图表适配 |

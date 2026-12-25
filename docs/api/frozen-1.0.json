@@ -48,7 +48,7 @@
         "import": "./dist/core.js"
       },
       "report": "index.api.md",
-      "sha256": "ff41baf3b07448a2e1766b995c486d123a8894007cac352a52f8dc67494c3c38"
+      "sha256": "3fb024164460500e23628f8b9a2bd2c3c2f99110b895ba295ba8d0aec7252f2c"
     },
     "@web-ppt/core/advanced-rendering": {
       "target": {
@@ -659,7 +659,7 @@
         "import": "./dist/viewer-core.js"
       },
       "report": "index.api.md",
-      "sha256": "1747b42c0036c17a4ba789ef345b23ce4cc70a1bbe0c55cf4c367085a636fbec"
+      "sha256": "7972ebc51076a041af6aac1b1425bc1aef835bc730f46d44ebe6dd18f9130a96"
     },
     "@web-ppt/viewer-core/comments": {
       "target": {
@@ -702,7 +702,7 @@
         "import": "./dist/video.js"
       },
       "report": "video.api.md",
-      "sha256": "0275c1b51ce551e9fd70f2f7a216575ee59230b4dc97e722750b9cb40066a027"
+      "sha256": "61753eef6784944e14df90573ca1235ce54ccb33b782ae443307e610a982a264"
     },
     "@web-ppt/vue": {
       "target": {

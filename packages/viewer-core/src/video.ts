@@ -298,7 +298,7 @@ export async function presentationToVideo(pres: Presentation, options: VideoOpti
   };
   try {
     // 音轨片段：音频开关开启时，按渲染循环的时间轴游标换算每个媒体组的起始毫秒。
-    // 页时间轴 = [切换][组×N（点击停顿 + 组动画）][停留]；媒体在其批次的触发时刻起步
+    // 页时间轴 = [切换][组×N（点击停顿 + 组动画；进页自动批次无停顿）][停留]；媒体在其批次的触发时刻起步
     const clips: AudioClip[] = [];
     encoder.configure(configuration);
     let previous: SVGGElement | undefined;
@@ -317,10 +317,11 @@ export async function presentationToVideo(pres: Presentation, options: VideoOpti
       const groupStarts: number[] = [];
       {
         let cursorMs = pageStartMs + (transitionMs ? segmentMs(transitionMs) : 0);
-        for (const group of page.groups) {
+        page.groups.forEach((group, index) => {
           groupStarts.push(cursorMs);
-          cursorMs += (page.click ? segmentMs(page.click) : 0) + segmentMs(groupDuration(group));
-        }
+          const pause = page.pauses[index];
+          cursorMs += (pause ? segmentMs(pause) : 0) + segmentMs(groupDuration(group));
+        });
       }
       if (overlay) await overlay.load(pres, page.slide, page.slideNumber, groupStarts);
       let cursorMs = pageStartMs;
@@ -357,9 +358,10 @@ export async function presentationToVideo(pres: Presentation, options: VideoOpti
           });
         }
       }
-      for (const group of page.groups) {
-        if (page.click) {
-          await render(page.click, page.slideNumber, undefined, cursorMs);
+      for (const [index, group] of page.groups.entries()) {
+        const pause = page.pauses[index];
+        if (pause) {
+          await render(pause, page.slideNumber, undefined, cursorMs);
           cursorMs = clockMs();
         }
         await render(groupDuration(group), page.slideNumber, scene.group(current, group), cursorMs);

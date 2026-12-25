@@ -42,7 +42,8 @@ const control = document.querySelector('#siteLanguage');
 const toggle = document.querySelector('#recoveryToggle');
 
 try {
-  const first = await context.plugin(editorRecoveryPlugin, config);
+  const first = context.plugin(editorRecoveryPlugin, config);
+  await first;
   const recovery = context.editorRecovery;
   const options = recovery.openOptions(signal).recovery;
   const pending = options.decide(candidate);
@@ -62,14 +63,16 @@ try {
   toggle.click();
   assert.equal(localStorage.getItem('web-ppt:site:recovery-enabled'), null, '卸载后 DOM 控件不再写偏好');
 
-  const second = await context.plugin(editorRecoveryPlugin, config);
+  const second = context.plugin(editorRecoveryPlugin, config);
+  await second;
   toggle.checked = true;
   toggle.click();
   assert.equal(localStorage.getItem('web-ppt:site:recovery-enabled'), 'false');
   assert.equal(notices.length, before + 1, '重新加载后一次变化只有一次反馈');
   assert.deepEqual(context.editorRecovery.openOptions(signal), {});
   await second.dispose();
-  const third = await context.plugin(editorRecoveryPlugin, config);
+  const third = context.plugin(editorRecoveryPlugin, config);
+  await third;
   assert.deepEqual(context.editorRecovery.openOptions(signal), {}, '服务重建保留本机偏好');
   toggle.checked = false;
   toggle.click();
