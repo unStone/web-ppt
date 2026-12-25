@@ -1,7 +1,7 @@
 import { bindCommentsTools } from './comments-tools';
 import { prepareAdvancedRendering } from '@web-ppt/core/advanced-rendering';
 import { prepareModernCharts } from '@web-ppt/core/modern-charts';
-import { collectFonts, parse, setFontDecoder } from '@web-ppt/core';
+import { collectFonts, parse, PasswordRequiredError, setFontDecoder, WrongPasswordError } from '@web-ppt/core';
 import type { Presentation } from '@web-ppt/core';
 import { loadFontsFor } from '@web-ppt/fonts';
 import { eotToTtf } from 'mtx-decompressor';
@@ -24,6 +24,12 @@ import { bindSpeakerAids } from './speaker-aids';
 import { bindSwipeNav } from './swipe-nav';
 import { bindSlideGrid, type SlideGrid } from './slide-grid';
 import { clampOpenPage, clearOpenPageParam, parseOpenPage, writeOpenPageParam } from './open-page';
+import {
+  createOfficeComparePane,
+  evaluateOfficeCompareEligibility,
+  parseCompareParam,
+  type OfficeCompareEligibility,
+} from './office-compare';
 
 /**
  * 样本页：先挑，再看。
@@ -110,6 +116,9 @@ function card(s: Sample): HTMLElement {
 let viewer: Viewer | null = null;
 let downloadUrl: string | null = null;
 let loadGeneration = 0;
+let currentSample: Sample | null = null;
+let currentCompareEligibility: OfficeCompareEligibility | null = null;
+let compareRequested = false;
 
 const overlay = document.createElement('div');
 overlay.className = 'preview';
@@ -124,9 +133,13 @@ overlay.innerHTML =
   // download 属性等预览真的拿到文件、有了 href 再补上，理由同 index.html
   + '<a class="chip act preview-dl">下载</a>'
   + '<button class="chip preview-comments" type="button"></button><button class="chip preview-notes" type="button" disabled>演讲者备注</button>'
+  + '<button class="chip preview-compare" type="button" aria-pressed="false" disabled>对比 Office</button>'
   + '<button class="chip act preview-full" disabled>演示</button>'
   + '<button class="icon preview-close" title="关闭（Esc）" aria-label="关闭">⨯</button>'
   + '</div>'
+  + '<div class="preview-split">'
+  + '<div class="preview-pane preview-pane-local">'
+  + '<div class="preview-pane-head" hidden><span class="preview-pane-label"></span></div>'
   + '<div class="stage-wrap preview-wrap"><div class="stage preview-stage"></div>'
   + '<div class="present-bar">'
   + '<button class="icon preview-p-prev" title="上一页" aria-label="上一页">‹</button>'
@@ -137,6 +150,9 @@ overlay.innerHTML =
   + '<button class="icon preview-p-blank" aria-pressed="false">B</button>'
   + '<button class="icon preview-p-exit" title="退出演示（Esc）" aria-label="退出演示">⨯</button>'
   + '</div></div>'
+  + '</div>'
+  + '<div class="preview-pane preview-pane-office" hidden></div>'
+  + '</div>'
   + '<div class="demo-foot">'
   + '<button class="icon preview-prev" title="上一页" aria-label="上一页">‹</button>'
   + '<span class="pager preview-pager">— / —</span>'
@@ -146,15 +162,26 @@ overlay.innerHTML =
 document.body.append(overlay);
 
 const q = <T extends Element>(sel: string): T => overlay.querySelector<T>(sel)!;
+const pBox = q<HTMLElement>('.preview-box');
 const pTitle = q<HTMLElement>('.preview-title');
 const pMeta = q<HTMLElement>('.preview-meta');
 const pStage = q<HTMLElement>('.preview-stage');
 const pWrap = q<HTMLElement>('.preview-wrap');
+const pLocalHead = q<HTMLElement>('.preview-pane-local .preview-pane-head');
+const pLocalLabel = q<HTMLElement>('.preview-pane-local .preview-pane-label');
+const pOffice = q<HTMLElement>('.preview-pane-office');
+const pCompare = q<HTMLButtonElement>('.preview-compare');
 const pPager = q<HTMLElement>('.preview-pager');
 const pPresentPager = q<HTMLElement>('.preview-p-pager');
 const pFull = q<HTMLButtonElement>('.preview-full');
 const pDl = q<HTMLAnchorElement>('.preview-dl');
 const pShare = q<HTMLButtonElement>('.preview-share');
+const officePane = createOfficeComparePane(pOffice, {
+  copy: {
+    text: (target, key) => setText(target, key),
+    attr: (target, attribute, key) => setAttributeText(target, attribute, key),
+  },
+});
 const resetShare = bindCopyButton(pShare, () => location.href, '复制链接');
 const releaseFullscreenLanguage = bindFullscreenLanguage(pWrap);
 let restoreLanguage: (() => void) | undefined;
@@ -175,6 +202,7 @@ const present = bindPresentMode({
     slideGrid?.syncChrome();
   },
   onEnter: () => {
+    setCompareActive(false, true);
     numbers.clear();
     blank.clear();
     blank.attach();
@@ -240,6 +268,9 @@ bindSwipeNav({
   },
 });
 setAttributeText(q('[role="dialog"]'), 'aria-label', '样本预览');
+setText(pLocalLabel, 'Web-PPT（本地）');
+setText(pCompare, '对比 Office');
+setAttributeText(pCompare, 'title', '与 Office 在线渲染分屏对比');
 setText(pDl, '下载');
 setText(pFull, '演示');
 setAttributeText(pFull, 'title', '播放动画，能全屏就全屏');
@@ -297,8 +328,43 @@ function syncPager(): void {
   refreshSiteLinks();
 }
 
+function syncCompareButton(): void {
+  const open = officePane.isOpen();
+  const eligibility = currentCompareEligibility;
+  const ready = !!viewer && !!eligibility;
+  const allowed = ready && eligibility.allowed;
+  pCompare.disabled = !allowed;
+  pCompare.setAttribute('aria-pressed', String(open));
+  setText(pCompare, open ? '退出对比' : '对比 Office');
+  if (eligibility && !eligibility.allowed && eligibility.messageKey) {
+    setAttributeText(pCompare, 'title', eligibility.messageKey);
+  } else {
+    setAttributeText(pCompare, 'title', '与 Office 在线渲染分屏对比');
+  }
+}
+
+function setCompareActive(active: boolean, updateUrl = true): void {
+  if (active && currentCompareEligibility?.allowed && viewer) {
+    officePane.open(currentCompareEligibility);
+    pBox.classList.add('is-comparing');
+    pLocalHead.hidden = false;
+  } else {
+    officePane.close();
+    pBox.classList.remove('is-comparing');
+    pLocalHead.hidden = true;
+  }
+  syncCompareButton();
+  if (updateUrl && currentSample) {
+    syncUrl(currentSample.file, true, officePane.isOpen());
+  }
+}
+
 function closePreview(): void {
   loadGeneration++;
+  currentSample = null;
+  currentCompareEligibility = null;
+  compareRequested = false;
+  setCompareActive(false, false);
   resetShare();
   speaker.reset();
   present.exit();
@@ -327,15 +393,17 @@ function closePreview(): void {
 }
 
 /**
- * 地址栏等于「正在预览哪一份、哪一页」。
+ * 地址栏等于「正在预览哪一份、哪一页、是否分屏对比」。
  *
  * 点卡打开不能带着上一份的 p——否则新稿套用旧页码。深链那一次才保留地址里的 p。
  */
-function syncUrl(file?: string, keepPage = false): void {
+function syncUrl(file?: string, keepPage = false, compare = false): void {
   const url = new URL(location.href);
   if (file) url.searchParams.set('sample', file);
   else url.searchParams.delete('sample');
   if (!file || !keepPage) url.searchParams.delete('p');
+  if (file && compare) url.searchParams.set('compare', 'office');
+  else url.searchParams.delete('compare');
   const next = `${url.pathname}${url.search}${url.hash}`;
   const current = `${location.pathname}${location.search}${location.hash}`;
   if (next !== current) history.replaceState(history.state, '', next);
@@ -344,7 +412,11 @@ function syncUrl(file?: string, keepPage = false): void {
 
 async function openSample(s: Sample, applyAddressPage = false): Promise<void> {
   const requestedPage = applyAddressPage ? parseOpenPage(new URLSearchParams(location.search).get('p')) : 1;
+  compareRequested = applyAddressPage && parseCompareParam(location.search);
   const generation = ++loadGeneration;
+  currentSample = s;
+  currentCompareEligibility = null;
+  setCompareActive(false, false);
   resetShare();
   speaker.reset();
   present.exit();
@@ -354,7 +426,7 @@ async function openSample(s: Sample, applyAddressPage = false): Promise<void> {
   pFull.disabled = true;
   overlay.hidden = false;
   restoreLanguage ??= moveLanguageControl(q('.preview-bar'));
-  syncUrl(s.file, applyAddressPage);
+  syncUrl(s.file, applyAddressPage, compareRequested);
   pTitle.textContent = s.title;
   setText(pMeta, '下载中…');
   pPager.textContent = '— / —';
@@ -400,6 +472,13 @@ async function openSample(s: Sample, applyAddressPage = false): Promise<void> {
   } catch (e) {
     if (generation !== loadGeneration) return;
     const mapped = mapOpenError(e);
+    const encrypted =
+      e instanceof PasswordRequiredError || e instanceof WrongPasswordError || (e instanceof Error && /encrypt|password/i.test(e.message));
+    if (encrypted) {
+      currentCompareEligibility = evaluateOfficeCompareEligibility({ url: s.url, encrypted: true });
+      syncCompareButton();
+    }
+    syncUrl(s.file, applyAddressPage, false);
     setStage(mapped ? message(mapped) : message('解析失败：{reason}', { reason: e instanceof Error ? e.message : String(e) }), 'err');
     setMessage(pMeta, '');
     return;
@@ -436,6 +515,15 @@ async function openSample(s: Sample, applyAddressPage = false): Promise<void> {
   speaker.sync();
   slideGrid?.syncChrome();
 
+  // 解析确认非加密后才计算对比资格并响应深链 compare=office，守住加密文稿绝不发往外部服务的边界。
+  currentCompareEligibility = evaluateOfficeCompareEligibility({ url: s.url, isLocal: false, encrypted: false });
+  if (compareRequested && currentCompareEligibility.allowed) {
+    setCompareActive(true, true);
+  } else {
+    setCompareActive(false, false);
+    if (compareRequested) syncUrl(s.file, true, false);
+  }
+
   if (downloadUrl) URL.revokeObjectURL(downloadUrl);
   downloadUrl = URL.createObjectURL(new Blob([bytes]));
   pDl.href = downloadUrl;
@@ -453,6 +541,10 @@ async function openSample(s: Sample, applyAddressPage = false): Promise<void> {
 }
 
 q<HTMLButtonElement>('.preview-close').addEventListener('click', closePreview);
+pCompare.addEventListener('click', () => {
+  if (!viewer || !currentCompareEligibility?.allowed) return;
+  setCompareActive(!officePane.isOpen(), true);
+});
 q<HTMLButtonElement>('.preview-prev').addEventListener('click', () => viewer?.prev());
 q<HTMLButtonElement>('.preview-next').addEventListener('click', () => viewer?.next());
 q<HTMLButtonElement>('.preview-p-prev').addEventListener('click', () => viewer?.prev());

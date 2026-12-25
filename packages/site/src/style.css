@@ -1112,6 +1112,10 @@ html[lang="en"] .speaker-notes:empty::after {
   background: var(--bg-soft);
   overflow: hidden;
   box-shadow: var(--shadow);
+  transition: width 0.16s ease;
+}
+.preview-box.is-comparing {
+  width: min(1480px, 100%);
 }
 .preview-bar {
   display: flex;
@@ -1126,6 +1130,57 @@ html[lang="en"] .speaker-notes:empty::after {
   font-size: 14px;
   font-weight: 620;
 }
+.preview-compare[aria-pressed="true"] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.preview-split {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.preview-box.is-comparing .preview-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1px;
+  background: var(--line-soft);
+}
+.preview-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg-soft);
+}
+.preview-pane[hidden] {
+  display: none;
+}
+.preview-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--fg-mute);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line-soft);
+  flex: 0 0 auto;
+}
+.preview-pane-head[hidden] {
+  display: none;
+}
+.office-pane-ext {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.office-pane-ext:hover {
+  text-decoration: underline;
+}
 /*
  * 必须显式关掉 flex 伸缩：.preview-wrap 同时挂着 .stage-wrap，而后者是
  * `flex: 1`（basis 0%）。在纵向 flex 容器里 flex-basis 压过 height，
@@ -1135,12 +1190,98 @@ html[lang="en"] .speaker-notes:empty::after {
   flex: 0 0 auto;
   height: min(64vh, 520px);
 }
+.preview-box.is-comparing .preview-wrap,
+.preview-box.is-comparing .office-pane-body {
+  flex: 0 0 auto;
+  height: min(68vh, 620px);
+}
 .preview-wrap.is-presenting {
   height: 100%;
   z-index: 90;
 }
+.office-pane-body {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  background: var(--bg-soft);
+}
+.office-pane-frame {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+  background: #ffffff;
+}
+.office-pane-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  font-size: 13px;
+  color: var(--fg-mute);
+  background: var(--bg-soft);
+  pointer-events: none;
+}
+.office-pane-loading[hidden] {
+  display: none;
+}
+.office-pane-slow {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  color: var(--fg);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+.office-pane-slow[hidden] {
+  display: none;
+}
+.office-pane-fallback {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  text-align: center;
+  color: var(--fg-mute);
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.office-pane-fallback p {
+  margin: 0;
+  max-width: 38ch;
+}
 .preview .demo-foot {
   justify-content: center;
+}
+@media (max-width: 900px) {
+  .preview {
+    padding: 12px;
+  }
+  .preview-box.is-comparing .preview-split {
+    grid-template-columns: 1fr;
+    overflow-y: auto;
+  }
+  .preview-box.is-comparing .preview-wrap,
+  .preview-box.is-comparing .office-pane-body {
+    height: min(42vh, 340px);
+  }
 }
 
 /* ── 表格 ─────────────────────────────────────── */
