@@ -21,5 +21,5 @@ export {
 } from './playback';
 export { settledDeclaration } from './settled';
 // 这几个是对 AnimStep 的纯推导，实现已下沉到 core；此处转出以保持既有 API
-export { groupSteps, hiddenBefore, staticHidden } from '@web-ppt/core';
+export { autoStartGroups, groupSteps, hiddenBefore, staticHidden } from '@web-ppt/core';
 export type { PlayHandle, TransitionPlayHandle } from './playback';

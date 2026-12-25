@@ -58,9 +58,10 @@ export function videoPlan(pres: Presentation, options: VideoOptions): {
         slide: Slide;
         slideNumber: number;
         groups: AnimStep[][];
+        click: number;
+        pauses: number[];
         transition: number;
         hold: number;
-        click: number;
     }[];
     total: number;
     frames: (duration: number) => number;

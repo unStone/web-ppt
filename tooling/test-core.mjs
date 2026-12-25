@@ -4786,6 +4786,94 @@ group('交互序列（触发器动画）');
   }
 }
 
+group('进页自动播放');
+{
+  // 页序：1 onBegin 批 + 两个点击批（带切换）· 2 隐藏页 onBegin · 3 条件与 nodeType 矛盾 · 4 首批点击
+  const auto = await lib.parse(load('sample-animation-autostart.pptx'), { lazy: false });
+  const groupsOf = (index) => lib.groupSteps(auto.slides[index].animations);
+  const triggers = (index) =>
+    groupsOf(index)
+      .map((g) => g.map((s) => s.trigger).join('+'))
+      .join(' | ');
+  eq('onBegin 首批与点击批混排', triggers(0), 'afterPrev+afterPrev | click | click');
+  eq('onBegin 首批计为进页自动批次', lib.autoStartGroups(groupsOf(0)), 1);
+  eq('隐藏页的 onBegin 批同样解析', lib.autoStartGroups(groupsOf(1)), 1);
+  eq('onBegin 条件压过 clickEffect，点击批压过 afterEffect', triggers(2), 'withPrev | click');
+  eq('onBegin 延时落到批次起点', groupsOf(2)[0][0].delayMs, 250);
+  eq('首批是点击批时不自动播放', lib.autoStartGroups(groupsOf(3)), 0);
+  eq('空批次表不自动播放', lib.autoStartGroups([]), 0);
+  check(
+    'onBegin 时间树按只读来源保留',
+    (
+      await lib.parse(load('sample-animation-autostart.pptx'), {
+        lazy: false,
+        edit: true,
+      })
+    ).slides[0].editInfo?.animationSourceReadonly === true,
+  );
+
+  const St = viewerLib.PresentationState;
+  const st = new St(auto, { animate: true });
+  const seen = [];
+  st.subscribe((change) => seen.push(change));
+  check('进页时首批待自动播放', st.autoStartPending === true);
+  eq('自动批次播放前目标隐藏', [...st.hiddenElementIds].sort().join(','), '2,3,4');
+  const started = st.playAutoStart();
+  eq('自动播放返回 onBegin 整批', started?.map((s) => s.target).join(','), '2,3');
+  eq('自动播放推进一批', st.animationDone, 1);
+  eq('自动播放以 animation 事件交给 UI', seen.filter((c) => c.type === 'animation' && c.group).length, 1);
+  eq('自动播放不重复推进', st.playAutoStart(), null);
+  eq('点击批次仍需点击', [...st.hiddenElementIds].join(','), '4');
+  st.next();
+  eq('第一次点击播点击批', st.animationDone, 2);
+  st.next();
+  st.prev();
+  st.prev();
+  eq('退回到自动批次播完为止', st.animationDone, 1);
+  const before = seen.length;
+  st.prev();
+  check('自动批次不算点击：首页开头再退不撤销它', st.animationDone === 1 && st.index === 0 && seen.length === before);
+  st.destroy();
+
+  const early = new St(auto, { animate: true });
+  early.next();
+  eq('切换途中点击提前消费自动批次', early.animationDone, 1);
+  eq('切换结束后不再重复自动播放', early.playAutoStart(), null);
+  early.destroy();
+
+  const skip = new St(auto, { animate: true, skipHidden: true });
+  const slides = [];
+  skip.subscribe((change) => {
+    if (change.type === 'slide') slides.push(change.index);
+  });
+  skip.finishAnimations();
+  skip.next();
+  eq('skipHidden 翻页越过隐藏页', slides.join(','), '2');
+  check('落地页的自动批次待播', skip.autoStartPending === true);
+  const landed = skip.playAutoStart();
+  check('播放的是落地页而非隐藏页的批次', landed?.[0].delayMs === 250 && landed.length === 1);
+  skip.prev();
+  check('回退到上一页落在终态，不再自动播放', skip.index === 0 && skip.animationDone === 3 && skip.autoStartPending === false);
+  skip.destroy();
+
+  const keep = new St(auto, { animate: true, index: 0 });
+  keep.finishAnimations();
+  keep.next();
+  check('不跳过时隐藏页照常自动播放', keep.index === 1 && keep.autoStartPending === true);
+  keep.goTo(3);
+  check('首批点击的页不自动播放', keep.autoStartPending === false && keep.playAutoStart() === null);
+  keep.goTo(0, 'backward');
+  check('跳回页面从开头起播', keep.autoStartPending === true);
+  keep.setAnimate(false);
+  check('关闭动画后没有自动批次', keep.autoStartPending === false && keep.playAutoStart() === null);
+  keep.destroy();
+
+  const stepped = await lib.presentationToPrintableHtml(auto, { animationSteps: true });
+  // 自动批次播放前的画面放映里看不到：3+1+2 张，首批点击的页仍是 1+1 张
+  eq('分步打印跳过自动批次之前的画面', (stepped.match(/class="pg"/g) || []).length, 8);
+  auto.dispose?.();
+}
+
 group('文本自动缩放');
 {
   const ap = parsed.get('sample-autofit.pptx');

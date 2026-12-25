@@ -22,6 +22,8 @@
 - 修复发布包的类型声明在 `moduleResolution: node16` / `nodenext` 下失效（#74）：九个包都是 ESM，`.d.ts` 沿用了源码里无扩展名的相对导入，而 Node ESM 解析要求显式扩展名，导入解析失败后导出静默变成 `any`。声明文件里的相对导入现在带 `.js` 扩展名，`bundler` 下的使用方式不变。`npm run verify` 新增按三种解析复核声明导入，并按使用者的 `node16` / `nodenext` 配置真实编译全部类型入口。
 - 新增触发器动画播放（#84）：PowerPoint 的交互序列（`p:timing` 里 `nodeType="interactiveSeq"`）此前被当成主序列的点击批次，任意一次点击都会播出；现在点击触发形状时才播放。`Viewer` 自己处理触发形状的点击——只播该序列、主序列进度不变、这次点击不再冒泡到宿主的翻页监听；自建 UI 用 `PresentationState` 的 `isInteractiveTrigger` / `playInteractive` / `settleInteractive`。序列播放中再点触发形状，按文件的 `restart` 属性立即重播、忽略或播完后不再响应。
 - `Slide` 新增可选的 `interactiveSequences`；`@web-ppt/core` 新增 `interactiveGroups` 与 `playbackHidden`。分步打印、分步 PDF 与视频是线性播放，不包含触发器动画，其入场目标全程隐藏；静态浏览与静态导出仍取终态。
+- 修复首个效果设为「与上一动画同时 / 上一动画之后」的页面要多点一次才出现的问题：这类页面（`.pptx` 主序列首批带 `evt="onBegin"`，`.ppt` 为同义节点类型）现在进页即自动播放，`Viewer` 在切换效果结束后起播；后续点击批次、隐藏页跳过不受影响，「上一步」不会撤销这一批。外层批次的启动条件与效果的 nodeType 矛盾时以条件为准，onBegin 的延时计入批次起点。
+- `PresentationState` 新增 `autoStartPending` / `playAutoStart()`，`@web-ppt/core` 与 `@web-ppt/viewer-core` 公开 `autoStartGroups`。`videoPlan()` 返回的每页在保留向后兼容字段 `click` 的同时新增按批停顿 `pauses`（进页自动批次为 0）；视频与 GIF 导出因此不在这一批前插停顿，分步 PDF / 打印 HTML 不再输出它播放前那张放映里看不到的画面。
 
 ## 0.9.0-beta.6 - 2026-11-15
 

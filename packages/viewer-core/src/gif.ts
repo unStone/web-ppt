@@ -75,8 +75,9 @@ export async function presentationToGif(source: Presentation, options: GifOption
       ]);
       if (previous && page.transition) await render(page.transition, page.slideNumber, scene.transition(previous, current, page.slide));
       previous?.remove();
-      for (const group of page.groups) {
-        if (page.click) await render(page.click, page.slideNumber);
+      for (const [groupIndex, group] of page.groups.entries()) {
+        const pause = page.pauses[groupIndex];
+        if (pause) await render(pause, page.slideNumber);
         await render(groupDuration(group), page.slideNumber, scene.group(current, group));
       }
       await render(page.hold, page.slideNumber);
