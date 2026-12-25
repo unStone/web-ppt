@@ -4,8 +4,7 @@ import { assertDataObject, assertDataArray } from '../data-validation';
 import { animationPresets, parameters, type GalleryEffect } from './catalog';
 
 export type Segment =
-  | { kind: 'line'; x: number; y: number }
-  | { kind: 'cubic'; x1: number; y1: number; x2: number; y2: number; x: number; y: number };
+  { kind: 'line'; x: number; y: number } | { kind: 'cubic'; x1: number; y1: number; x2: number; y2: number; x: number; y: number };
 interface Settings {
   target: string;
   trigger: AnimStep['trigger'];
