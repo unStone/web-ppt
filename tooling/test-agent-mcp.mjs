@@ -211,16 +211,35 @@ try {
   const listed = await client.listTools();
   check.deepEqual(
     listed.tools.map((tool) => tool.name),
-    ['ppt_open', 'ppt_describe', 'ppt_element', 'ppt_lint', 'ppt_render', 'ppt_edit', 'ppt_undo', 'ppt_redo', 'ppt_save', 'ppt_close'],
+    [
+      'ppt_open',
+      'ppt_info',
+      'ppt_describe',
+      'ppt_element',
+      'ppt_lint',
+      'ppt_render',
+      'ppt_edit',
+      'ppt_undo',
+      'ppt_redo',
+      'ppt_save',
+      'ppt_fill',
+      'ppt_close',
+    ],
   );
   check(listed.tools.find((tool) => tool.name === 'ppt_edit').inputSchema.properties.commands);
   check(listed.tools.find((tool) => tool.name === 'ppt_lint').inputSchema.properties.maxIssues);
+  check(listed.tools.find((tool) => tool.name === 'ppt_fill').inputSchema.properties.outline);
   const call = async (name, args) => {
     const response = await client.callTool({ name, arguments: args });
     check(!response.isError, `${name}: ${JSON.stringify(response)}`);
     return JSON.parse(response.content[0].text).value;
   };
   const remote = await call('ppt_open', { path: join(out, 'source.pptx') });
+  const remoteInfo = await call('ppt_info', { sessionId: remote.sessionId });
+  check.equal(remoteInfo.source, 'pptx');
+  check.equal(remoteInfo.totalSlides, 1);
+  check.equal(remoteInfo.totalElements, 3);
+  check(remoteInfo.elementKinds.shape >= 1);
   const remoteDescription = await call('ppt_describe', { sessionId: remote.sessionId });
   const remoteTitle = remoteDescription.slides[0].elements.find((element) => element.name === '页面标题');
   const remoteEdit = await call('ppt_edit', {
@@ -238,6 +257,33 @@ try {
   const remotePres = await core.parse(await readFile(remoteSavedPath), { lazy: false });
   check(remotePres.slides[0].elements.some((element) => element.name === 'MCP 标题'));
   remotePres.dispose();
+  const filledPath = join(out, 'mcp-filled.pptx');
+  const filled = await call('ppt_fill', {
+    template: 'editorial',
+    path: filledPath,
+    outline: {
+      version: 1,
+      slides: [
+        { type: 'title', title: 'MCP Fill Deck', subtitle: 'Generated over stdio' },
+        { type: 'content', title: 'Highlights', body: [{ text: 'Deterministic output', level: 0, bullet: true }] },
+      ],
+    },
+  });
+  check.equal(filled.path, filledPath);
+  check(filled.bytes > 0 && filled.bindings.length === 2);
+  check.equal(filled.lint.issues.length, 0);
+  const filledPres = await core.parse(await readFile(filledPath), { lazy: false });
+  check.equal(filledPres.slides.length, 2);
+  filledPres.dispose();
+  const invalidFillUrl = await client.callTool({
+    name: 'ppt_fill',
+    arguments: {
+      template: 'editorial',
+      path: 'https://example.invalid/out.pptx',
+      outline: { version: 1, slides: [{ type: 'title', title: 'Blocked' }] },
+    },
+  });
+  check(invalidFillUrl.isError && JSON.parse(invalidFillUrl.content[0].text).error.reason === 'invalid-path');
   await call('ppt_close', { sessionId: remote.sessionId });
   const invalid = await client.callTool({ name: 'ppt_open', arguments: { path: 'https://example.invalid/deck.pptx' } });
   check(invalid.isError && JSON.parse(invalid.content[0].text).error.reason === 'invalid-path');
