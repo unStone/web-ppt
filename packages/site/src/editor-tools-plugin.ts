@@ -11,6 +11,9 @@ import { createEditorSidePanel } from './editor-side-panel';
 import { editorButtons, editorElements } from './editor-elements';
 import { message, type SiteNotice } from './i18n/message';
 import type { DocumentFontService } from './editor-document-fonts';
+import type { EditorViewMode, EditorViewSwitcher } from './editor-view-switcher';
+import type { A11yPanelHandle } from './editor-a11y-panel';
+import type { ComparePanelHandle } from './editor-compare-panel';
 
 export interface EditorToolsHost {
   snapshot(): {
@@ -56,6 +59,20 @@ export const editorToolsPlugin = {
       let closeMedia: (() => void) | undefined, closeSize: (() => void) | undefined;
       let closeFonts: (() => void) | undefined,
         fontsLoading = false;
+      let a11yPanel: A11yPanelHandle | undefined;
+      let comparePanel: ComparePanelHandle | undefined;
+      let viewSwitcher: EditorViewSwitcher | undefined;
+      let viewMode: EditorViewMode = 'normal';
+      const syncViewButtons = () => {
+        for (const [modeName, button] of [
+          ['normal', editorButtons.viewNormal],
+          ['outline', editorButtons.viewOutline],
+          ['notes', editorButtons.viewNotes],
+          ['reading', editorButtons.viewReading],
+        ] as const) {
+          button?.setAttribute('aria-pressed', String(viewMode === modeName));
+        }
+      };
       const context = () => ({
         ...host.snapshot(),
         requestSignal: requests.signal,
@@ -98,6 +115,13 @@ export const editorToolsPlugin = {
         closeFonts?.();
         closeFonts = undefined;
         fontsLoading = false;
+        a11yPanel?.close();
+        a11yPanel = undefined;
+        comparePanel?.close();
+        comparePanel = undefined;
+        viewSwitcher?.reset();
+        viewMode = 'normal';
+        syncViewButtons();
         comments.reset();
         inspector?.reset();
         inspectorLoading = undefined;
@@ -234,6 +258,177 @@ export const editorToolsPlugin = {
           }),
         { signal },
       );
+      editorButtons.addChart?.addEventListener(
+        'click',
+        () =>
+          void run(async (valid) => {
+            const { view, session, requestSignal } = context();
+            const slideId = view?.slideId;
+            if (!view || !session || !slideId) return;
+            const { openChartPickerDialog } = await import('./editor-chart-picker');
+            if (!valid() || view.slideId !== slideId || requestSignal.aborted) return;
+            await openChartPickerDialog({
+              editor: session.editor,
+              slideId,
+              signal: requestSignal,
+              valid: () => valid() && view.slideId === slideId,
+              openInspector: host.openInspector,
+            });
+          }),
+        { signal },
+      );
+      const runLoaded = async (action: (valid: () => boolean) => Promise<void>) => {
+        const attempt = generation,
+          session = host.snapshot().session;
+        const valid = () => !signal.aborted && attempt === generation && host.snapshot().session === session;
+        if (!session || !valid()) return;
+        try {
+          await action(valid);
+        } catch (error) {
+          if (valid()) notice(message('操作失败：{detail}', { detail: error instanceof Error ? error.message : String(error) }), 'error');
+        }
+      };
+      const uiLang = (): 'zh' | 'en' => (document.documentElement.lang.toLowerCase().startsWith('en') ? 'en' : 'zh');
+      editorButtons.themeStudio?.addEventListener(
+        'click',
+        () =>
+          void runLoaded(async (valid) => {
+            const { session, name, requestSignal } = context();
+            if (!session) return;
+            const { openThemeStudioDialog } = await import('./editor-theme-studio');
+            if (!valid() || requestSignal.aborted) return;
+            await openThemeStudioDialog({
+              editor: session.editor,
+              documentName: name,
+              lang: uiLang(),
+              signal: requestSignal,
+              onNotice: (text, isError) => notice(text, isError ? 'error' : 'success'),
+            });
+          }),
+        { signal },
+      );
+      editorButtons.a11yCheck?.addEventListener(
+        'click',
+        () =>
+          void runLoaded(async (valid) => {
+            const { session, view, writable, name, requestSignal, showSlide } = context();
+            if (!session) return;
+            const { openA11yPanel } = await import('./editor-a11y-panel');
+            if (!valid() || requestSignal.aborted) return;
+            a11yPanel?.close();
+            a11yPanel = openA11yPanel({
+              editor: session.editor,
+              view,
+              writable,
+              fileName: name,
+              lang: uiLang(),
+              signal: requestSignal,
+              showSlide,
+              onNotice: (text, tone) => notice(text, tone ?? 'normal'),
+            });
+          }),
+        { signal },
+      );
+      editorButtons.compare?.addEventListener(
+        'click',
+        () =>
+          void runLoaded(async (valid) => {
+            const { session, view, writable, name, requestSignal, showSlide } = context();
+            if (!session) return;
+            const { openComparePanel } = await import('./editor-compare-panel');
+            if (!valid() || requestSignal.aborted) return;
+            comparePanel?.close();
+            comparePanel = openComparePanel({
+              editor: session.editor,
+              view,
+              writable,
+              baseName: name,
+              lang: uiLang(),
+              signal: requestSignal,
+              showSlide,
+              onNotice: (text, tone) => notice(text, tone ?? 'normal'),
+            });
+          }),
+        { signal },
+      );
+      const switchView = (next: EditorViewMode) => {
+        if (next === 'normal' && !viewSwitcher) {
+          viewMode = 'normal';
+          syncViewButtons();
+          return;
+        }
+        void runLoaded(async (valid) => {
+          if (!viewSwitcher) {
+            const { createEditorViewSwitcher } = await import('./editor-view-switcher');
+            if (!valid()) return;
+            viewSwitcher = createEditorViewSwitcher({
+              normalElement: editorElements.canvasViewport,
+              snapshot: () => {
+                const snap = host.snapshot();
+                return { session: snap.session, view: snap.view, writable: snap.writable, slideId: snap.view?.slideId ?? null };
+              },
+              showSlide: host.showSlide,
+              lang: uiLang(),
+              onModeChange: (nextMode) => {
+                viewMode = nextMode;
+                syncViewButtons();
+              },
+              onError: (error) => {
+                notice(message('大纲/备注操作失败：{detail}', { detail: error instanceof Error ? error.message : String(error) }), 'error');
+              },
+              signal,
+            });
+          } else {
+            viewSwitcher.setLang(uiLang());
+          }
+          viewSwitcher.setMode(next);
+        });
+      };
+      for (const [modeName, button] of [
+        ['normal', editorButtons.viewNormal],
+        ['outline', editorButtons.viewOutline],
+        ['notes', editorButtons.viewNotes],
+        ['reading', editorButtons.viewReading],
+      ] as const) {
+        button?.addEventListener('click', () => switchView(modeName), { signal });
+      }
+      // 快捷键保存前同步提交大纲/备注草稿，避免未失焦的输入漏进保存产物。
+      window.addEventListener(
+        'keydown',
+        (event) => {
+          if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') viewSwitcher?.flush();
+        },
+        { capture: true, signal },
+      );
+      editorButtons.coiStatus?.addEventListener(
+        'click',
+        () => {
+          void (async () => {
+            try {
+              const { getCoiStatus, enableCoi, disableCoi } = await import('./coi');
+              if (signal.aborted) return;
+              const current = getCoiStatus();
+              if (current.mode === 'native') {
+                notice(message('当前跨源隔离已由服务端响应头启用'));
+                return;
+              }
+              const isDirty = () => Boolean(host.snapshot().session?.editor.isDirty());
+              const next = current.isolated ? await disableCoi({ isDirty }) : await enableCoi({ isDirty });
+              if (signal.aborted) return;
+              if (next.reason === 'dirty-document') {
+                notice(message('请先保存当前改动后再切换跨源隔离'), 'error');
+              } else if (next.reason !== 'ok' && next.reason !== 'disabled') {
+                notice(message('跨源隔离操作未生效：{reason}', { reason: next.reason }), 'error');
+              }
+            } catch (error) {
+              if (!signal.aborted) {
+                notice(message('操作失败：{detail}', { detail: error instanceof Error ? error.message : String(error) }), 'error');
+              }
+            }
+          })();
+        },
+        { signal },
+      );
       editorButtons.media.addEventListener(
         'click',
         () =>
@@ -300,11 +495,15 @@ export const editorToolsPlugin = {
           slides.sync();
           sidePanel.sync();
           syncChart();
+          viewSwitcher?.setLang(uiLang());
+          viewSwitcher?.sync();
         },
         dispose() {
           if (signal.aborted) return;
           controller.abort();
           reset();
+          viewSwitcher?.destroy();
+          viewSwitcher = undefined;
           content();
           product.destroy();
           comments.destroy();

@@ -1,5 +1,6 @@
 import {
   AudioLines,
+  BarChart3,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -13,6 +14,7 @@ import {
   FilePlus2,
   FolderOpen,
   FolderOutput,
+  GitCompareArrows,
   GripVertical,
   Hexagon,
   ImagePlus,
@@ -23,6 +25,7 @@ import {
   MoveRight,
   Paintbrush,
   PaintBucket,
+  Palette,
   PanelTopOpen,
   Pencil,
   Play,
@@ -54,6 +57,7 @@ import {
 
 const editorIcons: Record<string, IconNode> = {
   'audio-lines': AudioLines,
+  'bar-chart-3': BarChart3,
   'chevron-down': ChevronDown,
   'chevron-left': ChevronLeft,
   'chevron-right': ChevronRight,
@@ -69,6 +73,7 @@ const editorIcons: Record<string, IconNode> = {
   'file-plus-2': FilePlus2,
   'folder-open': FolderOpen,
   'folder-output': FolderOutput,
+  'git-compare-arrows': GitCompareArrows,
   'grip-vertical': GripVertical,
   hexagon: Hexagon,
   'image-plus': ImagePlus,
@@ -79,6 +84,7 @@ const editorIcons: Record<string, IconNode> = {
   'move-right': MoveRight,
   paintbrush: Paintbrush,
   'paint-bucket': PaintBucket,
+  palette: Palette,
   'panel-top-open': PanelTopOpen,
   pencil: Pencil,
   play: Play,
