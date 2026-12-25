@@ -29,7 +29,8 @@
   "module": "./dist/agent-mcp.js",
   "types": "./dist/index.d.ts",
   "bin": {
-    "web-ppt-agent": "./dist/cli.js"
+    "web-ppt-agent": "./dist/cli.js",
+    "web-ppt": "./dist/cli.js"
   },
   "exports": {
     ".": {

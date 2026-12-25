@@ -1,5 +1,7 @@
 # @web-ppt/edit-core
 
+[English](README.md) · **简体中文**
+
 按需入口 `@web-ppt/edit-core/describe` 从当前编辑文档读出稳定元素 ID、页面坐标、占位符来源与段落文字，支持完整 JSON 的字符/token 预算及显式截断；[API 与发布 Schema](https://github.com/unStone/web-ppt/blob/master/docs/api/agent-describe.md)。
 
 `@web-ppt/edit-core/lint` 检查文字溢出、重叠、越界、对比度、字体、提示文字和图片比例，返回稳定 reason 与实测值；真实测字及宿主资源通过显式接口提供，复杂颜色可接入独立的 `/lint/sampler`。[API 与发布 Schema](https://github.com/unStone/web-ppt/blob/master/docs/api/agent-layout-lint.md)。
@@ -7,8 +9,6 @@
 `@web-ppt/edit-core/agent` 提供全命令生成 Schema、原子批量、编辑后布局观察、撤销 / 重做、Node 渲染和补丁 / 生成保存；入口与传输协议无关，不依赖 MCP 或模型服务。[API、JSON Schema 与失败协议](https://github.com/unStone/web-ppt/blob/master/docs/api/agent-command-tools.md)。
 
 `@web-ppt/edit-core/fill` 按模板与结构化大纲生成原生可编辑文稿，校验输入、匹配占位符、调整生成副本并返回最终文件、规范化描述和完整布局报告；原始输入不变。[模板填充接口与边界](https://github.com/unStone/web-ppt/blob/master/docs/api/agent-template-fill.md)。
-
-[English](README.md) · **简体中文**
 
 [Web-PPT](https://github.com/unStone/web-ppt) 的无 DOM、无框架编辑模型。
 它把解析源值与用户覆盖分开保存，为页和元素分配会话内稳定身份，再投影回现有高保真 `Slide` Schema。

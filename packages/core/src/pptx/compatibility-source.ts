@@ -1,7 +1,10 @@
 import type { PresentationEditAsset } from '../types';
 import type { PptxPackageReader } from './slide-inheritance';
 
-const OFFICE_REL_NS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const OFFICE_REL_NAMESPACES = new Set([
+  'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
+  'http://purl.oclc.org/ooxml/officeDocument/relationships',
+]);
 const retained = new WeakMap<PptxPackageReader, Map<string, PresentationEditAsset>>();
 
 /** 只保留兼容外壳引用的依赖；沿整页关系遍历会意外把所有母版和主题常驻内存。 */
@@ -36,7 +39,7 @@ export function retainCompatibilitySource(pkg: PptxPackageReader, host: Element,
       for (const relation of Object.values(relations)) if (relation.type.endsWith('/diagramDrawing')) visit(relation.target);
     }
     for (const attribute of Array.from(node.attributes)) {
-      if (attribute.namespaceURI === OFFICE_REL_NS) {
+      if (attribute.namespaceURI !== null && OFFICE_REL_NAMESPACES.has(attribute.namespaceURI)) {
         const relation = relations[attribute.value];
         if (relation) visit(relation.target);
       }

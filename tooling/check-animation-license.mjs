@@ -19,7 +19,10 @@ for (const path of ['dist/animations.js', name])
     pkg.files.some((entry) => entry.path === path),
     path,
   );
-const notice = execFileSync('tar', ['-xOf', join(destination, pkg.filename), 'package/' + name], { encoding: 'utf8' });
+const notice = execFileSync('tar', ['-xzOf', '-', 'package/' + name], {
+  input: readFileSync(join(destination, pkg.filename)),
+  encoding: 'utf8',
+});
 assert.match(notice, /Copyright \(c\) 2026 Yuichiro Yamashita/);
 const source = readFileSync(join(root, 'THIRD_PARTY_NOTICES.md'), 'utf8');
 const license = source.slice(source.indexOf('> Permission is hereby granted')).replace(/^> ?/gm, '').trim();

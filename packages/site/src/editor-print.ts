@@ -35,7 +35,7 @@ export function printPanel(
  #printPanel button[type=submit]{background:#ba451a;color:white}
  #printPanel output{flex:1;font-size:13px;max-height:6em;overflow:auto}
  @media(max-width:650px){#printPanel section{grid-template-columns:auto}#printPanel figure{height:34vh}#printPanel figure>svg{max-height:calc(34vh - 24px)}}
- </style><header><h2 id="printTitle"></h2></header><form><section><div data-settings></div><div><figure></figure><nav><button type="button">‹</button><span></span><button type="button">›</button></nav></div></section><footer><output role="status"></output><button type="button"></button><button type="submit"></button></footer></form>`;
+ </style><header><h2 id="printTitle"></h2></header><form toolname="ppt_print_dialog" tooldescription="Configure print layout, handout grid, paper size, orientation, color mode, page range, and output format for the current presentation."><section><div data-settings></div><div><figure></figure><nav><button type="button">‹</button><span></span><button type="button">›</button></nav></div></section><footer><output role="status"></output><button type="button"></button><button type="submit"></button></footer></form>`;
   setText(dialog.querySelector('h2')!, '打印与预览');
   const form = dialog.querySelector('form')!,
     settings = dialog.querySelector('[data-settings]')!,
@@ -45,11 +45,25 @@ export function printPanel(
     cancel = dialog.querySelector<HTMLButtonElement>('footer button')!;
   setText(cancel, '关闭');
   type Label = Exclude<import('./i18n/messages').Message, `${string}{${string}`>;
+  const PARAM_DESCRIPTIONS: Record<string, string> = {
+    mode: 'Print content mode: handout, slide, notes, or outline.',
+    count: 'Slides per page when printing handouts (1, 2, 3, 4, 6, or 9).',
+    order: 'Handout slide ordering: horizontal or vertical.',
+    paper: 'Paper size: a4, a3, or letter.',
+    orientation: 'Page orientation: portrait or landscape.',
+    color: 'Print color mode: color, gray, or bw.',
+    first: '1-based starting slide number.',
+    last: '1-based ending slide number.',
+    frame: 'Draw a border frame around each printed slide.',
+    skipHidden: 'Skip hidden slides when laying out print pages.',
+    output: 'Output target: print (browser dialog), html (printable HTML), pdf (image PDF), or vector (searchable PDF).',
+  };
   function field<T extends HTMLSelectElement | HTMLInputElement>(key: string, label: Label, control: T) {
     const parent = document.createElement('label'),
       text = document.createElement('span');
     setText(text, label);
     control.name = key;
+    if (PARAM_DESCRIPTIONS[key]) control.setAttribute('toolparamdescription', PARAM_DESCRIPTIONS[key]);
     parent.append(text, control);
     settings.append(parent);
     return control;

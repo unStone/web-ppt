@@ -95,7 +95,7 @@ if (ffmpeg) {
       ...encode,
       '-movflags',
       '+frag_keyframe+empty_moov+default_base_moof',
-      '-vsync',
+      '-fps_mode',
       'vfr',
       join(out, 'vfr.mp4'),
     ]);

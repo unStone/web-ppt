@@ -242,37 +242,62 @@ export function runPresentation(
   function detach() {
     other?.dispose();
     other = undefined;
-    if (audience && !audience.closed) audience.close();
+    try {
+      if (audience && !audience.closed) audience.close();
+    } catch {
+      // COOP 隔离或窗口已释放时忽略关闭异常。
+    }
     audience = null;
   }
   function openAudience() {
     if (audience && !audience.closed) return;
     detach();
-    const child = window.open('', '_blank', 'popup,width=1024,height=650');
-    if (!child) {
+    let child: Window | null = null;
+    try {
+      child = window.open('', '_blank', 'popup,width=1024,height=650');
+    } catch {
+      child = null;
+    }
+    if (!child || child.closed) {
       setText(status, '观众窗口被阻止，请允许弹窗后重试');
       return;
     }
-    audience = child;
-    const style = child.document.createElement('style');
-    style.textContent = css + 'body{margin:0;width:100vw;height:100vh;background:black;display:grid;place-items:center}';
-    child.document.head.append(style);
-    child.document.title = t('观众窗口');
-    other = screenView(child.document.body);
-    other.render(last);
-    other.paint();
-    child.addEventListener('keydown', keyboard, { signal: own.signal });
-    child.addEventListener(
-      'pagehide',
-      () => {
-        if (audience !== child) return;
-        other?.dispose();
-        other = undefined;
-        audience = null;
-        if (!ended) setText(status, '观众窗口已关闭，可重新打开');
-      },
-      { once: true },
-    );
+    try {
+      // COOP 隔离或严格弹窗策略下访问 child.document 可能抛 SecurityError；统一捕获并优雅降级。
+      const doc = child.document;
+      if (!doc?.head || !doc.body) throw new Error('audience-document-unavailable');
+      audience = child;
+      const style = doc.createElement('style');
+      style.textContent = css + 'body{margin:0;width:100vw;height:100vh;background:black;display:grid;place-items:center}';
+      doc.head.append(style);
+      doc.title = t('观众窗口');
+      other = screenView(doc.body);
+      other.render(last);
+      other.paint();
+      child.addEventListener('keydown', keyboard, { signal: own.signal });
+      child.addEventListener(
+        'pagehide',
+        () => {
+          if (audience !== child) return;
+          other?.dispose();
+          other = undefined;
+          audience = null;
+          if (!ended) setText(status, '观众窗口已关闭，可重新打开');
+        },
+        { once: true },
+      );
+    } catch {
+      other?.dispose();
+      other = undefined;
+      audience = null;
+      try {
+        if (!child.closed) child.close();
+      } catch {
+        // 忽略受隔离窗口的关闭失败。
+      }
+      setText(status, '观众窗口被阻止，请允许弹窗后重试');
+      return;
+    }
     const details = (window as Window & { getScreenDetails?: () => Promise<{ screens: Screen[]; currentScreen: Screen }> })
       .getScreenDetails;
     if (!details || !(window.screen as Screen & { isExtended?: boolean }).isExtended) {
@@ -290,9 +315,13 @@ export function runPresentation(
           setText(status, '未检测到第二屏，请手动移动观众窗口');
           return;
         }
-        child.moveTo(display.availLeft, display.availTop);
-        child.resizeTo(display.availWidth, display.availHeight);
-        status.textContent = '';
+        try {
+          child.moveTo(display.availLeft, display.availTop);
+          child.resizeTo(display.availWidth, display.availHeight);
+          status.textContent = '';
+        } catch {
+          if (audience === child) setText(status, '无法自动移窗，请手动移动观众窗口');
+        }
       })
       .catch(() => {
         if (audience === child) setText(status, '无法自动移窗，请手动移动观众窗口');

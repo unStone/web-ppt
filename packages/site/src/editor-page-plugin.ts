@@ -146,6 +146,7 @@ function createPage(lifetime: AbortController): EditorPage & { release(): void }
     for (const button of [
       buttons.addShape,
       buttons.addImage,
+      buttons.addChart,
       buttons.addSmartArt,
       buttons.addEquation,
       buttons.gallery,
@@ -158,9 +159,26 @@ function createPage(lifetime: AbortController): EditorPage & { release(): void }
     }
     buttons.addSlide.disabled = !writable || mode !== 'edit' || !editor!.doc.layoutOrder.length;
     buttons.addSlideShortcut.disabled = buttons.addSlide.disabled;
-    for (const button of [buttons.play, buttons.inspector, buttons.view, buttons.zoomOut, buttons.fit, buttons.zoomIn]) {
+    for (const button of [
+      buttons.play,
+      buttons.inspector,
+      buttons.view,
+      buttons.zoomOut,
+      buttons.fit,
+      buttons.zoomIn,
+      buttons.themeStudio,
+      buttons.a11yCheck,
+      buttons.compare,
+      buttons.viewNormal,
+      buttons.viewOutline,
+      buttons.viewNotes,
+      buttons.viewReading,
+    ]) {
       button.disabled = !loaded;
     }
+    const isolated = Boolean(globalThis.crossOriginIsolated);
+    buttons.coiStatus.setAttribute('aria-pressed', String(isolated));
+    setText(buttons.coiStatus, isolated ? '跨源隔离已启用' : '跨源隔离');
     buttons.edit.disabled = !capable;
     buttons.prev.disabled = !loaded || index <= 0;
     buttons.next.disabled = !loaded || index < 0 || index >= editor!.doc.slideOrder.length - 1;

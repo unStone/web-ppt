@@ -1,5 +1,5 @@
 export const expandedMessages = {
-  '包含 AAC 音轨': 'Include AAC audio',
+  '包含音轨（MP4 AAC / WebM Opus）': 'Include audio track (MP4 AAC / WebM Opus)',
   '合成内嵌视频画面': 'Composite embedded video',
   'JPEG 质量（%）': 'JPEG quality (%)',
   '导出页码': 'Slide number',
@@ -28,8 +28,8 @@ export const expandedMessages = {
   '点击批次间隔（秒）': 'Click group delay (seconds)',
   '播放动画与切换': 'Play animations and transitions',
   '允许内嵌音视频使用静态封面': 'Allow static posters for embedded audio/video',
-  'WebM 保留动画与切换，无声音；内嵌音视频可选择使用静态封面。':
-    'WebM includes animations and transitions without sound. Embedded audio/video can use static posters.',
+  'WebM 保留动画与切换，支持可选 Opus 音轨与内嵌视频画面合成。':
+    'WebM includes animations and transitions with optional Opus audio and embedded video compositing.',
   '正在编码视频帧 {completed} / {total}…': 'Encoding video frame {completed} / {total}…',
   '视频已导出': 'Video exported',
 

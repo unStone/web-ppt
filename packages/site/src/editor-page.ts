@@ -10,13 +10,44 @@ const chrome = new AbortController();
 bindEditorChrome(chrome.signal);
 window.addEventListener('pagehide', () => chrome.abort(), { once: true });
 let loading: Promise<EditorApplication> | undefined;
+let activeApplication: EditorApplication | undefined;
 let languageInitialized = false;
+
+// 仅在显式 ?coi= 或用户已持久化开启偏好时按需动态加载 COI 模块，守住首屏零成本。
+const hasCoiIntent =
+  new URLSearchParams(location.search).has('coi')
+  || (() => {
+    try {
+      return Boolean(localStorage.getItem('web-ppt:coi:policy'));
+    } catch {
+      return false;
+    }
+  })();
+if (hasCoiIntent) {
+  void import('./coi').then(({ initCoiFromLocation }) =>
+    initCoiFromLocation({ isDirty: () => Boolean(activeApplication?.page?.current?.session.editor.isDirty()) }),
+  );
+}
 
 function getApplication(): Promise<EditorApplication> {
   return (loading ??= import('./editor-application')
     .then(async ({ createSiteEditorApplication }) => {
       const application = await createSiteEditorApplication();
+      activeApplication = application;
       bootstrap.abort();
+      // 仅在显式 ?cli=1 / ?cli=true 时按需挂载控制台 CLI，守住首屏与常规激活零开销。
+      const cliParam = new URLSearchParams(location.search).get('cli');
+      if (cliParam === '1' || cliParam === 'true') {
+        void import('./editor-browser-cli').then(({ attachBrowserCli }) => {
+          if (!application.page) return;
+          const handle = attachBrowserCli({
+            files: application.files,
+            recovery: application.recovery,
+            snapshot: () => application.page?.host.tools?.snapshot(),
+          });
+          chrome.signal.addEventListener('abort', () => handle.dispose(), { once: true });
+        });
+      }
       return application;
     })
     .catch((error) => {

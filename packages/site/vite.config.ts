@@ -10,6 +10,21 @@ import { siteI18n } from './i18n-build';
 // GitHub Pages 部署在 /web-ppt/ 子路径下；本地 dev 用根路径
 const base = process.env.SITE_BASE ?? '/';
 
+/** 默认关闭 COI 响应头；仅当 VITE_COI 显式开启时按策略注入 COOP/COEP/CORP。 */
+function resolveCoiHeaders(raw = process.env.VITE_COI): Record<string, string> | undefined {
+  const mode = raw?.trim().toLowerCase();
+  if (!mode || mode === '0' || mode === 'false' || mode === 'off') return undefined;
+  if (mode !== '1' && mode !== 'true' && mode !== 'credentialless' && mode !== 'require-corp') return undefined;
+  const coep = mode === 'require-corp' ? 'require-corp' : 'credentialless';
+  return {
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    'Cross-Origin-Embedder-Policy': coep,
+    'Cross-Origin-Resource-Policy': 'same-origin',
+  };
+}
+
+const coiHeaders = resolveCoiHeaders();
+
 /** 构建期从样本库拉到的清单，供 samples.html 预渲染 */
 let prerendered: Sample[] = [];
 /** 已内联进 HTML 的样式表；是否可删除还取决于动态模块的引用。 */
@@ -47,7 +62,8 @@ function cardHtml(s: Sample): string {
 
 export default defineConfig({
   base,
-  server: { port: 5174 },
+  server: { port: 5174, ...(coiHeaders ? { headers: coiHeaders } : {}) },
+  ...(coiHeaders ? { preview: { headers: coiHeaders } } : {}),
   worker: { format: 'es' },
   build: {
     outDir: 'dist',

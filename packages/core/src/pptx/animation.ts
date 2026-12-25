@@ -16,6 +16,8 @@ import { MAX_TIMING_NODES, selectSlideTiming, timingHasUnsupportedContent } from
 
 const SPEED_MS: Record<string, number> = { slow: 1000, med: 750, fast: 500 };
 const PRESENTATIONML_NS = 'http://schemas.openxmlformats.org/presentationml/2006/main';
+const PRESENTATIONML_STRICT_NS = 'http://purl.oclc.org/ooxml/presentationml/main';
+const PRESENTATIONML_NAMESPACES = new Set([PRESENTATIONML_NS, PRESENTATIONML_STRICT_NS]);
 const POWERPOINT_2010_NS = 'http://schemas.microsoft.com/office/powerpoint/2010/main';
 const POWERPOINT_2015_NS = 'http://schemas.microsoft.com/office/powerpoint/2015/09/main';
 const SUPPORTED_TRANSITION_NAMESPACES = new Set([POWERPOINT_2010_NS, POWERPOINT_2015_NS]);
@@ -98,7 +100,7 @@ function transitionType(element: Element): TransitionType | undefined {
   if (EXTENDED_TRANSITION_TAGS.has(element.localName)) {
     return namespace === POWERPOINT_2010_NS ? mapped : undefined;
   }
-  return namespace === PRESENTATIONML_NS ? mapped : undefined;
+  return namespace !== null && PRESENTATIONML_NAMESPACES.has(namespace) ? mapped : undefined;
 }
 
 function numberAttribute(element: Element, localName: string, namespaceURI: string | null): number | null {
@@ -110,10 +112,14 @@ function numberAttribute(element: Element, localName: string, namespaceURI: stri
   return Number.isFinite(value) ? value : null;
 }
 
-function childByName(parent: Element | null, namespaceURI: string, localName: string): Element | null {
+function childByName(parent: Element | null, namespaceURI: string | ReadonlySet<string>, localName: string): Element | null {
   if (!parent) return null;
   for (let child = parent.firstElementChild; child; child = child.nextElementSibling) {
-    if (child.namespaceURI === namespaceURI && child.localName === localName) return child;
+    const matches =
+      typeof namespaceURI === 'string'
+        ? child.namespaceURI === namespaceURI
+        : child.namespaceURI !== null && namespaceURI.has(child.namespaceURI);
+    if (matches && child.localName === localName) return child;
   }
   return null;
 }
@@ -168,12 +174,12 @@ export function parseTransition(root: Element | null): Transition | undefined {
 
 function findTransition(root: Element | null): Element | null {
   if (!root) return null;
-  const direct = childByName(root, PRESENTATIONML_NS, 'transition');
+  const direct = childByName(root, PRESENTATIONML_NAMESPACES, 'transition');
   if (direct) return direct;
   for (const alternate of childrenByName(root, MARKUP_COMPATIBILITY_NS, 'AlternateContent')) {
     // MCE 先原子选择一个分支，再解释其内容；不能因所选 Choice 无 transition 改投 Fallback。
     const selected = selectAlternateContent(alternate, SUPPORTED_TRANSITION_NAMESPACES);
-    const transition = childByName(selected, PRESENTATIONML_NS, 'transition');
+    const transition = childByName(selected, PRESENTATIONML_NAMESPACES, 'transition');
     if (transition) return transition;
   }
   return null;

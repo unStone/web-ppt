@@ -19,7 +19,7 @@
         <span class="app-mark">P</span>
         <span>Web-PPT</span>
       </a>
-      <span class="beta-badge">编辑器 beta</span>
+      <span class="beta-badge">编辑器 1.0</span>
     </div>
     <div class="document-identity">
       <span class="file-name" id="fileName">内置示例</span>
@@ -90,6 +90,7 @@
             </div>
           </span>
           <button id="addImage" type="button" disabled><i data-lucide="image-plus"></i><span>图片</span></button>
+          <button id="addChart" type="button" aria-haspopup="dialog" disabled><i data-lucide="bar-chart-3"></i><span>图表</span></button>
           <button id="addSmartArt" type="button" aria-haspopup="dialog" disabled><i data-lucide="shapes"></i><span>SmartArt</span></button>
           <button id="addEquation" type="button" aria-haspopup="dialog" disabled><b aria-hidden="true">π</b><span>公式</span></button>
           <span class="tool-anchor">
@@ -108,12 +109,22 @@
           <button id="replaceText" type="button" disabled><i data-lucide="replace"></i><span>替换</span></button>
           <button id="commentsTools" type="button" disabled><i data-lucide="message-square-text"></i><span>批注</span></button>
           <button id="fontTools" type="button" disabled><i data-lucide="type"></i><span>字体与缺字</span></button>
+          <button id="themeStudio" type="button" aria-haspopup="dialog" disabled><i data-lucide="palette"></i><span>主题库</span></button>
+          <button id="a11yCheckTools" type="button" aria-haspopup="dialog" disabled><i data-lucide="shield-check"></i><span>无障碍检查</span></button>
+          <button id="compareTools" type="button" aria-haspopup="dialog" disabled><i data-lucide="git-compare-arrows"></i><span>比较文稿</span></button>
         </div>
       </div>
       <div class="task-panel" id="taskPresent" role="tabpanel" data-task-panel="present" hidden>
         <div class="tool-group mode-switch" aria-label="工作模式">
           <button id="editMode" type="button" aria-pressed="true"><i data-lucide="pencil"></i><span>编辑</span></button>
           <button id="viewMode" type="button" aria-pressed="false"><i data-lucide="eye"></i><span>预览</span></button>
+        </div>
+        <span class="tool-divider"></span>
+        <div class="tool-group view-switch" role="group" aria-label="文档视图">
+          <button id="viewNormal" type="button" data-view-mode="normal" aria-pressed="true" disabled><span>普通视图</span></button>
+          <button id="viewOutline" type="button" data-view-mode="outline" aria-pressed="false" disabled><span>大纲</span></button>
+          <button id="viewNotes" type="button" data-view-mode="notes" aria-pressed="false" disabled><span>备注页</span></button>
+          <button id="viewReading" type="button" data-view-mode="reading" aria-pressed="false" disabled><span>阅读视图</span></button>
         </div>
         <span class="tool-divider"></span>
         <div class="tool-group">
@@ -527,6 +538,7 @@
   <footer class="statusbar">
     <span id="statusText" role="status" aria-live="polite">准备打开示例…</span>
     <span class="status-spacer"></span>
+    <button id="coiStatus" class="status-coi" type="button" aria-pressed="false">跨源隔离</button>
     <span id="documentKind">PPTX · 可编辑</span>
   </footer>
 

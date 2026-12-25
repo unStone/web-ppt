@@ -5642,6 +5642,149 @@ group('导出字体子集化');
   }
 }
 
+// ---------------- 23. OOXML Strict 动画、切换与兼容源 ----------------
+
+group('OOXML Strict 动画与切换');
+{
+  const { zipSync } = await import('fflate');
+  const enc = (s) => new TextEncoder().encode(s);
+  const P_STRICT = 'http://purl.oclc.org/ooxml/presentationml/main';
+  const A_STRICT = 'http://purl.oclc.org/ooxml/drawingml/main';
+  const R_STRICT = 'http://purl.oclc.org/ooxml/officeDocument/relationships';
+  const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006';
+  const P14 = 'http://schemas.microsoft.com/office/powerpoint/2010/main';
+  const shapeXml = (id, name, text, y = 2000000) =>
+    `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${name}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>`
+    + `<p:spPr><a:xfrm><a:off x="914400" y="${y}"/><a:ext cx="4572000" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>`
+    + `<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="3200"/><a:t>${text}</a:t></a:r></a:p></p:txBody></p:sp>`;
+  const strictZip = zipSync({
+    '[Content_Types].xml': enc(
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+        + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+        + '<Default Extension="xml" ContentType="application/xml"/>'
+        + '<Default Extension="bin" ContentType="application/octet-stream"/>'
+        + '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>'
+        + '<Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>'
+        + '<Override PartName="/ppt/slides/slide2.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>'
+        + '</Types>',
+    ),
+    '_rels/.rels': enc(
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        + `<Relationship Id="rId1" Type="${R_STRICT}/officeDocument" Target="ppt/presentation.xml"/>`
+        + '</Relationships>',
+    ),
+    'ppt/presentation.xml': enc(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+        + `<p:presentation xmlns:p="${P_STRICT}" xmlns:a="${A_STRICT}" xmlns:r="${R_STRICT}">`
+        + '<p:sldIdLst><p:sldId id="256" r:id="rId1"/><p:sldId id="257" r:id="rId2"/></p:sldIdLst>'
+        + '<p:sldSz cx="9144000" cy="6858000"/>'
+        + '</p:presentation>',
+    ),
+    'ppt/_rels/presentation.xml.rels': enc(
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        + `<Relationship Id="rId1" Type="${R_STRICT}/slide" Target="slides/slide1.xml"/>`
+        + `<Relationship Id="rId2" Type="${R_STRICT}/slide" Target="slides/slide2.xml"/>`
+        + '</Relationships>',
+    ),
+    'ppt/slides/slide1.xml': enc(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+        + `<p:sld xmlns:p="${P_STRICT}" xmlns:a="${A_STRICT}" xmlns:r="${R_STRICT}">`
+        + '<p:cSld><p:spTree>'
+        + '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>'
+        + shapeXml(2, 'Title', 'Impact', 300000)
+        + shapeXml(3, 'Stat1', '1,700')
+        + shapeXml(4, 'Stat2', '35,000')
+        + shapeXml(5, 'Stat3', '282,000,000')
+        + '</p:spTree></p:cSld>'
+        + '<p:transition><p:fade/></p:transition>'
+        + '<p:timing><p:tnLst><p:par><p:cTn id="1" dur="indefinite" restart="never" nodeType="tmRoot"><p:childTnLst>'
+        + '<p:seq concurrent="1" nextAc="seek"><p:cTn id="2" dur="indefinite" nodeType="mainSeq"><p:childTnLst>'
+        + '<p:par><p:cTn id="3" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst><p:childTnLst>'
+        + '<p:par><p:cTn id="4" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" nodeType="clickEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
+        + '<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="5" dur="250"/><p:tgtEl><p:spTgt spid="3"/></p:tgtEl></p:cBhvr></p:animEffect>'
+        + '</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>'
+        + '<p:par><p:cTn id="6" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst><p:childTnLst>'
+        + '<p:par><p:cTn id="7" presetID="10" presetClass="exit" presetSubtype="0" fill="hold" nodeType="clickEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
+        + '<p:animEffect transition="out" filter="fade"><p:cBhvr><p:cTn id="8" dur="250"/><p:tgtEl><p:spTgt spid="3"/></p:tgtEl></p:cBhvr></p:animEffect>'
+        + '</p:childTnLst></p:cTn></p:par>'
+        + '<p:par><p:cTn id="9" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" nodeType="withEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
+        + '<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="10" dur="250"/><p:tgtEl><p:spTgt spid="4"/></p:tgtEl></p:cBhvr></p:animEffect>'
+        + '</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>'
+        + '<p:par><p:cTn id="11" fill="hold"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst><p:childTnLst>'
+        + '<p:par><p:cTn id="12" presetID="10" presetClass="exit" presetSubtype="0" fill="hold" nodeType="clickEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
+        + '<p:animEffect transition="out" filter="fade"><p:cBhvr><p:cTn id="13" dur="250"/><p:tgtEl><p:spTgt spid="4"/></p:tgtEl></p:cBhvr></p:animEffect>'
+        + '</p:childTnLst></p:cTn></p:par>'
+        + '<p:par><p:cTn id="14" presetID="10" presetClass="entr" presetSubtype="0" fill="hold" nodeType="withEffect"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>'
+        + '<p:animEffect transition="in" filter="fade"><p:cBhvr><p:cTn id="15" dur="250"/><p:tgtEl><p:spTgt spid="5"/></p:tgtEl></p:cBhvr></p:animEffect>'
+        + '</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>'
+        + '</p:childTnLst></p:cTn></p:seq></p:childTnLst></p:cTn></p:par></p:tnLst></p:timing></p:sld>',
+    ),
+    'ppt/slides/slide2.xml': enc(
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>`
+        + `<p:sld xmlns:p="${P_STRICT}" xmlns:a="${A_STRICT}" xmlns:r="${R_STRICT}" xmlns:mc="${MC}" xmlns:p14="${P14}">`
+        + '<p:cSld><p:spTree>'
+        + '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>'
+        + '<mc:AlternateContent>'
+        + `<mc:Choice Requires="p">`
+        + `<p:sp><p:nvSpPr><p:cNvPr id="2" name="StrictChoice"><a:hlinkClick r:id="rId1"/></p:cNvPr><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>`
+        + '<p:spPr><a:xfrm><a:off x="914400" y="914400"/><a:ext cx="3657600" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr>'
+        + '<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="en-US" sz="2400"/><a:t>Strict MCE</a:t></a:r></a:p></p:txBody></p:sp>'
+        + '</mc:Choice>'
+        + `<mc:Fallback>${shapeXml(2, 'FallbackShape', 'Fallback', 914400)}</mc:Fallback>`
+        + '</mc:AlternateContent>'
+        + '</p:spTree></p:cSld>'
+        + '<mc:AlternateContent>'
+        + '<mc:Choice Requires="p14"><p:transition spd="slow" p14:dur="1200"><p:push dir="u"/></p:transition></mc:Choice>'
+        + '<mc:Fallback xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:transition spd="slow"><p:push dir="u"/></p:transition></mc:Fallback>'
+        + '</mc:AlternateContent>'
+        + '</p:sld>',
+    ),
+    'ppt/slides/_rels/slide2.xml.rels': enc(
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+        + `<Relationship Id="rId1" Type="${R_STRICT}/customXml" Target="../media/strict-note.bin"/>`
+        + '</Relationships>',
+    ),
+    'ppt/media/strict-note.bin': enc('strict-asset-payload'),
+  });
+
+  const strictPres = await lib.parse(strictZip, { lazy: false });
+  const strictEditable = await lib.parse(strictZip, { lazy: false, edit: true });
+  try {
+    const [slide1, slide2] = strictPres.slides;
+    eq('Strict 幻灯片解析出全部 5 步替换动画', slide1.animations?.length, 5);
+    eq('Strict 动画按 3 个点击批次分组', lib.groupSteps(slide1.animations).length, 3);
+    const hidden = lib.staticHidden(slide1);
+    check(
+      'Strict 静态终态隐藏已退场元素，防止多步叠字',
+      hidden.size === 2 && hidden.has(3) && hidden.has(4) && !hidden.has(5) && !hidden.has(2),
+      `实际隐藏：[${[...hidden].join(',')}]`,
+    );
+    eq('Strict 放映初始态隐藏全部入场目标', [...lib.playbackHidden(slide1, 0)].sort().join(','), '3,4,5');
+    eq('Strict 放映第 1 批后仅展示首个对象', [...lib.playbackHidden(slide1, 1)].sort().join(','), '4,5');
+    eq('Strict 放映第 2 批后首个退场、第二个入场', [...lib.playbackHidden(slide1, 2)].sort().join(','), '3,5');
+    eq('Strict 放映第 3 批后仅剩最终对象可见', [...lib.playbackHidden(slide1, 3)].sort().join(','), '3,4');
+    check('Strict 编辑态动画标记为只读直通，不混写命名空间', strictEditable.slides[0].editInfo?.animationSourceReadonly === true);
+    eq('Strict 直属 transition 正确解析为 fade', slide1.transition?.type, 'fade');
+    eq('Strict MCE Choice 内的 transition 正确解析为 push', slide2.transition?.type, 'push');
+    eq('Strict MCE Choice 保留 p14:dur 精确时长', slide2.transition?.durationMs, 1200);
+    check(
+      'Strict MCE 形状分支命中 Strict 命名空间并渲染',
+      slide2.elements.some((el) => el.kind === 'shape' && el.name === 'StrictChoice'),
+    );
+    check(
+      'Strict 兼容源资产通过 Strict r:id 命名空间保留',
+      (strictEditable.editInfo?.assets ?? []).some((asset) => asset.url === 'web-ppt-source:ppt/media/strict-note.bin'),
+    );
+  } finally {
+    strictPres.dispose?.();
+    strictEditable.dispose?.();
+  }
+}
+
 // ---------------- 汇总 ----------------
 
 console.log('\n' + '─'.repeat(60));

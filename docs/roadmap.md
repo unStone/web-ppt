@@ -20,7 +20,7 @@
 | 读：解析与渲染 | `.pptx` / `.ppt` / EMF / WMF / EMF+ / PICT 收敛到统一 Schema；187 个预设几何、三维相机投影、15 种艺术字变形、OMML、ChartEx 与地图、加密文件、嵌入字体读取均已完成 |
 | 写：编辑与保存 | 编辑主线（M0–M7）、七类扩展（图表深度编辑、批注、页面适配、SmartArt / OLE / 墨迹内部编辑、高级渲染、PDF / WebM、原生 `.ppt`、无来源复制）与内容流转（高级文本、多级类别、共享工作簿、字体 Provider、矢量 PDF、视频音轨与内嵌视频合成、旧 PPT 外观写入、OLE 深度编辑）已完成 |
 | Agent 接口 | [研发地图](wayfinder/ppt-agent-interface/map.md) 001–008 全部完成：describe、lint、Node 渲染、命令工具面、MCP 与 Skill、WebMCP、模板填充与任务评测 |
-| 桌面能力补齐 | [桌面地图](wayfinder/ppt-desktop-parity/map.md) 006–013 已实现。014–020 不绑定本次版本 |
+| 桌面能力补齐 | [桌面地图](wayfinder/ppt-desktop-parity/map.md) 001、004–013 已关闭，002 / 003 SDK 与门禁已交付（补齐官网产品 UI）；014–020 不绑定 1.0 冻结，产品层能力按需推进 |
 | 外部缺陷 | #7 组合缩放与 #8 英文撇号已于 2026-10-29 修复并关闭 |
 
 ### 1.2 验证状态
@@ -42,7 +42,7 @@ Windows PowerPoint 真机继续按用户要求暂缓；独立读取器通过不�
 | M7 | 设计：主题、母版、版式、三套按需模板与统一交付旅程 | ✅ Chrome + 11 件 Office 清单 |
 | 扩展 | 图表/批注/页面适配/内部对象编辑、高级渲染、直接导出与旧 PPT | ✅ 七类能力完成；支持边界见能力矩阵 |
 | M8 | Agent 读写接口 | ✅ 001–008 全部完成 |
-| M9 | 桌面能力补齐：新建图表 / SmartArt、SmartArt 引擎、动画库、公式、放映、导出、导入安全与 OOXML 门禁 | 进行中（004、005 已完成） |
+| M9 | 桌面能力补齐：新建图表 / SmartArt、SmartArt 引擎、动画库、公式、放映、导出、导入安全与 OOXML 门禁 | 接近完成（001、004–013 已关闭；002 / 003 SDK 与门禁已交付，待官网 UI 收口） |
 
 ---
 
@@ -122,7 +122,7 @@ PNG、JPEG 及其批量 ZIP，独立 SVG、打印 HTML、图片与矢量 PDF、W
 | 触屏 / 移动 | ✅ 手指细描边容差 + 双指缩放/平移 + 长按上下文 seam；查看模式保留页面滚动 |
 | 国际化 | ✅ 官网三页完整中英文、SEO、原地切换、动态工具/上下文名称及错误恢复，详见[验收矩阵](ux/site-i18n.md) |
 | 文件保存 UX | ✅ 产品层 File System Access + 下载双路径、会话目标与另存为、延迟保存点及失败重试；详见[本机文件保存](api/local-file-save.md) |
-| 保存产物校验 | ⚠️ LibreOffice 重开 + 独立读取器；缺 XSD 与 Open XML SDK 校验（桌面 005） |
+| 保存产物校验 | ✅ LibreOffice 重开 + 独立读取器 + ECMA-376 XSD 与 Open XML SDK 双通道门禁（桌面 005 已关闭，`npm run test:ooxml`）；Windows PowerPoint 真机仍豁免 |
 
 ---
 
@@ -161,7 +161,7 @@ flowchart TD
 | SmartArt / OLE 真实样本、高级渲染根因 | 依样本而定 | 有（公开语料 + `npm run compare`） | [portability 008](wayfinder/ppt-portability-fidelity/tickets/008-native-object-scope.md) / [009](wayfinder/ppt-portability-fidelity/tickets/009-render-fidelity-scope.md)，不绑定版本；008 的样本同时服务桌面 001 |
 | LibreOffice 嵌入字体 | 有 | 受读方格式支持限制 | 四份静态 TrueType 样本的 PDF 字形与源字体一致。详见[桌面 012](wayfinder/ppt-desktop-parity/tickets/012-font-embedding-write.md) |
 | 无障碍检查器、比较、主题交换、页眉页脚与动作、视图、录制、缩放定位 | 有（各自面向特定场景） | 有（复用 lint / describe / 现有命令） | 桌面 [014](wayfinder/ppt-desktop-parity/tickets/014-accessibility-checker.md)–[020](wayfinder/ppt-desktop-parity/tickets/020-zoom-objects.md)，不绑定版本 |
-| 拼写检查 | 待查（编辑器主动关闭了原生拼写检查，原因未记录） | 有（浏览器原生） | 先查清关闭原因再决定，登记在桌面地图 Not yet specified |
+| 拼写检查 | 已查明根因（`text-input-plan.ts` / `text-editor.ts` 未接管 `insertReplacementText`，直接开启会导致 DOM 与 `EditDoc` 失同步） | 有（补齐受控替换链路后按需启用） | 保持默认关闭以守住快照与零风险，先补齐受控纠错提交链路，登记在桌面地图 Not yet specified |
 | 同义词与翻译 | 待定 | 需要在线服务或大体积本机词典 | 词典来源与语言覆盖未确定，登记在桌面地图 Not yet specified |
 | 墨迹转文字 / 转公式 | 有 | **无**（跨平台浏览器没有本机手写识别） | 不提供；墨迹转形状归入桌面 009 |
 | 云端存储、账号、内置 AI 助手 / 生成服务 | — | 违背零服务端与不内置模型 | **不做**；浏览器内 Agent 走已实现的 WebMCP |
@@ -315,7 +315,7 @@ Agent 004–008 随 `0.8.0-beta.3` 交付，桌面 004 导入安全与 005 OOXML
 
 | 票据 | 下一步 |
 |---|---|
-| [portability 008](wayfinder/ppt-portability-fidelity/tickets/008-native-object-scope.md) SmartArt / OLE 真实样本 | 从 LibreOffice `sd/qa/unit/data/pptx` 取 matrix、radial、带 constrLst 的组织结构图与嵌入 `.xlsx`，登记到 `fixtures/corpus.json`；样本同时用于桌面 001 |
+| [portability 008](wayfinder/ppt-portability-fidelity/tickets/008-native-object-scope.md) SmartArt / OLE 真实样本 | 已关闭（matrix1 / orgChart1 六份 PowerPoint 样本已登记 `libreoffice-smartart`）；剩余 radial 与嵌入 `.xlsx` 真实原件继续作为外部语料缺口跟踪 |
 | [portability 009](wayfinder/ppt-portability-fidelity/tickets/009-render-fidelity-scope.md) 高级渲染 | 对已登记的 EMF+ 与三维样本跑 `npm run compare` 出候选清单，再做根因矩阵 |
 | 桌面 [014](wayfinder/ppt-desktop-parity/tickets/014-accessibility-checker.md)–[020](wayfinder/ppt-desktop-parity/tickets/020-zoom-objects.md) | 无障碍检查器、比较、主题交换、页眉页脚与动作、视图、录制、缩放定位；开工前先确认用户流程 |
 
@@ -345,6 +345,16 @@ flowchart LR
 | 编辑器 WebMCP | [WebMCP](api/agent-webmcp.md) | ✅ 原生 Chrome 固定任务与不支持时零成本 |
 | 模板填充生成 | [模板填充](api/agent-template-fill.md) | ✅ 内置与外部模板、原生图表与确定性生成 |
 | Agent 任务评测集 | [评测规范](engineering/agent-evaluation.md) | ✅ 真实配对证据与离线复判；结果不作为发布门禁 |
+
+### 7.2.1 1.0 冻结后的零破坏扩展脉络
+
+在严格守住 1.0.0 公开 API 冻结清单（9 包 100 个导出、66 条基础命令、4 份 Schema 与 4 个协议版本）的前提下，后续增量优先落位在不触碰冻结面的三类载体上：
+
+| 方向 | 载体与冻结兼容 | 重点能力 |
+|---|---|---|
+| 终端 CLI 与专项 Skills | `@web-ppt/agent-mcp` 的 `bin`（`src/cli.ts`）与 `skills/*`，不改包公开导出签名、保持默认 stdio 兼容与无网络边界 | 独立子命令（`info` / `describe` / `element` / `lint` / `render` / `edit` / `fill` / `a11y` / `diff` / `validate`）、MCP `ppt_info` / `ppt_fill`，以及 `web-ppt-cli` / `web-ppt-template-fill` / `web-ppt-audit` / `web-ppt-webmcp` 专项 Skill |
+| 浏览器 WebMCP 与 COI | 私有 `packages/site` 与 `packages/viewer`，默认关闭零首屏成本 | `document.modelContext` / `navigator.modelContext` 双命名空间兼容、声明式 HTML 表单标注、`ppt_info` / `ppt_a11y` / `ppt_fill` / `ppt_export`、控制台 CLI 桥接，以及按需跨源隔离（`VITE_COI` 响应头、静态托管 opt-in `coi-serviceworker`、演讲者双窗口与打印兼容加固） |
+| 官网桌面产品补齐 | 私有 `packages/site` Cordis 插件与 `packages/editor` 内部输入修正 | 桌面 002 / 003 图表创作与分析面板、014 无障碍检查器、015 演示文稿比较、018 大纲 / 备注页 / 阅读三视图，以及 `insertReplacementText` 拼写纠错提交链路修复 |
 
 ### 7.3 验证与发布
 

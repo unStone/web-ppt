@@ -110,7 +110,10 @@ export const documentWorkspace = {
     if (isFiberDisposed(ctx.fiber) || config.signal.aborted) return;
     await own(ctx.plugin(documentTools, config));
     if (isFiberDisposed(ctx.fiber) || config.signal.aborted) return;
-    if (typeof (document as Document & { modelContext?: { registerTool?: unknown } }).modelContext?.registerTool === 'function') {
+    const documentModelContext = (document as Document & { modelContext?: { registerTool?: unknown } }).modelContext;
+    const navigatorModelContext =
+      typeof navigator !== 'undefined' ? (navigator as Navigator & { modelContext?: { registerTool?: unknown } }).modelContext : undefined;
+    if (typeof documentModelContext?.registerTool === 'function' || typeof navigatorModelContext?.registerTool === 'function') {
       const { editorWebMcpPlugin } = await import('./editor-webmcp-plugin');
       if (isFiberDisposed(ctx.fiber) || config.signal.aborted) return;
       await own(ctx.plugin(editorWebMcpPlugin, { signal: config.signal }));

@@ -384,7 +384,8 @@ textarea:focus-visible {
   border: 1px solid transparent;
   border-radius: 10px;
 }
-.mode-switch {
+.mode-switch,
+.view-switch {
   border-color: var(--line);
   background: var(--panel-subtle);
 }
@@ -1302,6 +1303,23 @@ kbd {
   color: #fca5a5;
 }
 #statusText[data-tone="success"] {
+  color: #6ee7b7;
+}
+.status-coi {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 2px 8px;
+  background: transparent;
+  color: var(--chrome-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.status-coi:hover:not(:disabled) {
+  border-color: rgba(255, 255, 255, 0.32);
+  color: #fff;
+}
+.status-coi[aria-pressed="true"] {
+  border-color: rgba(110, 231, 183, 0.45);
   color: #6ee7b7;
 }
 .drop-layer {

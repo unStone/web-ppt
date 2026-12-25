@@ -66,11 +66,29 @@
       "@web-ppt/edit-core/agent": [
         "../edit-core/src/agent/index.ts"
       ],
+      "@web-ppt/edit-core/describe": [
+        "../edit-core/src/describe/index.ts"
+      ],
+      "@web-ppt/edit-core/fill": [
+        "../edit-core/src/fill/index.ts"
+      ],
+      "@web-ppt/edit-core/generate": [
+        "../edit-core/src/generate/index.ts"
+      ],
+      "@web-ppt/edit-core/lint": [
+        "../edit-core/src/lint/index.ts"
+      ],
       "@web-ppt/edit-core/opc": [
         "../edit-core/src/opc/index.ts"
       ],
       "@web-ppt/edit-core/save": [
         "../edit-core/src/save/index.ts"
+      ],
+      "@web-ppt/edit-core/templates": [
+        "../edit-core/src/templates/index.ts"
+      ],
+      "@web-ppt/edit-core/xml": [
+        "../edit-core/src/xml/index.ts"
       ]
     }
   },

@@ -146,7 +146,11 @@ const aliases = [
   ['@web-ppt/core/zip', join(root, 'packages/core/src/zip.ts')],
   ['@web-ppt/core', join(root, 'packages/core/src/index.ts')],
   ['@web-ppt/edit-core/agent', join(root, 'packages/edit-core/src/agent/index.ts')],
+  ['@web-ppt/edit-core/chart-authoring', join(root, 'packages/edit-core/src/chart-authoring/index.ts')],
+  ['@web-ppt/edit-core/describe', join(root, 'packages/edit-core/src/describe/index.ts')],
+  ['@web-ppt/edit-core/fill', join(root, 'packages/edit-core/src/fill/index.ts')],
   ['@web-ppt/edit-core/lint/sampler', join(root, 'packages/edit-core/src/lint/sampler.ts')],
+  ['@web-ppt/edit-core/lint', join(root, 'packages/edit-core/src/lint/index.ts')],
   ['@web-ppt/edit-core/templates', join(root, 'packages/edit-core/src/templates/index.ts')],
   ['@web-ppt/edit-core/chart', join(root, 'packages/edit-core/src/chart/index.ts')],
   ['@web-ppt/edit-core/chart-shared', join(root, 'packages/edit-core/src/chart-shared/index.ts')],
@@ -246,7 +250,8 @@ if (mediaOutputs.length !== 2 || mediaOutputs.some((key) => initial.has(key))) {
 const lazyMediaUrls = mediaOutputs.map((key) => `/${relative(bundleDir, resolve(root, key)).split(sep).join('/')}`);
 const dynamicTargets = new Set([...closure([entry], true)].filter((key) => !initial.has(key)));
 const imageZipTargets = [...dynamicTargets].filter((key) => hasImageZip(closure([key], false)));
-const templateTargets = [...dynamicTargets].filter((key) => hasBuiltinTemplates(closure([key], false)));
+// 多个按需入口（模板选择器与 WebMCP fill）可以共享同一配方块；直接检查承载源码的输出，避免把共享引用误判为重复打包。
+const templateTargets = [...dynamicTargets].filter((key) => hasBuiltinTemplates([key]));
 // 多个按需入口可以引用同一实现；直接检查承载源码的输出，避免把共享引用误判为重复打包。
 const chartTargets = [...dynamicTargets].filter((key) => hasChartData([key]));
 const adjustmentTargets = [...dynamicTargets].filter((key) => hasAdjustments(closure([key], false)));
@@ -327,7 +332,12 @@ const applicationAdditional = [...closure([applicationEntry], false)]
 // raw 实测 2,510,855B 超出 2,033B，上调 2_100B；gzip 593,575B 超出 453B，上调 500B
 // 进页自动播放：主序列外层批次的启动条件解析属于 .pptx 解析必经代码，查看器的自动批次起播与视频按批停顿属于放映必经代码：
 // raw 实测 2,512,476B 超出 1,554B，上调 1_600B；gzip 594,035B 超出 413B，上调 500B
-const activatedBudget = { raw: initialBudget.raw + 257_620, gzip: initialBudget.gzip + 84_273 };
+// 1.0 产品收口 + 合并 cordis@4.0.0-rc.15（cordis 单模块 +25,074B raw）与 #106/#107：
+// 拼写检查 insertReplacementText 修复（editor 主包远低于硬上限）+ 官网按需按钮接线与新动态 chunk 共享分块重划（新能力零进初始/激活闭包）：
+// raw 实测 2,563,305B，上调至 +309_000B；gzip 实测 610,011B，上调至 +100_500B
+// OOXML Strict 动画 / 切换命名空间解析（packages/core/src/pptx/，同步解析必经代码）：
+// raw 实测 2,564,278B（+973B），上调至 +310_000B；gzip 实测 610,226B 仍在 +100_500B 预算内
+const activatedBudget = { raw: initialBudget.raw + 310_000, gzip: initialBudget.gzip + 100_500 };
 const activatedSize = { raw: initialSize.raw + applicationAdditional.raw, gzip: initialSize.gzip + applicationAdditional.gzip };
 if (activatedSize.raw > activatedBudget.raw || activatedSize.gzip > activatedBudget.gzip) {
   throw new Error(`官网首次打开的应用依赖闭包体积回归：${JSON.stringify({ activatedBudget, activatedSize })}`);

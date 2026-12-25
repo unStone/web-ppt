@@ -20,7 +20,7 @@
 | 页面适配 | `@web-ppt/edit-core/resize` | 页面尺寸 → 确保适合 | 全稿等比居中；同步文字、表格、效果、母版/版式与批注锚点；组合仅缩放根框；支持仅改画布 |
 | 动画库 | `@web-ppt/edit-core/animations`、`@web-ppt/core/animation-timing` | 放映 → 动画库 | `createAnimationEditor(editor)` 支持 query、set、move、update 和 paint。`animationPresets` 列出选项及默认时长。可绘制折线与三次曲线、设置重复和文字顺序，触发器单独播放。无对应关键帧的原生预设在 `AnimStep.fallbackReason` 标记 `unsupported-animation-preset` 并以淡入或淡出显示。含未知时间节点、媒体命令或复合图表构建的时间树保留来源，禁止用动画库替换。 |
 | SmartArt 创作 | `@web-ppt/edit-core/smartart` | 插入 → SmartArt、转换为 SmartArt、对象面板 | `createSmartArtEditor(editor)` 的 `add({slideId, rect, layout, nodes})`、`convert(id, layout)`、`switchLayout(id, layout)`，布局见 `SMART_ART_LAYOUTS`。节点文字、层级、排序与助理节点保留，使用布局引擎重排并写出原生五部件。转换跳过空段，缺父级时拒绝。跨稿粘贴新建对象前加载相同扩展 |
-| OLE 内部编辑 | `@web-ppt/edit-core/ole` | 嵌入对象数据面板 | 直接 OOXML、CFB Package/Ole10Native 中的 XLSX 单元格及 DOCX 普通段落（含表格单元格内段落）；保留未改部件，公式交宿主重算。SDK 另提供 DOCX 单个 run 改字（相邻格式保留）、XLSX 单元格字体/填充/边框样式与 sharedStrings 富文本读写，官网面板尚未接入这三项 |
+| OLE 内部编辑 | `@web-ppt/edit-core/ole` | 嵌入对象数据面板（含 DOCX run 级改字与 XLSX 样式 / 富文本） | 直接 OOXML、CFB Package/Ole10Native 中的 XLSX 单元格及 DOCX 普通段落（含表格单元格内段落）；支持 DOCX 单个 run 改字（相邻格式保留）、XLSX 单元格字体/填充/边框样式与 sharedStrings 富文本读写（含官网面板入口与 LibreOffice 外部验证）；保留未改部件，公式交宿主重算 |
 | 放映 | `@web-ppt/viewer-core/present`、`@web-ppt/edit-core/show` | 放映 → 放映与绘图 | `ShowSession` 按文件范围、自定义页序、循环、计时与放映模式推进。演讲者视图共享一份状态，备注、时钟和下一步留在控制窗口。支持本机语言包时可选字幕。自定义放映按目录从 0 连续编号，重排或删除后应重新查询当前编号。自定义页序接口使用从零开始的索引，界面页码从一开始 |
 | 墨迹 | `@web-ppt/edit-core/ink` | 放映与绘图 → 绘图工具，放映结束可选保留 | `createInkEditor(editor).add(slideId, strokes)` 插入原生 InkML 与兼容预览。笔、荧光笔、橡皮擦共用页面坐标，激光笔只在当前放映中显示。最后一笔可拟合直线、矩形、椭圆或三角形 |
 | 地图 | `@web-ppt/core/chart-ex` | 自动显示具有 geoCache 的 regionMap | 使用文件自带边界，支持压缩缓存、四种投影、孔洞及跨日期变更线；无缓存时保留兼容图，不请求地图服务 |

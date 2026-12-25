@@ -15,6 +15,7 @@ import { abandonPresentation, createOpenGeneration, nextOpenPaint } from '../../
 import { clampOpenPage, clearOpenFileParam, clearOpenPageParam, parseOpenPage, writeOpenPageParam } from '../../site/src/open-page';
 import { cancelOpenPassword, openWithPresentationPassword } from '../../site/src/password-dialog';
 import { identifyOpenBytes } from '../../site/src/open-kind';
+import { getCoiStatus, initCoiFromLocation, type CoiStatus } from '../../site/src/coi';
 import { formatOpenFileInfo } from './open-file-info';
 import { enableViewerNotes, resetViewerNotes, setViewerNotesOpen } from './viewer-notes';
 import { bindViewerSearch } from './viewer-search';
@@ -555,16 +556,45 @@ const exportSvg = (): Promise<void> =>
     download(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }), `slide-${viewer.index + 1}.svg`);
   });
 
+/** 弹窗被拦截或 COOP 隔离导致无法写入新窗口文档时，平滑回退到同源隐藏 iframe 打印。 */
+async function printViaHiddenFrame(html: string): Promise<void> {
+  const frame = document.createElement('iframe');
+  frame.style.cssText = 'position:fixed;left:-10000px;width:1px;height:1px;border:0';
+  frame.sandbox.add('allow-modals', 'allow-same-origin');
+  try {
+    await new Promise<void>((resolve, reject) => {
+      frame.onload = () => resolve();
+      frame.onerror = () => reject(new Error('打印视图加载失败'));
+      frame.srcdoc = html;
+      document.body.append(frame);
+    });
+    if (!frame.contentWindow) throw new Error('打印窗口不可用');
+    frame.contentWindow.print();
+  } finally {
+    frame.remove();
+  }
+}
+
 const exportPdf = (): Promise<void> =>
   withToast('生成打印视图', async () => {
     if (!pres) return;
     const fonts = await exportFontOptions();
     const html = await presentationToPrintableHtml(pres, { showComments: commentsTools.showComments, ...(fonts ? { fonts } : {}) });
-    const win = window.open('', '_blank');
-    if (!win) throw new Error('浏览器阻止了新窗口，请允许弹窗');
-    win.document.write(html);
-    win.document.close();
-    win.addEventListener('load', () => win.print());
+    let win: Window | null = null;
+    try {
+      win = window.open('', '_blank');
+      if (!win || win.closed) throw new Error('popup-blocked');
+      win.document.write(html);
+      win.document.close();
+      win.addEventListener('load', () => win?.print());
+    } catch {
+      try {
+        if (win && !win.closed) win.close();
+      } catch {
+        // 忽略受隔离窗口的关闭失败。
+      }
+      await printViaHiddenFrame(html);
+    }
   });
 
 // ---------- 事件 ----------
@@ -717,6 +747,14 @@ window.addEventListener('resize', () => {
 });
 compactBrowse.addEventListener('change', syncThumbsChrome);
 syncThumbsChrome();
+
+// 暴露只读 COI 诊断信息与按需启动入口；默认无 ?coi 参数时不注册 Service Worker、不触发重载。
+Object.defineProperty(window, '__webPptCoiStatus', {
+  configurable: true,
+  enumerable: true,
+  get: (): CoiStatus => getCoiStatus(),
+});
+void initCoiFromLocation();
 
 const requestedFile = new URLSearchParams(location.search).get('file');
 void openRemote(requestedFile ?? '/sample.pptx', requestedFile != null);
