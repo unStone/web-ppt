@@ -86,10 +86,10 @@
 <g data-el="6147" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(680 70)">
 <path d="M 0 0 L 90 0 L 90 280 L 0 280 Z" fill="rgb(91,155,213)" fill-rule="nonzero"/>
-<text x="45" y="133.37" text-anchor="middle" xml:space="preserve">
+<text x="45" y="134.37" text-anchor="middle" xml:space="preserve">
 <tspan font-size="21.33" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">竖排文</tspan>
 </text>
-<text x="45" y="158.97" text-anchor="middle" xml:space="preserve">
+<text x="45" y="159.97" text-anchor="middle" xml:space="preserve">
 <tspan font-size="21.33" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">字测试</tspan>
 </text>
 </g>
@@ -155,7 +155,7 @@
 <g data-el="6151" style="transform-box:fill-box;transform-origin:center">
 <g transform="rotate(30 90 554.83) translate(30 519.83)">
 <path d="M 0 0 L 85 0 L 120 35 L 85 70 L 0 70 Z" fill="rgb(68,114,196)" fill-rule="nonzero"/>
-<text x="60" y="37.58" text-anchor="middle" xml:space="preserve">
+<text x="60" y="38.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">rot=1800000</tspan>
 </text>
 </g>
@@ -163,7 +163,7 @@
 <g data-el="6152" style="transform-box:fill-box;transform-origin:center">
 <g transform="rotate(330 239.83 555) translate(179.83 520)">
 <path d="M 0 0 L 85 0 L 120 35 L 85 70 L 0 70 Z" fill="rgb(237,125,49)" fill-rule="nonzero"/>
-<text x="60" y="37.58" text-anchor="middle" xml:space="preserve">
+<text x="60" y="38.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">rot=-1800000</tspan>
 </text>
 </g>
@@ -173,7 +173,7 @@
 <g transform="translate(60 35) scale(-1 1) translate(-60 -35)">
 <path d="M 0 0 L 85 0 L 120 35 L 85 70 L 0 70 Z" fill="rgb(165,165,165)" fill-rule="nonzero"/>
 </g>
-<text x="60" y="37.58" text-anchor="middle" xml:space="preserve">
+<text x="60" y="38.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">flipH</tspan>
 </text>
 </g>
@@ -183,7 +183,7 @@
 <g transform="translate(60 35) scale(1 -1) translate(-60 -35)">
 <path d="M 0 0 L 85 0 L 120 35 L 85 70 L 0 70 Z" fill="rgb(255,192,0)" fill-rule="nonzero"/>
 </g>
-<text x="60" y="37.58" text-anchor="middle" xml:space="preserve">
+<text x="60" y="38.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">flipV</tspan>
 </text>
 </g>

@@ -30,7 +30,7 @@
 <path d="M 0 0 L 600 0 L 600 34 L 0 34 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="600" height="34" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:600px;height:34px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:24px;color:rgb(31,56,100);font-weight:700;font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">效果 </span>
 <span style="font-size:24px;color:rgb(31,56,100);font-weight:700;font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">· </span>
 <span style="font-size:24px;color:rgb(31,56,100);font-weight:700;font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">填充</span>
@@ -44,7 +44,7 @@
 <path d="M 0 18.333 A 18.333 18.333 0 0 1 18.333 0 L 171.667 0 A 18.333 18.333 0 0 1 190 18.333 L 190 91.667 A 18.333 18.333 0 0 1 171.667 110 L 18.333 110 A 18.333 18.333 0 0 1 0 91.667 Z" fill="rgb(68,114,196)" fill-rule="nonzero"/>
 <foreignObject width="190" height="110" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:190px;height:110px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:13.33px;color:rgb(255,255,255);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">外阴影</span>
 </div>
 </div>
@@ -56,7 +56,7 @@
 <path d="M 0 18.333 A 18.333 18.333 0 0 1 18.333 0 L 171.667 0 A 18.333 18.333 0 0 1 190 18.333 L 190 91.667 A 18.333 18.333 0 0 1 171.667 110 L 18.333 110 A 18.333 18.333 0 0 1 0 91.667 Z" fill="rgb(237,125,49)" fill-rule="nonzero"/>
 <foreignObject width="190" height="110" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:190px;height:110px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:13.33px;color:rgb(255,255,255);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">发光</span>
 </div>
 </div>
@@ -68,7 +68,7 @@
 <path d="M 0 18.333 A 18.333 18.333 0 0 1 18.333 0 L 171.667 0 A 18.333 18.333 0 0 1 190 18.333 L 190 91.667 A 18.333 18.333 0 0 1 171.667 110 L 18.333 110 A 18.333 18.333 0 0 1 0 91.667 Z" fill="rgb(112,173,71)" fill-rule="nonzero"/>
 <foreignObject width="190" height="110" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:190px;height:110px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:13.33px;color:rgb(255,255,255);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">柔化边缘</span>
 </div>
 </div>
@@ -80,7 +80,7 @@
 <path d="M 0 18.333 A 18.333 18.333 0 0 1 18.333 0 L 171.667 0 A 18.333 18.333 0 0 1 190 18.333 L 190 91.667 A 18.333 18.333 0 0 1 171.667 110 L 18.333 110 A 18.333 18.333 0 0 1 0 91.667 Z" fill="rgb(255,192,0)" fill-rule="nonzero"/>
 <foreignObject width="190" height="110" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:190px;height:110px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:13.33px;color:rgb(255,255,255);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">阴影</span>
 <span style="font-size:13.33px;color:rgb(255,255,255);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">+</span>
 <span style="font-size:13.33px;color:rgb(255,255,255);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">发光</span>
@@ -99,7 +99,7 @@
 <path d="M 0 0 L 240 0 L 240 20 L 0 20 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="240" height="20" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:240px;height:20px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:12px;color:rgb(64,64,64);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">线性渐变 </span>
 <span style="font-size:12px;color:rgb(64,64,64);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">45°</span>
 </div>
@@ -117,7 +117,7 @@
 <path d="M 0 0 L 240 0 L 240 20 L 0 20 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="240" height="20" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:240px;height:20px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:12px;color:rgb(64,64,64);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">三色渐变 </span>
 <span style="font-size:12px;color:rgb(64,64,64);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">0°</span>
 </div>
@@ -135,7 +135,7 @@
 <path d="M 0 0 L 240 0 L 240 20 L 0 20 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="240" height="20" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:240px;height:20px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:12px;color:rgb(64,64,64);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">径向渐变</span>
 </div>
 </div>
@@ -152,7 +152,7 @@
 <path d="M 0 0 L 240 0 L 240 20 L 0 20 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="240" height="20" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:240px;height:20px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:12px;color:rgb(64,64,64);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">图案 </span>
 <span style="font-size:12px;color:rgb(64,64,64);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">diagCross</span>
 </div>
@@ -170,7 +170,7 @@
 <path d="M 0 0 L 240 0 L 240 20 L 0 20 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="240" height="20" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:240px;height:20px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:12px;color:rgb(64,64,64);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">图案 </span>
 <span style="font-size:12px;color:rgb(64,64,64);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">horz</span>
 </div>
@@ -188,7 +188,7 @@
 <path d="M 0 0 L 240 0 L 240 20 L 0 20 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="240" height="20" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:240px;height:20px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:12px;color:rgb(64,64,64);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">半透明 </span>
 <span style="font-size:12px;color:rgb(64,64,64);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">40%</span>
 </div>
@@ -206,7 +206,7 @@
 <path d="M 0 0 L 240 0 L 240 20 L 0 20 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="240" height="20" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:240px;height:20px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:12px;color:rgb(64,64,64);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">lumMod 75%</span>
 </div>
 </div>
@@ -223,7 +223,7 @@
 <path d="M 0 0 L 240 0 L 240 20 L 0 20 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="240" height="20" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:240px;height:20px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:12px;color:rgb(64,64,64);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">tint 40%</span>
 </div>
 </div>

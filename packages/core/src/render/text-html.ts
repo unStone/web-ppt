@@ -325,6 +325,7 @@ export function renderTextBodyToHtml(source: TextBody, w: number, h: number, opt
   const scale = t.fontScale;
   const markers = opts.includeEditMarkers !== false;
 
+  const last = t.paragraphs.length - 1;
   const paras = t.paragraphs
     .map((p, pi) => {
       const first = p.runs[0];
@@ -346,7 +347,7 @@ export function renderTextBodyToHtml(source: TextBody, w: number, h: number, opt
       }
 
       const style =
-        `margin:${r(p.spaceBefore)}px 0 ${r(p.spaceAfter)}px 0;`
+        `margin:${pi === 0 ? 0 : r(p.spaceBefore)}px 0 ${pi === last ? 0 : r(p.spaceAfter)}px 0;`
         + `text-align:${p.align};`
         + `padding-left:${r(Math.max(0, p.marL))}px;`
         + `text-indent:${r(p.indent)}px;`

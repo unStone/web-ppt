@@ -1207,6 +1207,24 @@ group('段落内容');
     '<a:bodyPr><a:normAutofit fontScale="70000" lnSpcReduction="10000"/></a:bodyPr>' + '<a:p><a:r><a:t>压缩行距</a:t></a:r></a:p>',
   );
   near('lnSpcReduction 作用于默认行距', af.paragraphs[0].lineHeight, 1.1, 0.01);
+
+  // spcBef / spcAft 的两种写法互斥，段落直设 spcPct 时要遮住 lstStyle 里的 spcPts
+  const spacing = parse(
+    '<a:lstStyle><a:lvl1pPr><a:spcBef><a:spcPts val="3000"/></a:spcBef><a:spcAft><a:spcPct val="100000"/></a:spcAft></a:lvl1pPr></a:lstStyle>'
+      + '<a:p><a:pPr><a:spcBef><a:spcPct val="20000"/></a:spcBef><a:spcAft><a:spcPts val="600"/></a:spcAft></a:pPr>'
+      + '<a:r><a:rPr sz="2000"/><a:t>段距</a:t></a:r></a:p>',
+  ).paragraphs[0];
+  near('直设 spcPct 段前遮住继承的 spcPts', spacing.spaceBefore, 6.4, 0.01);
+  near('直设 spcPts 段后遮住继承的 spcPct', spacing.spaceAfter, 8, 0.01);
+
+  // 畸形同层同时含 spcPts 与 spcPct 时按 choice 互斥取 spcPts，不互相清零；负值夹紧到 0
+  const malformedSpacing = parse(
+    '<a:p><a:pPr><a:spcBef><a:spcPct val="50000"/><a:spcPts val="600"/></a:spcBef>'
+      + '<a:spcAft><a:spcPct val="-50000"/></a:spcAft></a:pPr>'
+      + '<a:r><a:rPr sz="1500"/><a:t>畸形段距</a:t></a:r></a:p>',
+  ).paragraphs[0];
+  near('同层共存 spcPts 与 spcPct 时互斥保留 spcPts 不清零', malformedSpacing.spaceBefore, 8, 0.01);
+  eq('负值百分比段距夹紧到 0', malformedSpacing.spaceAfter, 0);
 }
 
 // ---------------- 4b. 主题色变换 ----------------
@@ -4057,6 +4075,34 @@ group('行距');
       const svg = lib.renderSlideToSvg(pres, pres.slides[5]);
       check('百分比行距写进 CSS', svg.includes('line-height:1.8'), svg.slice(0, 200));
     }
+  }
+}
+
+group('段前段后');
+{
+  // 基准取自 PowerPoint 的 TextRange.Lines() 的 BoundTop / BoundHeight：段前 50% 占单倍行高的一半（1.2 × 字号 × 0.5；本页 15pt = 20px → 12px），
+  // 行距改成 150% 时不变；首段段前与末段段后不占高度。
+  const pres = parsed.get('sample-autofit.pptx');
+  const slide = pres?.slides[6];
+  const target = slide?.elements.find((el) => el.name === 'target');
+  if (check('找到段距对照的文本框', !!target?.text)) {
+    const [, half, spaced, pts] = target.text.paragraphs;
+    // 15pt = 20px，单倍行高 24px
+    near('段前 50% 按单倍行高折算', half.spaceBefore, 12, 0.01);
+    near('段前百分比不随行距变化', spaced.spaceBefore, 12, 0.01);
+    near('段前绝对点值', pts.spaceBefore, 8, 0.01);
+    near('段后 50% 按单倍行高折算', pts.spaceAfter, 12, 0.01);
+
+    const html = lib.renderSlideToSvg(pres, slide, { textMode: 'html' });
+    const margins = [...html.matchAll(/margin:([\d.]+)px 0 ([\d.]+)px 0;/g)].map((m) => `${m[1]}/${m[2]}`);
+    eq('HTML 段距去掉首段段前与末段段后', margins.slice(1, 5).join(' '), '0/0 12/0 12/0 8/0');
+
+    const native = lib.renderSlideToSvg(pres, slide, { textMode: 'svg' });
+    const [first, second] = ['首段段前', '>段前 50%'].map((text) => {
+      const at = native.indexOf(text);
+      return Number(native.slice(native.lastIndexOf('<text ', at), at).match(/ y="([\d.]+)"/)?.[1]);
+    });
+    near('原生文本第二段下移一行加段前', second - first, 24 + 12, 0.1);
   }
 }
 

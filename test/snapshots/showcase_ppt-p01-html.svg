@@ -12,7 +12,7 @@
 <path d="M 0 0 L 700 0 L 700 34 L 0 34 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="700" height="34" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:700px;height:34px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:24px;color:rgb(31,56,100);font-weight:700;font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">预设形状库（</span>
 <span style="font-size:24px;color:rgb(31,56,100);font-weight:700;font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">120 </span>
 <span style="font-size:24px;color:rgb(31,56,100);font-weight:700;font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">个）</span>
@@ -31,7 +31,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">rect</span>
 </div>
 </div>
@@ -48,7 +48,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">roundRect</span>
 </div>
 </div>
@@ -65,7 +65,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">round1Rect</span>
 </div>
 </div>
@@ -82,7 +82,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">round2DiagRect</span>
 </div>
 </div>
@@ -99,7 +99,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">snip1Rect</span>
 </div>
 </div>
@@ -116,7 +116,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">snip2DiagRect</span>
 </div>
 </div>
@@ -133,7 +133,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">plaque</span>
 </div>
 </div>
@@ -150,7 +150,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">bevel</span>
 </div>
 </div>
@@ -167,7 +167,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">frame</span>
 </div>
 </div>
@@ -184,7 +184,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">halfFrame</span>
 </div>
 </div>
@@ -201,7 +201,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">corner</span>
 </div>
 </div>
@@ -218,7 +218,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">diagStripe</span>
 </div>
 </div>
@@ -235,7 +235,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">foldedCorner</span>
 </div>
 </div>
@@ -252,7 +252,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">ellipse</span>
 </div>
 </div>
@@ -269,7 +269,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">triangle</span>
 </div>
 </div>
@@ -286,7 +286,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">rtTriangle</span>
 </div>
 </div>
@@ -303,7 +303,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">diamond</span>
 </div>
 </div>
@@ -320,7 +320,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">parallelogram</span>
 </div>
 </div>
@@ -337,7 +337,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">trapezoid</span>
 </div>
 </div>
@@ -354,7 +354,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">pentagon</span>
 </div>
 </div>
@@ -371,7 +371,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">hexagon</span>
 </div>
 </div>
@@ -388,7 +388,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">heptagon</span>
 </div>
 </div>
@@ -405,7 +405,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">octagon</span>
 </div>
 </div>
@@ -422,7 +422,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">decagon</span>
 </div>
 </div>
@@ -439,7 +439,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">homePlate</span>
 </div>
 </div>
@@ -456,7 +456,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">chevron</span>
 </div>
 </div>
@@ -473,7 +473,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">plus</span>
 </div>
 </div>
@@ -490,7 +490,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">teardrop</span>
 </div>
 </div>
@@ -507,7 +507,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">can</span>
 </div>
 </div>
@@ -524,7 +524,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">cube</span>
 </div>
 </div>
@@ -541,7 +541,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">donut</span>
 </div>
 </div>
@@ -558,7 +558,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">noSmoking</span>
 </div>
 </div>
@@ -575,7 +575,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">pie</span>
 </div>
 </div>
@@ -592,7 +592,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">chord</span>
 </div>
 </div>
@@ -609,7 +609,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">blockArc</span>
 </div>
 </div>
@@ -626,7 +626,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">cloud</span>
 </div>
 </div>
@@ -643,7 +643,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">heart</span>
 </div>
 </div>
@@ -660,7 +660,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">lightningBolt</span>
 </div>
 </div>
@@ -677,7 +677,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">sun</span>
 </div>
 </div>
@@ -694,7 +694,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">moon</span>
 </div>
 </div>
@@ -711,7 +711,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">smileyFace</span>
 </div>
 </div>
@@ -728,7 +728,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">irregularSeal1</span>
 </div>
 </div>
@@ -745,7 +745,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">gear6</span>
 </div>
 </div>
@@ -762,7 +762,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">funnel</span>
 </div>
 </div>
@@ -779,7 +779,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">star4</span>
 </div>
 </div>
@@ -796,7 +796,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">star5</span>
 </div>
 </div>
@@ -813,7 +813,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">star6</span>
 </div>
 </div>
@@ -830,7 +830,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">star8</span>
 </div>
 </div>
@@ -847,7 +847,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">star12</span>
 </div>
 </div>
@@ -864,7 +864,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">star24</span>
 </div>
 </div>
@@ -881,7 +881,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">rightArrow</span>
 </div>
 </div>
@@ -898,7 +898,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">leftRightArrow</span>
 </div>
 </div>
@@ -915,7 +915,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">upDownArrow</span>
 </div>
 </div>
@@ -932,7 +932,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">quadArrow</span>
 </div>
 </div>
@@ -949,7 +949,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">bentArrow</span>
 </div>
 </div>
@@ -966,7 +966,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">uturnArrow</span>
 </div>
 </div>
@@ -983,7 +983,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">curvedRightArrow</span>
 </div>
 </div>
@@ -1000,7 +1000,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">curvedUpArrow</span>
 </div>
 </div>
@@ -1017,7 +1017,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">stripedRightArrow</span>
 </div>
 </div>
@@ -1034,7 +1034,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">notchedRightArrow</span>
 </div>
 </div>
@@ -1051,7 +1051,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">circularArrow</span>
 </div>
 </div>
@@ -1068,7 +1068,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">rightArrowCallout</span>
 </div>
 </div>
@@ -1085,7 +1085,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">leftRightArrowCallout</span>
 </div>
 </div>
@@ -1102,7 +1102,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">mathPlus</span>
 </div>
 </div>
@@ -1119,7 +1119,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">mathMultiply</span>
 </div>
 </div>
@@ -1136,7 +1136,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">mathDivide</span>
 </div>
 </div>
@@ -1153,7 +1153,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">mathEqual</span>
 </div>
 </div>
@@ -1170,7 +1170,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">mathNotEqual</span>
 </div>
 </div>
@@ -1187,7 +1187,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">ribbon</span>
 </div>
 </div>
@@ -1204,7 +1204,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">ribbon2</span>
 </div>
 </div>
@@ -1221,7 +1221,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">verticalScroll</span>
 </div>
 </div>
@@ -1238,7 +1238,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">horizontalScroll</span>
 </div>
 </div>
@@ -1255,7 +1255,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">wave</span>
 </div>
 </div>
@@ -1272,7 +1272,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">doubleWave</span>
 </div>
 </div>
@@ -1289,7 +1289,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">wedgeRectCallout</span>
 </div>
 </div>
@@ -1306,7 +1306,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">wedgeRoundRectCallout</span>
 </div>
 </div>
@@ -1323,7 +1323,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">wedgeEllipseCallout</span>
 </div>
 </div>
@@ -1340,7 +1340,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">cloudCallout</span>
 </div>
 </div>
@@ -1357,7 +1357,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">leftBracket</span>
 </div>
 </div>
@@ -1374,7 +1374,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">bracketPair</span>
 </div>
 </div>
@@ -1391,7 +1391,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">leftBrace</span>
 </div>
 </div>
@@ -1408,7 +1408,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">bracePair</span>
 </div>
 </div>
@@ -1425,7 +1425,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Process</span>
 </div>
 </div>
@@ -1442,7 +1442,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Decision</span>
 </div>
 </div>
@@ -1459,7 +1459,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">InputOutput</span>
 </div>
 </div>
@@ -1476,7 +1476,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">PredefinedProcess</span>
 </div>
 </div>
@@ -1493,7 +1493,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">InternalStorage</span>
 </div>
 </div>
@@ -1510,7 +1510,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Document</span>
 </div>
 </div>
@@ -1527,7 +1527,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Multidocument</span>
 </div>
 </div>
@@ -1544,7 +1544,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Terminator</span>
 </div>
 </div>
@@ -1561,7 +1561,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Preparation</span>
 </div>
 </div>
@@ -1578,7 +1578,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">ManualInput</span>
 </div>
 </div>
@@ -1595,7 +1595,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">ManualOperation</span>
 </div>
 </div>
@@ -1612,7 +1612,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Connector</span>
 </div>
 </div>
@@ -1629,7 +1629,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">OffpageConnector</span>
 </div>
 </div>
@@ -1646,7 +1646,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">PunchedCard</span>
 </div>
 </div>
@@ -1663,7 +1663,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">PunchedTape</span>
 </div>
 </div>
@@ -1680,7 +1680,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">SummingJunction</span>
 </div>
 </div>
@@ -1697,7 +1697,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Or</span>
 </div>
 </div>
@@ -1714,7 +1714,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Collate</span>
 </div>
 </div>
@@ -1731,7 +1731,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Sort</span>
 </div>
 </div>
@@ -1748,7 +1748,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Extract</span>
 </div>
 </div>
@@ -1765,7 +1765,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Merge</span>
 </div>
 </div>
@@ -1782,7 +1782,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">OnlineStorage</span>
 </div>
 </div>
@@ -1799,7 +1799,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">MagneticTape</span>
 </div>
 </div>
@@ -1816,7 +1816,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">MagneticDisk</span>
 </div>
 </div>
@@ -1833,7 +1833,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">MagneticDrum</span>
 </div>
 </div>
@@ -1850,7 +1850,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Display</span>
 </div>
 </div>
@@ -1867,7 +1867,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Delay</span>
 </div>
 </div>
@@ -1884,7 +1884,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Home</span>
 </div>
 </div>
@@ -1901,7 +1901,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">ForwardNext</span>
 </div>
 </div>
@@ -1918,7 +1918,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Information</span>
 </div>
 </div>
@@ -1935,7 +1935,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Return</span>
 </div>
 </div>
@@ -1952,7 +1952,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Sound</span>
 </div>
 </div>
@@ -1969,7 +1969,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Movie</span>
 </div>
 </div>
@@ -1986,7 +1986,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Help</span>
 </div>
 </div>
@@ -2003,7 +2003,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">chartX</span>
 </div>
 </div>
@@ -2020,7 +2020,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">chartPlus</span>
 </div>
 </div>
@@ -2037,7 +2037,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">chartStar</span>
 </div>
 </div>
@@ -2054,7 +2054,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
-<div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">gear9</span>
 </div>
 </div>
