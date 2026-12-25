@@ -76,6 +76,7 @@ flowchart TB
 | [expanded-capabilities.md](api/expanded-capabilities.md) | 全部按需扩展入口的能力矩阵（索引层） |
 | [api-stability.md](api/api-stability.md) | 1.0 API 契约边界与宿主迁移动作 |
 | [appearance-editing.md](api/appearance-editing.md) | 图片效果与立体效果编辑 |
+| [browser-coi.md](api/browser-coi.md) | 浏览器跨源隔离（COI）：响应头、opt-in Service Worker、状态探测与演讲者 / 打印兼容边界 |
 | [browser-editing.md](api/browser-editing.md) | 画布读屏、EditContext、现代图表自动加载 |
 | [chart-hierarchical-categories.md](api/chart-hierarchical-categories.md) | 经典图表多级类别编辑 |
 | [chartex-native.md](api/chartex-native.md) | ChartEx 原生按需解析与验收边界 |
@@ -96,9 +97,9 @@ flowchart TB
 | [ppt-template-theme](wayfinder/ppt-template-theme/map.md) | 0.7 模板与主题编辑 | closed |
 | [ppt-data-fidelity](wayfinder/ppt-data-fidelity/map.md) | 0.8 数据与保真（含 `research/` ChartEx 调研） | closed |
 | [ppt-expanded-capabilities](wayfinder/ppt-expanded-capabilities/map.md) | 七类扩展编辑、渲染与导出 | closed |
-| [ppt-portability-fidelity](wayfinder/ppt-portability-fidelity/map.md) | 内容流转、矢量 PDF、音视频与格式保真；[执行计划](wayfinder/ppt-portability-fidelity/plan.md)，实现记录与证据在 `notes/` | open |
+| [ppt-portability-fidelity](wayfinder/ppt-portability-fidelity/map.md) | 内容流转、矢量 PDF、音视频与格式保真；[执行计划](wayfinder/ppt-portability-fidelity/plan.md)，实现记录与证据在 `notes/` | open（仅剩 009 高级渲染真样本调研） |
 | [ppt-agent-interface](wayfinder/ppt-agent-interface/map.md) | Agent 读写接口：结构化读出、布局检查、Node 渲染、命令工具面、MCP / WebMCP、模板填充与评测集 | closed |
-| [ppt-desktop-parity](wayfinder/ppt-desktop-parity/map.md) | 桌面演示软件能力补齐：SmartArt 引擎与新建、新建图表、动画库、公式、放映工具、MP4 / 讲义导出、嵌入字体、导入安全与 OOXML 门禁；含外部代码参考规则 | open |
+| [ppt-desktop-parity](wayfinder/ppt-desktop-parity/map.md) | 桌面演示软件能力补齐：SmartArt 引擎与新建、新建图表、动画库、公式、放映工具、MP4 / 讲义导出、嵌入字体、导入安全与 OOXML 门禁；含外部代码参考规则 | open（001 / 004–013 已关闭；002 / 003 待官网 UI；014–020 P3） |
 
 ### product/：版本级产品需求
 
@@ -117,7 +118,14 @@ flowchart TB
 | [editing-design.md](design/editing-design.md) | 编辑能力技术总纲：EditDoc / src-ovr / 补丁保存 / 三层视图（D1–D14 决策） |
 | [desktop-integration.md](design/desktop-integration.md) | 桌面创作、放映、交付与 1.0 契约验收矩阵 |
 | [cordis-editor.md](design/cordis-editor.md) | 编辑器产品层 Cordis 插件分层、生命周期与红绿证据 |
+| [chart-authoring.md](design/chart-authoring.md) | 新建图表（AddChart）：16 种经典与 7 种现代图表生成、工作簿与保存计划 |
+| [chart-analysis-rendering.md](design/chart-analysis-rendering.md) | 图表趋势线、误差线与数据表解析、渲染与编辑设计 |
+| [smartart-layout-engine.md](design/smartart-layout-engine.md) | SmartArt 布局定义引擎：ECMA-376 十种算法、条件分支与约束代数 |
+| [font-embedding-write.md](design/font-embedding-write.md) | 嵌入字体写入 PPTX：EOT 封装、许可校验与保存回收 |
 | [export-font-subset.md](design/export-font-subset.md) | 导出字体子集化与替代内联：引擎评估、core 导出管线、字体包入口与实测 |
+| [ci-performance.md](design/ci-performance.md) | CI 并行分片执行与构建产物复用 |
+| [agent-describe.md](design/agent-describe.md) | Agent 001 结构化读出：同步只读投影、稳定 ID 与预算截断 |
+| [agent-layout-lint.md](design/agent-layout-lint.md) | Agent 002 七项布局检查与观察协议 |
 | [agent-command-tools.md](design/agent-command-tools.md) | Agent 命令 Schema、原子事务、错误定位与按需成本决策 |
 | [agent-mcp.md](design/agent-mcp.md) | Agent 005 实施计划：stdio、文件会话、无网络约束、真实 Agent 验收与发布 |
 | [agent-webmcp.md](design/agent-webmcp.md) | Agent 006 原生接口、文稿作用域、任务串行与验收方案 |

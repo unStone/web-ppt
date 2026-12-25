@@ -146,7 +146,11 @@ const aliases = [
   ['@web-ppt/core/zip', join(root, 'packages/core/src/zip.ts')],
   ['@web-ppt/core', join(root, 'packages/core/src/index.ts')],
   ['@web-ppt/edit-core/agent', join(root, 'packages/edit-core/src/agent/index.ts')],
+  ['@web-ppt/edit-core/chart-authoring', join(root, 'packages/edit-core/src/chart-authoring/index.ts')],
+  ['@web-ppt/edit-core/describe', join(root, 'packages/edit-core/src/describe/index.ts')],
+  ['@web-ppt/edit-core/fill', join(root, 'packages/edit-core/src/fill/index.ts')],
   ['@web-ppt/edit-core/lint/sampler', join(root, 'packages/edit-core/src/lint/sampler.ts')],
+  ['@web-ppt/edit-core/lint', join(root, 'packages/edit-core/src/lint/index.ts')],
   ['@web-ppt/edit-core/templates', join(root, 'packages/edit-core/src/templates/index.ts')],
   ['@web-ppt/edit-core/chart', join(root, 'packages/edit-core/src/chart/index.ts')],
   ['@web-ppt/edit-core/chart-shared', join(root, 'packages/edit-core/src/chart-shared/index.ts')],
@@ -246,7 +250,8 @@ if (mediaOutputs.length !== 2 || mediaOutputs.some((key) => initial.has(key))) {
 const lazyMediaUrls = mediaOutputs.map((key) => `/${relative(bundleDir, resolve(root, key)).split(sep).join('/')}`);
 const dynamicTargets = new Set([...closure([entry], true)].filter((key) => !initial.has(key)));
 const imageZipTargets = [...dynamicTargets].filter((key) => hasImageZip(closure([key], false)));
-const templateTargets = [...dynamicTargets].filter((key) => hasBuiltinTemplates(closure([key], false)));
+// 多个按需入口（模板选择器与 WebMCP fill）可以共享同一配方块；直接检查承载源码的输出，避免把共享引用误判为重复打包。
+const templateTargets = [...dynamicTargets].filter((key) => hasBuiltinTemplates([key]));
 // 多个按需入口可以引用同一实现；直接检查承载源码的输出，避免把共享引用误判为重复打包。
 const chartTargets = [...dynamicTargets].filter((key) => hasChartData([key]));
 const adjustmentTargets = [...dynamicTargets].filter((key) => hasAdjustments(closure([key], false)));
@@ -325,7 +330,10 @@ const applicationAdditional = [...closure([applicationEntry], false)]
 // raw 实测 2,508,528B 超出 27,706B，上调 28_000B；gzip 593,074B 超出 7,552B，上调 7,600B
 // 触发器动画（issue #84）：交互序列的播放进度、触发形状点击与 data-ppt-trigger 标记属于查看器首次打开的同步代码：
 // raw 实测 2,510,855B 超出 2,033B，上调 2_100B；gzip 593,575B 超出 453B，上调 500B
-const activatedBudget = { raw: initialBudget.raw + 256_020, gzip: initialBudget.gzip + 83_773 };
+// 1.0 产品收口：拼写检查 insertReplacementText 修复（editor 主包仍远低于硬上限）+ 官网按需入口按钮接线与
+// 新动态 chunk（图表/主题库/无障碍/比较/四视图/COI/CLI）重新划分共享块（新能力本身零进初始/激活闭包）：
+// raw 实测 2,534,656B 超出 23,734B，上调 24_000B；gzip 602,537B 超出 8,915B，上调 9_200B
+const activatedBudget = { raw: initialBudget.raw + 280_020, gzip: initialBudget.gzip + 92_973 };
 const activatedSize = { raw: initialSize.raw + applicationAdditional.raw, gzip: initialSize.gzip + applicationAdditional.gzip };
 if (activatedSize.raw > activatedBudget.raw || activatedSize.gzip > activatedBudget.gzip) {
   throw new Error(`官网首次打开的应用依赖闭包体积回归：${JSON.stringify({ activatedBudget, activatedSize })}`);

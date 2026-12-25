@@ -131,7 +131,7 @@ Templates, design canvas, selection pane, shortcuts and clipboard, low-level `Ed
 | [`@web-ppt/edit-core`](https://github.com/unStone/web-ppt/tree/master/packages/edit-core) | Edit document, command history, projection and incremental save. No framework, no DOM. | `core`; lint uses Culori / RBush | 178.11 KB |
 | [`@web-ppt/editor`](https://github.com/unStone/web-ppt/tree/master/packages/editor) | Editing session, native SVG selection and transforms, three-layer incremental DOM. | `core` + `edit-core` + `viewer-core` | 57.36 KB |
 | [`@web-ppt/collab`](https://github.com/unStone/web-ppt/tree/master/packages/collab) | Optional field-level LWW collaboration and BroadcastChannel provider. | `edit-core` optional peer | 11.35 KB |
-| [`@web-ppt/agent-mcp`](https://github.com/unStone/web-ppt/tree/master/packages/agent-mcp) | Local stdio MCP server and Agent Skill. | `core` + `edit-core` + MCP SDK | 3.06 KB |
+| [`@web-ppt/agent-mcp`](https://github.com/unStone/web-ppt/tree/master/packages/agent-mcp) | Local stdio MCP server and Agent Skill. | `core` + `edit-core` + MCP SDK | 4.09 KB |
 | [`@web-ppt/react`](https://github.com/unStone/web-ppt/tree/master/packages/react) | React component and hook. | `editor` + React optional peer | 1.17 KB |
 | [`@web-ppt/vue`](https://github.com/unStone/web-ppt/tree/master/packages/vue) | Vue component and composable. | `editor` + Vue optional peer | 1.31 KB |
 | [`@web-ppt/viewer-core`](https://github.com/unStone/web-ppt/tree/master/packages/viewer-core) | Navigation / zoom / search / animation batching. | `core` | 12.44 KB |
