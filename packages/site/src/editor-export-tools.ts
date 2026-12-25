@@ -19,20 +19,20 @@ export function showDocumentExport(
   dialog.id = 'documentExportDialog';
   dialog.setAttribute('aria-labelledby', 'documentExportTitle');
   dialog.innerHTML = `<style>#documentExportDialog{width:min(420px,calc(100vw - 48px));border:1px solid #ddd;border-radius:12px;padding:24px}#documentExportDialog::backdrop{background:#11182770}#documentExportDialog [hidden]{display:none}#documentExportDialog input[type=number]{width:90px}#documentExportDialog label{display:flex;justify-content:space-between;gap:16px;margin:10px 0;align-items:center;font-size:14px}#documentExportDialog header{display:flex;align-items:center;justify-content:space-between}#documentExportDialog h2{font-size:19px;margin:0}#documentExportDialog :is(select,input,button){border:1px solid #cfdae6;border-radius:5px;padding:4px 7px;font:inherit}#documentExportDialog [type=submit]{color:white;background:#b9461a}#documentExportDialog p{font-size:13px;line-height:1.5}#documentExportDialog footer{display:flex;justify-content:flex-end;gap:8px}#documentExportDialog [role=status]{min-height:2em}</style>
-<header><h2 id="documentExportTitle"></h2></header><form><label><span data-format></span><select name="format"><option value="pdf"></option><option value="vector"></option><option value="video">WebM</option><option value="mp4">MP4</option><option value="gif">GIF</option><option value="jpeg">JPEG</option><option value="jpegZip">JPEG ZIP</option><option value="ppt">PPT</option></select></label>
-<label data-resolution><span data-scale></span><select name="scale"><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option></select></label>
-<label><span data-hidden></span><input name="skipHidden" type="checkbox" checked></label>
-<label data-pdf><span data-steps></span><input name="animationSteps" type="checkbox"></label>
-<label><span data-comments></span><input name="showComments" type="checkbox"></label>
-<label data-jpeg hidden><span data-quality></span><input name="quality" type="number" min="1" max="100" value="90"></label>
-<label data-single hidden><span data-page></span><select name="page"></select></label>
-<label data-mp4 hidden><span data-audio></span><input name="audio" type="checkbox" checked></label>
-<label data-mp4 hidden><span data-overlay></span><input name="overlay" type="checkbox" checked></label>
-<label data-video hidden><span data-fps></span><select name="fps"><option>12</option><option selected>24</option><option>30</option><option>60</option></select></label>
-<label data-video hidden><span data-duration></span><input name="duration" type="number" min="0.1" max="3600" step="0.1" value="3"></label>
-<label data-video hidden><span data-click-delay></span><input name="clickDelay" type="number" min="0" max="60" step="0.1" value="0.7"></label>
-<label data-video hidden><span data-animations></span><input name="animations" type="checkbox" checked></label>
-<label data-video hidden><span data-posters></span><input name="mediaPosters" type="checkbox"></label>
+<header><h2 id="documentExportTitle"></h2></header><form toolname="ppt_export_dialog" tooldescription="Configure and export the current presentation to PDF, vector PDF, WebM, MP4, GIF, JPEG, JPEG ZIP, or legacy PPT."><label><span data-format></span><select name="format" toolparamdescription="Output format: pdf, vector, video (WebM), mp4, gif, jpeg, jpegZip, or ppt."><option value="pdf"></option><option value="vector"></option><option value="video">WebM</option><option value="mp4">MP4</option><option value="gif">GIF</option><option value="jpeg">JPEG</option><option value="jpegZip">JPEG ZIP</option><option value="ppt">PPT</option></select></label>
+<label data-resolution><span data-scale></span><select name="scale" toolparamdescription="Render scale multiplier (1, 2, or 3)."><option value="1">1×</option><option value="2" selected>2×</option><option value="3">3×</option></select></label>
+<label><span data-hidden></span><input name="skipHidden" type="checkbox" checked toolparamdescription="Skip hidden slides when exporting."></label>
+<label data-pdf><span data-steps></span><input name="animationSteps" type="checkbox" toolparamdescription="Expand animation click groups into separate PDF pages."></label>
+<label><span data-comments></span><input name="showComments" type="checkbox" toolparamdescription="Include slide comments in exported output."></label>
+<label data-jpeg hidden><span data-quality></span><input name="quality" type="number" min="1" max="100" value="90" toolparamdescription="JPEG compression quality percentage (1-100)."></label>
+<label data-single hidden><span data-page></span><select name="page" toolparamdescription="1-based slide number to export for single-slide JPEG."></select></label>
+<label data-mp4 hidden><span data-audio></span><input name="audio" type="checkbox" checked toolparamdescription="Include audio track for MP4 (AAC) or WebM (Opus) video export."></label>
+<label data-mp4 hidden><span data-overlay></span><input name="overlay" type="checkbox" checked toolparamdescription="Composite embedded video frames during MP4 or WebM export."></label>
+<label data-video hidden><span data-fps></span><select name="fps" toolparamdescription="Video or GIF frame rate per second."><option>12</option><option selected>24</option><option>30</option><option>60</option></select></label>
+<label data-video hidden><span data-duration></span><input name="duration" type="number" min="0.1" max="3600" step="0.1" value="3" toolparamdescription="Hold duration per slide in seconds."></label>
+<label data-video hidden><span data-click-delay></span><input name="clickDelay" type="number" min="0" max="60" step="0.1" value="0.7" toolparamdescription="Delay between animation click groups in seconds."></label>
+<label data-video hidden><span data-animations></span><input name="animations" type="checkbox" checked toolparamdescription="Play slide animations and transitions in exported video or GIF."></label>
+<label data-video hidden><span data-posters></span><input name="mediaPosters" type="checkbox" toolparamdescription="Allow static posters for embedded audio or video media."></label>
 <p data-help></p><p role="status" aria-live="polite"></p><ul data-export-issues hidden></ul><footer><button type="button" data-close></button><button type="submit" data-export></button></footer></form>`;
   for (const [selector, label] of [
     ['h2', '导出文件'],
@@ -45,7 +45,7 @@ export function showDocumentExport(
     ['[data-comments]', '导出包含批注'],
     ['[data-help]', 'PDF 使用图片页面保留外观，文字不可选中；勾选批注后同时写入原生 PDF 批注。'],
     ['[data-fps]', '帧率'],
-    ['[data-audio]', '包含 AAC 音轨'],
+    ['[data-audio]', '包含音轨（MP4 AAC / WebM Opus）'],
     ['[data-overlay]', '合成内嵌视频画面'],
     ['[data-quality]', 'JPEG 质量（%）'],
     ['[data-page]', '导出页码'],
@@ -73,7 +73,8 @@ export function showDocumentExport(
       vector = format.value === 'vector';
     for (const node of dialog.querySelectorAll<HTMLElement>('label:not(:first-child)')) node.hidden = ppt;
     for (const node of dialog.querySelectorAll<HTMLElement>('[data-video]')) node.hidden = !video;
-    for (const node of dialog.querySelectorAll<HTMLElement>('[data-mp4]')) node.hidden = format.value !== 'mp4';
+    // WebM（Opus 音轨）与 MP4（AAC 音轨）均支持音频轨与内嵌视频画面合成。
+    for (const node of dialog.querySelectorAll<HTMLElement>('[data-mp4]')) node.hidden = format.value !== 'mp4' && format.value !== 'video';
     for (const node of dialog.querySelectorAll<HTMLElement>('[data-pdf]')) node.hidden = video || ppt || jpeg;
     dialog.querySelector<HTMLElement>('[data-jpeg]')!.hidden = !jpeg;
     dialog.querySelector<HTMLElement>('[data-single]')!.hidden = format.value !== 'jpeg';
@@ -96,7 +97,7 @@ export function showDocumentExport(
             : format.value === 'gif'
               ? 'GIF 最长边 1920 像素，最多 30 帧每秒，不包含声音。'
               : video
-                ? 'WebM 保留动画与切换，无声音；内嵌音视频可选择使用静态封面。'
+                ? 'WebM 保留动画与切换，支持可选 Opus 音轨与内嵌视频画面合成。'
                 : vector
                   ? '普通文字可选择和搜索，普通图形保留矢量；特殊效果会转为局部图片并列出说明。需要可用的字体文件，可在“字体与缺字”中加载。'
                   : 'PDF 使用图片页面保留外观，文字不可选中；勾选批注后同时写入原生 PDF 批注。',
@@ -173,7 +174,11 @@ export function showDocumentExport(
             blob = await presentationToGif(presentation, videoOptions);
           } else {
             const { presentationToVideo } = await import('@web-ppt/viewer-core/video');
-            blob = await presentationToVideo(presentation, videoOptions);
+            blob = await presentationToVideo(presentation, {
+              ...videoOptions,
+              audio: data.has('audio'),
+              videoOverlay: data.has('overlay'),
+            });
           }
         } else if (data.get('format') === 'vector') {
           const { exportVectorPdf, vectorPdfFailure, vectorPdfNotices } = await import('./editor-vector-pdf');

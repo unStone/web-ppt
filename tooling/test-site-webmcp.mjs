@@ -21,7 +21,7 @@ execFileSync(
     '--platform=browser',
     '--splitting',
     '--log-level=error',
-    ...(mutation ? ['--define:document.modelContext=undefined'] : []),
+    ...(mutation ? ['--define:document.modelContext=undefined', '--define:navigator.modelContext=undefined'] : []),
     ...sourceAliasArgs(root, [pathKitAlias(out)]),
     `--outdir=${join(out, 'browser')}`,
     `--metafile=${join(out, 'meta.json')}`,

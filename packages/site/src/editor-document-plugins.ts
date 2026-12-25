@@ -87,6 +87,11 @@ const documentTools = {
   },
 };
 
+function isFiberDisposed(fiber: Fiber): boolean {
+  const state = fiber as Fiber & { readonly isDisposed?: boolean; readonly uid?: number | null };
+  return typeof state.isDisposed === 'boolean' ? state.isDisposed : state.uid === null;
+}
+
 export const documentWorkspace = {
   name: 'editor-document-workspace',
   async apply(ctx: Context, config: DocumentConfig) {
@@ -100,14 +105,17 @@ export const documentWorkspace = {
       return fiber;
     };
     await own(ctx.plugin(editorFontsPlugin, { session: config.session, signal: config.signal }));
-    if (ctx.fiber.uid === null || config.signal.aborted) return;
+    if (isFiberDisposed(ctx.fiber) || config.signal.aborted) return;
     await own(ctx.plugin(documentView, config));
-    if (ctx.fiber.uid === null || config.signal.aborted) return;
+    if (isFiberDisposed(ctx.fiber) || config.signal.aborted) return;
     await own(ctx.plugin(documentTools, config));
-    if (ctx.fiber.uid === null || config.signal.aborted) return;
-    if (typeof (document as Document & { modelContext?: { registerTool?: unknown } }).modelContext?.registerTool === 'function') {
+    if (isFiberDisposed(ctx.fiber) || config.signal.aborted) return;
+    const documentModelContext = (document as Document & { modelContext?: { registerTool?: unknown } }).modelContext;
+    const navigatorModelContext =
+      typeof navigator !== 'undefined' ? (navigator as Navigator & { modelContext?: { registerTool?: unknown } }).modelContext : undefined;
+    if (typeof documentModelContext?.registerTool === 'function' || typeof navigatorModelContext?.registerTool === 'function') {
       const { editorWebMcpPlugin } = await import('./editor-webmcp-plugin');
-      if (ctx.fiber.uid === null || config.signal.aborted) return;
+      if (isFiberDisposed(ctx.fiber) || config.signal.aborted) return;
       await own(ctx.plugin(editorWebMcpPlugin, { signal: config.signal }));
     }
   },

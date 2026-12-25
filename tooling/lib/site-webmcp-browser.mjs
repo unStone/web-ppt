@@ -14,7 +14,8 @@ export async function runWebMcpContract() {
   };
   const bytes = await fetch('/fixtures/sample-agent-webmcp.pptx').then((response) => response.arrayBuffer());
   const original = Object.getOwnPropertyDescriptor(document, 'modelContext');
-  const nativeApi = typeof document.modelContext?.registerTool === 'function';
+  const originalNavigator = Object.getOwnPropertyDescriptor(navigator, 'modelContext');
+  const nativeApi = typeof document.modelContext?.registerTool === 'function' || typeof navigator.modelContext?.registerTool === 'function';
   const platform = fakeModelContext();
   const notices = [],
     state = { session: null, view: null, writable: true, name: 'webmcp.pptx' };
@@ -63,10 +64,14 @@ export async function runWebMcpContract() {
     check(result.ok, `${name} 执行失败：${JSON.stringify(result)}`);
     return result.value;
   };
-  const names = ['describe', 'element', 'lint', 'render', 'edit', 'undo', 'redo', 'save'].map((name) => `ppt_${name}`).sort();
+  const names = ['describe', 'element', 'lint', 'render', 'edit', 'undo', 'redo', 'save', 'info', 'a11y', 'fill', 'export']
+    .map((name) => `ppt_${name}`)
+    .sort();
+  const expectedToolCount = names.length;
   let unsupportedResources;
   try {
     Object.defineProperty(document, 'modelContext', { configurable: true, value: undefined });
+    Object.defineProperty(navigator, 'modelContext', { configurable: true, value: undefined });
     await create();
     await replace();
     const manual = state.session.editor;
@@ -80,7 +85,7 @@ export async function runWebMcpContract() {
     Object.defineProperty(document, 'modelContext', { configurable: true, value: platform });
     await create();
     await replace();
-    check(JSON.stringify([...platform.tools.keys()].sort()) === JSON.stringify(names), '当前文稿必须注册八个工具');
+    check(JSON.stringify([...platform.tools.keys()].sort()) === JSON.stringify(names), '当前文稿必须注册十二个工具');
     const description = await success('describe', {});
     const title = description.slides[0].elements.find((element) => element.name === '页面标题');
     const overflow = description.slides[0].elements.find((element) => element.name === '溢出文本');
@@ -169,13 +174,14 @@ export async function runWebMcpContract() {
       decoded.close();
     }
     await testDownloads({ app, state, call, success, check, title, signal });
+    await testExtendedTools({ state, call, success, check });
     await testFileTasks({ app, state, replace, check, call, title, bytes });
     const stale = platform.tools.get('ppt_edit').execute;
     const oldSession = state.session;
     await replace();
     const refused = await stale({ commands: [{ type: 'SetName', id: title.id, name: '过期修改' }] }, { signal });
     check(!refused.ok && refused.error.reason === 'aborted' && oldSession.disposed, '换稿后旧回调必须拒绝，旧文稿已释放');
-    check(platform.tools.size === 8, '切换后仅保留一份注册');
+    check(platform.tools.size === expectedToolCount, '切换后仅保留一份注册');
     state.writable = false;
     const locked = await call('edit', { commands: [{ type: 'SetName', id: title.id, name: '只读修改' }] });
     check(!locked.ok && locked.error.reason === 'document-not-writable', '只读宿主必须拒绝写入');
@@ -191,7 +197,7 @@ export async function runWebMcpContract() {
     check(!closed.ok, '关闭后保留的旧回调必须拒绝');
     await create();
     await replace();
-    check(platform.tools.size === 8, '关闭后重新打开必须完整注册');
+    check(platform.tools.size === expectedToolCount, '关闭后重新打开必须完整注册');
     await app.dispose();
     check(platform.tools.size === 0, '重开应用退出也必须完整注销');
     await create();
@@ -241,10 +247,12 @@ export async function runWebMcpContract() {
     check(platform.tools.size === 0 && state.session.disposed, '取消注册必须回收工具与文稿');
     platform.hold(null);
     await replace();
-    check(platform.tools.size === 8, '注册失败及取消后必须能重试');
-    await testReplacementCancellation({ app, state, bytes, check, call, platform, replace });
+    check(platform.tools.size === expectedToolCount, '注册失败及取消后必须能重试');
+    await testReplacementCancellation({ app, state, bytes, check, call, platform, replace, expectedToolCount });
     await testFontWaitCancellation({ app, state, replace, check, call });
     await testPngCancellation({ app, state, replace, check, call, platform });
+    await testBrowserCli({ app, state, snapshot, check });
+    await testDeclarativeForms({ state, check });
     const finalGate = deferred(),
       finalReady = deferred();
     const activeTask = app.files.withDocumentTask(state.session, async () => {
@@ -263,6 +271,7 @@ export async function runWebMcpContract() {
     await activeTask;
     await closing;
     check(finalSession.disposed && !app.files.busy, '文件任务完成后才能完成退出');
+    await testNavigatorModelContextFallback({ create, replace, appRef: () => app, check, expectedToolCount });
     return {
       ok: true,
       assertions,
@@ -274,10 +283,12 @@ export async function runWebMcpContract() {
     await app?.dispose();
     if (original) Object.defineProperty(document, 'modelContext', original);
     else delete document.modelContext;
+    if (originalNavigator) Object.defineProperty(navigator, 'modelContext', originalNavigator);
+    else delete navigator.modelContext;
   }
 }
 
-async function testReplacementCancellation({ app, state, bytes, check, call, platform, replace }) {
+async function testReplacementCancellation({ app, state, bytes, check, call, platform, replace, expectedToolCount }) {
   const old = state.session,
     oldTool = platform.tools.get('ppt_describe');
   const cancelled = new AbortController();
@@ -308,7 +319,7 @@ async function testReplacementCancellation({ app, state, bytes, check, call, pla
   check((await replacing) === undefined, '排空期间取消的替换必须返回过期结果');
   check(old.disposed && candidate.disposed && platform.tools.size === 0, '排空期间取消必须完整释放两份文稿，不能遗留无工具的存活旧文稿');
   await replace();
-  check(platform.tools.size === 8, '排空期间取消后重新打开必须恢复注册');
+  check(platform.tools.size === expectedToolCount, '排空期间取消后重新打开必须恢复注册');
 }
 
 async function testFileTasks({ app, state, replace, check, call, title, bytes }) {
@@ -552,4 +563,236 @@ async function testDownloads({ state, call, success, check, title, signal }) {
     URL.createObjectURL = originalCreate;
     HTMLAnchorElement.prototype.click = originalClick;
   }
+}
+
+async function testExtendedTools({ state, call, success, check }) {
+  // 1. ppt_info
+  const badInfo = await call('info', { unexpected: true });
+  check(!badInfo.ok && badInfo.error.reason === 'invalid-input', 'ppt_info 必须拒绝非空参数');
+  const info = await success('info', {});
+  check(
+    info.slideCount === state.session.editor.doc.slideOrder.length
+      && info.width > 0
+      && info.height > 0
+      && typeof info.coi?.isolated === 'boolean'
+      && typeof info.coi?.sharedArrayBuffer === 'boolean'
+      && typeof info.coi?.secureContext === 'boolean'
+      && Array.isArray(info.fonts?.declared),
+    'ppt_info 必须返回文稿摘要、字体列表与浏览器 COI 状态',
+  );
+
+  // 2. ppt_a11y（清除图片替代文字触发检出，再通过 SetAltText 消除）
+  const badA11y = await call('a11y', { checks: ['unknown-check'] });
+  check(!badA11y.ok && badA11y.error.reason === 'invalid-input', 'ppt_a11y 必须拒绝非法检查项');
+  const firstSlideDesc = (await success('describe', {})).slides[0];
+  const imgEl = firstSlideDesc.elements.find((el) => el.kind === 'image');
+  check(!!imgEl, '固件首页必须包含可测试无障碍替代文字的图片');
+  await success('edit', { commands: [{ type: 'SetAltText', id: imgEl.id, title: '', descr: '' }] });
+  const a11yBefore = await success('a11y', { checks: ['missing-alt-text'], slideNumbers: [1] });
+  check(
+    a11yBefore.version === 1 && a11yBefore.issues.some((issue) => issue.reason === 'missing-alt-text' && issue.elementId === imgEl.id),
+    'ppt_a11y 必须检出缺少替代文字的图片',
+  );
+  await success('edit', {
+    commands: [{ type: 'SetAltText', id: imgEl.id, title: '示意图', descr: '用于无障碍测试的替换图' }],
+  });
+  const a11yAfter = await success('a11y', { checks: ['missing-alt-text'], slideNumbers: [1] });
+  check(!a11yAfter.issues.some((issue) => issue.elementId === imgEl.id), 'SetAltText 后 ppt_a11y 不应再报告该图片的缺替代文字问题');
+
+  // 3. ppt_fill & ppt_export（拦截下载 Blob，核实真实交付与重开）
+  const blobs = new Map(),
+    downloads = [];
+  const originalCreate = URL.createObjectURL,
+    originalClick = HTMLAnchorElement.prototype.click;
+  URL.createObjectURL = function (blob) {
+    const url = originalCreate.call(this, blob);
+    blobs.set(url, blob);
+    return url;
+  };
+  HTMLAnchorElement.prototype.click = function () {
+    downloads.push({ name: this.download, blob: blobs.get(this.href) });
+  };
+  try {
+    const badFill = await call('fill', { template: 'unknown', outline: { version: 1, slides: [] } });
+    check(!badFill.ok && badFill.error.reason === 'invalid-input', 'ppt_fill 必须拒绝未知模板名');
+    const filled = await success('fill', {
+      template: 'editorial',
+      fileName: 'webmcp-filled',
+      outline: {
+        version: 1,
+        slides: [
+          { type: 'title', title: 'Browser WebMCP Fill', subtitle: 'Generated natively in browser' },
+          {
+            type: 'content',
+            title: 'Key Metrics',
+            body: [{ text: 'Zero server round-trips', level: 0, bullet: true }],
+          },
+        ],
+      },
+    });
+    check(
+      filled.fileName === 'webmcp-filled.pptx'
+        && filled.slideCount === 2
+        && downloads.length === 1
+        && downloads[0].blob instanceof Blob
+        && filled.bytes === downloads[0].blob.size,
+      'ppt_fill 必须按模板生成原生 PPTX 并通过下载交付且不返回 Base64',
+    );
+    const reopenedFill = await openEditor(downloads[0].blob);
+    try {
+      const pres = reopenedFill.toPresentation();
+      check(
+        pres.slides.length === 2
+          && pres.slides[0].elements.some((el) =>
+            el.text?.paragraphs.some((p) =>
+              p.runs
+                .map((r) => r.text)
+                .join('')
+                .includes('Browser WebMCP Fill'),
+            ),
+          ),
+        'ppt_fill 下载产物必须可真实重开并保留大纲内容',
+      );
+    } finally {
+      reopenedFill.dispose();
+    }
+
+    // 4. ppt_export
+    const badExport = await call('export', { format: 'svg' });
+    check(!badExport.ok && badExport.error.reason === 'invalid-input', 'ppt_export 单页格式缺少 slideNumber 必须拒绝');
+    const inlineSvg = await success('export', { format: 'svg', slideNumber: 1, download: false });
+    check(
+      inlineSvg.downloaded === false && inlineSvg.data.includes('<svg') && !inlineSvg.data.includes('foreignObject'),
+      'ppt_export download:false 必须返回单页原生文字 SVG',
+    );
+    const downloadedSvg = await success('export', { format: 'svg', slideNumber: 1, fileName: 'slide-one.svg' });
+    check(
+      downloadedSvg.downloaded === true && downloadedSvg.fileName === 'slide-one.svg' && downloads.at(-1)?.name === 'slide-one.svg',
+      'ppt_export 默认必须触发浏览器下载交付',
+    );
+    const inlinePng = await success('export', { format: 'png', slideNumber: 1, scale: 0.5, download: false });
+    const pngBytes = Uint8Array.from(atob(inlinePng.data), (c) => c.charCodeAt(0));
+    check(inlinePng.downloaded === false && pngBytes[0] === 137 && pngBytes[1] === 80, 'ppt_export png 必须输出有效 PNG 字节');
+    const exportedHtml = await success('export', { format: 'html', fileName: 'deck-print' });
+    check(
+      exportedHtml.downloaded === true && exportedHtml.fileName === 'deck-print.html' && downloads.at(-1)?.name === 'deck-print.html',
+      'ppt_export html 整稿导出必须触发可打印 HTML 下载',
+    );
+  } finally {
+    URL.createObjectURL = originalCreate;
+    HTMLAnchorElement.prototype.click = originalClick;
+  }
+}
+
+async function testBrowserCli({ app, snapshot, check }) {
+  const { maybeAttachBrowserCli } = await import('../../packages/site/src/editor-browser-cli');
+  const cliHost = { files: app.files, recovery: app.recovery, snapshot };
+  check(maybeAttachBrowserCli(cliHost, { location: { search: '' } }) === null, '默认 URL 不得挂载 window.webPptCli');
+  check(window.webPptCli === undefined, '未启用 cli=1 时 window.webPptCli 必须保持未定义');
+  const handle = maybeAttachBrowserCli(cliHost, { location: { search: '?cli=1' } });
+  check(!!handle && window.webPptCli === handle.cli, '启用 ?cli=1 时必须挂载 window.webPptCli');
+  try {
+    const help = window.webPptCli.help();
+    check(
+      help.some((item) => item.mcpTool === 'ppt_info') && help.some((item) => item.mcpTool === 'ppt_a11y'),
+      'Browser CLI help() 必须列出同构命令清单',
+    );
+    const coi = window.webPptCli.coiStatus();
+    check(typeof coi.isolated === 'boolean' && typeof coi.sharedArrayBuffer === 'boolean', 'coiStatus() 必须返回布尔探测字段');
+    const info = await window.webPptCli.info();
+    check(info.ok && info.value.slideCount >= 1, 'Browser CLI info() 必须复用 WebMCP 执行器返回真实摘要');
+    const a11y = await window.webPptCli.a11y({ slideNumbers: [1] });
+    check(a11y.ok && a11y.value.version === 1, 'Browser CLI a11y() 必须返回结构化无障碍报告');
+  } finally {
+    handle.dispose();
+  }
+  check(window.webPptCli === undefined, 'Browser CLI dispose 必须移除 window.webPptCli');
+  const afterDispose = await handle.cli.info();
+  check(!afterDispose.ok && afterDispose.error.reason === 'aborted', 'dispose 后的旧 CLI 句柄必须拒绝调用');
+}
+
+async function testDeclarativeForms({ state, check }) {
+  const [{ showDocumentExport }, { printPanel }] = await Promise.all([
+    import('../../packages/site/src/editor-export-tools'),
+    import('../../packages/site/src/editor-print'),
+  ]);
+  const presentation = state.session.toPresentation();
+  const exportClosed = showDocumentExport(presentation, 'webmcp.pptx', false, async () => new Uint8Array());
+  const exportDialog = document.querySelector('#documentExportDialog');
+  const exportForm = exportDialog.querySelector('form');
+  check(
+    exportForm.getAttribute('toolname') === 'ppt_export_dialog'
+      && !!exportForm.getAttribute('tooldescription')
+      && !exportForm.hasAttribute('toolautosubmit'),
+    '导出弹窗表单必须声明 WebMCP toolname/tooldescription 且禁止 toolautosubmit',
+  );
+  check(
+    !!exportForm.querySelector('[name=format]')?.getAttribute('toolparamdescription')
+      && !!exportForm.querySelector('[name=audio]')?.getAttribute('toolparamdescription'),
+    '导出表单控件必须声明 toolparamdescription',
+  );
+  const formatSelect = exportForm.querySelector('[name=format]');
+  formatSelect.value = 'video';
+  formatSelect.dispatchEvent(new Event('change'));
+  check(
+    !exportForm.querySelector('[name=audio]').closest('label').hidden
+      && !exportForm.querySelector('[name=overlay]').closest('label').hidden,
+    '选择 WebM 导出格式时必须显示音轨与内嵌视频叠加选项',
+  );
+  formatSelect.value = 'gif';
+  formatSelect.dispatchEvent(new Event('change'));
+  check(
+    exportForm.querySelector('[name=audio]').closest('label').hidden && exportForm.querySelector('[name=overlay]').closest('label').hidden,
+    '选择 GIF 导出格式时必须隐藏音轨与视频叠加选项',
+  );
+  formatSelect.value = 'mp4';
+  formatSelect.dispatchEvent(new Event('change'));
+  check(
+    !exportForm.querySelector('[name=audio]').closest('label').hidden
+      && !exportForm.querySelector('[name=overlay]').closest('label').hidden,
+    '选择 MP4 导出格式时必须显示音轨与视频叠加选项',
+  );
+  exportDialog.querySelector('[data-close]').click();
+  await exportClosed;
+
+  const printClosed = printPanel(presentation, 'webmcp.pptx', undefined, undefined, undefined);
+  const printDialog = document.querySelector('#printPanel');
+  const printForm = printDialog.querySelector('form');
+  check(
+    printForm.getAttribute('toolname') === 'ppt_print_dialog'
+      && !!printForm.getAttribute('tooldescription')
+      && !printForm.hasAttribute('toolautosubmit'),
+    '打印弹窗表单必须声明 WebMCP toolname/tooldescription 且禁止 toolautosubmit',
+  );
+  check(
+    !!printForm.querySelector('[name=mode]')?.getAttribute('toolparamdescription')
+      && !!printForm.querySelector('[name=output]')?.getAttribute('toolparamdescription'),
+    '打印表单控件必须声明 toolparamdescription',
+  );
+  printDialog.querySelector('footer button[type=button]').click();
+  await printClosed;
+}
+
+async function testNavigatorModelContextFallback({ create, replace, appRef, check, expectedToolCount }) {
+  const navTools = new Map();
+  const unregistered = [];
+  const navPlatform = {
+    // 模拟仅支持 navigator.modelContext + unregisterTool（不消费 signal）的 Chrome 146+ 原型宿主。
+    registerTool(tool) {
+      navTools.set(tool.name, tool);
+    },
+    unregisterTool(name) {
+      unregistered.push(name);
+      navTools.delete(name);
+    },
+  };
+  Object.defineProperty(document, 'modelContext', { configurable: true, value: undefined });
+  Object.defineProperty(navigator, 'modelContext', { configurable: true, value: navPlatform });
+  await create();
+  await replace();
+  check(navTools.size === expectedToolCount, 'document.modelContext 缺失时必须回退注册到 navigator.modelContext');
+  const navInfo = await navTools.get('ppt_info').execute({});
+  check(navInfo.ok && navInfo.value.slideCount >= 1, '通过 navigator.modelContext 注册的工具必须可真实执行');
+  await appRef().dispose();
+  check(navTools.size === 0 && unregistered.length === expectedToolCount, '清理时必须通过 unregisterTool 兜底注销全部工具');
 }
