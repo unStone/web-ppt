@@ -187,7 +187,7 @@ try {
       for (const field of ['integrity', 'shasum', 'size', 'files']) assert.deepEqual(data[field], metadata[field]);
       for (const name of ['README.md', 'CHANGELOG.md', 'LICENSE']) {
         assert.equal(
-          execFileSync('tar', ['-xOf', '-', `package/${name}`], { input: readFileSync(publish[1]), encoding: 'utf8' }),
+          execFileSync('tar', ['-xzOf', '-', `package/${name}`], { input: readFileSync(publish[1]), encoding: 'utf8' }),
           `prepack:${name}`,
         );
       }

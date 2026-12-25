@@ -19,7 +19,7 @@ for (const path of ['dist/animations.js', name])
     pkg.files.some((entry) => entry.path === path),
     path,
   );
-const notice = execFileSync('tar', ['-xOf', '-', 'package/' + name], {
+const notice = execFileSync('tar', ['-xzOf', '-', 'package/' + name], {
   input: readFileSync(join(destination, pkg.filename)),
   encoding: 'utf8',
 });
