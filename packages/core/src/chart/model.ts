@@ -7,18 +7,7 @@ import { attr, boolAttr, kid, kids, numAttr, walk } from '../xml';
 import { EMPTY_LN, LnSpec, accentColor, clamp, formatNumber, parseFill, parseLn, px, themeColor } from './util';
 
 export type PlotKind =
-  | 'bar'
-  | 'line'
-  | 'pie'
-  | 'doughnut'
-  | 'area'
-  | 'scatter'
-  | 'radar'
-  | 'bubble'
-  | 'stock'
-  | 'ofPie'
-  | 'surface'
-  | 'other';
+  'bar' | 'line' | 'pie' | 'doughnut' | 'area' | 'scatter' | 'radar' | 'bubble' | 'stock' | 'ofPie' | 'surface' | 'other';
 
 const GROUP_TAGS: Record<string, PlotKind> = {
   barChart: 'bar',

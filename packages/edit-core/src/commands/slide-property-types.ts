@@ -188,11 +188,7 @@ export type SlideAnimationsPatch =
     };
 
 export type SlidePropertyPatch =
-  | SlideBackgroundPatch
-  | SlideBackgroundImagePatch
-  | SlideHiddenPatch
-  | SlideTransitionPatch
-  | SlideAnimationsPatch;
+  SlideBackgroundPatch | SlideBackgroundImagePatch | SlideHiddenPatch | SlideTransitionPatch | SlideAnimationsPatch;
 
 export type LayoutBackgroundPatch =
   | {
