@@ -137,15 +137,20 @@ export function parseParaPropsDetailed(
   const lnPts = numAttr(kid(lnSpc, 'spcPts'), 'val');
   if (lnPts !== null) out.lnPx = pt100(lnPts);
   const spcBef = kid(pPr, 'spcBef');
-  const befPct = numAttr(kid(spcBef, 'spcPct'), 'val');
-  if (befPct !== null) out.spcBefPct = befPct / 100000;
+  // spcPts / spcPct 属于同一 OOXML choice；同层畸形共存时只保留一种，避免 mergeParagraphProps 互删清零。
   const befPts = numAttr(kid(spcBef, 'spcPts'), 'val');
-  if (befPts !== null) out.spcBef = pt100(befPts);
+  if (befPts !== null) out.spcBef = Math.max(0, pt100(befPts));
+  else {
+    const befPct = numAttr(kid(spcBef, 'spcPct'), 'val');
+    if (befPct !== null) out.spcBefPct = Math.max(0, befPct / 100000);
+  }
   const spcAft = kid(pPr, 'spcAft');
-  const aftPct = numAttr(kid(spcAft, 'spcPct'), 'val');
-  if (aftPct !== null) out.spcAftPct = aftPct / 100000;
   const aftPts = numAttr(kid(spcAft, 'spcPts'), 'val');
-  if (aftPts !== null) out.spcAft = pt100(aftPts);
+  if (aftPts !== null) out.spcAft = Math.max(0, pt100(aftPts));
+  else {
+    const aftPct = numAttr(kid(spcAft, 'spcPct'), 'val');
+    if (aftPct !== null) out.spcAftPct = Math.max(0, aftPct / 100000);
+  }
 
   if (kid(pPr, 'buNone')) out.bullet = { kind: 'none' };
   const buChar = kid(pPr, 'buChar');

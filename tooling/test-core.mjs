@@ -1216,6 +1216,15 @@ group('段落内容');
   ).paragraphs[0];
   near('直设 spcPct 段前遮住继承的 spcPts', spacing.spaceBefore, 6.4, 0.01);
   near('直设 spcPts 段后遮住继承的 spcPct', spacing.spaceAfter, 8, 0.01);
+
+  // 畸形同层同时含 spcPts 与 spcPct 时按 choice 互斥取 spcPts，不互相清零；负值夹紧到 0
+  const malformedSpacing = parse(
+    '<a:p><a:pPr><a:spcBef><a:spcPct val="50000"/><a:spcPts val="600"/></a:spcBef>'
+      + '<a:spcAft><a:spcPct val="-50000"/></a:spcAft></a:pPr>'
+      + '<a:r><a:rPr sz="1500"/><a:t>畸形段距</a:t></a:r></a:p>',
+  ).paragraphs[0];
+  near('同层共存 spcPts 与 spcPct 时互斥保留 spcPts 不清零', malformedSpacing.spaceBefore, 8, 0.01);
+  eq('负值百分比段距夹紧到 0', malformedSpacing.spaceAfter, 0);
 }
 
 // ---------------- 4b. 主题色变换 ----------------
@@ -4071,7 +4080,7 @@ group('行距');
 
 group('段前段后');
 {
-  // 基准取自 PowerPoint 的 TextRange.Lines() 的 BoundTop / BoundHeight：20pt 文字段前 50% 占 12pt（1.2 × 20 × 0.5），
+  // 基准取自 PowerPoint 的 TextRange.Lines() 的 BoundTop / BoundHeight：段前 50% 占单倍行高的一半（1.2 × 字号 × 0.5；本页 15pt = 20px → 12px），
   // 行距改成 150% 时不变；首段段前与末段段后不占高度。
   const pres = parsed.get('sample-autofit.pptx');
   const slide = pres?.slides[6];
