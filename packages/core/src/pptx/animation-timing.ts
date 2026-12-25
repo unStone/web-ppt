@@ -1,14 +1,20 @@
 const P = 'http://schemas.openxmlformats.org/presentationml/2006/main';
+const P_STRICT = 'http://purl.oclc.org/ooxml/presentationml/main';
+const P_NAMESPACES = new Set([P, P_STRICT]);
 const MC = 'http://schemas.openxmlformats.org/markup-compatibility/2006';
 const XMLNS = 'http://www.w3.org/2000/xmlns/';
 const XML = 'http://www.w3.org/XML/1998/namespace';
 
 export const MAX_TIMING_NODES = 4096;
 
-function children(parent: Element | null, namespace: string, localName?: string): Element[] {
+function matchesNamespace(uri: string | null, expected: string | ReadonlySet<string>): boolean {
+  return typeof expected === 'string' ? uri === expected : uri !== null && expected.has(uri);
+}
+
+function children(parent: Element | null, namespace: string | ReadonlySet<string>, localName?: string): Element[] {
   const found: Element[] = [];
   for (let child = parent?.firstElementChild ?? null; child; child = child.nextElementSibling) {
-    if (child.namespaceURI === namespace && (!localName || child.localName === localName)) {
+    if (matchesNamespace(child.namespaceURI, namespace) && (!localName || child.localName === localName)) {
       found.push(child);
     }
   }
@@ -23,9 +29,10 @@ export interface SlideTimingSelection {
 
 export function selectSlideTiming(root: Element | null): SlideTimingSelection {
   if (!root) return { timing: null, readonly: false };
-  const direct = children(root, P, 'timing');
+  // OOXML Strict 使用 purl.oclc.org 命名空间；canonicalTiming 仍只认 Transitional，使 Strict 自动走只读直通写回。
+  const direct = children(root, P_NAMESPACES, 'timing');
   const alternates = children(root, MC, 'AlternateContent').filter((alternate) =>
-    children(alternate, MC).some((branch) => children(branch, P, 'timing').length > 0),
+    children(alternate, MC).some((branch) => children(branch, P_NAMESPACES, 'timing').length > 0),
   );
   if (direct.length) {
     return { timing: direct[0], readonly: direct.length > 1 || alternates.length > 0 };
@@ -33,7 +40,7 @@ export function selectSlideTiming(root: Element | null): SlideTimingSelection {
   if (!alternates.length) return { timing: null, readonly: false };
   // timing parser 只理解基础 PresentationML；p14/p159 Choice 不能沿用切换效果的能力声明。
   const fallback = children(alternates[0], MC, 'Fallback')[0] ?? null;
-  const timings = children(fallback, P, 'timing');
+  const timings = children(fallback, P_NAMESPACES, 'timing');
   return { timing: timings[0] ?? null, readonly: true };
 }
 

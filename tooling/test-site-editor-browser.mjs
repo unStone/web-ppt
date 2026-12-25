@@ -335,7 +335,9 @@ const applicationAdditional = [...closure([applicationEntry], false)]
 // 1.0 产品收口 + 合并 cordis@4.0.0-rc.15（cordis 单模块 +25,074B raw）与 #106/#107：
 // 拼写检查 insertReplacementText 修复（editor 主包远低于硬上限）+ 官网按需按钮接线与新动态 chunk 共享分块重划（新能力零进初始/激活闭包）：
 // raw 实测 2,563,305B，上调至 +309_000B；gzip 实测 610,011B，上调至 +100_500B
-const activatedBudget = { raw: initialBudget.raw + 309_000, gzip: initialBudget.gzip + 100_500 };
+// OOXML Strict 动画 / 切换命名空间解析（packages/core/src/pptx/，同步解析必经代码）：
+// raw 实测 2,564,278B（+973B），上调至 +310_000B；gzip 实测 610,226B 仍在 +100_500B 预算内
+const activatedBudget = { raw: initialBudget.raw + 310_000, gzip: initialBudget.gzip + 100_500 };
 const activatedSize = { raw: initialSize.raw + applicationAdditional.raw, gzip: initialSize.gzip + applicationAdditional.gzip };
 if (activatedSize.raw > activatedBudget.raw || activatedSize.gzip > activatedBudget.gzip) {
   throw new Error(`官网首次打开的应用依赖闭包体积回归：${JSON.stringify({ activatedBudget, activatedSize })}`);

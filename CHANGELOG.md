@@ -4,6 +4,8 @@
 
 ## 未发布
 
+- 修复 OOXML Strict（`http://purl.oclc.org/ooxml/presentationml/main`）动画时间轴（`p:timing`）、页面切换（`p:transition`）与形状/关系兼容分支被忽略的问题：Strict 替换动画页在静态渲染与放映分步中不再叠字，编辑态保持只读原样直通不混写命名空间。
+- 官网样本库预览新增可选「对比 Office」左右分屏模式（`&compare=office`），默认关闭零外链请求，严格拒绝本地/加密/非公网地址，COI 开启时自动降级为新标签页外链提示。
 - 修复 `.pptx` 段前 / 段后的百分比写法（`a:spcBef` / `a:spcAft` 里的 `a:spcPct`）被忽略，段落挤在一起。百分比按单倍行高折算，与 PowerPoint 一致。
 - 文本框首段的段前与末段的段后不再占高度，与 PowerPoint 一致；顶端对齐的文字不再整体下移。`.ppt` 同样生效。
 
