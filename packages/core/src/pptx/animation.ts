@@ -1,7 +1,7 @@
 import type { AnimStep, InteractiveSequence, Transition, TransitionType } from '../types';
 import { resolveAnimationEffect } from '../animation-effects';
 import { transitionDefaultDirection } from '../transition';
-import { attr, kid, numAttr } from '../xml';
+import { attr, kid, kids, numAttr } from '../xml';
 import { MC_NAMESPACE as MARKUP_COMPATIBILITY_NS, selectAlternateContent } from './markup-compatibility';
 import { MAX_TIMING_NODES, selectSlideTiming, timingHasUnsupportedContent } from './animation-timing';
 
@@ -496,8 +496,44 @@ interface RawMediaNode {
   kind: 'audio' | 'video';
 }
 
+/**
+ * 主序列外层 par（一个批次）的启动方式。默认等点击（`delay="indefinite"`）；
+ * 带 `evt="onBegin"` 且指向 tmRoot / mainSeq 时随幻灯片开始——PowerPoint 把首个效果设为
+ * 「与上一动画同时 / 上一动画之后」就写成这样，进页即播。
+ * `claimed` 标记这一批的首个效果已经接过它。
+ */
+interface GroupStart {
+  readonly onBegin: boolean;
+  readonly delayMs: number;
+  claimed: boolean;
+}
+
+interface RawPreset {
+  element: Element;
+  order: number;
+  start: GroupStart | null;
+}
+
+/** 子节点相对主序列的位置：mainSeq 的 cTn 之下 → 它的 childTnLst → 外层 par */
+type SequenceRole = 'none' | 'mainSeq' | 'mainList';
+
+function groupStart(par: Element, beginIds: readonly string[]): GroupStart | null {
+  const cTn = kid(par, 'cTn');
+  // 效果直挂在主序列下的简写没有外层分组，触发方式只看它自己的 nodeType。
+  if (!cTn || attr(cTn, 'presetClass')) return null;
+  for (const cond of kids(kid(cTn, 'stCondLst'), 'cond')) {
+    if (attr(cond, 'evt') !== 'onBegin') continue;
+    const source = attr(kid(cond, 'tn'), 'val');
+    if (source === null || !beginIds.includes(source)) continue;
+    const raw = attr(cond, 'delay');
+    const delay = raw === null ? 0 : Number(raw);
+    return { onBegin: true, delayMs: Number.isFinite(delay) ? Math.max(0, delay) : 0, claimed: false };
+  }
+  return { onBegin: false, delayMs: 0, claimed: false };
+}
+
 interface CollectedTimeNodes {
-  presets: { element: Element; order: number }[];
+  presets: RawPreset[];
   medias: RawMediaNode[];
   /** 交互序列的时间节点根（cTn[@nodeType="interactiveSeq"]）；子树不在本次遍历里展开 */
   interactive: Element[];
@@ -505,48 +541,62 @@ interface CollectedTimeNodes {
 
 /** `insideInteractive` 为真时 `timing` 自身就是交互序列根，照常走进它的子树 */
 function presetTimeNodes(timing: Element, insideInteractive = false): CollectedTimeNodes | null {
-  const found: { element: Element; order: number }[] = [];
+  const found: RawPreset[] = [];
   const medias: RawMediaNode[] = [];
   const interactive: Element[] = [];
-  interface Cursor {
-    next: Element | null;
+  interface Scope {
     readonly depth: number;
     readonly insidePreset: boolean;
+    readonly role: SequenceRole;
+    /** 与幻灯片同时开始的祖先时间节点 id（tmRoot、mainSeq） */
+    readonly beginIds: readonly string[];
+    readonly start: GroupStart | null;
+  }
+  interface Cursor extends Scope {
+    next: Element | null;
   }
   const parents: Cursor[] = [];
-  let current: { element: Element; depth: number; insidePreset: boolean } | null = {
+  let current: (Scope & { element: Element }) | null = {
     element: timing,
     depth: 0,
     insidePreset: false,
+    role: 'none',
+    beginIds: [],
+    start: null,
   };
   let visited = 0;
   while (current) {
     if (++visited > MAX_TIMING_NODES) return null;
     const element: Element = current.element;
+    const name = element.localName;
     // 交互序列由点击触发形状启动，不能混进主序列的点击批次；整棵子树交给 parseInteractiveSequence
-    const interactiveRoot: boolean = !insideInteractive && element.localName === 'cTn' && attr(element, 'nodeType') === 'interactiveSeq';
+    const interactiveRoot = !insideInteractive && name === 'cTn' && attr(element, 'nodeType') === 'interactiveSeq';
     if (interactiveRoot) {
       // 子树不展开也要计入解析预算，否则宽树可以借交互序列绕过上限
       visited += element.getElementsByTagName('*').length;
       if (visited > MAX_TIMING_NODES) return null;
       interactive.push(element);
     }
-    const preset: boolean =
-      !interactiveRoot && !current.insidePreset && current.depth <= 25 && element.localName === 'cTn' && !!attr(element, 'presetClass');
-    if (preset) found.push({ element, order: visited });
+    const start = current.role === 'mainList' && name === 'par' ? groupStart(element, current.beginIds) : current.start;
+    const preset = !interactiveRoot && !current.insidePreset && current.depth <= 25 && name === 'cTn' && !!attr(element, 'presetClass');
+    if (preset) found.push({ element, order: visited, start });
     // 媒体节点（p:audio/p:video）不是效果，不进 steps；只收集原始元素供回填播放语义
-    if (!interactiveRoot && !current.insidePreset && (element.localName === 'audio' || element.localName === 'video')) {
-      medias.push({ element, order: visited, kind: element.localName });
+    if (!interactiveRoot && !current.insidePreset && (name === 'audio' || name === 'video')) {
+      medias.push({ element, order: visited, kind: name });
     }
-    const insidePreset: boolean = current.insidePreset || preset;
+    const nodeType = name === 'cTn' ? attr(element, 'nodeType') : null;
+    const id = nodeType === 'tmRoot' || nodeType === 'mainSeq' ? attr(element, 'id') : null;
+    const scope: Scope = {
+      depth: current.depth + 1,
+      insidePreset: current.insidePreset || preset,
+      role: nodeType === 'mainSeq' ? 'mainSeq' : current.role === 'mainSeq' && name === 'childTnLst' ? 'mainList' : 'none',
+      beginIds: id === null ? current.beginIds : [...current.beginIds, id],
+      start,
+    };
     const child: Element | null = interactiveRoot ? null : element.firstElementChild;
     if (child) {
-      parents.push({
-        next: child.nextElementSibling,
-        depth: current.depth + 1,
-        insidePreset,
-      });
-      current = { element: child, depth: current.depth + 1, insidePreset };
+      parents.push({ ...scope, next: child.nextElementSibling });
+      current = { ...scope, element: child };
       continue;
     }
     current = null;
@@ -562,6 +612,9 @@ function presetTimeNodes(timing: Element, insideInteractive = false): CollectedT
         element: sibling,
         depth: cursor.depth,
         insidePreset: cursor.insidePreset,
+        role: cursor.role,
+        beginIds: cursor.beginIds,
+        start: cursor.start,
       };
     }
   }
@@ -634,10 +687,23 @@ function parseTimingDetailed(timing: Element | null, slideW = 0, slideH = 0): Pa
     .filter((sequence): sequence is InteractiveSequence => sequence !== null);
   const interactiveField = interactive.length ? { interactive } : {};
   const built: { order: number; step: AnimStep }[] = [];
-  for (const { element, order } of collected.presets) {
+  for (const { element, order, start } of collected.presets) {
     const step = buildStep(element, slideW, slideH);
-    if (step) built.push({ order, step });
-    else readonly = true;
+    if (!step) {
+      readonly = true;
+      continue;
+    }
+    if (start && !start.claimed) {
+      // 外层 par 的启动条件才是 PowerPoint 播放引擎的依据，nodeType 只是界面标签；
+      // 两者矛盾时以条件为准，onBegin 的延时落在这一批的起点上。
+      start.claimed = true;
+      if (!start.onBegin) step.trigger = 'click';
+      else {
+        if (step.trigger === 'click') step.trigger = 'withPrev';
+        step.delayMs += start.delayMs;
+      }
+    }
+    built.push({ order, step });
   }
 
   if (!built.length && !collected.medias.length) return { readonly, ...interactiveField };

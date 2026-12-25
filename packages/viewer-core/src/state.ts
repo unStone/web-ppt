@@ -1,6 +1,6 @@
 import type { AnimStep, InteractiveSequence, Presentation, Slide, Transition } from '@web-ppt/core';
 import { slideText } from '@web-ppt/core';
-import { groupSteps, hiddenBefore, staticHidden } from '@web-ppt/core';
+import { autoStartGroups, groupSteps, hiddenBefore, staticHidden } from '@web-ppt/core';
 import { autoAdvanceMs } from './playback';
 
 /**
@@ -100,6 +100,11 @@ export class PresentationState {
     return this.animate && this.cursor < this.groups.length;
   }
 
+  /** 本页首批随进页自动播放，且尚未开始（见 `playAutoStart`） */
+  get autoStartPending(): boolean {
+    return this.animate && this.cursor === 0 && autoStartGroups(this.groups) === 1;
+  }
+
   /** 已交给 UI 的步骤：主序列光标之前的批次，加上各交互序列已触发的批次。终态样式按这个顺序覆盖。 */
   get completedSteps(): readonly AnimStep[] {
     const steps: AnimStep[] = [];
@@ -180,12 +185,13 @@ export class PresentationState {
   /**
    * 放映时先退回一批已经播过的点击；本页还在开头，才去上一张可见页。
    *
+   * 进页自动批次不算点击：退到它之前的画面放映里永远看不到，所以光标到它为止就算开头。
    * 上一页要落在终态，否则入场又藏起来，没法继续往回退。
    * 光标必须在发出 slide 之前拨到末批，不然会先画出开头那一帧。
    * 浏览关掉动画时批次表是空的，这里仍是整页回退。
    */
   prev(): void {
-    if (this.animate && this.cursor > 0) {
+    if (this.animate && this.cursor > autoStartGroups(this.groups)) {
       this.cursor--;
       this.emit({
         type: 'animation',
@@ -245,6 +251,14 @@ export class PresentationState {
     this.cursor++;
     this.emit({ type: 'animation', done: this.cursor, total: this.groups.length, group });
     return group;
+  }
+
+  /**
+   * 播放进页自动批次。UI 在幻灯片真正出现后调用：有切换效果就等它结束，与 PowerPoint 一致。
+   * 切换期间已被点击提前消费、或本页首批要等点击时返回 null，不会多推进一批。
+   */
+  playAutoStart(): AnimStep[] | null {
+    return this.autoStartPending ? this.playNextAnimation() : null;
   }
 
   /** 直接跳到本页动画终态 */

@@ -101,6 +101,7 @@ st.subscribe((c) => {
     if (trigger !== undefined) void handle.finished.then(() => st.settleInteractive(trigger));
   }
 });
+st.playAutoStart();            // 页面出现（切换播完）后调用：首批是「上一动画之后 / 同时」时进页即播
 st.next();                     // 有待播动画先播动画，否则翻页
 st.hiddenElementIds;           // 当前批次下应隐藏的元素 id（含尚未触发的交互序列）
 // 点击命中元素时先问状态机：是触发形状就只播它的序列，不再调用 next()

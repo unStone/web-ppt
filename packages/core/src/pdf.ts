@@ -1,7 +1,7 @@
 import type { Presentation, Slide } from './types';
 import { slideToPng } from '@web-ppt/core';
 import { validateRasterSize } from './raster-size';
-import { groupSteps, playbackHidden, staticHidden } from './anim-steps';
+import { autoStartGroups, groupSteps, playbackHidden, staticHidden } from './anim-steps';
 import { PdfDocument } from './pdf/document';
 export { PdfDocument };
 export interface PdfExportOptions {
@@ -24,8 +24,9 @@ export async function presentationToPdf(pres: Presentation, options: PdfExportOp
   pres.slides.forEach((slide, index) => {
     if (options.skipHidden && slide.hidden) return;
     const groups = options.animationSteps ? groupSteps(slide.animations) : [];
+    // 进页自动批次播放前的画面放映里看不到，从它播完的状态开始展开。
     if (groups.length)
-      for (let step = 0; step <= groups.length; step++)
+      for (let step = autoStartGroups(groups); step <= groups.length; step++)
         jobs.push({ slide, slideNumber: index + 1, hidden: [...playbackHidden(slide, step)] });
     else
       jobs.push({ slide, slideNumber: index + 1, hidden: [...(options.animationSteps ? playbackHidden(slide, 0) : staticHidden(slide))] });
