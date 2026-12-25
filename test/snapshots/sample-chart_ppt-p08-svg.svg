@@ -5,7 +5,7 @@
 <g data-el="10241" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(64 24)">
 <path d="M 0 0 L 1152 0 L 1152 78 L 0 78 Z" fill="none" fill-rule="nonzero"/>
-<text x="7.2" y="50.54" text-anchor="start" xml:space="preserve">
+<text x="7.2" y="51.54" text-anchor="start" xml:space="preserve">
 <tspan font-size="37.33" font-family="'Trebuchet MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(31,56,100)" font-weight="700">次坐标轴 </tspan>
 <tspan font-size="37.33" font-family="'Trebuchet MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(31,56,100)" font-weight="700">· </tspan>
 <tspan font-size="37.33" font-family="'Trebuchet MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(31,56,100)" font-weight="700">柱状（销量）</tspan>

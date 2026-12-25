@@ -178,6 +178,65 @@ export async function runViewerAnimationBrowserContract({ Viewer, parse, load })
     mount.remove();
   }
   await runAnimationEffectsBrowserContract({ Viewer, parse, load });
+  await runAutoStartBrowserContract({ Viewer, parse, load });
+}
+
+/** 主序列首批 onBegin：进页即播，有切换效果时等切换结束；后续点击批不受影响。 */
+async function runAutoStartBrowserContract({ Viewer, parse, load }) {
+  const presentation = await parse(await load('sample-animation-autostart.pptx'), { lazy: false });
+  const [mixed, , , clickFirst] = presentation.slides;
+  const mount = document.createElement('div');
+  mount.className = 'contract-offscreen';
+  mount.style.cssText = 'width:1280px;height:720px';
+  document.body.append(mount);
+  const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+  let viewer;
+  try {
+    viewer = new Viewer(mount, presentation, { animate: true, textMode: 'svg' });
+    const first = mount.querySelector('[data-el="2"]');
+    if (viewer.animationDone !== 1 || !first?.getAnimations().length) {
+      throw new Error('Chrome 进页没有自动播放 onBegin 首批');
+    }
+    if (mount.querySelector('[data-el="4"]')?.style.visibility !== 'hidden') {
+      throw new Error('Chrome 自动播放提前揭示了点击批次的目标');
+    }
+    viewer.next();
+    if (viewer.animationDone !== 2 || !mount.querySelector('[data-el="4"]')?.getAnimations().length) {
+      throw new Error('Chrome 自动批次之后的点击批没有按点击播放');
+    }
+    viewer.destroy();
+    viewer = null;
+
+    // 带 fade 切换的 onBegin 页：切换途中保持开头画面，切换结束才起播
+    viewer = new Viewer(
+      mount,
+      { ...presentation, slides: [clickFirst, mixed] },
+      {
+        animate: true,
+        textMode: 'svg',
+      },
+    );
+    if (viewer.animationDone !== 0) throw new Error('Chrome 首批点击的页被自动播放');
+    viewer.finishAnimations();
+    viewer.next();
+    const incoming = mount.lastElementChild;
+    const target = incoming?.querySelector('[data-el="2"]');
+    if (mount.children.length !== 2 || viewer.animationDone !== 0 || target?.getAnimations().length) {
+      throw new Error('Chrome 切换途中提前启动了自动批次');
+    }
+    const transition = [...mount.children].flatMap((layer) => layer.getAnimations());
+    if (!transition.length) throw new Error('Chrome 切换没有创建动画');
+    for (const animation of transition) animation.finish();
+    await tick();
+    await tick();
+    if (viewer.animationDone !== 1 || !target?.getAnimations().length) {
+      throw new Error('Chrome 切换结束后没有自动播放 onBegin 首批');
+    }
+  } finally {
+    viewer?.destroy();
+    presentation.dispose?.();
+    mount.remove();
+  }
 }
 
 async function runAnimationEffectsBrowserContract({ Viewer, parse, load }) {

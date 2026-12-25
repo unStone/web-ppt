@@ -20,19 +20,19 @@
 </g>
 <g data-el="3" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(88 191.67)">
-<text x="9.6" y="42.75" text-anchor="start" xml:space="preserve">
+<text x="9.6" y="34.75" text-anchor="start" xml:space="preserve">
 <tspan font-size="32" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(26,26,26)">• </tspan>
 <tspan font-size="32" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(26,26,26)" dx="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -16 0 0 0 0 0">纯浏览器解析 OOXML（fflate + DOMParser），零服务端依赖</tspan>
 </text>
-<text x="57.6" y="81.49" text-anchor="start" xml:space="preserve">
+<text x="57.6" y="73.49" text-anchor="start" xml:space="preserve">
 <tspan font-size="26.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(106,106,106)">– </tspan>
 <tspan font-size="26.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(106,106,106)">形状 / 渐变 / 图片 / 表格 / 组合 / 母版继承</tspan>
 </text>
-<text x="57.6" y="118.83" text-anchor="start" xml:space="preserve">
+<text x="57.6" y="110.83" text-anchor="start" xml:space="preserve">
 <tspan font-size="26.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(106,106,106)">– </tspan>
 <tspan font-size="26.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(106,106,106)">统一 Schema，渲染层与解析层解耦</tspan>
 </text>
-<text x="9.6" y="163.82" text-anchor="start" xml:space="preserve">
+<text x="9.6" y="155.82" text-anchor="start" xml:space="preserve">
 <tspan font-size="32" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(26,26,26)">• </tspan>
 <tspan font-size="32" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(26,26,26)">混排：</tspan>
 <tspan font-size="32" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(26,26,26)" font-weight="700">加粗</tspan>

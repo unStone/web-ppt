@@ -18,6 +18,18 @@ export function groupSteps(steps: AnimStep[] | undefined): AnimStep[][] {
   return groups.filter(Boolean);
 }
 
+/**
+ * 进页即自动播放的批次数（0 或 1）。
+ *
+ * 首批的第一步不由点击启动，就是 PowerPoint 里把首个效果设为「与上一动画同时 /
+ * 上一动画之后」：pptx 主序列首个 par 带 `evt="onBegin"` 条件，.ppt 是同义的 TL_TNET 节点类型。
+ * 这一批随幻灯片开始（切换效果结束后）自己播放，不占一次点击。
+ */
+export function autoStartGroups(groups: readonly (readonly AnimStep[])[]): 0 | 1 {
+  const head = groups[0]?.[0];
+  return head && head.trigger !== 'click' ? 1 : 0;
+}
+
 /** 第 upTo 批动画开始前，哪些元素应处于隐藏状态 */
 export function hiddenBefore(groups: AnimStep[][], upTo: number): Set<number> {
   const hidden = new Set<number>();

@@ -56,8 +56,8 @@
     "@web-ppt/edit-core": "1.0.0"
   },
   "dependencies": {
-    "@cfworker/json-schema": "^4.1.8",
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@cfworker/json-schema": "^4.1.9",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "zod": "^4.2.0"
   },
   "publishConfig": {

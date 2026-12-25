@@ -1,4 +1,4 @@
-import { groupSteps, type AnimStep, type Presentation, type Slide } from '@web-ppt/core';
+import { autoStartGroups, groupSteps, type AnimStep, type Presentation, type Slide } from '@web-ppt/core';
 export interface VideoOptions {
   container?: 'webm' | 'mp4';
   scale?: number;
@@ -70,14 +70,16 @@ export function videoPlan(pres: Presentation, options: VideoOptions) {
     const transition = options.transitions !== false && slide.transition?.type !== 'none' ? (slide.transition?.durationMs ?? 0) : 0;
     const duration = slide.transition?.advanceAfterMs ?? hold;
     if (![duration, transition].every((n) => Number.isFinite(n) && n >= 0 && n <= 3600000)) throw new Error('视频页面时长无效');
-    return [{ slide, slideNumber: index + 1, groups, transition, hold: duration, click }];
+    // 每批开播前的停留：进页自动批次不是点击，切换一结束就接着播；保留 click 字段以向后兼容 1.0 调用方
+    const pauses = groups.map((_, group) => (group < autoStartGroups(groups) ? 0 : click));
+    return [{ slide, slideNumber: index + 1, groups, click, pauses, transition, hold: duration }];
   });
   const total = pages.reduce(
     (sum, p, i) =>
       sum
       + (i && p.transition ? frames(p.transition) : 0)
       + frames(p.hold)
-      + p.groups.reduce((n, g) => n + (click ? frames(click) : 0) + frames(groupDuration(g)), 0),
+      + p.groups.reduce((n, g, group) => n + (p.pauses[group] ? frames(p.pauses[group]) : 0) + frames(groupDuration(g)), 0),
     0,
   );
   if (!pages.length) throw new Error('没有可导出的视频页面');

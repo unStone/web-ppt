@@ -330,10 +330,12 @@ const applicationAdditional = [...closure([applicationEntry], false)]
 // raw 实测 2,508,528B 超出 27,706B，上调 28_000B；gzip 593,074B 超出 7,552B，上调 7,600B
 // 触发器动画（issue #84）：交互序列的播放进度、触发形状点击与 data-ppt-trigger 标记属于查看器首次打开的同步代码：
 // raw 实测 2,510,855B 超出 2,033B，上调 2_100B；gzip 593,575B 超出 453B，上调 500B
-// 1.0 产品收口：拼写检查 insertReplacementText 修复（editor 主包仍远低于硬上限）+ 官网按需入口按钮接线与
-// 新动态 chunk（图表/主题库/无障碍/比较/四视图/COI/CLI）重新划分共享块（新能力本身零进初始/激活闭包）：
-// raw 实测 2,534,656B 超出 23,734B，上调 24_000B；gzip 602,537B 超出 8,915B，上调 9_200B
-const activatedBudget = { raw: initialBudget.raw + 280_020, gzip: initialBudget.gzip + 92_973 };
+// 进页自动播放：主序列外层批次的启动条件解析属于 .pptx 解析必经代码，查看器的自动批次起播与视频按批停顿属于放映必经代码：
+// raw 实测 2,512,476B 超出 1,554B，上调 1_600B；gzip 594,035B 超出 413B，上调 500B
+// 1.0 产品收口 + 合并 cordis@4.0.0-rc.15（cordis 单模块 +25,074B raw）与 #106/#107：
+// 拼写检查 insertReplacementText 修复（editor 主包远低于硬上限）+ 官网按需按钮接线与新动态 chunk 共享分块重划（新能力零进初始/激活闭包）：
+// raw 实测 2,563,305B，上调至 +309_000B；gzip 实测 610,011B，上调至 +100_500B
+const activatedBudget = { raw: initialBudget.raw + 309_000, gzip: initialBudget.gzip + 100_500 };
 const activatedSize = { raw: initialSize.raw + applicationAdditional.raw, gzip: initialSize.gzip + applicationAdditional.gzip };
 if (activatedSize.raw > activatedBudget.raw || activatedSize.gzip > activatedBudget.gzip) {
   throw new Error(`官网首次打开的应用依赖闭包体积回归：${JSON.stringify({ activatedBudget, activatedSize })}`);

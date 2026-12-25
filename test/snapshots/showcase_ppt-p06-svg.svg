@@ -38,7 +38,7 @@
 <g data-el="8197" style="transform-box:fill-box;transform-origin:center">
 <g transform="rotate(15 149.58 156.42) translate(29.67 26.5)">
 <path d="M 0 39.972 A 39.972 39.972 0 0 1 39.972 0 L 199.861 0 A 39.972 39.972 0 0 1 239.833 39.972 L 239.833 219.861 A 39.972 39.972 0 0 1 199.861 259.833 L 39.972 259.833 A 39.972 39.972 0 0 1 0 219.861 Z" fill="rgb(91,155,213)" fill-rule="nonzero"/>
-<text x="119.92" y="132.95" text-anchor="middle" xml:space="preserve">
+<text x="119.92" y="133.95" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">外层 </tspan>
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">A</tspan>
 </text>
@@ -50,7 +50,7 @@
 <g data-el="8199" style="transform-box:fill-box;transform-origin:center">
 <g transform="rotate(15 159.92 79.25) translate(40 29.33)">
 <path d="M 0 49.917 A 119.917 49.917 0 0 1 239.833 49.917 A 119.917 49.917 0 0 1 0 49.917 Z" fill="rgb(112,173,71)" fill-rule="nonzero"/>
-<text x="119.92" y="52.05" text-anchor="middle" xml:space="preserve">
+<text x="119.92" y="53.05" text-anchor="middle" xml:space="preserve">
 <tspan font-size="9.33" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">内层</tspan>
 <tspan font-size="9.33" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">1</tspan>
 </text>
@@ -59,7 +59,7 @@
 <g data-el="8200" style="transform-box:fill-box;transform-origin:center">
 <g transform="rotate(15 128.75 195.08) translate(8.83 145.17)">
 <path d="M 0 49.917 A 119.917 49.917 0 0 1 239.833 49.917 A 119.917 49.917 0 0 1 0 49.917 Z" fill="rgb(255,192,0)" fill-rule="nonzero"/>
-<text x="119.92" y="52.05" text-anchor="middle" xml:space="preserve">
+<text x="119.92" y="53.05" text-anchor="middle" xml:space="preserve">
 <tspan font-size="9.33" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">内层</tspan>
 <tspan font-size="9.33" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">2</tspan>
 </text>
@@ -74,7 +74,7 @@
 <g data-el="8201" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(60 360)">
 <path d="M 0 0 L 260 0 L 260 24 L 0 24 Z" fill="none" fill-rule="nonzero"/>
-<text x="130" y="15.03" text-anchor="middle" xml:space="preserve">
+<text x="130" y="16.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">custGeom + gdLst </tspan>
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">公式</tspan>
 </text>
@@ -83,7 +83,7 @@
 <g data-el="8202" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(360 360)">
 <path d="M 0 0 L 260 0 L 260 24 L 0 24 Z" fill="none" fill-rule="nonzero"/>
-<text x="130" y="15.03" text-anchor="middle" xml:space="preserve">
+<text x="130" y="16.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">custGeom arcTo + </tspan>
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">箭头（开放路径）</tspan>
 </text>
@@ -92,7 +92,7 @@
 <g data-el="8203" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(680 360)">
 <path d="M 0 0 L 520 0 L 520 24 L 0 24 Z" fill="none" fill-rule="nonzero"/>
-<text x="260" y="15.03" text-anchor="middle" xml:space="preserve">
+<text x="260" y="16.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">嵌套组合 </tspan>
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">+ </tspan>
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">组旋转 </tspan>
@@ -104,7 +104,7 @@
 <g data-el="8204" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(60 410)">
 <path d="M 0 10 A 10 10 0 0 1 10 0 L 110 0 A 10 10 0 0 1 120 10 L 120 90 A 10 10 0 0 1 110 100 L 10 100 A 10 10 0 0 1 0 90 Z" fill="rgb(68,114,196)" fill-rule="nonzero"/>
-<text x="60" y="52.58" text-anchor="middle" xml:space="preserve">
+<text x="60" y="53.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">adj 10%</tspan>
 </text>
 </g>
@@ -112,7 +112,7 @@
 <g data-el="8205" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(210 410)">
 <path d="M 0 25 A 25 25 0 0 1 25 0 L 95 0 A 25 25 0 0 1 120 25 L 120 75 A 25 25 0 0 1 95 100 L 25 100 A 25 25 0 0 1 0 75 Z" fill="rgb(68,114,196)" fill-rule="nonzero"/>
-<text x="60" y="52.58" text-anchor="middle" xml:space="preserve">
+<text x="60" y="53.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">adj 25%</tspan>
 </text>
 </g>
@@ -120,7 +120,7 @@
 <g data-el="8206" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(360 410)">
 <path d="M 0 45 A 45 45 0 0 1 45 0 L 75 0 A 45 45 0 0 1 120 45 L 120 55 A 45 45 0 0 1 75 100 L 45 100 A 45 45 0 0 1 0 55 Z" fill="rgb(68,114,196)" fill-rule="nonzero"/>
-<text x="60" y="52.58" text-anchor="middle" xml:space="preserve">
+<text x="60" y="53.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">adj 45%</tspan>
 </text>
 </g>
@@ -168,7 +168,7 @@
 <g data-el="8215" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(60 665)">
 <path d="M 0 0 L 620 0 L 620 24 L 0 24 Z" fill="none" fill-rule="nonzero"/>
-<text x="310" y="15.03" text-anchor="middle" xml:space="preserve">
+<text x="310" y="16.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">调节值：</tspan>
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">roundRect / donut / pie / blockArc</tspan>
 </text>

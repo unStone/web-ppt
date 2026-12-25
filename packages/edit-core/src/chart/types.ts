@@ -3,18 +3,7 @@ import type { ElementId, FractionalIndex } from '../types';
 export type ChartSeriesId = string & { readonly __chartSeriesId: unique symbol };
 export type ChartPointId = string & { readonly __chartPointId: unique symbol };
 export type ChartPlotKind =
-  | 'bar'
-  | 'line'
-  | 'pie'
-  | 'doughnut'
-  | 'area'
-  | 'scatter'
-  | 'radar'
-  | 'bubble'
-  | 'stock'
-  | 'ofPie'
-  | 'surface'
-  | 'other';
+  'bar' | 'line' | 'pie' | 'doughnut' | 'area' | 'scatter' | 'radar' | 'bubble' | 'stock' | 'ofPie' | 'surface' | 'other';
 
 export interface ChartFormulaBinding {
   readonly formula: string | null;
