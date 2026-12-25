@@ -48,6 +48,15 @@ export function planTextInput(
     ops = [{ type: 'replace', ...positions, text: inserted }];
     insertedFrom = fromIndex;
     nextIndex += inserted.length;
+  } else if (inputType === 'insertReplacementText') {
+    if (data === null) return null;
+    const inserted = data.replace(/\r\n?/g, '\n');
+    if (inserted.includes('\n')) return null;
+    const start = Math.min(fromIndex, toIndex);
+    const end = Math.max(fromIndex, toIndex);
+    ops = [{ type: 'replace', from: textPositionAtIndex(text, start), to: textPositionAtIndex(text, end), text: inserted }];
+    nextIndex = start + inserted.length;
+    label = '拼写替换';
   } else if (inputType === 'deleteContentBackward') {
     if (fromIndex === toIndex) fromIndex = Math.max(0, fromIndex - 1);
     ops = [{ type: 'replace', from: textPositionAtIndex(text, fromIndex), to: positions.to, text: '' }];

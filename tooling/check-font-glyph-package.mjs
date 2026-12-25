@@ -19,7 +19,10 @@ for (const name of ['core', 'fonts']) {
   );
   const target = join(consumer, 'node_modules/@web-ppt', name);
   mkdirSync(target, { recursive: true });
-  execFileSync('tar', ['-xzf', join(out, packed.filename), '-C', target, '--strip-components=1']);
+  execFileSync('tar', ['-xzf', '-', '--strip-components=1'], {
+    cwd: target,
+    input: readFileSync(join(out, packed.filename)),
+  });
   packages[name] = { filename: packed.filename, size: packed.size, unpackedSize: packed.unpackedSize };
   if (name === 'fonts') {
     if (packed.files.some((file) => /\.(?:wasm|ttf|otf|woff2?|eot)$|prototype|font-glyph-samples/.test(file.path)))
@@ -31,7 +34,8 @@ for (const name of ['core', 'fonts']) {
     }
   }
 }
-symlinkSync(resolve(root, 'node_modules/fflate'), join(consumer, 'node_modules/fflate'));
+const dirLinkType = process.platform === 'win32' ? 'junction' : undefined;
+symlinkSync(resolve(root, 'node_modules/fflate'), join(consumer, 'node_modules/fflate'), dirLinkType);
 writeFileSync(join(consumer, 'package.json'), JSON.stringify({ type: 'module', private: true }));
 writeFileSync(
   join(consumer, 'consumer.ts'),
@@ -89,9 +93,9 @@ const check = () => {
   });
 };
 check();
-symlinkSync(resolve(root, 'node_modules/harfbuzzjs'), join(consumer, 'node_modules/harfbuzzjs'));
+symlinkSync(resolve(root, 'node_modules/harfbuzzjs'), join(consumer, 'node_modules/harfbuzzjs'), dirLinkType);
 mkdirSync(join(consumer, 'node_modules/@types'), { recursive: true });
-symlinkSync(resolve(root, 'node_modules/@types/emscripten'), join(consumer, 'node_modules/@types/emscripten'));
+symlinkSync(resolve(root, 'node_modules/@types/emscripten'), join(consumer, 'node_modules/@types/emscripten'), dirLinkType);
 writeFileSync(
   join(consumer, 'harfbuzz-consumer.ts'),
   `

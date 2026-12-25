@@ -186,7 +186,10 @@ try {
       const [metadata] = JSON.parse(readFileSync(join(dirname(publish[1]), 'metadata.json'), 'utf8'));
       for (const field of ['integrity', 'shasum', 'size', 'files']) assert.deepEqual(data[field], metadata[field]);
       for (const name of ['README.md', 'CHANGELOG.md', 'LICENSE']) {
-        assert.equal(execFileSync('tar', ['-xOf', publish[1], `package/${name}`], { encoding: 'utf8' }), `prepack:${name}`);
+        assert.equal(
+          execFileSync('tar', ['-xOf', '-', `package/${name}`], { input: readFileSync(publish[1]), encoding: 'utf8' }),
+          `prepack:${name}`,
+        );
       }
     });
   }

@@ -7,7 +7,7 @@
  * 同一个格式无关的公共层。规则与 docs/engineering/architecture-rules.md 一一对应。
  */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { dirname, join, normalize, relative } from 'node:path';
+import { dirname, isAbsolute, join, normalize, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,7 +19,7 @@ const walk = function* (dir) {
     else if (name.endsWith('.ts')) yield path;
   }
 };
-const rel = (path) => relative(root, path);
+const rel = (path) => relative(root, path).replaceAll('\\', '/');
 
 // ① render 只依赖 types 与同目录：渲染层不认识任何文件格式，加新输入格式不动它一行
 for (const file of walk(join(root, 'packages/core/src/render'))) {
@@ -37,7 +37,8 @@ for (const file of walk(geometryDir)) {
     const spec = m[1];
     if (spec.startsWith('.')) {
       const resolved = normalize(join(dirname(file), spec));
-      if (!resolved.startsWith(geometryDir)) {
+      const within = relative(geometryDir, resolved);
+      if (within === '..' || within.startsWith(`..${sep}`) || isAbsolute(within)) {
         problems.push(`geometry 依赖越界：${rel(file)} import '${spec}'（解析后出了 geometry/）`);
       }
     } else {

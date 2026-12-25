@@ -1,3 +1,4 @@
+import type { TextBody } from '@web-ppt/core';
 import {
   slideOfElement,
   queryParaProps as queryHeadlessParaProps,
@@ -488,12 +489,46 @@ export class TextEditorController {
       });
   }
 
+  private staticRangePositions(root: HTMLDivElement, body: TextBody, target: StaticRange): { from: TextPosition; to: TextPosition } | null {
+    const inside = (node: Node) => node === root || root.contains(node);
+    if (!inside(target.startContainer) || !inside(target.endContainer)) return null;
+    const indexOf = (node: Node, offset: number): number | null => {
+      const range = root.ownerDocument.createRange();
+      try {
+        range.setStart(root, 0);
+        range.setEnd(node, offset);
+      } catch {
+        return null;
+      }
+      const read = readEditableDom(range.cloneContents());
+      return read.valid ? read.text.length : null;
+    };
+    const from = indexOf(target.startContainer, target.startOffset);
+    const to = indexOf(target.endContainer, target.endOffset);
+    return from === null || to === null ? null : { from: textPositionAtIndex(body, from), to: textPositionAtIndex(body, to) };
+  }
+
   private beforeInput(event: InputEvent): void {
     if (this.composing || event.isComposing) return;
     if (this.clipboard.beforeInput(event)) return;
     const context = this.textContext();
     if (!context) return;
-    const plan = planTextInput(context.text, context.positions, event.inputType, event.data);
+    let positions = context.positions;
+    let data = event.data;
+    if (event.inputType === 'insertReplacementText') {
+      const targets = typeof event.getTargetRanges === 'function' ? event.getTargetRanges() : [];
+      if (targets.length) {
+        const mapped = this.root ? this.staticRangePositions(this.root, context.text, targets[0]) : null;
+        if (!mapped) {
+          event.preventDefault();
+          return;
+        }
+        positions = mapped;
+      }
+      // Chromium / WebKit 拼写右键菜单常经 dataTransfer 传递替换词，data 此时为 null。
+      if (data === null && event.dataTransfer) data = event.dataTransfer.getData('text/plain');
+    }
+    const plan = planTextInput(context.text, positions, event.inputType, data);
     if (!plan) return;
     event.preventDefault();
     if (plan.type === 'format') {
