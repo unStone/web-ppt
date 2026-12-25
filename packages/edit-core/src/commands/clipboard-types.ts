@@ -9,6 +9,8 @@ export interface ElementClipboardRecordMeta {
   readonly anchored: boolean;
   readonly sourceSpid?: number;
   readonly geom?: GeomSpec;
+  /** 无独立来源部件的新建框架由注册扩展验证并重建。 */
+  readonly frameData?: { readonly namespace: string; readonly value: string };
   /** 复制时根元素的 frame → slide 视觉矩阵；后代不需要重复携带。 */
   readonly frameToSlide?: AffineMatrix;
   readonly link?: ClipboardPortableLink;
@@ -81,6 +83,7 @@ export interface ClipboardResource {
 }
 
 export interface ElementClipboardPayload {
+  readonly fonts?: readonly import('./font-embedding').SetEmbeddedFontCommand[];
   readonly format: 'web-ppt-elements';
   readonly version: 1;
   readonly source: { readonly width: number; readonly height: number; readonly copyBatchId: string };

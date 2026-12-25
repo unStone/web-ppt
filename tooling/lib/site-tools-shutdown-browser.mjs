@@ -20,7 +20,8 @@ export async function runToolsShutdownContract(source) {
   const bytes = await fetch(source).then((response) => response.arrayBuffer());
   const canvas = document.querySelector('#canvasMount'),
     objects = document.querySelector('#objectList');
-  const notice = () => {};
+  const notices = [];
+  const notice = (value) => notices.push(value);
   let app,
     current = null;
   const snapshot = () => ({
@@ -68,7 +69,7 @@ export async function runToolsShutdownContract(source) {
     const listen = EventTarget.prototype.addEventListener;
     let injected = false;
     EventTarget.prototype.addEventListener = function (type, ...args) {
-      if (!injected && this.id === 'textItalic' && type === 'click') {
+      if (!injected && this.id === 'slideHidden' && type === 'change') {
         injected = true;
         throw new Error('验收工具注册失败');
       }
@@ -82,7 +83,7 @@ export async function runToolsShutdownContract(source) {
     } finally {
       EventTarget.prototype.addEventListener = listen;
     }
-    require(injected && rejected && !document.querySelectorAll('[data-appearance-tools]').length, '注册中途失败没有释放未完成的对象检查器');
+    require(injected && rejected && !document.querySelectorAll('[data-appearance-tools]').length, '应用工具注册失败后没有回滚');
 
     for (let round = 0; round < 2; round++) {
       app = await createEditorApplication({ ...host, tools: toolsHost }, notice);
@@ -98,12 +99,33 @@ export async function runToolsShutdownContract(source) {
       require(session.editor.doc.slideOrder.length === count, '一次撤销恢复新增前的页数');
       toolsHost.showSlide(session.editor.doc.slideOrder[0]);
       app.tools.sync();
-      require(document.querySelectorAll('[data-appearance-tools]').length === 2, '应用重建没有重复插入外观工具');
+      require(!document.querySelector('[data-appearance-tools]'), '没有对象选区时提前注册了格式工具');
       const shape = session.editor.doc.slides[current.view.slideId].children
         .map((id) => session.editor.doc.elements[id])
         .find((record) => record.src.kind === 'shape');
-      session.editor.select({ kind: 'elements', ids: [shape.id], enteredGroup: null });
+      const selection = { kind: 'elements', ids: [shape.id], enteredGroup: null };
+      if (round === 0) {
+        let failed = false;
+        EventTarget.prototype.addEventListener = function (type, ...args) {
+          if (!failed && this.id === 'textItalic' && type === 'click') {
+            failed = true;
+            throw new Error('验收格式工具注册失败');
+          }
+          return listen.call(this, type, ...args);
+        };
+        try {
+          session.editor.select(selection);
+          app.tools.sync();
+          await until(() => notices.some(({ parameters }) => parameters?.detail === '验收格式工具注册失败'));
+          require(failed && !document.querySelector('[data-appearance-tools]'), '按需注册失败留下了半初始化的格式工具');
+        } finally {
+          EventTarget.prototype.addEventListener = listen;
+        }
+      }
+      session.editor.select(selection);
       app.tools.sync();
+      await until(() => document.querySelector('#shapeInspector [data-appearance-tools]'));
+      require(document.querySelectorAll('[data-appearance-tools]').length === 2, '格式工具重复注册');
       const execute = session.editor.exec.bind(session.editor);
       let formatted = 0;
       session.editor.exec = (command) => {

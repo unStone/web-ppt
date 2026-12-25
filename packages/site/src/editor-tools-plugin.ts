@@ -5,7 +5,7 @@ import type { ChartInspector } from './editor-chart-inspector';
 import { bindCommentsTools } from './comments-tools';
 import { bindContentTools } from './editor-content-tools';
 import { createProductTools } from './editor-product-tools';
-import { createEditorInspector } from './editor-inspector';
+import type { EditorInspector } from './editor-inspector';
 import { createSlideInspector } from './editor-slide-inspector';
 import { createEditorSidePanel } from './editor-side-panel';
 import { editorButtons, editorElements } from './editor-elements';
@@ -51,6 +51,8 @@ export const editorToolsPlugin = {
       let requests = new AbortController();
       yield () => requests.abort();
       let chart: ChartInspector | undefined, chartLoading: Promise<void> | undefined;
+      let inspector: EditorInspector | undefined;
+      let inspectorLoading: Promise<void> | undefined;
       let closeMedia: (() => void) | undefined, closeSize: (() => void) | undefined;
       let closeFonts: (() => void) | undefined,
         fontsLoading = false;
@@ -81,8 +83,7 @@ export const editorToolsPlugin = {
         signal,
       );
       yield () => comments.destroy();
-      const inspector = createEditorInspector(editorElements.inspectorElement, context, notice, signal);
-      yield () => inspector.destroy();
+      yield () => inspector?.destroy();
       const slides = createSlideInspector(editorElements.inspectorElement, context, notice, signal);
       yield () => slides.destroy();
       const sidePanel = createEditorSidePanel(host.snapshot, signal);
@@ -98,13 +99,40 @@ export const editorToolsPlugin = {
         closeFonts = undefined;
         fontsLoading = false;
         comments.reset();
-        inspector.reset();
+        inspector?.reset();
+        inspectorLoading = undefined;
         sidePanel.reset();
         chart?.destroy();
         chart = undefined;
         chartLoading = undefined;
       };
       yield reset;
+      const syncInspector = () => {
+        if (inspector) {
+          inspector.sync();
+          return;
+        }
+        const { session } = host.snapshot();
+        const selection = session?.editor.selection;
+        if (!selection || selection.kind === 'none' || inspectorLoading) return;
+        // 文稿首次挂载没有元素选区，格式检查器在首次选择时才需要读写控件。
+        const attempt = generation;
+        const pending = import('./editor-inspector')
+          .then(({ createEditorInspector }) => {
+            if (signal.aborted || attempt !== generation || host.snapshot().session !== session) return;
+            inspector = createEditorInspector(editorElements.inspectorElement, context, notice, signal);
+            inspector.sync();
+          })
+          .catch((error) => {
+            if (!signal.aborted && attempt === generation) {
+              notice(message('操作失败：{detail}', { detail: error instanceof Error ? error.message : String(error) }), 'error');
+            }
+          })
+          .finally(() => {
+            if (inspectorLoading === pending) inspectorLoading = undefined;
+          });
+        inspectorLoading = pending;
+      };
       const syncChart = () => {
         if (chart) {
           chart.sync();
@@ -153,6 +181,59 @@ export const editorToolsPlugin = {
             notice(message('对象操作失败：{detail}', { detail: error instanceof Error ? error.message : String(error) }), 'error');
         }
       };
+      editorButtons.addEquation?.addEventListener('pointerdown', (event) => event.preventDefault(), { signal });
+      editorButtons.addEquation?.addEventListener(
+        'click',
+        () =>
+          void run(async (valid) => {
+            const { view, session, requestSignal } = context();
+            const id = view?.slideId;
+            if (!view || !session || !id) return;
+            const { equationPanel } = await import('./editor-equations');
+            if (valid() && !requestSignal.aborted && view.slideId === id)
+              equationPanel(session.editor, id, requestSignal, () => valid() && view.slideId === id);
+          }),
+        { signal },
+      );
+      editorButtons.showTools?.addEventListener(
+        'click',
+        () =>
+          void run(async (valid) => {
+            const { view, session, requestSignal } = context();
+            const id = view?.slideId;
+            if (!view || !session || !id) return;
+            const { showSettings } = await import('./show-settings');
+            if (valid() && !requestSignal.aborted && view.slideId === id)
+              showSettings(session, id, requestSignal, () => valid() && view.slideId === id, notice);
+          }),
+        { signal },
+      );
+      editorButtons.gallery?.addEventListener(
+        'click',
+        () =>
+          void run(async (valid) => {
+            const { view, session, requestSignal } = context();
+            const id = view?.slideId;
+            if (!view || !session || !id) return;
+            const { showGallery } = await import('./editor-animation-gallery');
+            if (valid() && !requestSignal.aborted && view.slideId === id)
+              showGallery(session.editor, id, requestSignal, () => valid() && view.slideId === id, notice);
+          }),
+        { signal },
+      );
+      editorButtons.addSmartArt?.addEventListener(
+        'click',
+        () =>
+          void run(async (valid) => {
+            const { view, session, requestSignal } = context();
+            const slideId = view?.slideId;
+            if (!view || !session || !slideId) return;
+            const { chooseSmartArt } = await import('./editor-smartart-picker');
+            if (!valid() || view.slideId !== slideId || requestSignal.aborted) return;
+            chooseSmartArt(session.editor, slideId, requestSignal, () => valid() && view.slideId === slideId, host.openInspector);
+          }),
+        { signal },
+      );
       editorButtons.media.addEventListener(
         'click',
         () =>
@@ -215,7 +296,7 @@ export const editorToolsPlugin = {
           if (signal.aborted) return;
           product.sync();
           comments.sync();
-          inspector.sync();
+          syncInspector();
           slides.sync();
           sidePanel.sync();
           syncChart();
@@ -227,7 +308,7 @@ export const editorToolsPlugin = {
           content();
           product.destroy();
           comments.destroy();
-          inspector.destroy();
+          inspector?.destroy();
           slides.destroy();
         },
       };

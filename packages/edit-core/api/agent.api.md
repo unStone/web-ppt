@@ -1045,6 +1045,12 @@ export const agentToolSchema: {
         readonly ElementClipboardPayload: {
             readonly type: "object";
             readonly properties: {
+                readonly fonts: {
+                    readonly type: "array";
+                    readonly items: {
+                        readonly $ref: "#/definitions/SetEmbeddedFontCommand";
+                    };
+                };
                 readonly format: {
                     readonly type: "string";
                     readonly const: "web-ppt-elements";
@@ -1115,6 +1121,48 @@ export const agentToolSchema: {
                 };
             };
             readonly required: readonly ["format", "version", "source", "bounds", "roots", "records", "ooxml", "resources"];
+            readonly additionalProperties: false;
+        };
+        readonly SetEmbeddedFontCommand: {
+            readonly type: "object";
+            readonly properties: {
+                readonly subset: {
+                    readonly type: "boolean";
+                };
+                readonly type: {
+                    readonly type: "string";
+                    readonly const: "SetEmbeddedFont";
+                };
+                readonly family: {
+                    readonly type: "string";
+                };
+                readonly styles: {
+                    readonly type: "array";
+                    readonly items: {
+                        readonly type: "object";
+                        readonly properties: {
+                            readonly bold: {
+                                readonly type: "boolean";
+                            };
+                            readonly italic: {
+                                readonly type: "boolean";
+                            };
+                        };
+                        readonly required: readonly ["bold", "italic"];
+                        readonly additionalProperties: false;
+                    };
+                    readonly description: "本条目覆盖的样式槽；至少一个";
+                };
+                readonly bytes: {
+                    readonly type: "string";
+                    readonly description: "base64 编码的 sfnt 字节（还原后的 TTF / OTF）";
+                };
+                readonly mime: {
+                    readonly type: "string";
+                    readonly enum: readonly ["font/ttf", "font/otf"];
+                };
+            };
+            readonly required: readonly ["type", "family", "styles", "bytes", "mime"];
             readonly additionalProperties: false;
         };
         readonly ClipboardElementRecord: {
@@ -3400,6 +3448,11 @@ export const agentToolSchema: {
                     readonly type: "string";
                     readonly const: "group";
                 };
+                readonly colorMode: {
+                    readonly type: "string";
+                    readonly enum: readonly ["gray", "bw"];
+                    readonly description: "组合完成后对图像填充、渐变和特效整体调色；默认保留原色。";
+                };
                 readonly childX: {
                     readonly type: "number";
                     readonly description: "子坐标系原点与缩放：child 坐标先减 (childX,childY) 再乘 scale";
@@ -3570,6 +3623,20 @@ export const agentToolSchema: {
                 };
                 readonly geom: {
                     readonly $ref: "#/definitions/GeomSpec";
+                };
+                readonly frameData: {
+                    readonly type: "object";
+                    readonly properties: {
+                        readonly namespace: {
+                            readonly type: "string";
+                        };
+                        readonly value: {
+                            readonly type: "string";
+                        };
+                    };
+                    readonly required: readonly ["namespace", "value"];
+                    readonly additionalProperties: false;
+                    readonly description: "无独立来源部件的新建框架由注册扩展验证并重建。";
                 };
                 readonly frameToSlide: {
                     readonly $ref: "#/definitions/AffineMatrix";
@@ -6197,45 +6264,6 @@ export const agentToolSchema: {
                     readonly type: readonly ["number", "null"];
                 };
             };
-            readonly additionalProperties: false;
-        };
-        readonly SetEmbeddedFontCommand: {
-            readonly type: "object";
-            readonly properties: {
-                readonly type: {
-                    readonly type: "string";
-                    readonly const: "SetEmbeddedFont";
-                };
-                readonly family: {
-                    readonly type: "string";
-                };
-                readonly styles: {
-                    readonly type: "array";
-                    readonly items: {
-                        readonly type: "object";
-                        readonly properties: {
-                            readonly bold: {
-                                readonly type: "boolean";
-                            };
-                            readonly italic: {
-                                readonly type: "boolean";
-                            };
-                        };
-                        readonly required: readonly ["bold", "italic"];
-                        readonly additionalProperties: false;
-                    };
-                    readonly description: "本条目覆盖的样式槽；至少一个";
-                };
-                readonly bytes: {
-                    readonly type: "string";
-                    readonly description: "base64 编码的 sfnt 字节（还原后的 TTF / OTF）";
-                };
-                readonly mime: {
-                    readonly type: "string";
-                    readonly enum: readonly ["font/ttf", "font/otf"];
-                };
-            };
-            readonly required: readonly ["type", "family", "styles", "bytes", "mime"];
             readonly additionalProperties: false;
         };
         readonly RemoveEmbeddedFontCommand: {

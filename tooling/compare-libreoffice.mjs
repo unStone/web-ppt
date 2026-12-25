@@ -17,7 +17,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { requireSoffice } from './lib/soffice.mjs';
+import { execSoffice, requireSoffice } from './lib/soffice.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -48,7 +48,7 @@ const REF_W = 1280;
 const REF_H = 720;
 const filter = `png:impress_png_Export:{"PixelWidth":{"type":"long","value":${REF_W}},"PixelHeight":{"type":"long","value":${REF_H}}}`;
 console.log('LibreOffice 渲染中…（仅导出第一页）');
-execFileSync(soffice, ['--headless', '--norestore', '--convert-to', filter, '--outdir', outDir, src], {
+execSoffice(soffice, ['--convert-to', filter, '--outdir', outDir, src], {
   stdio: 'inherit',
   timeout: 300_000,
 });

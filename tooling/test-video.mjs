@@ -35,6 +35,12 @@ check(plan.pages.length === 2, 'Hidden slides omitted');
 check(plan.pages[0].groups[0].length === 2, 'Native entrance and motion in one click group');
 check(groupDuration(plan.pages[0].groups[0]) === 900, 'afterPrev sequencing');
 check(plan.total > 20 && plan.total < 40, 'Bounded integer frame plan');
+{
+  // 进页自动批次不是点击：切换一结束就播，不插点击停顿；后续点击批照旧停顿
+  const auto = await parse(readFileSync('fixtures/sample-animation-autostart.pptx'), { lazy: false });
+  const pages = videoPlan(auto, { fps: 12, slideDurationMs: 300, clickDelayMs: 100, skipHidden: true }).pages;
+  check(pages.map((page) => page.pauses.join(',')).join(' | ') === '0,100,100 | 0,100 | 100', 'Autostart group skips the click pause');
+}
 check(
   groupDuration([
     { delayMs: 20, durationMs: 40, trigger: 'click' },

@@ -9,9 +9,8 @@
  * 断言字体颜色与填充在办公软件的解析往返后仍然在场。
  */
 import { countedAssert } from './lib/counted-assert.mjs';
-import { requireSoffice } from './lib/soffice.mjs';
+import { execSoffice, requireSoffice } from './lib/soffice.mjs';
 const { assert, record } = countedAssert('oleLibreOffice');
-import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -105,11 +104,7 @@ assert.ok(documents.some((d) => d.kind === 'docx') && documents.some((d) => d.ki
 
 /** soffice 转换并等待产物；独立 profile 避免与本机 GUI 实例的锁冲突，显式 filter 名兼容旧版。 */
 function convert(file, format, outdir = out) {
-  execFileSync(
-    soffice,
-    ['-env:UserInstallation=file:///tmp/ole-lo-verify', '--headless', '--norestore', '--convert-to', format, '--outdir', outdir, file],
-    { timeout: 120_000 },
-  );
+  execSoffice(soffice, ['--convert-to', format, '--outdir', outdir, file], { timeout: 120_000 });
   const stem = file
     .split('/')
     .pop()

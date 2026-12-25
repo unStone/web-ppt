@@ -1,3 +1,4 @@
+import { setEmbeddedFontPatches } from './font-embedding';
 import { allocateElementId } from '../document';
 import { createElementAssetHydrator } from '../session-assets';
 import { elementOrder, elementParentChildren } from '../element-order';
@@ -20,6 +21,7 @@ import { applyCopiedLinks, assertClipboardPortableLink, assertClipboardTextLinks
 import { assertElementUnlocked } from './element-interaction';
 import { decomposeFrameMatrix } from './frame-decomposition';
 import { canvasTargetOfElement } from '../design-target';
+import { registeredEditExtensions } from '../extension-runtime';
 
 function assertPayload(value: unknown): asserts value is ElementClipboardPayload {
   const payload = value as Partial<ElementClipboardPayload> | null;
@@ -170,6 +172,20 @@ export function pasteElementsPatches(doc: EditDoc, command: PasteElementsCommand
   }
   const destination = resolvePasteDestination(doc, command.at.parentId);
   const payload = command.payload;
+  const fontPatches: CommandPatches = { forward: [], inverse: [] };
+  if (payload.fonts !== undefined) {
+    if (!Array.isArray(payload.fonts) || payload.fonts.length > 256) throw new Error('剪贴板字体资源无效');
+    const stage = { ...doc, fontResources: { ...doc.fontResources } };
+    for (const resource of payload.fonts) {
+      if (resource.type !== 'SetEmbeddedFont') throw new Error('剪贴板字体资源命令无效');
+      const changes = setEmbeddedFontPatches(stage, resource, origin);
+      for (const p of changes.forward)
+        if (p.path[0] === 'fontResources' && p.op === 'set')
+          stage.fontResources[p.path[1]] = p.value as import('../types').FontEmbedResource;
+      fontPatches.forward.push(...changes.forward);
+      fontPatches.inverse.unshift(...changes.inverse);
+    }
+  }
   const closures = prepareInsertionClosures(doc, payload, payload.roots, destination.part);
   const hydrateElementAssets = createElementAssetHydrator(payload.resources);
   const dx = command.at.x - payload.bounds.left;
@@ -208,6 +224,13 @@ export function pasteElementsPatches(doc: EditDoc, command: PasteElementsCommand
       if (spid !== undefined) spids[copied.meta.sourceSpid!] = spid;
       let src = hydrateElementAssets(copied.src);
       const links = applyCopiedLinks(doc, src, copied.meta);
+      if (copied.meta.frameData !== undefined) {
+        const { namespace, value } = copied.meta.frameData;
+        const paste = registeredEditExtensions().get(namespace)?.pasteFrame;
+        if (!paste || copied.meta.editable !== 'frame' || typeof value !== 'string' || value.length > 1000000)
+          throw new Error('框架复制扩展不可用或数据无效：' + namespace);
+        links.overrides.extensions = { [namespace]: paste(value) };
+      }
       src = links.element;
       if (spid !== undefined) src.id = spid;
       const children = copied.children.map((child, childIndex) => visit(child, id, false, childIndex));
@@ -259,5 +282,5 @@ export function pasteElementsPatches(doc: EditDoc, command: PasteElementsCommand
     value,
     origin,
   }));
-  return { forward, inverse };
+  return { forward: [...fontPatches.forward, ...forward], inverse: [...inverse, ...fontPatches.inverse] };
 }

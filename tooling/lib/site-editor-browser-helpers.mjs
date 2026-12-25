@@ -46,7 +46,7 @@ export async function changeValue({ evaluate }, selector, value, event = 'change
   })()`);
 }
 
-export async function captureSaveAndReopen(context, name) {
+export async function captureSaveAndReopen(context, name, capture = false) {
   await context.evaluate(`(() => {
     const original = HTMLAnchorElement.prototype.click;
     globalThis.__restoreSaveDownload = () => { HTMLAnchorElement.prototype.click = original; };
@@ -56,17 +56,17 @@ export async function captureSaveAndReopen(context, name) {
     };
   })()`);
   try {
-    await saveAndReopen(context, name);
+    return await saveAndReopen(context, name, capture);
   } finally {
     await context.evaluate('globalThis.__restoreSaveDownload(); delete globalThis.__restoreSaveDownload');
   }
 }
 
-export async function saveAndReopen({ evaluate, waitFor, click }, name) {
+export async function saveAndReopen({ evaluate, waitFor, click }, name, capture = false) {
   await evaluate('globalThis.__capturedDownload = null');
   await click('#saveFile');
   await waitFor('!!globalThis.__capturedDownload', `${name} 下载`);
-  await evaluate(
+  const saved = await evaluate(
     `(async () => {
     const captured = globalThis.__capturedDownload;
     const bytes = await fetch(captured.href).then((response) => response.arrayBuffer());
@@ -77,6 +77,7 @@ export async function saveAndReopen({ evaluate, waitFor, click }, name) {
     const input = document.querySelector('#fileInput');
     input.files = transfer.files;
     input.dispatchEvent(new Event('change', { bubbles: true }));
+    if (${capture}) return Array.from(new Uint8Array(bytes));
   })()`,
     true,
   );
@@ -85,4 +86,5 @@ export async function saveAndReopen({ evaluate, waitFor, click }, name) {
     && !document.querySelector('#editorApp')?.dataset.loading`,
     `${name} 重开`,
   );
+  if (capture) return Buffer.from(saved);
 }

@@ -1,6 +1,6 @@
 ---
 title: 嵌入字体写入 PPTX
-status: open
+status: closed
 assignee: zcode
 priority: P2
 labels:
@@ -25,7 +25,7 @@ core 能读取嵌入字体（剥 EOT 容器，MTX 经 `setFontDecoder` 注入）
 | 容器 | 生成 EOT 容器（不压缩，按规范可选异或混淆），常规 / 粗体 / 斜体 / 粗斜体分别写入 `p:embeddedFontLst` |
 | 子集 | 可选只嵌入文稿用到的字形（PowerPoint “仅嵌入使用的字符”），保留 `cmap` 与度量 |
 | 命令 | 嵌入 / 移除字体命令进入历史、恢复与保存；复制粘贴时随元素携带 |
-| 产品入口 | 字体面板中的嵌入开关（产品待确认） |
+| 产品入口 | 「字体与缺字」中的「将字体嵌入 PPTX」 |
 
 ## 完成条件
 
@@ -33,30 +33,18 @@ core 能读取嵌入字体（剥 EOT 容器，MTX 经 `setFontDecoder` 注入）
 - `fsType` 各取值有正反例固件；禁止嵌入的字体原子拒绝。
 - 复杂脚本、CFF、变量字体的限制与 `api/font-glyphs.md` 现有边界一致，并写明。
 
-## Answer（2026-11-13，SDK 能力已交付；产品入口与子集化待后续）
+## Resolution
 
-设计与实施见[设计文档](../../../design/font-embedding-write.md)。已交付：
+编辑器「字体与缺字」默认只在文稿作用域加载本机文件。用户勾选「将字体嵌入 PPTX」后，可选择完整字体或仅已用字符。面板显示家族、字重样式、许可和嵌入范围，并支持移除。关闭或换稿取消尚未提交的读取。
 
-| 层 | 交付 |
+| 验收 | 结果与复验 |
 |---|---|
-| core | `sfntEmbeddingRights`（OS/2 fsType 权利判定，写入边界拒绝 restricted / bitmap-only）+ `wrapEotContainer`（EOT v1 封装，fsType 回写、XOR 可选、与读侧剥头逐字节往返），[eot-write.ts](../../../../packages/core/src/font/eot-write.ts) |
-| edit-core | `EditDoc.fontResources`（内容寻址）+ `SetEmbeddedFont` / `RemoveEmbeddedFont` 命令（历史、撤销重做、协同 patch 同型）+ 补丁保存输出 `ppt/fonts/{hash}.fntdata` + `p:embeddedFontLst`（schema 序插 notesSz 后）+ 关系 + Content-Type；移除回收（部件删除 + 关系与引用剪除）；保存重开读回 sfnt 与登记字节一致 |
-| 验收 | core 套含 fsType 正反例、容器往返、XOR 往返、非法家族名 fast-fail；M1 保存契约 606 项（登记 / 移除 / 撤销 / 重做 / 幂等 / 许可拒绝全链）；产物 `font-embedding.pptx` 登记进 Office 外部打开清单 |
+| 权利与字节 | `node tooling/test-font-embedding-flow.mjs` 验 OS/2 越界、限制嵌入、位图、禁止子集、仅预览、可编辑及可安装。HarfBuzz 核对原字体和子集的字符映射与前进宽度，EOT 读回逐字节比对 |
+| 持久化 | 四种样式分别写入部件，目录按 regular、bold、italic、boldItalic 排序。恢复日志保留资源，源稿移除后撤销恢复原件。跨稿粘贴仅携带所选对象引用的字体，相同资源去重，冲突拒绝整次粘贴 |
+| 消费者 | `node tooling/test-desktop-office.mjs` 用四个独立的 LibreOffice 26.2.5.2 无头配置打开全槽、子集、跨稿粘贴和生成文稿。PDF 均使用 `WebPPTGlyphLatin-Regular`，实际绘制的 ABC 字形轮廓与源 TTF 一致。未声明嵌入属性的旧示例不能作为读者能力的对照 |
+| 边界 | 写入采用非压缩 EOT。字体工具只接收可验证的静态单字体 TTF。CFF、可变字体、集合和复杂脚本的边界见[字体接口](../../../api/font-glyphs.md) |
 
-完成条件核对：
-
-- ✅ 保存重开读回一致（契约断言逐字节相等）。
-- ⚠️ LibreOffice：产物成功打开、文本完整、OOXML 门禁通过；但**本机 LibreOffice 对 PPTX 嵌入字体不做渲染消费**——用 PowerPoint 风格 EOT 的固件样本 `sample-embedfont.pptx` 做对照实验，同样回退系统字体。这是该渲染器的普遍行为而非容器缺陷，登记为环境限制；「使用嵌入字体显示」以本引擎读侧验证为准。
-- ✅ fsType 正反例：installable / editable / view-print / restricted / version≥3 混合位拒绝 / 超版本拒绝 / bitmap-only 拒绝；禁止嵌入在命令与保存双边界原子拒绝。
-- ✅ 限制写明：仅 sfnt（TTF/glyf、CFF OTF）可写入；TTC 只写首个 face；变量字体按默认轴；MTX 压缩不做（无开源压缩器，读侧经解码器 hook 支持）。
-
-未交付（后续）：
-
-| 项 | 说明 |
-|---|---|
-| 可选子集化 | 保存侧接 `FontSubsetter`（016 已交付引擎）实现「仅嵌入使用的字符」；当前整字体写入 |
-| 产品入口 | 字体面板嵌入开关（票据原注「产品待确认」）；官网「不会写入 PPTX」提示文案同步 |
-| 复制粘贴随元素携带 | 嵌入字体是 doc 级资源，跨文稿粘贴的字体闭包策略待定 |
+Windows PowerPoint 实机仅本轮豁免，未验证其缺字环境下的呈现或编辑行为。
 
 ## 参考
 

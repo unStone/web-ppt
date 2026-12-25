@@ -17,7 +17,7 @@ import { Resvg } from '@resvg/resvg-js';
 import { PNG } from 'pngjs';
 import * as hb from 'harfbuzzjs';
 import { grayFromRgba, grayMetrics } from './lib/ssim-metrics.mjs';
-import { requireSoffice } from './lib/soffice.mjs';
+import { execSoffice, requireSoffice } from './lib/soffice.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(root, 'out/agent-node-render/libreoffice');
@@ -70,7 +70,7 @@ for (const fixture of FIXTURES) {
   for (const f of readdirSync(dir)) {
     if (f.endsWith('.png') && !f.startsWith('node-')) unlinkSync(join(dir, f));
   }
-  execFileSync(soffice, ['--headless', '--norestore', '--convert-to', filter, '--outdir', dir, fixture], {
+  execSoffice(soffice, ['--convert-to', filter, '--outdir', dir, fixture], {
     stdio: 'ignore',
     timeout: 300_000,
   });

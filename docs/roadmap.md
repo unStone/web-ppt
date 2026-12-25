@@ -1,6 +1,6 @@
 # 能力盘点与演进路线
 
-> 更新于 2026-11-07，Git 基线 `v0.8.0`，九包 npm `latest` 均为 `0.8.0`（`next` 仍为 `0.8.0-beta.3`，留给 0.9 线）；MCP 实际安装握手报告 `0.8.0`，与包清单一致。本文是跨地图的唯一状态汇总：单票状态以各 wayfinder 票据的 `status` 为准，扩展能力与限制见[能力矩阵与格式边界](api/expanded-capabilities.md)，版本交付记录见 CHANGELOG 与 [0.5.0-beta.5 交付记录](releases/0.5.0-beta.5.md)。Windows 真机按用户要求继续跳过。
+> 本地集成日期 2026-12-21，源基线 `3435bab2`。九个包统一至 1.0.0，尚未发布。单票以 wayfinder 的 status 和 Resolution 为准。查看[兼容与迁移](api/api-stability.md)、[功能边界](api/expanded-capabilities.md)和[本地发布说明](releases/1.0.0.md)。
 
 盘点当前的真实完成度，列全「读 / 写 / 交付」三条线的能力和缺口，给出到 1.0 的版本路径。缺口来自三处：现有开放票据、与 [HeyPuter presentation](https://github.com/HeyPuter/everything/tree/007af35ff7e31684d29030c0056c9d5a238dfc62/src/presentation)（2026-11-02 版本）的逐模块对比、上游 [office-kit/pptx](https://github.com/office-kit/pptx/tree/18b7e75cfa7fd1c6e9891ce1285a76c7889b644b) 0.28.0 的能力核对。
 范围与词汇沿用 [编辑能力技术方案](design/editing-design.md) 与 [CONTEXT.md](../CONTEXT.md)。
@@ -16,11 +16,11 @@
 
 | 线 | 状态 |
 |---|---|
-| 发布 | 九包 npm `latest` 均为 `0.8.0`（OIDC + provenance），`next` 仍为 `0.8.0-beta.3`；实际 OIDC、匿名隔离安装与 MCP 握手（`0.8.0`）均已验证 |
+| 发布 | 1.0.0 仅本地冻结，RC 分发、反馈和正式发布待授权。历史发布见 [0.9 记录](releases/0.9.0.md) |
 | 读：解析与渲染 | `.pptx` / `.ppt` / EMF / WMF / EMF+ / PICT 收敛到统一 Schema；187 个预设几何、三维相机投影、15 种艺术字变形、OMML、ChartEx 与地图、加密文件、嵌入字体读取均已完成 |
 | 写：编辑与保存 | 编辑主线（M0–M7）、七类扩展（图表深度编辑、批注、页面适配、SmartArt / OLE / 墨迹内部编辑、高级渲染、PDF / WebM、原生 `.ppt`、无来源复制）与内容流转（高级文本、多级类别、共享工作簿、字体 Provider、矢量 PDF、视频音轨与内嵌视频合成、旧 PPT 外观写入、OLE 深度编辑）已完成 |
 | Agent 接口 | [研发地图](wayfinder/ppt-agent-interface/map.md) 001–008 全部完成：describe、lint、Node 渲染、命令工具面、MCP 与 Skill、WebMCP、模板填充与任务评测 |
-| 桌面能力补齐 | [研发地图](wayfinder/ppt-desktop-parity/map.md)已建立；004 导入安全与 005 OOXML 门禁完成，其余 18 张票处于规划状态（002 / 003 已确认顺延到 0.9.0），范围与判定见 §3 |
+| 桌面能力补齐 | [桌面地图](wayfinder/ppt-desktop-parity/map.md) 006–013 已实现。014–020 不绑定本次版本 |
 | 外部缺陷 | #7 组合缩放与 #8 英文撇号已于 2026-10-29 修复并关闭 |
 
 ### 1.2 验证状态
@@ -66,18 +66,16 @@ Windows PowerPoint 真机继续按用户要求暂缓；独立读取器通过不�
 | EMF/WMF/PICT | ✅ 解码为 SVG | ✅ | EMF+ 按需入口支持常见绘图；未知记录按格式回退 |
 | 表格 | ✅ tableStyles/条纹/合并/边框/垂直对齐 | ✅ 网格启发式 | — |
 | 图表 | ✅ 经典 16 种 + 次坐标轴 + 3D + 趋势线 / 误差线 / 数据表（桌面 003 已交付） | ✅ 经内嵌 EMF | ChartEx 完整真实语料与 Office 原生验收待补 |
-| SmartArt | ✅ 缓存 drawing；无缓存时按 layoutDef 求值（composite / snake），层级等其余算法回退 6 种布局族启发式 | ❌ | 层级与其余算法（桌面 001）；`.ppt` SmartArt 未实现 |
+| SmartArt | ✅ 优先使用 drawing，无缓存时解释 layoutDef 的十种标准算法 | ❌ | 部分真实布局仍需独立对照 |
 | 媒体·墨迹·评论·节 | ✅ | ❌ | — |
 | 组合 | ✅ 嵌套 + 子坐标系 | ✅ 展平 | — |
 | 切换 / 动画 | ✅ 40 种切换含 Morph / 四类按点击分批 | ✅ 6 种 / 5 步 | 缩放定位对象只显示回退图片（桌面 020） |
 | 加密 | ✅ 标准 AES-ECB / 敏捷 AES-CBC | ✅ RC4 CryptoAPI | — |
 | 数学公式 | ✅ OMML 解析与结构化 SVG 排版 | ❌ | 数学字体与复杂细节继续对照 |
-| 嵌入字体 | ✅ EOT 剥壳；可选字体与字形 Provider | — | 只读不写（桌面 012） |
+| 嵌入字体 | ✅ EOT 读取与经用户选择的许可写入、可选子集化 | — | 复杂脚本、可变字体与 MTX 写入未验证 |
 | 导入安全 | ✅ 中央目录与名称校验；条目数、大小、压缩比和实际输出上限；稳定 reason | ✅ 同一安全边界 | ZIP64 以 `zip64-unsupported` 拒绝；上限可由宿主覆盖（桌面 004 已完成） |
 
-导出：PNG（data: URI + foreignObject，像素与预览一致）、独立 SVG 文件（原生 `<text>`，自包含）、
-批量动画终态 PNG ZIP（按需入口、有界并发）与可打印 HTML（按动画批次展开）。直接导出有图片页面 PDF、矢量 PDF（可搜索文字）与 WebM（可选 Opus 音轨、实验性内嵌视频帧合成），均为按需入口。
-缺口：MP4 / JPEG / GIF（桌面 010），讲义、备注页与大纲（桌面 011）。
+PNG、JPEG 及其批量 ZIP，独立 SVG、打印 HTML、图片与矢量 PDF、WebM、MP4 和 GIF 通过[按需接口](api/expanded-capabilities.md)交付。打印支持讲义、备注页和大纲。视频默认关闭音轨与嵌入视频合成，编码能力由浏览器决定。
 
 ### 2.2 写：编辑命令与按需扩展
 
@@ -85,23 +83,23 @@ Windows PowerPoint 真机继续按用户要求暂缓；独立读取器通过不�
 |---|---|---|
 | 变换 | `SetXfrm` `SetFlip` `AlignElements` `DistributeElements` `Group` `Ungroup` | — |
 | 结构 | `RemoveElement` `SetZ` `PasteElements` `SetName` `SetAltText` `SetLocked` `SetElementHidden` | — |
-| 形状 | `AddShape` `SetFill` `SetStroke` `SetEffects` `SetGeometry` `ConvertToCustomGeometry` `SetPreset` `SetAdj` + 按需 `SetScene3D` | 合并形状（桌面 013） |
+| 形状 | `AddShape` `SetFill` `SetStroke` `SetEffects` `SetGeometry` `ConvertToCustomGeometry` `SetPreset` `SetAdj` + 按需 `SetScene3D`、合并形状与图片轮廓 | — |
 | 图片 | `AddImage` `ReplaceImage` `SetCrop` + 按需 `SetPictureFx`（透明度/灰度/双色调） | — |
 | 文本 | `EditText` `SetRunProps`（含高亮/字距/大小写/上下标/精确下划线与单双删除线）`ClearFormat` `SetParaProps`（含项目符号/编号）`SetBodyProps` `FitTextShape` `ReplaceText` | — |
-| 公式 | 渲染、跨文稿复制与原生写入 | 插入与编辑（桌面 008） |
+| 公式 | UnicodeMath / LaTeX 子集、插入、替换、跨稿复制和 OMML 写回 | 手写识别不提供 |
 | 表格 | `AddTable` `InsertRow` `InsertColumn` `RemoveRow` `RemoveColumn` `MergeCells` `SplitCell` `SetRowHeight` `SetColumnWidth` `SetCellProps` `SetTableStyle` + 单元格文字 | — |
 | 页面 | `AddSlide` `RemoveSlide` `MoveSlide` `DuplicateSlide` `AddSection` `RenameSection` `MoveSection` `RemoveSection` `SetSlideSize` `SetLayout` `SetBackground` `SetBackgroundImage` `SetBackgroundCrop` `SetHidden` `SetNotes` `SetTransition` | 批量页眉页脚（桌面 017） |
-| 动画 | `SetAnimations`；可编辑目录 8 个效果（入场 / 退出 / 强调），其余效果原样直通 | 动画库全部预设、运动路径、动画窗格（桌面 007） |
+| 动画 | 95 项预设、时间轴、触发器、动画刷、运动路径及原生保存 | 未覆盖的播放效果给出明确回退原因 |
 | 页面适配 | 按需 `resize`：全稿确保适合，同步文字/效果/表格/母版/版式/批注锚点 | — |
 | 链接与动作 | `SetLink`（元素级 + run 级） | 悬停动作、结束放映 / 播放声音等动作类型（桌面 017） |
 | 格式 | `ApplyFormat`（格式刷） | — |
 | 版式/母版/主题 | `SetTheme` + 主题目录；版式/母版设计画布 + 复用元素/背景/切换命令 + `p:txStyles`；三套按需模板 | 主题库扩充、`.thmx` / `.potx` 交换（桌面 016） |
-| 经典图表 | 按需数据、多级类别与类型/样式编辑，cache/内嵌工作簿同步；`chart-shared` 共享工作簿联动编辑 | 新建图表（桌面 002）；画布未绘制父级分组轴；无法证明来源的旧数据只读 |
-| 现代图表 | ChartEx 分层数据、增删行、工作簿同步 | 新建（桌面 002）；完整 Office 真机验收 |
+| 经典图表 | 按需新建、数据、多级类别与类型/样式编辑，cache/内嵌工作簿同步；`chart-shared` 共享工作簿联动编辑 | 画布未绘制父级分组轴；无法证明来源的旧数据只读 |
+| 现代图表 | ChartEx 新建、分层数据、增删行、工作簿同步 | 完整 Office 真机验收 |
 | 批注 | 新增、修改、删除、回复与字段级历史/协同 | — |
 | 媒体 | 按需 `AddMedia`：PCM WAV / MP4（含分片）/ 显式外链、默认音频图标、`ReplaceMediaPoster`；框架/官网入口、历史与保存、选中媒体播放与失败提示 | 录制旁白与摄像头（桌面 019）；Windows PowerPoint 实测 |
-| SmartArt/OLE/墨迹 | 按需节点/嵌入内容/笔画内部编辑，原生保存 | 新建 SmartArt（桌面 006）；未识别宿主格式及布局边界见能力矩阵 |
-| 字体 | 字体与缺字检查、本机替换（预览与导出） | 嵌入字体写入 PPTX（桌面 012） |
+| SmartArt/OLE/墨迹 | 七类 SmartArt 创建、切换、转换，OLE 与 InkML 编辑 | 未识别宿主格式及布局边界见能力矩阵 |
+| 字体 | 文稿授权检查、预览替换与 PPTX 完整字体或子集嵌入 | 静态 TrueType 全字体与子集已用 LibreOffice 验证 |
 | 无来源复制 | 按需 `generate.copyPortableElements`：选中子树、资源、公式/艺术字/高级文字效果直接跨文稿复制 | 丢失原生语义及能力范围外的对象明确拒绝，见[支持矩阵](api/portable-rich-text.md) |
 
 保存：补丁保存（原包直通，只改脏 part）、生成保存（无原包时确定性生成）、`.ppt` 编辑另存 `.pptx`，以及有明确能力校验的原生 `.ppt` 生成保存。
@@ -111,7 +109,7 @@ Windows PowerPoint 真机继续按用户要求暂缓；独立读取器通过不�
 
 | 能力 | 状态 |
 |---|---|
-| 发布包 | npm 九包 `latest` 均为 `0.8.0`（OIDC + provenance），`next` 仍为 `0.8.0-beta.3`；九包实际 OIDC、匿名隔离安装与 MCP 握手（`0.8.0`、十工具）均通过，MCP Trusted Publisher 已激活 |
+| 发布包 | 九包统一为本地 1.0.0，历史发布、OIDC 与安装验收按各版记录保留 |
 | 框架适配 | ✅ React + Vue 薄适配，单一 adapter contract，Svelte / WC 可直接复用 |
 | 崩溃恢复 | ✅ 版本化帧 + IndexedDB 分块 + 原子换代 + 挂载前决策 |
 | 协同 | ✅ 字段级 LWW、分数序、可插拔 provider、BroadcastChannel 双标签页 |
@@ -119,7 +117,7 @@ Windows PowerPoint 真机继续按用户要求暂缓；独立读取器通过不�
 | 浏览器输入 | ✅ 按需 EditContext；IME 单事务、选区与候选位置；加载失败和不支持时保留 contenteditable |
 | 性能契约 | ✅ 抗环境负载，功能失败与预算超标分离 |
 | 官网编辑页 | ✅ 独立 `editor.html`，本机打开/模板新建/编辑/保存/恢复；只有普通视图（大纲、备注页、阅读视图见桌面 018） |
-| 放映 | ✅ 黑白屏、跳页、网格、备注与下一页、滑动翻页；演讲者双窗口、笔与激光笔、文件放映设置缺失（桌面 009） |
+| 放映 | 双窗口演讲者、笔和激光笔、设置与自定义页序、排练计时、按环境开启的本机字幕。物理双屏及麦克风未实测 |
 | 审阅 | ✅ 批注；演示文稿比较缺失（桌面 015） |
 | 触屏 / 移动 | ✅ 手指细描边容差 + 双指缩放/平移 + 长按上下文 seam；查看模式保留页面滚动 |
 | 国际化 | ✅ 官网三页完整中英文、SEO、原地切换、动态工具/上下文名称及错误恢复，详见[验收矩阵](ux/site-i18n.md) |
@@ -139,9 +137,9 @@ Windows PowerPoint 真机继续按用户要求暂缓；独立读取器通过不�
 | 形态与许可 | Puter 上的私有应用，AGPL-3.0-only | 9 个可发布 SDK 包，MIT | 定位不同；对方代码不可移植 |
 | 格式覆盖 | 只读 `.pptx`；`.ppt`、加密、ZIP64 直接拒绝；不解码 EMF / WMF；无 ChartEx、OMML 渲染与艺术字变形 | 全部支持 | 本仓库领先 |
 | 架构 | 渲染器直接依赖 pptx 库；编辑画布每次整页重绘为图片；撤销为整包快照（30 步 / 80MB） | 渲染只依赖 Schema；三层增量 DOM；命令补丁历史与协同 | 本仓库领先 |
-| SmartArt 与图表细节 | layoutDef 约束 / 规则解释器；趋势线、误差线、数据表 | 6 种布局族；三类图表元素不绘制 | 对方领先 → 桌面 001、003 |
-| 创作面 | 新建图表与 SmartArt、22 套主题、动画库与窗格、公式、合并形状、绘图笔、视图、审阅工具 | 编辑已有对象为主 | 对方领先 → 桌面 002、006–008、013–018 |
-| 放映与交付 | 演讲者双窗口、笔与激光笔、录制、MP4 / GIF / 讲义 PDF | WebM、矢量 PDF（嵌入字体、中文可搜索） | 各有领先 → 桌面 009–011、019 |
+| SmartArt 与图表细节 | 布局与图表分析 | 十种标准布局算法、趋势线、误差线和数据表 | 真实语料持续对照 |
+| 创作面 | 图表、SmartArt、主题、公式与形状 | 新建和编辑、时间轴与曲线运算 | 主题交换等见桌面 014–018 |
+| 放映与交付 | 演讲者、笔、录制及视频 | 演讲者、笔、MP4、GIF、讲义和 PDF | 录制见桌面 019 |
 | 工程验证 | Vitest 约 2471 用例、Playwright 约 923 用例（含 axe），无渲染快照 | 逐字节快照、LibreOffice SSIM 对照、真机门禁、确定性固件 | 本仓库领先；导入安全（桌面 004）与 OOXML 校验（桌面 005）均已完成 |
 
 外部代码的参考规则（上游 MIT 可移植、HeyPuter AGPL 不移植）见[桌面地图](wayfinder/ppt-desktop-parity/map.md#外部代码参考规则)。
@@ -150,30 +148,18 @@ Windows PowerPoint 真机继续按用户要求暂缓；独立读取器通过不�
 
 ```mermaid
 flowchart TD
-    G["开放缺口"] --> A["G1 交付<br/>0.8 转正 · 真机 · ChartEx 语料"]
-    G --> C["G3 解析保真<br/>SmartArt 引擎 · 图表细节 · 样本调查"]
-    G --> D["G4 创作能力<br/>新建图表 / SmartArt · 动画库 · 公式 · 合并形状"]
-    G --> E["G5 放映与交付<br/>放映工具 · MP4 · 讲义 · 嵌入字体"]
-    G --> F["G6 工程安全<br/>OOXML 门禁"]
+    G["开放缺口"] --> A["RC 反馈与发布授权"]
+    G --> C["PowerPoint 原生验收与五类 ChartEx 语料"]
+    G --> E["LibreOffice 字体消费与设备验证"]
+    G --> F["桌面 014–020"]
 ```
 
 | 缺口 | 用户有成本？ | 有解法？ | 判定 |
 |---|---|---|---|
-| Windows 真机验收 | 有（PowerPoint 修复提示风险） | 有（自托管 runner） | 按用户要求延后；1.0 不再豁免 |
-| ChartEx 真实语料 | 有（六类缺 PowerPoint 存出样本） | 有（公开语料或真机） | [data-fidelity 002](wayfinder/ppt-data-fidelity/tickets/002-chartex-fallback-corpus.md)，1.0 条件 |
+| Windows 真机验收 | 有 | 有 | 本轮明确豁免，未经实测，不作为通过证据 |
+| ChartEx 真实语料 | 有 | 有 | 漏斗与瀑布已实测，另五类见[逐类边界](api/chartex-native.md) |
 | SmartArt / OLE 真实样本、高级渲染根因 | 依样本而定 | 有（公开语料 + `npm run compare`） | [portability 008](wayfinder/ppt-portability-fidelity/tickets/008-native-object-scope.md) / [009](wayfinder/ppt-portability-fidelity/tickets/009-render-fidelity-scope.md)，不绑定版本；008 的样本同时服务桌面 001 |
-| OOXML 结构与语义校验 | 有（LibreOffice 容忍的错误 PowerPoint 会要求修复） | 已补齐（XSD + Open XML SDK 双通道，桌面 005 完成） | ✅ [桌面 005](wayfinder/ppt-desktop-parity/tickets/005-ooxml-validation-gate.md) |
-| 不能新建图表 | ✅ 已实现（桌面 002，2026-11-14） | 有（数据集模型已预留，上游 chart-builder 可参考） | 桌面 [002](wayfinder/ppt-desktop-parity/tickets/002-chart-authoring.md)，P1，0.9.0 |
-| 趋势线 / 误差线 / 数据表不绘制 | 有（显示比 PowerPoint 少元素） | 有（上游预览器可参考） | 桌面 [003](wayfinder/ppt-desktop-parity/tickets/003-chart-analysis-rendering.md)，P1，0.9.0 |
-| SmartArt 无缓存排布偏离 | 有（布局族外的布局与编辑后重排不准） | 有（ECMA-376 §21.4，须自行实现） | 桌面 [001](wayfinder/ppt-desktop-parity/tickets/001-smartart-layout-engine.md)，P1，依赖真实样本，0.9.0 |
-| 不能新建 SmartArt | 有 | 有（001 之后） | 桌面 [006](wayfinder/ppt-desktop-parity/tickets/006-smartart-authoring.md)，0.9.0 |
-| 动画目录只有 8 个效果 | 有（无法新增大多数动画与运动路径） | 有（上游预设表可参考） | 桌面 [007](wayfinder/ppt-desktop-parity/tickets/007-animation-catalog.md)，0.9.0 |
-| 不能插入 / 修改公式 | 有（理科课件高频） | 有（OMML 渲染与写入已具备） | 桌面 [008](wayfinder/ppt-desktop-parity/tickets/008-equation-editing.md)，0.9.0 |
-| 放映缺双窗口、笔、文件放映设置 | 有（演讲场景核心工具） | 有（Window Management API、InkML） | 桌面 [009](wayfinder/ppt-desktop-parity/tickets/009-presenting-tools.md)，0.9.0 |
-| 无 MP4 / JPEG / GIF | 有（多数平台不收 WebM） | 有（WebCodecs + 自写封装） | 桌面 [010](wayfinder/ppt-desktop-parity/tickets/010-video-image-export.md)，0.9.0 |
-| 无讲义 / 备注页 / 大纲输出 | 有（授课与会议分发） | 有（讲义与备注母版已解析） | 桌面 [011](wayfinder/ppt-desktop-parity/tickets/011-handout-notes-print.md)，0.9.0 |
-| 嵌入字体只读不写 | 有（换电脑后字体丢失） | 有（EOT 容器 + 许可位） | 桌面 [012](wayfinder/ppt-desktop-parity/tickets/012-font-embedding-write.md)，0.9.0 |
-| 无合并形状 | 有（图形设计常用） | 有（独立子入口的路径布尔运算） | 桌面 [013](wayfinder/ppt-desktop-parity/tickets/013-merge-shapes.md)，0.9.0 |
+| LibreOffice 嵌入字体 | 有 | 受读方格式支持限制 | 四份静态 TrueType 样本的 PDF 字形与源字体一致。详见[桌面 012](wayfinder/ppt-desktop-parity/tickets/012-font-embedding-write.md) |
 | 无障碍检查器、比较、主题交换、页眉页脚与动作、视图、录制、缩放定位 | 有（各自面向特定场景） | 有（复用 lint / describe / 现有命令） | 桌面 [014](wayfinder/ppt-desktop-parity/tickets/014-accessibility-checker.md)–[020](wayfinder/ppt-desktop-parity/tickets/020-zoom-objects.md)，不绑定版本 |
 | 拼写检查 | 待查（编辑器主动关闭了原生拼写检查，原因未记录） | 有（浏览器原生） | 先查清关闭原因再决定，登记在桌面地图 Not yet specified |
 | 同义词与翻译 | 待定 | 需要在线服务或大体积本机词典 | 词典来源与语言覆盖未确定，登记在桌面地图 Not yet specified |
@@ -201,13 +187,13 @@ flowchart LR
 | **0.7.0**（未单独发布） | Agent 命令工具面、MCP server 与 Agent Skill；新增 `@web-ppt/agent-mcp` | Agent 004 / 005（已关闭） | 首发流水线终止后，能力并入 `0.8.0-beta.1` |
 | **0.8.0-beta.1–3**（`next` 为 beta.3） | Agent 第三批、九包发布与安装验收、MCP 握手版本修正 | Agent 004–008（已关闭） | ✅ 2026-11-04 发布；四项门禁、CI、OIDC、隔离安装与真实 CLI 握手通过 |
 | **0.8.0**（九包 `latest`） | Agent 第三批转正；导入安全与 OOXML 门禁 | Agent 004–008、桌面 004 / 005（已关闭） | ✅ 2026-11-06 发布；四项门禁 + OOXML 门禁；原列入本版的桌面 002 / 003 经维护者确认顺延到 0.9.0；Windows 真机经维护者决定延后且未计为通过 |
-| **0.9.0** | 新建图表与图表细节渲染、SmartArt 引擎与新建、动画库、公式、放映工具、MP4 / JPEG / GIF、讲义与备注页、嵌入字体写入、合并形状 | 桌面 001–003 / 006–013 | 所列票据关闭；beta 反馈周期 |
-| **1.0.0** | 冻结 0.9 的全部公开 API 与 Agent 工具 Schema | [API 契约、迁移说明与类型回归](api/api-stability.md) | 0.9 beta 反馈收口；ChartEx 真实语料与 Windows 真机（§7.3） |
+| **0.9.0 线** | 创作、放映、打印、字体和形状编辑 | 桌面 001–003 / 006–013 | 版本线已有 beta 记录，八项新增能力并入本地集成 |
+| **1.0.0** | 公开入口、命令与协议冻结 | [兼容契约](api/api-stability.md) | RC 反馈、发布待授权，真机仅本轮豁免 |
 
 版本分配的理由：
 
 - 0.8.0 先做导入安全与 OOXML 门禁，后续所有新建能力（图表、SmartArt、公式、字体）的保存产物都在这道门禁下验收。新建图表（002）与图表细节（003）应维护者要求不阻挡 0.8.0 转正，顺延到 0.9.0；新建图表复用 Agent 007 模板填充的原生图表生成能力。
-- 桌面 001 优先级为 P1，可以立即开工，但完成条件依赖 portability 008 的真实样本，所以放在 0.9.0 发布，不让样本获取阻挡 0.8.0。
+- 桌面 001 的布局解释器已完成，006 复用同一求值路径。
 - P3 票（桌面 014–020）与长尾格式票不绑定版本，关闭时随当时的 beta 线发布；1.0 之后以 minor 版本追加，不改变已冻结的接口。
 
 ---
@@ -269,7 +255,7 @@ flowchart LR
       S4["桌面 004 导入安全"]
       V5["桌面 005 OOXML 门禁"]
     end
-    subgraph P09["0.9.0（现在）"]
+    subgraph P09["0.9.0 能力线"]
       C2["桌面 002 新建图表"]
       C3["桌面 003 图表细节"]
       E1["桌面 001 SmartArt 引擎"] --> E6["桌面 006 新建 SmartArt"]
@@ -301,30 +287,29 @@ Agent 004–008 随 `0.8.0-beta.3` 交付，桌面 004 导入安全与 005 OOXML
 
 #### 0.9.0：创作、放映与交付补齐
 
-| 票据 | 剩余 | 依赖 |
+| 票据 | 本地结果 | 依赖 |
 |---|---|---|
-| 桌面 [002](wayfinder/ppt-desktop-parity/tickets/002-chart-authoring.md) 新建图表 | ✅ 16 经典 + 7 现代类型的插入命令、原生内容、主题默认外观已交付（2026-11-14）；官网入口待产品确认 | 无 |
-| 桌面 [003](wayfinder/ppt-desktop-parity/tickets/003-chart-analysis-rendering.md) 图表细节 | ✅ 趋势线 / 误差线 / 数据表解析与渲染、chart-design 编辑命令已交付（2026-11-14）；官网入口待产品确认 | 无 |
-| 桌面 [001](wayfinder/ppt-desktop-parity/tickets/001-smartart-layout-engine.md) SmartArt 引擎 | 布局树、全部算法、约束与规则重试；与 PowerPoint 缓存逐形状对照 | portability 008 的真实样本；可立即开工 |
-| 桌面 [006](wayfinder/ppt-desktop-parity/tickets/006-smartart-authoring.md) 新建 SmartArt | 自编布局目录、插入 / 切换布局 / 文本转换命令、产品入口 | 001 |
-| 桌面 [007](wayfinder/ppt-desktop-parity/tickets/007-animation-catalog.md) 动画库 | 全部预设、运动路径、时间设置、动画刷与动画窗格 | 无 |
-| 桌面 [008](wayfinder/ppt-desktop-parity/tickets/008-equation-editing.md) 公式 | 线性格式与 OMML 双向转换、插入与修改命令、回退图片 | 无 |
-| 桌面 [009](wayfinder/ppt-desktop-parity/tickets/009-presenting-tools.md) 笔与放映工具 | 演讲者双窗口、笔 / 激光笔与 InkML 保留、墨迹转形状、`showPr` / `custShowLst`、排练计时、本机字幕 | 无 |
-| 桌面 [010](wayfinder/ppt-desktop-parity/tickets/010-video-image-export.md) MP4 / JPEG / GIF | WebCodecs 编码与自写封装、确定性图片输出 | 无 |
-| 桌面 [011](wayfinder/ppt-desktop-parity/tickets/011-handout-notes-print.md) 讲义与备注页 | 讲义 / 备注页 / 大纲排版，打印 HTML 与两种 PDF 共用 | 无 |
-| 桌面 [012](wayfinder/ppt-desktop-parity/tickets/012-font-embedding-write.md) 嵌入字体写入 | 许可位检查、EOT 容器、可选子集、命令与入口 | 无 |
-| 桌面 [013](wayfinder/ppt-desktop-parity/tickets/013-merge-shapes.md) 合并形状 | 五种布尔运算、图片参与、独立子入口 | 无 |
+| 桌面 [002](wayfinder/ppt-desktop-parity/tickets/002-chart-authoring.md) 新建图表 | 16 种经典与 7 种现代类型的插入命令 | 无 |
+| 桌面 [003](wayfinder/ppt-desktop-parity/tickets/003-chart-analysis-rendering.md) 图表细节 | 趋势线、误差线与数据表编辑 | 无 |
+| 桌面 [001](wayfinder/ppt-desktop-parity/tickets/001-smartart-layout-engine.md) SmartArt 引擎 | 十种标准布局算法，001 已关闭 | 无 |
+| 桌面 [006](wayfinder/ppt-desktop-parity/tickets/006-smartart-authoring.md) 新建 SmartArt | 七类布局创建、切换、文字转换 | 001 |
+| 桌面 [007](wayfinder/ppt-desktop-parity/tickets/007-animation-catalog.md) 动画库 | 95 项预设、动画窗格和运动路径 | 无 |
+| 桌面 [008](wayfinder/ppt-desktop-parity/tickets/008-equation-editing.md) 公式 | 原生 OMML 及兼容 PNG | 无 |
+| 桌面 [009](wayfinder/ppt-desktop-parity/tickets/009-presenting-tools.md) 笔与放映工具 | 文件设置、双窗口、墨迹和排练计时 | 无 |
+| 桌面 [010](wayfinder/ppt-desktop-parity/tickets/010-video-image-export.md) MP4 / JPEG / GIF | MP4、JPEG、ZIP 和动画 GIF | 无 |
+| 桌面 [011](wayfinder/ppt-desktop-parity/tickets/011-handout-notes-print.md) 讲义与备注页 | 统一打印预览与两种 PDF | 无 |
+| 桌面 [012](wayfinder/ppt-desktop-parity/tickets/012-font-embedding-write.md) 嵌入字体写入 | 完整字体、子集、跨稿与生成文稿通过 LibreOffice 字形核验 | 无 |
+| 桌面 [013](wayfinder/ppt-desktop-parity/tickets/013-merge-shapes.md) 合并形状 | 五种布尔运算与图片裁剪 | 无 |
 
 #### 1.0.0：API 冻结
 
-| 项 | 剩余 | 完成判定 |
-|---|---|---|
-| 冻结范围 | [API 契约](api/api-stability.md)仍写着 `0.5.0-beta.5`，需更新为 0.9 的实际公开面：九个包的 exports 子路径、describe / lint / 工具 / 大纲四份 JSON Schema、0.8–0.9 新增命令、恢复与协同协议版本 | 冻结清单逐条对应 `package.json#exports` 与生成 Schema，`verify` 比对 |
-| 实验性入口 | 逐项决定转正或明确排除在冻结之外（`videoOverlay`、WebM 音轨等） | 每项在 API 契约中有「稳定 / 排除」结论 |
-| 迁移说明 | 汇总 0.5–0.9 的全部语义变化（如 0.5.0 的 `elementFrameToSlideMatrix` 沿渲染链求值） | API 契约的迁移表覆盖每一项，类型契约 `tooling/type-contracts/` 有对应负例 |
-| ChartEx 真实语料 | [002](wayfinder/ppt-data-fidelity/tickets/002-chartex-fallback-corpus.md)：除漏斗外六类缺 PowerPoint 存出的 PPTX | 逐类型来源、哈希、原生布局与保存重开证据；缺失的类型在[能力边界](api/chartex-native.md)中如实标注 |
-| Windows 真机 | [010](wayfinder/ppt-editor/tickets/010-prove-m1-save.md)：自托管 runner 跑出绑定 revision 的 30/30 报告 | 报告通过 Node 校验器；1.0 不再适用豁免 |
-| 发布 | `1.0.0-rc.N` 到 `next` 收集反馈，再转正 | 按当时发布检查项执行 |
+| 核对项 | 本地结果 |
+|---|---|
+| [API 契约](api/api-stability.md) | 九个包的 100 个导出、四份 JSON Schema、66 项命令与协议版本逐项核验。实验性能力逐项列明稳定或排除及理由 |
+| 迁移 | 覆盖 0.5–0.9 的接入行为，`tooling/type-contracts/v1.ts` 在源码和 NodeNext 产物执行正反例 |
+| 真实语料 | 漏斗与瀑布有完整原件的哈希、两条渲染及保存重开证据。其余五类见[能力边界](api/chartex-native.md) |
+| 真机 | Windows PowerPoint 本轮经维护者明确豁免，未测，仍有修复提示和跨平台保真风险 |
+| 发布 | 未发布。RC 反馈与正式发布单独申请授权 |
 
 #### 不绑定版本
 
@@ -365,9 +350,7 @@ flowchart LR
 
 | 顺序 | 动作 | 当前状态 | 完成条件 |
 |---|---|---|---|
-| 1 | OOXML 结构与语义校验门禁 | 未建立，[桌面 005](wayfinder/ppt-desktop-parity/tickets/005-ooxml-validation-gate.md) | XSD 与 Open XML SDK 校验在 Linux CI 运行；通过不计为 PowerPoint 验收 |
-| 2 | 补齐真实 ChartEx PPTX 类型语料及高级渲染对照 | 合成功能门禁和现有真实样本通过，完整类型覆盖待补 | 可信来源、可复现输入、逐类型原生布局与保存重开证据 |
-| 3 | Windows + 桌面 PowerPoint 自托管验收 | **按用户要求延后**，0.5.0 与 0.6.0 发布时经维护者决定豁免，均未计为通过；后续稳定版仍需要 | 同一 Office 工件清单绑定提交与字节，无修复打开并核验原生内容 |
-| 4 | beta 反馈、API 冻结与版本发布 | [API 契约与迁移准备](api/api-stability.md)已完成，尚未正式冻结；版本内容见 §4，执行顺序与发布检查项见 §7.1 | 各版本按 §7.1 的发布检查项执行发布流程 |
-
-Windows 真机仍列为正式发布条件；它不阻挡已完成代码与 roadmap 的提交、推送。
+| 1 | OOXML 合法性 | [双通道门禁已建立](engineering/testing.md#76-ooxml-合法性门禁) | 保存物经结构与语义校验，负例必须拦截 |
+| 2 | 真实语料 | [逐类记录](api/chartex-native.md) | 继续补充具有可验证来源与许可的 PowerPoint 原件 |
+| 3 | Windows PowerPoint | 本轮豁免，未记为通过 | 实机结果须绑定提交与工件 |
+| 4 | 版本交付 | [1.0.0 本地冻结](releases/1.0.0.md) | 先取得 RC 授权并收集反馈，正式发布另行授权 |

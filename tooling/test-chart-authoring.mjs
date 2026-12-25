@@ -1,6 +1,6 @@
 /** 桌面 002：AddChart 命令、16 经典 + 7 现代图的原生内容、保存链路、既有编辑链识别与 fast-fail。 */
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execSoffice, findSoffice } from './lib/soffice.mjs';
 import { mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -228,18 +228,13 @@ bound.equal(ALL_KINDS.length, 23, '覆盖 23 种类型');
 
 // ---------------- 5. LibreOffice 无修复打开（抽样覆盖 2D / 3D / 现代图） ----------------
 const libreofficeKinds = ['bar', 'pie3D', 'stock', 'surface', 'waterfall', 'treemap', 'bubble', 'ofPie'];
-let soffice = null;
-try {
-  execFileSync('soffice', ['--version'], { stdio: 'ignore' });
-  soffice = true;
-} catch {
-  console.log('（本机无 soffice，LibreOffice 抽样交给 CI office 任务）');
-}
+const soffice = findSoffice();
+if (!soffice) console.log('（本机无 soffice，LibreOffice 抽样交给 CI office 任务）');
 if (soffice) {
   const libreDir = join(out, 'libreoffice');
   mkdirSync(libreDir, { recursive: true });
   for (const kind of libreofficeKinds) {
-    execFileSync('soffice', ['--headless', '--convert-to', 'pdf', join(out, `chart-${kind}.pptx`), '--outdir', libreDir], {
+    execSoffice(soffice, ['--convert-to', 'pdf', join(out, `chart-${kind}.pptx`), '--outdir', libreDir], {
       stdio: 'ignore',
       timeout: 120_000,
     });

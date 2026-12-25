@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import ts from '@typescript/typescript6';
 import { build } from 'vite';
 import { withChartBrowser } from './lib/chart-browser-lab.mjs';
+import { pathKitAlias } from './lib/pathkit-loader.mjs';
 
 const root = resolve('.'),
   out = resolve(root, 'out/font-glyphs');
@@ -15,6 +16,8 @@ const paths = ts.readConfigFile(resolve(root, 'tsconfig.json'), ts.sys.readFile)
 const alias = Object.entries(paths)
   .sort(([a], [b]) => b.length - a.length)
   .map(([find, [path]]) => ({ find, replacement: resolve(root, path) }));
+const [find, replacement] = pathKitAlias(out);
+alias.push({ find, replacement });
 // HarfBuzz 初始化含顶层 await；Oxc 不支持按特性放行，目标取首个含顶层 await 的 ES2022。
 await build({
   configFile: false,

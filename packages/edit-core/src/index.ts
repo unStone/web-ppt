@@ -1,5 +1,6 @@
 /** @web-ppt/edit-core —— 无 DOM 的编辑文档模型与高保真渲染投影。 */
 export { Editor } from './editor';
+export { projectedShow } from './show/settings';
 export { sourcePartBytes, sessionAsset as sourceAsset } from './session-assets';
 export { sourceElementXml } from './element-source';
 export { EDITOR_RECOVERY_VERSION, restoreRecoveryFrames } from './recovery';

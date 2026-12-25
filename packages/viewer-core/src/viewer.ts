@@ -209,6 +209,7 @@ export class Viewer {
       this.container.style.position = 'relative';
     }
 
+    const transitioning = !!(transition && previous);
     if (transition && previous) {
       this.container.appendChild(wrap);
       this.currentLayer = wrap;
@@ -218,6 +219,7 @@ export class Viewer {
         if (this.transition !== playback) return;
         this.transition = null;
         this.startAutoAdvance();
+        this.state.playAutoStart();
       });
     } else {
       this.container.innerHTML = '';
@@ -236,6 +238,8 @@ export class Viewer {
     this.markTriggers();
     this.applySettled();
     this.onAnimStep?.(this.state.animationDone, this.state.animationTotal);
+    // 排在终态铺设之后：先启动的话，applySettled 会把正在播的这一批提前写成终态。
+    if (!transitioning) this.state.playAutoStart();
   }
 
   /**

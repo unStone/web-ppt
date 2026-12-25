@@ -145,6 +145,24 @@ const escher = await (async () => {
   return import(`file://${e}?t=${Date.now()}`);
 })();
 
+const pptText = await (async () => {
+  const t = join(outDir, 'ppt-text-bundle.mjs');
+  execFileSync(
+    'npx',
+    [
+      'esbuild',
+      join(root, 'packages/core/src/ppt/text.ts'),
+      '--bundle',
+      '--format=esm',
+      '--platform=neutral',
+      '--log-level=error',
+      `--outfile=${t}`,
+    ],
+    { cwd: root, stdio: 'inherit' },
+  );
+  return import(`file://${t}?t=${Date.now()}`);
+})();
+
 const crypto = await (async () => {
   const c = join(outDir, 'crypto-bundle.mjs');
   execFileSync(
@@ -656,6 +674,7 @@ const FIXTURES = [
   { file: 'showcase.ppt', minPages: 6, source: 'ppt' },
   { file: 'sample-chart.ppt', minPages: 9, source: 'ppt' },
   { file: 'sample-hidden.ppt', minPages: 5, source: 'ppt' },
+  { file: 'sample-ppt-text-color.ppt', minPages: 1, source: 'ppt' },
 ];
 
 const parsed = new Map();
@@ -2118,6 +2137,92 @@ group('表格');
   }
 }
 
+// ---------------- 7b. .ppt 文字颜色 ----------------
+
+group('.ppt 文本颜色');
+{
+  // ColorIndexStruct：配色索引在高字节、低三字节是 RGB，与 Escher 颜色（索引在低字节）布局相反。
+  // 其余 .ppt 固件的文字颜色全是 0xFE 开头的字面 RGB，配色索引色只有本组的固件覆盖。
+  const scheme = ['F0E0D0', '112233', '445566', '778899', 'AABBCC', 'D0E0F0', '13579B', '2468AC'];
+  const decode = pptText.pptTextColor;
+  eq('配色索引 0（背景色）取配色方案', decode(0x00000000, scheme), 'rgb(240,224,208)');
+  eq('配色索引 1（文本色）在高字节', decode(0x01000000, scheme), 'rgb(17,34,51)');
+  eq('配色索引 7（强调色 3）是配色方案的上界', decode(0x07000000, scheme), 'rgb(36,104,172)');
+  eq('越界索引 0x08 按未定义处理', decode(0x08000000, scheme), undefined);
+  eq('越界索引 0xFD 按未定义处理', decode(0xfd123456, scheme), undefined);
+  eq('0xFE 用低三字节的显式 RGB', decode(0xfe123456, scheme), 'rgb(86,52,18)');
+  eq('0xFF 表示未定义', decode(0xff123456, scheme), undefined);
+
+  // 从 StyleTextPropAtom 的字节一路走到 run：掩码位 0x40000 后紧跟 4 字节 ColorIndexStruct
+  const styleAtom = (textLen, colors) => {
+    // 段落段 10 字节；每个带颜色的字符段 12 字节（count、mask、颜色）；末尾是段末标记段与 count 为 0 的收尾段
+    const body = new Uint8Array(10 + colors.length * 12 + 16);
+    const dv = new DataView(body.buffer);
+    dv.setUint32(0, textLen + 1, true); // 段落段 count 含段末标记
+    let off = 10;
+    for (const color of colors) {
+      dv.setUint32(off, 1, true);
+      dv.setUint32(off + 4, 0x40000, true);
+      dv.setUint32(off + 8, color, true);
+      off += 12;
+    }
+    dv.setUint32(off, textLen - colors.length + 1, true); // 段末标记自己的字符段，不带颜色
+    dv.setUint32(off + 8, 0, true); // 收尾段 count 为 0
+    const runs = pptText.parseStyleTextProp(
+      dv,
+      { type: 0x0fa1, instance: 0, version: 0, isContainer: false, start: 0, len: body.length },
+      textLen,
+    );
+    return { text: 'x'.repeat(textLen), paraProps: runs.para, charProps: runs.char };
+  };
+  const body = (styled, dft = {}) =>
+    pptText.buildTextBody(
+      styled,
+      { fonts: [], scheme, levelStyle: () => ({ para: {}, char: dft }), claimAutoNums: () => undefined },
+      undefined,
+    );
+  const runColors = (styled, dft) =>
+    body(styled, dft)
+      ?.paragraphs[0].runs.map((r) => r.color)
+      .join(' ');
+  eq(
+    'run 级配色索引逐段解码',
+    runColors(styleAtom(3, [0x01000000, 0x03000000, 0xfe123456])),
+    'rgb(17,34,51) rgb(119,136,153) rgb(86,52,18)',
+  );
+  eq('run 级 0xFF 不覆盖母版默认色', runColors(styleAtom(1, [0xff000000]), { color: 0x03000000 }), 'rgb(119,136,153)');
+  eq('run 级越界索引同样继承母版默认色', runColors(styleAtom(1, [0x09000000]), { color: 0x03000000 }), 'rgb(119,136,153)');
+  eq('run 与母版都没有颜色时退回黑色', runColors(styleAtom(1, [0xff000000])), 'rgb(0,0,0)');
+
+  // TxMasterStyleAtom：cLevels 后每级一组 TextPFException（掩码 0）+ TextCFException（颜色取索引 3）
+  const masterAtom = new Uint8Array(14);
+  const mdv = new DataView(masterAtom.buffer);
+  mdv.setUint16(0, 1, true);
+  mdv.setUint32(6, 0x40000, true);
+  mdv.setUint32(10, 0x03000000, true);
+  const masterStyles = new Map();
+  pptText.parseTxMasterStyle(
+    mdv,
+    { type: 0x0fa3, instance: 0, version: 0, isContainer: false, start: 0, len: masterAtom.length },
+    masterStyles,
+  );
+  eq('母版默认色按配色索引解码', runColors(styleAtom(1, []), masterStyles.get(0)?.[0].char), 'rgb(119,136,153)');
+
+  const colorPpt = parsed.get('sample-ppt-text-color.ppt');
+  if (check('ppt 文字颜色固件已解析', !!colorPpt)) {
+    const shapes = colorPpt.slides[0].elements;
+    const colors = (i) => shapes[i]?.text?.paragraphs.flatMap((p) => p.runs.map((r) => r.color)).join(' ');
+    // 一条字符属性段对应一个 run，同色的相邻字符不会被拆开
+    eq(
+      '固件里的配色索引、显式 RGB、未定义与越界索引',
+      colors(0),
+      'rgb(17,34,51) rgb(119,136,153) rgb(208,224,240) rgb(17,34,51) rgb(119,136,153) rgb(36,104,172) rgb(240,224,208) rgb(119,136,153)',
+    );
+    eq('固件里不带颜色标志的标题继承母版标题色', colors(1), 'rgb(119,136,153)');
+    eq('固件里母版没有对应文本类型时退回黑色', colors(2), 'rgb(0,0,0)');
+  }
+}
+
 // ---------------- 8. .ppt 二进制专项 ----------------
 
 group('.ppt 二进制');
@@ -2719,6 +2824,8 @@ group('查看器');
     // 容器定位：static 才补 relative，宿主已经定位过就别动
     {
       const auto = globalThis.document.createElement('div');
+      // jsdom 28 的计算样式省略未声明的 position，显式给出此用例要验证的 CSS 值。
+      auto.style.position = 'static';
       globalThis.document.body.appendChild(auto);
       const va = new viewerLib.Viewer(auto, pres, {});
       eq('static 容器补成 relative', auto.style.position, 'relative');
@@ -4677,6 +4784,94 @@ group('交互序列（触发器动画）');
         && shownIn(staticPages[2], solo),
     );
   }
+}
+
+group('进页自动播放');
+{
+  // 页序：1 onBegin 批 + 两个点击批（带切换）· 2 隐藏页 onBegin · 3 条件与 nodeType 矛盾 · 4 首批点击
+  const auto = await lib.parse(load('sample-animation-autostart.pptx'), { lazy: false });
+  const groupsOf = (index) => lib.groupSteps(auto.slides[index].animations);
+  const triggers = (index) =>
+    groupsOf(index)
+      .map((g) => g.map((s) => s.trigger).join('+'))
+      .join(' | ');
+  eq('onBegin 首批与点击批混排', triggers(0), 'afterPrev+afterPrev | click | click');
+  eq('onBegin 首批计为进页自动批次', lib.autoStartGroups(groupsOf(0)), 1);
+  eq('隐藏页的 onBegin 批同样解析', lib.autoStartGroups(groupsOf(1)), 1);
+  eq('onBegin 条件压过 clickEffect，点击批压过 afterEffect', triggers(2), 'withPrev | click');
+  eq('onBegin 延时落到批次起点', groupsOf(2)[0][0].delayMs, 250);
+  eq('首批是点击批时不自动播放', lib.autoStartGroups(groupsOf(3)), 0);
+  eq('空批次表不自动播放', lib.autoStartGroups([]), 0);
+  check(
+    'onBegin 时间树按只读来源保留',
+    (
+      await lib.parse(load('sample-animation-autostart.pptx'), {
+        lazy: false,
+        edit: true,
+      })
+    ).slides[0].editInfo?.animationSourceReadonly === true,
+  );
+
+  const St = viewerLib.PresentationState;
+  const st = new St(auto, { animate: true });
+  const seen = [];
+  st.subscribe((change) => seen.push(change));
+  check('进页时首批待自动播放', st.autoStartPending === true);
+  eq('自动批次播放前目标隐藏', [...st.hiddenElementIds].sort().join(','), '2,3,4');
+  const started = st.playAutoStart();
+  eq('自动播放返回 onBegin 整批', started?.map((s) => s.target).join(','), '2,3');
+  eq('自动播放推进一批', st.animationDone, 1);
+  eq('自动播放以 animation 事件交给 UI', seen.filter((c) => c.type === 'animation' && c.group).length, 1);
+  eq('自动播放不重复推进', st.playAutoStart(), null);
+  eq('点击批次仍需点击', [...st.hiddenElementIds].join(','), '4');
+  st.next();
+  eq('第一次点击播点击批', st.animationDone, 2);
+  st.next();
+  st.prev();
+  st.prev();
+  eq('退回到自动批次播完为止', st.animationDone, 1);
+  const before = seen.length;
+  st.prev();
+  check('自动批次不算点击：首页开头再退不撤销它', st.animationDone === 1 && st.index === 0 && seen.length === before);
+  st.destroy();
+
+  const early = new St(auto, { animate: true });
+  early.next();
+  eq('切换途中点击提前消费自动批次', early.animationDone, 1);
+  eq('切换结束后不再重复自动播放', early.playAutoStart(), null);
+  early.destroy();
+
+  const skip = new St(auto, { animate: true, skipHidden: true });
+  const slides = [];
+  skip.subscribe((change) => {
+    if (change.type === 'slide') slides.push(change.index);
+  });
+  skip.finishAnimations();
+  skip.next();
+  eq('skipHidden 翻页越过隐藏页', slides.join(','), '2');
+  check('落地页的自动批次待播', skip.autoStartPending === true);
+  const landed = skip.playAutoStart();
+  check('播放的是落地页而非隐藏页的批次', landed?.[0].delayMs === 250 && landed.length === 1);
+  skip.prev();
+  check('回退到上一页落在终态，不再自动播放', skip.index === 0 && skip.animationDone === 3 && skip.autoStartPending === false);
+  skip.destroy();
+
+  const keep = new St(auto, { animate: true, index: 0 });
+  keep.finishAnimations();
+  keep.next();
+  check('不跳过时隐藏页照常自动播放', keep.index === 1 && keep.autoStartPending === true);
+  keep.goTo(3);
+  check('首批点击的页不自动播放', keep.autoStartPending === false && keep.playAutoStart() === null);
+  keep.goTo(0, 'backward');
+  check('跳回页面从开头起播', keep.autoStartPending === true);
+  keep.setAnimate(false);
+  check('关闭动画后没有自动批次', keep.autoStartPending === false && keep.playAutoStart() === null);
+  keep.destroy();
+
+  const stepped = await lib.presentationToPrintableHtml(auto, { animationSteps: true });
+  // 自动批次播放前的画面放映里看不到：3+1+2 张，首批点击的页仍是 1+1 张
+  eq('分步打印跳过自动批次之前的画面', (stepped.match(/class="pg"/g) || []).length, 8);
+  auto.dispose?.();
 }
 
 group('文本自动缩放');

@@ -1209,6 +1209,10 @@ textarea:focus-visible {
   cursor: pointer;
   font-size: 11px;
 }
+#mergeInspector .inspector-actions button {
+  flex: 1 0 auto;
+  padding-inline: 5px;
+}
 .inspector-actions button:hover,
 .inspector-section > button:hover {
   border-color: #ffc7b3;

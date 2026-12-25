@@ -81,7 +81,7 @@ export async function runEditorGroupTransformContract({ check, lib, root, window
     !!editor
       && overlay.style.width === '450px'
       && overlay.style.height === '225px'
-      && /^matrix\(1,0,0,1,/.test(overlay.style.transform)
+      && /^matrix\(1,\s*0,\s*0,\s*1,\s*95,\s*120\)$/.test(overlay.style.transform)
       && editor.innerHTML.includes('font-size:32px'),
     `${overlay?.style.width}×${overlay?.style.height} ${overlay?.style.transform}`,
   );

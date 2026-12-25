@@ -9,6 +9,7 @@ import {
   Diamond,
   Eye,
   FileOutput,
+  Printer,
   FilePlus2,
   FolderOpen,
   FolderOutput,
@@ -64,6 +65,7 @@ const editorIcons: Record<string, IconNode> = {
   // 隐藏态复用 Lucide Eye，由对象按钮补一条斜线，避免为单一状态增加整枚图标节点。
   'eye-off': Eye,
   'file-output': FileOutput,
+  printer: Printer,
   'file-plus-2': FilePlus2,
   'folder-open': FolderOpen,
   'folder-output': FolderOutput,

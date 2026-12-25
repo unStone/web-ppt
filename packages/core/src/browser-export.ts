@@ -1,7 +1,7 @@
 import { canvasToPngBytes } from './canvas-png';
 import { validateRasterSize } from './raster-size';
 import { escapeXml } from './render/serialize';
-import { groupSteps, playbackHidden, staticHidden } from './anim-steps';
+import { autoStartGroups, groupSteps, playbackHidden, staticHidden } from './anim-steps';
 import { renderSlideToSvg } from './render/svg';
 import { collectFonts } from './font/collect';
 import type { FontUsage } from './font/collect';
@@ -290,6 +290,25 @@ export function slideToPng(pres: Presentation, slide: Slide, scale = 2, options:
   return slideToPngWithOptions(pres, slide, { ...options, scale });
 }
 
+/** 使用无损 PNG 位图作为 JPEG 编码输入，在同一浏览器作用域完成读回与释放。 */
+export async function rasterizeJpeg(png: Blob, quality: number) {
+  const bitmap = await createImageBitmap(png);
+  const canvas = document.createElement('canvas');
+  try {
+    canvas.width = bitmap.width;
+    canvas.height = bitmap.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('无法创建 JPEG 画布');
+    ctx.drawImage(bitmap, 0, 0);
+    const uri = canvas.toDataURL('image/jpeg', quality);
+    const bytes = Uint8Array.from(atob(uri.slice(uri.indexOf(',') + 1)), (c) => c.charCodeAt(0));
+    return new Blob([bytes], { type: uri.startsWith('data:image/jpeg;base64,') ? 'image/jpeg' : 'application/octet-stream' });
+  } finally {
+    bitmap.close();
+    canvas.width = canvas.height = 0;
+  }
+}
+
 /** 单页导出为不含 foreignObject、可交付给设计工具的自包含 SVG。 */
 export async function slideToSvgFile(
   pres: Presentation,
@@ -339,7 +358,8 @@ export async function presentationToPrintableHtml(pres: Presentation, options: P
       jobs.push(inlineSvgPage(pres, slide, options, [...hidden], pipeline));
       continue;
     }
-    for (let index = 0; index <= groups.length; index++) {
+    // 进页自动批次播放前的画面放映里看不到，从它播完的状态开始展开。
+    for (let index = autoStartGroups(groups); index <= groups.length; index++) {
       jobs.push(inlineSvgPage(pres, slide, options, [...playbackHidden(slide, index)], pipeline));
     }
   }

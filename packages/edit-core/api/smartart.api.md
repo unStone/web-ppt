@@ -42,7 +42,23 @@ import { Transition } from '@web-ppt/core';
 import { TransitionType } from '@web-ppt/core';
 
 // @public (undocumented)
+export interface AddSmartArt {
+    // (undocumented)
+    layout: SmartArtLayout;
+    // (undocumented)
+    nodes: readonly SmartArtNode[];
+    // (undocumented)
+    rect: InsertionRect;
+    // (undocumented)
+    slideId: string;
+}
+
+// @public (undocumented)
 export function createSmartArtEditor(editor: Pick<Editor, 'doc' | 'exec'>): {
+    add: (payload: AddSmartArt) => string;
+    layout: (id: string) => "cycle" | "hierarchy" | "list" | "matrix" | "process" | "pyramid" | "relationship" | undefined;
+    switchLayout: (id: string, layout: SmartArtLayout) => TransactionResult;
+    convert(id: string, layout: SmartArtLayout): string;
     query: (id: ElementId) => SmartArtNode[];
     setText(id: ElementId, nodeId: string, text: string): void;
     addNode(id: ElementId, parentId: string | null, text: string, nodeId?: string): string;
@@ -59,6 +75,19 @@ export function listEditableSmartArt(doc: EditDoc): {
 
 // @public (undocumented)
 export function querySmartArt(doc: EditDoc, id: ElementId): SmartArtNode[];
+
+// @public (undocumented)
+export const SMART_ART_LAYOUTS: readonly ['list', 'process', 'cycle', 'hierarchy', 'relationship', 'matrix', 'pyramid'];
+
+// @public
+export function smartArtDefinition(kind: SmartArtLayout): {
+    lo: string;
+    cs: string;
+    qs: string;
+};
+
+// @public (undocumented)
+export type SmartArtLayout = (typeof SMART_ART_LAYOUTS)[number];
 
 // @public (undocumented)
 export interface SmartArtNode {

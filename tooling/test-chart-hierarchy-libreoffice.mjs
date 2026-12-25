@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, join, basename } from 'node:path';
 import { unzipSync, strFromU8 } from 'fflate';
 import { JSDOM } from 'jsdom';
-import { requireSoffice } from './lib/soffice.mjs';
+import { execSoffice, requireSoffice } from './lib/soffice.mjs';
 
 const out = resolve('out/chart-hierarchy'),
   soffice = requireSoffice();
@@ -35,7 +34,7 @@ const snapshot = (bytes) => {
   }
   return result;
 };
-const evidence = { version: execFileSync(soffice, ['--version'], { encoding: 'utf8' }).trim(), readers: {} };
+const evidence = { version: execSoffice(soffice, ['--version'], { encoding: 'utf8' }).trim(), readers: {} };
 for (const [name, file] of [
   ['source', 'fixtures/sample-chart-hierarchy.pptx'],
   ['patched', `${out}/patched.pptx`],
@@ -45,11 +44,7 @@ for (const [name, file] of [
   mkdirSync(dir, { recursive: true });
   const target = join(dir, basename(file));
   rmSync(target, { force: true });
-  execFileSync(
-    soffice,
-    [`-env:UserInstallation=file://${out}/lo-profile`, '--headless', '--norestore', '--convert-to', 'pptx', '--outdir', dir, resolve(file)],
-    { timeout: 60000, stdio: 'pipe' },
-  );
+  execSoffice(soffice, ['--convert-to', 'pptx', '--outdir', dir, resolve(file)], { timeout: 60000, stdio: 'pipe' });
   assert(existsSync(target), '独立读取器实际生成文件');
   evidence.readers[name] = { before: snapshot(readFileSync(file)), after: snapshot(readFileSync(target)) };
 }

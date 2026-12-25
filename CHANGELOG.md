@@ -4,6 +4,17 @@
 
 ## 未发布
 
+## 1.0.0 - 本地集成候选，未发布
+
+九包统一为 1.0.0，内部 peer 精确锁定。公开路径、四份 Schema、编辑命令及消息版本见[迁移表与冻结清单](docs/api/api-stability.md)。[发布说明](docs/releases/1.0.0.md)列出待验证边界，尚未投放 RC 或正式包。
+
+- 新增七类 SmartArt 创建、布局切换和文字转换，95 项动画预设、路径和时间轴编辑，以及 UnicodeMath / LaTeX 子集与 OMML 的双向转换和行内编辑。
+- 增加双窗口演讲者视图、墨迹与形状转换、放映设置和排练计时。字幕只使用浏览器可用的本机识别。
+- 增加 MP4、JPEG、GIF、讲义、备注页与大纲。宣告不支持编码器时停止对应导出。打印与两种 PDF 使用同一份排版。
+- 字体面板支持许可检查、可选子集、嵌入和移除。字体随引用对象跨文稿复制，损坏的 OS/2 表偏移将被拒绝。形状格式面板提供五种曲线布尔运算和图片轮廓裁剪。
+- 修正自定义放映目录与活动引用、公式可见括号、EOT 名称与嵌入标志。MP4 音轨按同配置编解码实测延迟裁剪。动画入口随包附带 office-kit 许可，浏览器播放回退见[清单](docs/api/expanded-capabilities.md#动画库播放边界)。
+- 回归验证新增两份原始 PowerPoint 瀑布图。校验图表样式及 Dublin Core 的完整 XSD 依赖，避免校验器自身失败被漏报。
+
 - SmartArt 布局定义引擎补齐 ECMA-376 §21.4.2 全部十种标准算法（桌面 001）：新增 `lin`、`cycle`（含径向中心映射与相邻连线）、`pyra`、`hierRoot` / `hierChild`（含助理节点与横向 / 侧挂自适应）和 `conn` 连线。组织结构图、流程图、循环图、金字塔等没有缓存 drawing 的 SmartArt 按文件自带的 `dgm:layoutDef` 排布，不再回退到布局族启发式。
 - SmartArt 布局定义引擎的求值范围扩大：过渡点轴（`parTrans` / `sibTrans`）、`step` 与 `hideLastTrans`，条件函数 `pos` / `revPos` / `posOdd` / `posEven`，全部 64 种约束类型（含 `userA`–`userZ`）与 `ruleLst` 收缩规则。
 - SmartArt 编辑：读写保留助理节点（`type="asst"`），重排后的连线带唯一 `modelId`。
@@ -11,6 +22,8 @@
 - 修复发布包的类型声明在 `moduleResolution: node16` / `nodenext` 下失效（#74）：九个包都是 ESM，`.d.ts` 沿用了源码里无扩展名的相对导入，而 Node ESM 解析要求显式扩展名，导入解析失败后导出静默变成 `any`。声明文件里的相对导入现在带 `.js` 扩展名，`bundler` 下的使用方式不变。`npm run verify` 新增按三种解析复核声明导入，并按使用者的 `node16` / `nodenext` 配置真实编译全部类型入口。
 - 新增触发器动画播放（#84）：PowerPoint 的交互序列（`p:timing` 里 `nodeType="interactiveSeq"`）此前被当成主序列的点击批次，任意一次点击都会播出；现在点击触发形状时才播放。`Viewer` 自己处理触发形状的点击——只播该序列、主序列进度不变、这次点击不再冒泡到宿主的翻页监听；自建 UI 用 `PresentationState` 的 `isInteractiveTrigger` / `playInteractive` / `settleInteractive`。序列播放中再点触发形状，按文件的 `restart` 属性立即重播、忽略或播完后不再响应。
 - `Slide` 新增可选的 `interactiveSequences`；`@web-ppt/core` 新增 `interactiveGroups` 与 `playbackHidden`。分步打印、分步 PDF 与视频是线性播放，不包含触发器动画，其入场目标全程隐藏；静态浏览与静态导出仍取终态。
+- 修复首个效果设为「与上一动画同时 / 上一动画之后」的页面要多点一次才出现的问题：这类页面（`.pptx` 主序列首批带 `evt="onBegin"`，`.ppt` 为同义节点类型）现在进页即自动播放，`Viewer` 在切换效果结束后起播；后续点击批次、隐藏页跳过不受影响，「上一步」不会撤销这一批。外层批次的启动条件与效果的 nodeType 矛盾时以条件为准，onBegin 的延时计入批次起点。
+- `PresentationState` 新增 `autoStartPending` / `playAutoStart()`，`@web-ppt/core` 与 `@web-ppt/viewer-core` 公开 `autoStartGroups`。`videoPlan()` 返回的每页在保留向后兼容字段 `click` 的同时新增按批停顿 `pauses`（进页自动批次为 0）；视频与 GIF 导出因此不在这一批前插停顿，分步 PDF / 打印 HTML 不再输出它播放前那张放映里看不到的画面。
 
 ## 0.9.0-beta.6 - 2026-11-15
 

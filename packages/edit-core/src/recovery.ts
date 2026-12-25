@@ -181,6 +181,7 @@ function stageDoc(doc: EditDoc): EditDoc {
     removedElements: structuredClone(doc.removedElements),
     retainedElementOrigins: structuredClone(doc.retainedElementOrigins),
     imageResources: structuredClone(doc.imageResources),
+    ...(doc.fontResources ? { fontResources: structuredClone(doc.fontResources) } : {}),
     package: doc.package,
     saveState: doc.saveState,
   };
@@ -211,6 +212,8 @@ function commitStage(doc: EditDoc, staged: EditDoc): void {
   if (staged.retainedElementOrigins === undefined) delete doc.retainedElementOrigins;
   else doc.retainedElementOrigins = staged.retainedElementOrigins;
   doc.imageResources = staged.imageResources;
+  if (staged.fontResources) doc.fontResources = staged.fontResources;
+  else delete doc.fontResources;
 }
 
 /** 只应在新解析文档建立 Editor 前调用；成功时一次性交换模型，失败时目标保持原样。 */

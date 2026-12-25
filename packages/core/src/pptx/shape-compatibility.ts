@@ -9,6 +9,7 @@ const SHAPE_NAMESPACES = new Set([
   'http://schemas.openxmlformats.org/officeDocument/2006/math',
   'http://schemas.microsoft.com/office/powerpoint/2010/main',
   'http://schemas.microsoft.com/office/drawing/2010/main',
+  'http://www.w3.org/2003/InkML',
 ]);
 
 function hasUnsupported(elements: readonly SlideElement[]): boolean {

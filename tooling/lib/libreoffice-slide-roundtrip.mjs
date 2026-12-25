@@ -1,4 +1,4 @@
-import { spawnSync } from 'node:child_process';
+import { spawnSoffice } from './soffice.mjs';
 import { existsSync, mkdirSync, readFileSync, unlinkSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { unzipSync } from 'fflate';
@@ -9,7 +9,7 @@ export function roundtripSlideNotes({ savedPath, out, root, soffice, name }) {
   mkdirSync(roundtripDir, { recursive: true });
   const roundtripPath = join(roundtripDir, basename(savedPath));
   if (existsSync(roundtripPath)) unlinkSync(roundtripPath);
-  const roundtripped = spawnSync(soffice, ['--headless', '--norestore', '--convert-to', 'pptx', '--outdir', roundtripDir, savedPath], {
+  const roundtripped = spawnSoffice(soffice, ['--convert-to', 'pptx', '--outdir', roundtripDir, savedPath], {
     cwd: root,
     encoding: 'utf8',
     timeout: 300_000,

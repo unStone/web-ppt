@@ -76,7 +76,7 @@ export interface AddChartData {
 export function chartAuthoringSavePlan(doc: EditDoc): ChartAuthoringSavePlan;
 
 // @public
-export const CHARTEX_KINDS: readonly ["boxWhisker", "funnel", "histogram", "paretoLine", "sunburst", "treemap", "waterfall"];
+export const CHARTEX_KINDS: readonly ['boxWhisker', 'funnel', 'histogram', 'paretoLine', 'sunburst', 'treemap', 'waterfall'];
 
 // @public (undocumented)
 export type ChartExKind = (typeof CHARTEX_KINDS)[number];
@@ -85,7 +85,7 @@ export type ChartExKind = (typeof CHARTEX_KINDS)[number];
 export type ChartKind = ClassicChartKind | ChartExKind;
 
 // @public
-export const CLASSIC_CHART_KINDS: readonly ["area", "area3D", "bar", "bar3D", "bubble", "doughnut", "line", "line3D", "ofPie", "pie", "pie3D", "radar", "scatter", "stock", "surface", "surface3D"];
+export const CLASSIC_CHART_KINDS: readonly ['area', 'area3D', 'bar', 'bar3D', 'bubble', 'doughnut', 'line', 'line3D', 'ofPie', 'pie', 'pie3D', 'radar', 'scatter', 'stock', 'surface', 'surface3D'];
 
 // @public (undocumented)
 export type ClassicChartKind = (typeof CLASSIC_CHART_KINDS)[number];

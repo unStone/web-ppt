@@ -426,6 +426,11 @@ if (!counts) {
   console.log('  \x1b[33m跳过：out/verify/counts.json 不存在，先 npm test\x1b[0m');
 } else {
   const COUNT_CLAIMS = [
+    [
+      'docs/engineering/testing.md',
+      /SmartArt 创建 ([\d,]+) 项、动画库 ([\d,]+) 项、公式编辑 ([\d,]+) 项、放映工具 ([\d,]+) 项、打印布局 ([\d,]+) 项、字体嵌入 ([\d,]+) 项、合并形状 ([\d,]+) 项/,
+      ['smartartAuthoring', 'animationGallery', 'equationEdit', 'presentingTools', 'printLayouts', 'fontEmbeddingFlow', 'mergeShapes'],
+    ],
     // 分套件断言数的唯一明细表在测试规范 §8；README 只留快照总数与入口链接，AGENTS 只引用 §8
     [
       'docs/engineering/testing.md',

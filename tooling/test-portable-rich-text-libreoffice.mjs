@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { resolve, join, basename } from 'node:path';
 import { unzipSync, strFromU8 } from 'fflate';
 import { JSDOM } from 'jsdom';
-import { requireSoffice } from './lib/soffice.mjs';
+import { execSoffice, requireSoffice } from './lib/soffice.mjs';
 
 const root = resolve('.'),
   out = join(root, 'out/portable-rich-text');
@@ -26,7 +25,7 @@ const snapshot = (bytes) => {
   }
   return result;
 };
-const evidence = { version: execFileSync(soffice, ['--version'], { encoding: 'utf8' }).trim(), readers: {} };
+const evidence = { version: execSoffice(soffice, ['--version'], { encoding: 'utf8' }).trim(), readers: {} };
 for (const [name, file] of [
   ['source', 'fixtures/sample-portable-rich-text.pptx'],
   ['generated', 'out/portable-rich-text/generated.pptx'],
@@ -35,11 +34,7 @@ for (const [name, file] of [
   mkdirSync(dir, { recursive: true });
   const target = join(dir, basename(file));
   rmSync(target, { force: true });
-  execFileSync(
-    soffice,
-    [`-env:UserInstallation=file://${out}/lo-profile`, '--headless', '--norestore', '--convert-to', 'pptx', '--outdir', dir, resolve(file)],
-    { timeout: 60000, stdio: 'pipe' },
-  );
+  execSoffice(soffice, ['--convert-to', 'pptx', '--outdir', dir, resolve(file)], { timeout: 60000, stdio: 'pipe' });
   assert(existsSync(target), '独立读取器本次实际产出文件');
   const before = snapshot(readFileSync(file)),
     after = snapshot(readFileSync(target));

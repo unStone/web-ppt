@@ -9,11 +9,13 @@
 import type { FontEmbedResource } from '../types';
 import type { EditDoc } from '../types';
 import type { Patch } from './types';
-import { sfntEmbeddingRights } from '@web-ppt/core';
+import { effectiveFonts, resourceRights } from '../font-sources';
+import { sfntEmbeddingRights, embeddedFontToSfnt } from '@web-ppt/core';
 import { base64ToBytes, sha256 } from '../clipboard-binary';
 import type { FontResourcePatch } from './types';
 
 export interface SetEmbeddedFontCommand {
+  readonly subset?: boolean;
   readonly type: 'SetEmbeddedFont';
   readonly family: string;
   /** 本条目覆盖的样式槽；至少一个 */
@@ -53,6 +55,7 @@ function assertStyles(styles: unknown, label: string): { bold: boolean; italic: 
 
 function decodeSfnt(bytesBase64: string, label: string): Uint8Array {
   if (typeof bytesBase64 !== 'string' || !bytesBase64) throw new Error(`${label} 缺少字体字节`);
+  if (bytesBase64.length > Math.ceil(MAX_FONT_BYTES / 3) * 4) throw new Error(label + ' 字体输入超限');
   const bytes = base64ToBytes(bytesBase64);
   if (bytes.length > MAX_FONT_BYTES) throw new Error(`${label} 的字体超过 32 MiB 输入预算：${bytes.length}B`);
   const rights = sfntEmbeddingRights(bytes);
@@ -74,7 +77,12 @@ export function setEmbeddedFontPatches(
   }
   const styles = assertStyles(command.styles, 'SetEmbeddedFont');
   const bytes = decodeSfnt(command.bytes, 'SetEmbeddedFont');
-  const mime = command.mime === 'font/otf' ? 'font/otf' : 'font/ttf';
+  const mime = command.mime;
+  const rights = sfntEmbeddingRights(bytes);
+  if (!rights.ok) throw new Error(rights.reason);
+  if ((mime !== 'font/ttf' && mime !== 'font/otf') || embeddedFontToSfnt(bytes)?.mime !== mime) throw new Error('font-mime-mismatch');
+  if (command.subset !== undefined && (typeof command.subset !== 'boolean' || (command.subset && !rights.rights.subsetAllowed)))
+    throw new Error('font-subset-forbidden');
   const hash = `fnt-${sha256(bytes).slice(0, 24)}`;
   const resource: FontEmbedResource = {
     family: family.trim(),
@@ -82,11 +90,20 @@ export function setEmbeddedFontPatches(
     mime,
     styles: styles.map((style) => ({ ...style })),
     bytes: command.bytes,
-    fsType: (() => {
-      const rights = sfntEmbeddingRights(bytes);
-      return rights.ok ? (rights.rights.usage === 'installable' ? 0 : rights.rights.usage === 'editable' ? 8 : 4) : 0;
-    })(),
+    fsType: resourceRights(rights.rights),
+    ...(command.subset ? { subset: true } : {}),
   };
+  for (const existing of effectiveFonts(doc)) {
+    const same = existing.family.toLowerCase() === resource.family.toLowerCase();
+    const matches = (style: { bold: boolean; italic: boolean }) =>
+      existing.styles.some((item) => item.bold === style.bold && item.italic === style.italic);
+    if (existing.hash === hash) {
+      if (!same) throw new Error('font-family-conflict');
+      if (styles.every(matches)) return { forward: [], inverse: [] };
+      if (!doc.fontResources?.[hash]) throw new Error('font-source-conflict');
+      Object.assign(resource, { styles: [...existing.styles, ...styles.filter((s) => !matches(s))] });
+    } else if (same && styles.some(matches)) throw new Error('font-style-conflict');
+  }
   const previous = doc.fontResources?.[hash];
   const forward: FontResourcePatch = { op: 'set', path: ['fontResources', hash], value: resource, origin };
   const inverse: FontResourcePatch = previous
@@ -101,6 +118,7 @@ export function removeEmbeddedFontPatches(
   origin: string,
 ): { forward: Patch[]; inverse: Patch[] } {
   if (typeof command.hash !== 'string' || !command.hash) throw new Error('RemoveEmbeddedFont 缺少资源哈希');
+  if (doc.meta.readonly) throw new Error('只读文稿不能删除字体');
   const previous = doc.fontResources?.[command.hash];
   if (!previous) throw new Error(`找不到要移除的嵌入字体资源：${command.hash}`);
   const forward: FontResourcePatch = { op: 'del', path: ['fontResources', command.hash], origin };
@@ -115,10 +133,28 @@ export function applyFontResourcePatch(doc: EditDoc, patch: FontResourcePatch): 
 }
 
 export function validateFontResourcePatch(patch: FontResourcePatch, index: number): void {
+  if (!/^fnt-[\da-f]{24}$/.test(patch.path[1]) || !['set', 'del'].includes(patch.op)) throw new Error('字体补丁路径或操作无效');
   if (patch.op === 'set') {
     const resource = patch.value as Partial<FontEmbedResource> | undefined;
     if (!resource || typeof resource !== 'object') throw new Error(`Patch ${index} 的字体资源无效`);
-    if (resource.hash !== patch.path[1]) throw new Error(`Patch ${index} 的资源 key 与哈希不一致`);
+    const bytes = decodeSfnt(resource.bytes!, 'FontResourcePatch');
+    const rights = sfntEmbeddingRights(bytes);
+    if (
+      !rights.ok
+      || resourceRights(rights.rights) !== resource.fsType
+      || (resource.subset !== undefined && (typeof resource.subset !== 'boolean' || (resource.subset && !rights.rights.subsetAllowed)))
+    )
+      throw new Error('字体资源许可不一致');
+    if (
+      !resource.family?.trim()
+      || resource.family.length > 256
+      || /[\u0000-\u001f\u007f]/.test(resource.family)
+      || embeddedFontToSfnt(bytes)?.mime !== resource.mime
+    )
+      throw new Error('字体名称或类型错误');
+    assertStyles(resource.styles, 'FontResourcePatch');
+    if (resource.hash !== patch.path[1] || resource.hash !== 'fnt-' + sha256(bytes).slice(0, 24))
+      throw new Error(`Patch ${index} 的资源 key 与哈希不一致`);
     for (const field of ['family', 'hash', 'mime', 'styles', 'bytes', 'fsType'] as const) {
       if (resource[field] === undefined) throw new Error(`Patch ${index} 的字体资源缺少 ${field}`);
     }

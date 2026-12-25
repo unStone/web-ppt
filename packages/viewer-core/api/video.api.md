@@ -20,6 +20,8 @@ export interface VideoOptions {
     bitrate?: number;
     clickDelayMs?: number;
     // (undocumented)
+    container?: 'webm' | 'mp4';
+    // (undocumented)
     fps?: number;
     mediaPosters?: boolean;
     // (undocumented)
@@ -56,9 +58,10 @@ export function videoPlan(pres: Presentation, options: VideoOptions): {
         slide: Slide;
         slideNumber: number;
         groups: AnimStep[][];
+        click: number;
+        pauses: number[];
         transition: number;
         hold: number;
-        click: number;
     }[];
     total: number;
     frames: (duration: number) => number;

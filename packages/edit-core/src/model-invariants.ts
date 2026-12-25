@@ -200,7 +200,13 @@ export function validateEditDoc(doc: EditDoc): void {
   const detachedBaselines = detachedSlideBaselineParts(doc);
   for (const [part, bytes] of Object.entries(doc.saveState.baselines)) {
     // 删除整页后基线是撤销时复原已移除 OPC part 的唯一来源，因此不要求当前包仍含该 part。
-    if (!(bytes instanceof Uint8Array) || (doc.package && !doc.package.parts[part] && !detachedBaselines.has(part))) {
+    if (
+      !(bytes instanceof Uint8Array)
+      || (doc.package
+        && !doc.package.parts[part]
+        && !detachedBaselines.has(part)
+        && !(doc.meta.sourceFontParts?.includes(part) && /^ppt\/fonts\/[^/]+\.fntdata$/i.test(part)))
+    ) {
       throw new Error(`保存基线无效：${part}`);
     }
   }

@@ -1,6 +1,6 @@
 {
   "name": "@web-ppt/vue",
-  "version": "0.9.0-beta.6",
+  "version": "1.0.0",
   "description": "Thin Vue component and composable for the framework-agnostic Web-PPT viewer/editor.",
   "keywords": [
     "pptx",
@@ -57,12 +57,12 @@
     "LICENSE"
   ],
   "scripts": {
-    "build": "vite build && vite build --config vite.templates.config.ts && vite build --config vite.chart.config.ts && vite build --config vite.media.config.ts && tsc -p tsconfig.build.json && node ../../tooling/fix-dts-import-extensions.mjs",
+    "build": "vite build && vite build --config vite.templates.config.ts && vite build --config vite.chart.config.ts && vite build --config vite.media.config.ts && node ../../node_modules/typescript/bin/tsc -p tsconfig.build.json && node ../../tooling/fix-dts-import-extensions.mjs",
     "prepublishOnly": "npm run build",
     "prepack": "node ../../tooling/sync-package-docs.mjs"
   },
   "peerDependencies": {
-    "@web-ppt/editor": "0.9.0-beta.6",
+    "@web-ppt/editor": "1.0.0",
     "vue": ">=3.3.0 <4"
   },
   "peerDependenciesMeta": {

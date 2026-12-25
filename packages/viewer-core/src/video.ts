@@ -1,6 +1,9 @@
 import { playbackHidden, staticHidden, type Presentation, type SlideElement } from '@web-ppt/core';
 import { VideoScene } from './video/scene';
 import { WebmWriter } from './video/webm';
+import { aacDelay } from './video/aac-delay';
+import { Mp4Writer, CodecError } from './video/mp4-writer';
+import { orderedPresentation } from '@web-ppt/viewer-core/present';
 import { groupDuration, videoPlan, type VideoOptions } from './video/timing';
 import { mixAudioClips, type AudioClip } from './video/mix';
 import { MediaOverlay } from './video/media-overlay';
@@ -37,28 +40,34 @@ async function decodeClip(src: string, signal?: AbortSignal): Promise<{ samples:
   return { samples, sampleRate: buffer.sampleRate, channels: Math.min(2, buffer.numberOfChannels) };
 }
 
-/** 音频轨编码：混音核输出按 20ms 块喂 Opus，块时间戳与视频共用毫秒时间轴 */
+/** Opus 接受 20ms 分块，AAC-LC 每帧 1024 个采样。 */
 async function encodeAudioTrack(
-  writer: WebmWriter,
+  writer: WebmWriter | Mp4Writer,
   mixed: Float32Array,
   sampleRate: number,
   channels: number,
   signal?: AbortSignal,
 ): Promise<void> {
-  const configuration: AudioEncoderConfig = { codec: 'opus', sampleRate, numberOfChannels: channels, bitrate: 96000 };
+  const mp4 = writer instanceof Mp4Writer;
+  const configuration: AudioEncoderConfig = { codec: mp4 ? 'mp4a.40.2' : 'opus', sampleRate, numberOfChannels: channels, bitrate: 96000 };
   if (
     typeof AudioEncoder === 'undefined'
     || typeof AudioData === 'undefined'
     || !(await AudioEncoder.isConfigSupported(configuration)).supported
   )
-    throw new Error('当前浏览器不支持 Opus 音频编码');
+    throw mp4 ? new CodecError('aac-unavailable', '当前浏览器不支持 AAC-LC') : new Error('当前浏览器不支持 Opus 音频编码');
+  const delay = mp4 ? await aacDelay(configuration, signal) : 0;
+  if (mp4) writer.setPriming(delay);
+  const inputFrames = mixed.length / channels;
+  const totalFrames = inputFrames + delay;
   let failure: unknown;
   const encoder = new AudioEncoder({
-    output: (chunk) => {
+    output: (chunk, metadata) => {
       try {
         const data = new Uint8Array(chunk.byteLength);
         chunk.copyTo(data);
-        writer.addAudio(data, Math.round(chunk.timestamp / 1000));
+        if (writer instanceof Mp4Writer) writer.addAudio(data, chunk.timestamp, metadata?.decoderConfig?.description);
+        else writer.addAudio(data, Math.round(chunk.timestamp / 1000));
       } catch (error) {
         failure = error;
       }
@@ -73,19 +82,22 @@ async function encodeAudioTrack(
   signal?.addEventListener('abort', stop, { once: true });
   try {
     encoder.configure(configuration);
-    const framesPerChunk = Math.round(sampleRate * 0.02);
-    for (let offset = 0; offset * channels < mixed.length; offset += framesPerChunk) {
+    const framesPerChunk = mp4 ? 1024 : Math.round(sampleRate * 0.02);
+    for (let offset = 0; offset < totalFrames; offset += framesPerChunk) {
       if (signal?.aborted) throw new DOMException('视频导出已取消', 'AbortError');
       if (failure) throw failure;
-      const count = Math.min(framesPerChunk, Math.floor(mixed.length / channels) - offset);
+      const count = Math.min(framesPerChunk, totalFrames - offset);
       if (count <= 0) break;
+      // 部分实现只输出输入时长的整包，补足尾部后由编辑列表限定播放长度。
+      const data = new Float32Array(count * channels);
+      data.set(mixed.subarray(offset * channels, (offset + count) * channels));
       const chunk = new AudioData({
         format: 'f32',
         sampleRate,
         numberOfFrames: count,
         numberOfChannels: channels,
         timestamp: Math.round((offset / sampleRate) * 1000000),
-        data: new Float32Array(mixed.subarray(offset * channels, (offset + count) * channels)),
+        data,
       });
       try {
         encoder.encode(chunk);
@@ -95,12 +107,14 @@ async function encodeAudioTrack(
       if (encoder.encodeQueueSize >= 16)
         await new Promise<void>((resolve) => {
           const ready = () => {
-            if (encoder.encodeQueueSize < 16 || failure) {
+            if (encoder.encodeQueueSize < 16 || failure || signal?.aborted) {
               encoder.removeEventListener('dequeue', ready);
+              signal?.removeEventListener('abort', ready);
               resolve();
             }
           };
           encoder.addEventListener('dequeue', ready);
+          signal?.addEventListener('abort', ready, { once: true });
           ready();
         });
     }
@@ -113,16 +127,27 @@ async function encodeAudioTrack(
 }
 
 /**
- * 浏览器固定时间轴导出；复用播放器补间，WebCodecs 编码 VP8/VP9。
- * `audio` 开启时把 timing 媒体的音频混为 Opus 48kHz 音轨，`videoOverlay` 开启时把内嵌视频当前帧
+ * 固定时间轴导出，WebM 使用 VP8/VP9 与 Opus，MP4 使用 H.264 与 AAC。
+ * `audio` 开启时把 timing 媒体的音频混为 48kHz 音轨，`videoOverlay` 开启时把内嵌视频当前帧
  * 叠加到画面；两者默认关闭，关闭时产物与无此选项时逐字节一致。增强能力失败经 `onWarning` 暴露。
  */
 export async function presentationToVideo(pres: Presentation, options: VideoOptions = {}): Promise<Blob> {
+  if (pres.show) pres = orderedPresentation(pres);
+  const mp4 = options.container === 'mp4';
   const plan = videoPlan(pres, options);
   const abort = () => {
     if (options.signal?.aborted) throw new DOMException('视频导出已取消', 'AbortError');
   };
   abort();
+  if (
+    mp4
+    && (typeof VideoEncoder === 'undefined'
+      || typeof VideoFrame === 'undefined'
+      || typeof document === 'undefined'
+      || plan.width % 2
+      || plan.height % 2)
+  )
+    throw new CodecError('h264-unavailable', '需要支持 H.264 的浏览器和偶数宽高');
   if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined' || typeof document === 'undefined')
     throw new Error('当前浏览器不支持 WebCodecs 视频编码，请使用支持的 HTTPS 或本机浏览器');
   const hasMedia = (elements: SlideElement[]): boolean =>
@@ -135,7 +160,7 @@ export async function presentationToVideo(pres: Presentation, options: VideoOpti
     );
   let configuration: VideoEncoderConfig | undefined,
     codec: 'VP8' | 'VP9' = 'VP9';
-  for (const candidate of ['vp09.00.10.08', 'vp8']) {
+  for (const candidate of mp4 ? ['avc1.42001f', 'avc1.42002a', 'avc1.420034'] : ['vp09.00.10.08', 'vp8']) {
     const config: VideoEncoderConfig = {
       codec: candidate,
       width: plan.width,
@@ -143,6 +168,7 @@ export async function presentationToVideo(pres: Presentation, options: VideoOpti
       framerate: plan.fps,
       bitrate: plan.bitrate,
       latencyMode: 'realtime',
+      ...(mp4 ? { avc: { format: 'avc' as const } } : {}),
     };
     if ((await VideoEncoder.isConfigSupported(config)).supported) {
       configuration = config;
@@ -150,19 +176,39 @@ export async function presentationToVideo(pres: Presentation, options: VideoOpti
       break;
     }
   }
-  if (!configuration) throw new Error('当前浏览器没有支持此尺寸的 VP8/VP9 视频编码器');
+  if (!configuration)
+    throw mp4
+      ? new CodecError('h264-unavailable', '当前浏览器没有支持此尺寸的 H.264 编码器')
+      : new Error('当前浏览器没有支持此尺寸的 VP8/VP9 视频编码器');
   abort();
   // 声明音频轨的依据是预扫描：任意页存在带 timing 播放语义的音频媒体（混音输出固定双声道 48kHz）
   const wantsAudio = !!options.audio && plan.pages.some((p) => audioElements(p.slide.elements).length > 0);
-  const writer = new WebmWriter(plan.width, plan.height, plan.fps, codec, wantsAudio ? { sampleRate: 48000, channels: 2 } : undefined);
+  if (
+    mp4
+    && wantsAudio
+    && (typeof AudioEncoder === 'undefined'
+      || typeof AudioData === 'undefined'
+      || !(await AudioEncoder.isConfigSupported({ codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 2, bitrate: 96000 })).supported)
+  )
+    throw new CodecError('aac-unavailable', '当前浏览器不支持 AAC-LC');
+  abort();
+  const writer = mp4
+    ? new Mp4Writer(plan.width, plan.height, plan.fps, wantsAudio)
+    : new WebmWriter(plan.width, plan.height, plan.fps, codec, wantsAudio ? { sampleRate: 48000, channels: 2 } : undefined);
   let failure: unknown,
     frameNumber = 0;
   const encoder = new VideoEncoder({
-    output: (chunk) => {
+    output: (chunk, metadata) => {
       try {
         const data = new Uint8Array(chunk.byteLength);
         chunk.copyTo(data);
-        writer.addFrame(data, chunk.timestamp, chunk.duration ?? Math.round(1000000 / plan.fps), chunk.type === 'key');
+        writer.addFrame(
+          data,
+          chunk.timestamp,
+          chunk.duration ?? Math.round(1000000 / plan.fps),
+          chunk.type === 'key',
+          metadata?.decoderConfig?.description,
+        );
       } catch (error) {
         failure = error;
       }
@@ -252,12 +298,15 @@ export async function presentationToVideo(pres: Presentation, options: VideoOpti
   };
   try {
     // 音轨片段：音频开关开启时，按渲染循环的时间轴游标换算每个媒体组的起始毫秒。
-    // 页时间轴 = [切换][组×N（点击停顿 + 组动画）][停留]；媒体在其批次的触发时刻起步
+    // 页时间轴 = [切换][组×N（点击停顿 + 组动画；进页自动批次无停顿）][停留]；媒体在其批次的触发时刻起步
     const clips: AudioClip[] = [];
     encoder.configure(configuration);
     let previous: SVGGElement | undefined;
-    let pageStartMs = 0;
+    // 每段独立向上取整到帧。音频起点必须取实际帧号，否则多次切换会累积提前。
+    const clockMs = () => (frameNumber * 1000) / plan.fps;
+    const segmentMs = (ms: number) => (plan.frames(ms) * 1000) / plan.fps;
     for (const page of plan.pages) {
+      const pageStartMs = clockMs();
       healthy();
       // 视频是线性播放：没有人点触发形状，交互序列的入场目标整页保持隐藏
       const hidden = options.animations === false ? staticHidden(page.slide) : playbackHidden(page.slide, 0);
@@ -267,25 +316,24 @@ export async function presentationToVideo(pres: Presentation, options: VideoOpti
       // 组 g 的触发时刻 = 页起点 + 切换 + 前 g 组时长；音轨与视频叠加共用同一换算
       const groupStarts: number[] = [];
       {
-        let cursorMs = pageStartMs + transitionMs;
-        for (const group of page.groups) {
+        let cursorMs = pageStartMs + (transitionMs ? segmentMs(transitionMs) : 0);
+        page.groups.forEach((group, index) => {
           groupStarts.push(cursorMs);
-          cursorMs += (page.click ?? 0) + groupDuration(group);
-        }
+          const pause = page.pauses[index];
+          cursorMs += (pause ? segmentMs(pause) : 0) + segmentMs(groupDuration(group));
+        });
       }
       if (overlay) await overlay.load(pres, page.slide, page.slideNumber, groupStarts);
       let cursorMs = pageStartMs;
       if (transitionMs) {
         await render(page.transition!, page.slideNumber, scene.transition(previous!, current, page.slide), cursorMs);
-        cursorMs += transitionMs;
+        cursorMs = clockMs();
       }
       previous?.remove();
       if (options.audio) {
         for (const element of audioElements(page.slide.elements)) {
           const playback = element.media.playback!;
-          const startsAt = groupStarts.length
-            ? groupStarts[Math.min(playback.clickGroup, groupStarts.length - 1)]
-            : pageStartMs + transitionMs;
+          const startsAt = groupStarts.length ? groupStarts[Math.min(playback.clickGroup, groupStarts.length - 1)] : cursorMs;
           // 失败分级：音频媒体解不出 = 用户核心意图受损，显式抛错；
           // 视频提轨（增强能力）失败不阻断（无轨视频常见），经 onWarning 用稳定 reason 暴露
           let decoded;
@@ -310,22 +358,21 @@ export async function presentationToVideo(pres: Presentation, options: VideoOpti
           });
         }
       }
-      for (const group of page.groups) {
-        if (page.click) {
-          await render(page.click, page.slideNumber, undefined, cursorMs);
-          cursorMs += page.click;
+      for (const [index, group] of page.groups.entries()) {
+        const pause = page.pauses[index];
+        if (pause) {
+          await render(pause, page.slideNumber, undefined, cursorMs);
+          cursorMs = clockMs();
         }
         await render(groupDuration(group), page.slideNumber, scene.group(current, group), cursorMs);
-        cursorMs += groupDuration(group);
+        cursorMs = clockMs();
       }
       await render(page.hold, page.slideNumber, undefined, cursorMs);
-      cursorMs += page.hold;
-      pageStartMs = cursorMs;
       previous = current;
     }
     await encoder.flush();
     healthy();
-    // 音轨编码在视频帧之后：混音核确定性计算 → Opus 块按毫秒时间戳交错写入
+    // 按实际输出帧数裁剪混音，使尾帧进位不截断音轨。
     if (options.audio && clips.length) {
       const totalMs = Math.round((frameNumber / plan.fps) * 1000);
       const mixed = mixAudioClips(clips, totalMs, { sampleRate: 48000, channels: 2 });

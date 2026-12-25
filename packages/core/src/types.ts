@@ -29,7 +29,19 @@ export function parseSafeExternalUrl(href: string): URL | null {
   return url.href.length <= MAX_SAFE_EXTERNAL_HREF_LENGTH ? url : null;
 }
 
+export interface ShowSettings {
+  mode: 'present' | 'browse' | 'kiosk';
+  loop: boolean;
+  useTimings: boolean;
+  showAnimation: boolean;
+  showNarration: boolean;
+  penColor: string;
+  laserColor: string;
+  range: 'all' | { start: number; end: number } | { custom: number };
+  customShows: { id: number; name: string; pages: number[] }[];
+}
 export interface Presentation {
+  show?: ShowSettings;
   width: number;
   height: number;
   slides: Slide[];
@@ -439,13 +451,29 @@ export type AnimEffect =
   | 'plus';
 
 export interface AnimStep {
+  /** 预设由类别、编号和子类型共同标识。 */
+  presetId?: number;
+  presetSubtype?: number;
+  fallbackReason?: 'unsupported-animation-preset';
+  repeat?: number;
+  iterate?: 'word' | 'letter';
+  after?: 'hide' | 'dim';
+  paragraphLevel?: number;
+  buildGroup?: number;
+  motionLocked?: boolean;
+  motionSegments?: (
+    | { kind: 'line'; x: number; y: number }
+    | { kind: 'cubic'; x1: number; y1: number; x2: number; y2: number; x: number; y: number }
+  )[];
   /** 目标元素 id（对应 SlideElement.id） */
   target: number;
   effect: AnimEffect;
   dir?: string;
   delayMs: number;
   durationMs: number;
-  /** 与前一步的时序关系 */
+  /**
+   * 与前一步的时序关系。整页第一步不是 'click' 时，首批随进页自动播放（见 `autoStartGroups`）。
+   */
   trigger: 'click' | 'withPrev' | 'afterPrev';
   /** 动画类别 */
   kind: 'entrance' | 'exit' | 'emphasis' | 'motion';
@@ -698,6 +726,8 @@ export interface ImageElement extends ElementBase {
 
 export interface GroupElement extends ElementBase {
   kind: 'group';
+  /** 组合完成后对图像填充、渐变和特效整体调色；默认保留原色。 */
+  colorMode?: 'gray' | 'bw';
   /** 子坐标系原点与缩放：child 坐标先减 (childX,childY) 再乘 scale */
   childX: number;
   childY: number;

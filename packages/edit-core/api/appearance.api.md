@@ -68,7 +68,7 @@ export function queryScene3D(doc: EditDoc, id: ElementId): Shape3D;
 export function registerAppearanceEditing(): void;
 
 // @public (undocumented)
-export const SCENE_MATERIALS: readonly ["legacyMatte", "legacyPlastic", "legacyMetal", "legacyWireframe", "matte", "plastic", "metal", "warmMatte", "translucentPowder", "powder", "dkEdge", "softEdge", "clear", "flat", "softmetal"];
+export const SCENE_MATERIALS: readonly ['legacyMatte', 'legacyPlastic', 'legacyMetal', 'legacyWireframe', 'matte', 'plastic', 'metal', 'warmMatte', 'translucentPowder', 'powder', 'dkEdge', 'softEdge', 'clear', 'flat', 'softmetal'];
 
 // @public (undocumented)
 export interface SetPictureFxCommand {

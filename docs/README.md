@@ -115,6 +115,7 @@ flowchart TB
 | 文档 | 主题 |
 |---|---|
 | [editing-design.md](design/editing-design.md) | 编辑能力技术总纲：EditDoc / src-ovr / 补丁保存 / 三层视图（D1–D14 决策） |
+| [desktop-integration.md](design/desktop-integration.md) | 桌面创作、放映、交付与 1.0 契约验收矩阵 |
 | [cordis-editor.md](design/cordis-editor.md) | 编辑器产品层 Cordis 插件分层、生命周期与红绿证据 |
 | [export-font-subset.md](design/export-font-subset.md) | 导出字体子集化与替代内联：引擎评估、core 导出管线、字体包入口与实测 |
 | [agent-command-tools.md](design/agent-command-tools.md) | Agent 命令 Schema、原子事务、错误定位与按需成本决策 |
@@ -166,4 +167,5 @@ flowchart TB
 
 | 文档 | 内容 |
 |---|---|
+| [1.0.0.md](releases/1.0.0.md) | 本地集成、迁移、验收边界与待授权发布 |
 | [0.5.0-beta.5.md](releases/0.5.0-beta.5.md) | beta.5 交付时的模块进度、提交与验证证据；CHANGELOG 以绝对链接引用，**路径保持不变** |

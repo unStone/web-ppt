@@ -5,6 +5,7 @@
 ```ts
 
 import type { AnimStep } from '@web-ppt/core';
+import { autoStartGroups } from '@web-ppt/core';
 import { groupSteps } from '@web-ppt/core';
 import { hiddenBefore } from '@web-ppt/core';
 import type { Presentation } from '@web-ppt/core';
@@ -14,6 +15,8 @@ import { Transition } from '@web-ppt/core';
 
 // @public
 export function autoAdvanceMs(slide: Slide): number | null;
+
+export { autoStartGroups }
 
 // @public
 export function foreignObjectScalesCorrectly(doc: Document): boolean;
@@ -60,6 +63,7 @@ export class PresentationState {
     // (undocumented)
     get animationTotal(): number;
     get autoAdvanceDelay(): number | null;
+    get autoStartPending(): boolean;
     // (undocumented)
     cancelAutoAdvance(): void;
     get completedSteps(): readonly AnimStep[];
@@ -78,6 +82,7 @@ export class PresentationState {
     get interactiveTriggers(): readonly number[];
     isInteractiveTrigger(target: number): boolean;
     next(): void;
+    playAutoStart(): AnimStep[] | null;
     playInteractive(target: number): AnimStep[] | null;
     playNextAnimation(): AnimStep[] | null;
     // (undocumented)

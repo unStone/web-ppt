@@ -155,7 +155,9 @@ function register<C extends Command>(
 const COMMANDS: Readonly<Record<Command['type'], CommandRegistration>> = {
   Extension: register<ExtensionCommand>(['namespace', 'scope', 'id', 'payload'], extensionCommandPatches),
   SetTheme: register<SetThemeCommand>(['id', 'clrScheme', 'fontScheme'], setThemePatches, { target: 'none' }),
-  SetEmbeddedFont: register<SetEmbeddedFontCommand>(['family', 'styles', 'bytes', 'mime'], setEmbeddedFontPatches, { target: 'none' }),
+  SetEmbeddedFont: register<SetEmbeddedFontCommand>(['family', 'styles', 'bytes', 'mime', 'subset'], setEmbeddedFontPatches, {
+    target: 'none',
+  }),
   RemoveEmbeddedFont: register<RemoveEmbeddedFontCommand>(['hash'], removeEmbeddedFontPatches, { target: 'none' }),
   SetMasterTextStyle: register<SetMasterTextStyleCommand>(['target', 'category', 'level', 'paragraph', 'run'], setMasterTextStylePatches, {
     target: 'none',

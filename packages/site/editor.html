@@ -40,6 +40,7 @@
           <div class="command-menu-separator"></div>
           <div class="command-menu-label">导出</div>
           <button id="exportDocument" type="button" role="menuitem" disabled><i data-lucide="file-output"></i><span>导出文件</span></button>
+          <button id="printDocument" type="button" role="menuitem" disabled><i data-lucide="printer"></i><span>打印与预览</span></button>
           <button id="exportImages" type="button" role="menuitem" disabled><i data-lucide="images"></i><span>导出图片 ZIP</span></button>
         </div>
       </div>
@@ -89,6 +90,8 @@
             </div>
           </span>
           <button id="addImage" type="button" disabled><i data-lucide="image-plus"></i><span>图片</span></button>
+          <button id="addSmartArt" type="button" aria-haspopup="dialog" disabled><i data-lucide="shapes"></i><span>SmartArt</span></button>
+          <button id="addEquation" type="button" aria-haspopup="dialog" disabled><b aria-hidden="true">π</b><span>公式</span></button>
           <span class="tool-anchor">
             <button id="addTable" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="tablePicker" disabled><i data-lucide="table-2"></i><span>表格</span><i class="button-chevron" data-lucide="chevron-down"></i></button>
             <div class="tool-popover table-picker" id="tablePicker" role="dialog" aria-label="选择表格大小" hidden>
@@ -115,6 +118,8 @@
         <span class="tool-divider"></span>
         <div class="tool-group">
           <button id="playAnimations" type="button" disabled><i data-lucide="play"></i><span>播放动画</span></button>
+          <button id="openGallery" type="button" aria-haspopup="dialog" disabled><i data-lucide="play"></i><span>动画库</span></button>
+          <button id="showTools" type="button" aria-haspopup="dialog" disabled><i data-lucide="monitor-cog"></i><span>放映与绘图</span></button>
           <button id="slideSizeTools" type="button" disabled><i data-lucide="monitor-cog"></i><span>页面尺寸</span></button>
         </div>
       </div>
@@ -181,6 +186,18 @@
           <button id="presentTaskTab" type="button" role="tab" aria-controls="presentTaskPanel" aria-selected="false">放映</button>
         </div>
         <div id="objectTaskPanel" role="tabpanel" aria-labelledby="objectTaskTab" hidden>
+        <section class="inspector-section" id="mergeInspector" hidden>
+          <h2>合并形状</h2>
+          <label class="inspector-stack"><span>首选对象</span><select id="mergePrimary"></select></label>
+          <div class="inspector-actions">
+            <button data-merge="union" type="button">结合</button>
+            <button data-merge="xor" type="button">组合</button>
+            <button data-merge="fragment" type="button">拆分</button>
+            <button data-merge="intersect" type="button">相交</button>
+            <button data-merge="subtract" type="button">剪除</button>
+          </div>
+          <output role="status"></output>
+        </section>
         <section class="inspector-section" id="textInspector" hidden>
           <h2>文字</h2>
           <div class="inspector-actions text-style-actions">

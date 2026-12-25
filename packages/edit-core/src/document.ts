@@ -1,5 +1,5 @@
 import { inheritPptxParsingContext, type Presentation, type SlideElement } from '@web-ppt/core';
-import { registerSessionAssets, releaseSessionAssets } from './session-assets';
+import { registerSessionAssets, releaseSessionAssets, retainPackageSource } from './session-assets';
 import { releaseLayoutProjectionCache } from './layout-projection';
 import { releaseProjectionCache } from './projection';
 import { initialFractionalIndex } from './fractional-index';
@@ -215,6 +215,10 @@ export function createDoc(pres: Presentation, opts: CreateDocOptions = {}): Edit
       width: pres.width,
       height: pres.height,
       source: pres.source,
+      ...((pres.embeddedFontSources?.length || pres.embeddedFonts?.length) && pres.package
+        ? { sourceFontParts: Object.keys(pres.package.parts).filter((path) => /^ppt\/fonts\/[^/]+\.fntdata$/i.test(path)) }
+        : {}),
+      ...(pres.show ? { sourceShow: { options: structuredClone(pres.show), order: [...slideOrder] } } : {}),
       readonly: !patchable,
       sourceWidth: pres.width,
       sourceHeight: pres.height,
@@ -260,6 +264,8 @@ export function createDoc(pres: Presentation, opts: CreateDocOptions = {}): Edit
   });
   if (pres.dispose) disposers.set(doc, pres.dispose);
   registerSessionAssets(doc, pres.editInfo?.assets);
+  if (doc.meta.sourceFontParts?.length)
+    retainPackageSource(doc, ['ppt/presentation.xml', 'ppt/_rels/presentation.xml.rels', ...doc.meta.sourceFontParts]);
   return doc;
 }
 
@@ -354,6 +360,7 @@ export function disposeDoc(doc: EditDoc): void {
   doc.saveState.createdParts = [];
   doc.saveState.sourceSlideParts = [];
   doc.imageResources = {};
+  delete doc.fontResources;
   // assignPackage 只释放保存模块创建的自有包；原始解析包由上面的 Presentation.dispose 释放。
   assignPackage(doc, null);
 }

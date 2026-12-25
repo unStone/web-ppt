@@ -15,6 +15,7 @@ import type { SharedDocDefaults } from './slide-inheritance';
 import { Pkg } from './package-reader';
 import { defaultTableEditInfo, tableStyleCatalog } from './table-style';
 import { parseSections } from './sections';
+import { parseShow } from './show';
 import { parseThemeCatalog } from './theme-catalog';
 import { compatibilityAssets, releaseCompatibilitySource } from './compatibility-source';
 import { TABLE_FORMAT_READER, defaultShapeEditInfo, parseFillElement, parseFillProps, withPhClr } from './shape-props';
@@ -198,6 +199,8 @@ function buildPresentation(pkg: Pkg, opts: PptxParseOptions): Presentation {
   }
 
   const sections = parseSections(presRoot, idToIndex);
+  const props = relByType(presRels, '/presProps');
+  const show = parseShow(presRoot, presRels, slidePaths, props ? pkg.xml(props) : null);
   const themeCatalog = opts.edit
     ? parseThemeCatalog(
         presRoot,
@@ -221,6 +224,7 @@ function buildPresentation(pkg: Pkg, opts: PptxParseOptions): Presentation {
     height,
     slides,
     source: 'pptx',
+    ...(show ? { show } : {}),
     dispose: () => {
       releaseCompatibilitySource(pkg);
       pkg.dispose();

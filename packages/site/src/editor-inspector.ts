@@ -15,6 +15,7 @@ import type { PresetAdjustmentEditor } from '@web-ppt/editor/adjustments';
 import { colorInputValue } from './editor-color-input';
 import { message, type SiteNotice } from './i18n/message';
 import { setText } from './i18n/runtime';
+import { bindMergeTools } from './editor-merge';
 
 interface InspectorContext {
   readonly session: EditorSession | null;
@@ -45,11 +46,29 @@ export function createEditorInspector(
   const { signal } = controller;
   lifetime?.addEventListener('abort', () => controller.abort(), { once: true, signal });
   if (lifetime?.aborted) controller.abort();
+  try {
+    return bindInspector(element, context, notice, controller);
+  } catch (error) {
+    // 按需工具注册失败时，应用仍然存活，必须释放此次注册后才能重试。
+    controller.abort();
+    throw error;
+  }
+}
+
+function bindInspector(
+  element: HTMLElement,
+  context: () => InspectorContext,
+  notice: SiteNotice,
+  controller: AbortController,
+): EditorInspector {
+  const { signal } = controller;
   const appearanceButtons: HTMLButtonElement[] = [];
+  const merge = bindMergeTools(element, context, notice, signal);
   let closeAppearance: (() => void) | undefined;
   let generation = 0,
     bulletRead = 0;
   const reset = () => {
+    merge.reset();
     generation++;
     bulletRead++;
     closeAppearance?.();
@@ -328,7 +347,7 @@ export function createEditorInspector(
 
   const sync = (): void => {
     if (signal.aborted) return;
-    const contexts = [syncText(), syncShape(), syncImage(), syncLink()];
+    const contexts = [syncText(), syncShape(), syncImage(), syncLink(), merge.sync()];
     empty.hidden = contexts.some(Boolean);
   };
 
