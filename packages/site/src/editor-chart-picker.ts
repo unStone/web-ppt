@@ -365,19 +365,27 @@ function parseCellNumber(raw: string, errorMessage: string): number | null {
 }
 
 const pickerCss = `
-#chartPicker{width:min(760px,94vw);max-height:92vh;border:1px solid #d7dfec;border-radius:16px;padding:20px;color:#17243a;background:#fff;box-shadow:0 24px 64px #0e1c3438}
-#chartPicker::backdrop{background:#0e1c3452}
-#chartPicker header,#chartPicker footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#chartPicker header{margin-bottom:14px}
+#chartPicker{width:min(780px,94vw);max-height:88vh;border:1px solid #d7dfec;border-radius:16px;padding:0;color:#17243a;background:#fff;box-shadow:0 24px 64px #0e1c3438;overflow:hidden}
+#chartPicker[open]{display:flex;flex-direction:column;height:min(640px,88vh)}
+#chartPicker::backdrop{background:#0e1c3452;backdrop-filter:blur(2px)}
+#chartPicker [hidden]{display:none!important}
+#chartPicker header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px 20px 14px;border-bottom:1px solid #e6ecf4;flex:0 0 auto}
+#chartPicker .chart-head-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+#chartPicker button[data-close]{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:#64748b;font-size:20px;line-height:1;cursor:pointer}
+#chartPicker button[data-close]:hover,#chartPicker button[data-close]:focus-visible{background:#f1f5f9;color:#0f172a}
 #chartPicker h2{margin:0;font-size:17px}
 #chartPicker header small{display:block;color:#5a6b84;font-size:12px;margin-top:3px}
-#chartPicker .chart-picker-body{display:grid;grid-template-columns:minmax(220px,36%) 1fr;gap:16px;max-height:64vh;overflow:auto;padding-right:4px}
-#chartPicker .chart-group{margin-bottom:10px}
+#chartPicker form{display:flex;flex-direction:column;flex:1;min-height:0;overflow:hidden}
+#chartPicker .chart-picker-body{display:grid;grid-template-columns:252px minmax(0,1fr);flex:1;min-height:0;overflow:hidden}
+#chartPicker [data-kind-list]{overflow-y:auto;padding:14px 14px 16px 20px;border-right:1px solid #e6ecf4;background:#fafbfd}
+#chartPicker .chart-group{margin-bottom:12px}
+#chartPicker .chart-group:last-child{margin-bottom:0}
 #chartPicker .chart-group h3{margin:0 0 6px;font-size:12px;color:#5a6b84;font-weight:600}
 #chartPicker .chart-kind-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-#chartPicker .chart-kind-btn{padding:7px 8px;border:1px solid #dde4ef;border-radius:8px;background:#f7f9fc;color:#1b2c47;text-align:left;font-size:12px;cursor:pointer}
+#chartPicker .chart-kind-btn{padding:7px 8px;border:1px solid #dde4ef;border-radius:8px;background:#fff;color:#1b2c47;text-align:left;font-size:12px;cursor:pointer}
+#chartPicker .chart-kind-btn:hover{border-color:#9db7e6;background:#f5f9ff}
 #chartPicker .chart-kind-btn[aria-pressed="true"]{border-color:#2c62cc;background:#e9f1ff;color:#123986;font-weight:600}
-#chartPicker .chart-config{display:flex;flex-direction:column;gap:10px;min-width:0}
+#chartPicker .chart-config{display:flex;flex-direction:column;gap:10px;min-width:0;overflow-y:auto;padding:16px 20px}
 #chartPicker .chart-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
 #chartPicker .chart-meta label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#41526d}
 #chartPicker input,#chartPicker select{font:inherit;font-size:12px;padding:6px 8px;border:1px solid #cfd8e7;border-radius:7px;background:#fff;color:#17243a;min-width:0}
@@ -387,9 +395,10 @@ const pickerCss = `
 #chartPicker th input,#chartPicker td input{width:100%;box-sizing:border-box;padding:4px 6px}
 #chartPicker .chart-grid-actions{display:flex;gap:8px;flex-wrap:wrap}
 #chartPicker .chart-grid-actions button,#chartPicker footer button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid #cfd8e7;background:#fff;color:#17243a;cursor:pointer}
+#chartPicker footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;border-top:1px solid #e6ecf4;background:#fbfcfe;flex:0 0 auto}
 #chartPicker footer button[type="submit"]{background:#ba451a;border-color:#ba451a;color:#fff}
 #chartPicker output{color:#b42318;font-size:12px;min-height:1.2em;flex:1}
-@media(max-width:680px){#chartPicker .chart-picker-body{grid-template-columns:1fr}}`;
+@media(max-width:680px){#chartPicker[open]{height:90vh}#chartPicker .chart-picker-body{grid-template-columns:1fr;overflow-y:auto}#chartPicker [data-kind-list]{overflow:visible;border-right:0;border-bottom:1px solid #e6ecf4}#chartPicker .chart-config{overflow:visible}}`;
 
 /** 按需加载 chart-authoring 并弹出新建图表对话框；返回插入的元素 ID，取消返回 null。 */
 export async function openChartPickerDialog(options: ChartPickerDialogOptions): Promise<ElementId | null> {
@@ -409,7 +418,7 @@ export async function openChartPickerDialog(options: ChartPickerDialogOptions): 
   dialog.innerHTML = `<style>${pickerCss}</style>
     <header>
       <div><h2 id="chartPickerTitle"></h2><small data-subtitle></small></div>
-      <button type="button" data-close aria-label="">×</button>
+      <div class="chart-head-actions"><span data-lang-slot></span><button type="button" data-close aria-label="">×</button></div>
     </header>
     <form>
       <div class="chart-picker-body">
@@ -734,7 +743,8 @@ export async function openChartPickerDialog(options: ChartPickerDialogOptions): 
 
   resetDraft(currentKind);
   document.body.append(dialog);
-  const restoreLanguage = moveLanguageControl(dialog.querySelector('header')!);
+  // 借入到独立插槽以保持「语言切换 + 关闭」紧贴右上角，避免三子项 space-between 把关闭按钮挤到中间。
+  const restoreLanguage = moveLanguageControl(dialog.querySelector('[data-lang-slot]')!);
 
   return new Promise<ElementId | null>((resolve) => {
     let settled = false;

@@ -73,6 +73,7 @@ export const editorMessages = {
   '内置示例': 'Built-in example',
   '文件仅在本机处理': 'Files stay on your device',
   '新建': 'New',
+  '打开文件': 'Open',
   '编辑': 'Edit',
   '预览': 'Preview',
   '撤销': 'Undo',
