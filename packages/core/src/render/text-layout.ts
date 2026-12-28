@@ -301,9 +301,11 @@ function pushSeg(line: Line, token: Token): void {
   line.squeeze += token.squeeze;
   line.quoteSqueeze += token.quoteSqueeze ?? 0;
   if (!line.hasCjk && hasFullWidth(token.text)) line.hasCjk = true;
-  // 公式比正文高，行高得按它的实际高度算，否则上下行会咬在一起
-  const mh = token.run.math?.length ? mathOf(token.run, 1) : null;
-  line.size = Math.max(line.size, mh ? (mh.h + mh.d) / 1.2 : token.run.size);
+  if (!token.bullet) {
+    // 公式比正文高，行高得按它的实际高度算，否则上下行会咬在一起；项目符号放大不撑高段落行距。
+    const mh = token.run.math?.length ? mathOf(token.run, 1) : null;
+    line.size = Math.max(line.size, mh ? (mh.h + mh.d) / 1.2 : token.run.size);
+  }
 }
 
 function wrap(tokens: Token[], maxWidth: number, wrapOn: boolean, firstIndent: number): Line[] {
@@ -333,20 +335,50 @@ function wrap(tokens: Token[], maxWidth: number, wrapOn: boolean, firstIndent: n
     limit = Math.max(1, maxWidth);
   };
 
-  for (const token of tokens) {
+  const isLatinWordPart = (token: Token): boolean =>
+    !token.br && !token.space && !token.bullet && !token.atomic && !hasFullWidth(token.text);
+
+  for (let i = 0; i < tokens.length; ) {
+    const token = tokens[i];
     if (token.br) {
       flush();
+      i++;
       continue;
+    }
+    // 跨 run 紧邻的非空白西文/符号片段属于同一词簇（如 "<" + "personGrp"、"t" + "win"），避免在 run 边界拆词。
+    if (isLatinWordPart(token)) {
+      let end = i + 1;
+      while (end < tokens.length && isLatinWordPart(tokens[end])) end++;
+      if (end > i + 1) {
+        let clusterWidth = 0;
+        let clusterStrictSqueeze = 0;
+        let clusterQuoteSqueeze = 0;
+        for (let k = i; k < end; k++) {
+          clusterWidth += tokens[k].width;
+          clusterStrictSqueeze += tokens[k].squeeze;
+          clusterQuoteSqueeze += tokens[k].quoteSqueeze ?? 0;
+        }
+        const availSqueeze = line.squeeze + clusterStrictSqueeze + (line.hasCjk ? line.quoteSqueeze + clusterQuoteSqueeze : 0);
+        const fitsCluster = line.width + clusterWidth - availSqueeze <= limit;
+        if (!fitsCluster && wrapOn && line.width > 0 && line.segs.some((seg) => !seg.bullet)) flush();
+        for (let k = i; k < end; k++) pushSeg(line, tokens[k]);
+        i = end;
+        continue;
+      }
     }
     // 挤压优先于断行：先看挤掉标点空半格后放不放得下，放不下才断；项目符号不得单独留在一行。
     const nextHasCjk = line.hasCjk || hasFullWidth(token.text);
     const availSqueeze = line.squeeze + token.squeeze + (nextHasCjk ? line.quoteSqueeze + (token.quoteSqueeze ?? 0) : 0);
     const fits = line.width + token.width - availSqueeze <= limit;
     if (wrapOn && line.width > 0 && !fits && line.segs.some((seg) => !seg.bullet)) {
-      if (token.space) continue; // 行尾空格丢弃
+      if (token.space) {
+        i++;
+        continue; // 行尾空格丢弃
+      }
       flush();
     }
     pushSeg(line, token);
+    i++;
   }
   flush();
   return lines;

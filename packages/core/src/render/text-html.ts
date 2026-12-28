@@ -183,7 +183,7 @@ function positionedEngineRun(
   const body = renderRun({ ...run, text }, scale, squeeze, marker, allowQuotes);
   const style =
     `position:absolute;left:${r(left)}px;top:0;height:${r(lineHeight)}px;`
-    + `line-height:${r(lineHeight)}px;white-space:pre;`
+    + `font-size:${r(run.size * scale)}px;line-height:${r(lineHeight)}px;white-space:pre;`
     + (semanticOnly ? 'width:0;overflow:hidden;opacity:0;' : 'overflow:visible;');
   return `<span data-engine-${semanticOnly ? 'semantic' : 'segment'}="true" style="${esc(style)}">${body}</span>`;
 }
@@ -357,6 +357,13 @@ export function renderTextBodyToHtml(source: TextBody, w: number, h: number, opt
     .map((p, pi) => {
       const first = p.runs[0];
       const baseSize = (first?.size ?? 18) * scale;
+      // 显式在段落 <div> 声明最小正文字号，消除浏览器继承宿主 16px CSS strut 导致小字行盒撑高下沉。
+      let paraMinSize = Number.POSITIVE_INFINITY;
+      for (const run of p.runs) {
+        const s = run.size * scale;
+        if (Number.isFinite(s) && s > 0 && s < paraMinSize) paraMinSize = s;
+      }
+      if (!Number.isFinite(paraMinSize)) paraMinSize = baseSize;
       const allowQuotes = p.runs.some((run) => hasFullWidth(run.text));
       const squeeze = t.wrap && paraNeedsSqueeze(p, w - pl - pr - Math.max(0, p.marL), scale, true, opts.measureText);
       const runs = p.runs.map((run, ri) => renderRun(run, scale, squeeze, markers ? ` data-r="${pi}.${ri}"` : '', allowQuotes)).join('');
@@ -380,7 +387,8 @@ export function renderTextBodyToHtml(source: TextBody, w: number, h: number, opt
         const color = p.bulletColor ?? first?.color ?? '#000';
         const font =
           p.bulletFont && !/wingdings|webdings|symbol/i.test(p.bulletFont) ? `font-family:${stack([p.bulletFont], FONT_FALLBACK)};` : '';
-        bullet = `<span${bulletMarker} style="${esc(`${hangingCss}font-size:${r(size)}px;color:${color};${font}`)}">${esc(p.bullet)}&#160;</span>`;
+        // 项目符号放大比例（buSzPct > 100%）不撑高段落行盒，line-height:0 保持基线对齐且不增行高。
+        bullet = `<span${bulletMarker} style="${esc(`${hangingCss}font-size:${r(size)}px;line-height:0;color:${color};${font}`)}">${esc(p.bullet)}&#160;</span>`;
       }
 
       const style =
@@ -388,6 +396,7 @@ export function renderTextBodyToHtml(source: TextBody, w: number, h: number, opt
         + `text-align:${p.align};`
         + `padding-left:${r(Math.max(0, p.marL))}px;`
         + `text-indent:${r(p.indent)}px;`
+        + `font-size:${r(paraMinSize)}px;`
         + `line-height:${p.lineHeight !== null ? r(p.lineHeight) : '1.2'};`
         + (p.rtl ? 'direction:rtl;' : '')
         + `white-space:${t.wrap ? 'pre-wrap' : 'pre'};word-break:break-word;`;
