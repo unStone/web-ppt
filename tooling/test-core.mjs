@@ -5785,6 +5785,261 @@ group('OOXML Strict 动画与切换');
   }
 }
 
+// ---------------- 24. 渲染保真度专项回归 ----------------
+
+group('渲染保真度专项回归');
+{
+  const bytes = load('sample-fidelity-regressions.pptx');
+  if (check('sample-fidelity-regressions.pptx 存在', bytes !== null, '运行 npm run fixtures 生成')) {
+    const pres = await lib.parse(bytes, { lazy: false });
+    const meshBundle = join(outDir, 'three-d-mesh-bundle.mjs');
+    execFileSync(
+      'npx',
+      [
+        'esbuild',
+        join(root, 'packages/core/src/three-d/mesh.ts'),
+        '--bundle',
+        '--format=esm',
+        '--platform=browser',
+        '--log-level=error',
+        `--outfile=${meshBundle}`,
+      ],
+      { cwd: root, stdio: 'inherit' },
+    );
+    const meshMod = await import(`file://${meshBundle}?t=${Date.now()}`);
+    const findNamed = (slide, name) => {
+      let hit = null;
+      walkElements(slide.elements, (el) => {
+        if (!hit && el.name === name) hit = el;
+      });
+      return hit;
+    };
+    try {
+      eq('回归固件页数', pres.slides.length, 3);
+      const [s1, s2, s3] = pres.slides;
+
+      // 1. OOXML Strict `%` 数值（alpha / shade / srcRect）
+      const strictFill = findNamed(s1, 'strict-alpha-shade')?.fill;
+      eq('Strict alpha="85%" 与 shade="50%" 正确解析', strictFill?.color, 'rgba(20,68,116,0.85)');
+      const strictCrop = findNamed(s1, 'strict-srcrect-pic')?.crop;
+      near('Strict srcRect b="25%" 正确解析', strictCrop?.b ?? -1, 0.25, 1e-6);
+
+      // 2. alphaMod / alphaOff 与 custDash
+      const modEl = findNamed(s1, 'alpha-mod-off-dash');
+      eq('alphaMod/alphaOff 组合透明度正确', modEl?.fill?.color, 'rgba(51,102,153,0.5)');
+      eq('custDash 段数正确', modEl?.stroke?.dash?.length, 4);
+      near('custDash 首段按 strokeWidth 缩放', modEl?.stroke?.dash?.[0] ?? 0, 8, 1e-4);
+      near('custDash 第二段间距按 strokeWidth 缩放', modEl?.stroke?.dash?.[1] ?? 0, 4, 1e-4);
+
+      // 3. grpFill 组合继承填充
+      eq('grpFill 子形状继承组合填充', findNamed(s1, 'grpfill-child')?.fill?.color, 'rgb(217,83,79)');
+      eq('组合内直设填充不被 grpFill 覆盖', findNamed(s1, 'grpfill-override')?.fill?.color, 'rgb(92,184,92)');
+
+      // 4. custGeom 嵌套同向子路径自动镂空（CW 外框 + CCW 内孔）
+      const nestedPath = findNamed(s1, 'custgeom-nested-cw')?.path ?? '';
+      const subpaths = nestedPath
+        .split('M ')
+        .slice(1)
+        .map((sub) => [...sub.matchAll(/(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)/g)].map((m) => [Number(m[1]), Number(m[2])]));
+      const signedArea = (pts) => {
+        let sum = 0;
+        for (let i = 0; i < pts.length; i++) {
+          const [x1, y1] = pts[i];
+          const [x2, y2] = pts[(i + 1) % pts.length];
+          sum += x1 * y2 - x2 * y1;
+        }
+        return sum / 2;
+      };
+      eq('custGeom 嵌套路径保持 2 条子路径', subpaths.length, 2);
+      check('custGeom 外框顺时针且内孔反转为逆时针', signedArea(subpaths[0] ?? []) > 0 && signedArea(subpaths[1] ?? []) < 0);
+
+      // 5. 预设几何 verticalScroll / flowChartPunchedTape / wave
+      const scrollPath = findNamed(s1, 'preset-vertical-scroll')?.path ?? '';
+      const tapePath = findNamed(s1, 'preset-punched-tape')?.path ?? '';
+      const wavePath = findNamed(s1, 'preset-wave')?.path ?? '';
+      check('verticalScroll 包含卷筒圆弧且无脏值', scrollPath.includes('A ') && !BAD.test(scrollPath));
+      check('flowChartPunchedTape 使用 4 段椭圆弧', (tapePath.match(/\bA /g) ?? []).length === 4 && !BAD.test(tapePath));
+      check('wave 使用三次贝塞尔波浪边且无脏值', (wavePath.match(/\bC /g) ?? []).length >= 2 && !BAD.test(wavePath));
+
+      // 6. LE/BE 基线 RGB TIFF 软解码为 image/png（及伪扩展名 .bin 按魔数识别）
+      const tiffLeSrc = findNamed(s1, 'tiff-le-pic')?.src ?? '';
+      const tiffBeSrc = findNamed(s1, 'tiff-be-pic')?.src ?? '';
+      check('小端 TIFF 按魔数转码为 data:image/png', tiffLeSrc.startsWith('data:image/png;base64,'));
+      check('大端 TIFF 按魔数转码为 data:image/png', tiffBeSrc.startsWith('data:image/png;base64,'));
+      {
+        const { unzipSync, zipSync } = await import('fflate');
+        const files = unzipSync(bytes);
+        const rawBe = files['ppt/media/be-rgb.tiff'];
+        const binZip = zipSync({
+          '[Content_Types].xml': new TextEncoder().encode(
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+              + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+              + '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+              + '<Default Extension="xml" ContentType="application/xml"/>'
+              + '<Default Extension="bin" ContentType="application/octet-stream"/>'
+              + '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>'
+              + '<Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>'
+              + '</Types>',
+          ),
+          '_rels/.rels': files['_rels/.rels'],
+          'ppt/presentation.xml': new TextEncoder().encode(
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+              + '<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+              + 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+              + 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">'
+              + '<p:sldIdLst><p:sldId id="256" r:id="rId1"/></p:sldIdLst><p:sldSz cx="9144000" cy="6858000"/></p:presentation>',
+          ),
+          'ppt/_rels/presentation.xml.rels': new TextEncoder().encode(
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+              + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+              + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>'
+              + '</Relationships>',
+          ),
+          'ppt/slides/slide1.xml': new TextEncoder().encode(
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+              + '<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" '
+              + 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" '
+              + 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"><p:cSld><p:spTree>'
+              + '<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>'
+              + '<p:pic><p:nvPicPr><p:cNvPr id="2" name="bin-tiff"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr>'
+              + '<p:blipFill><a:blip r:embed="rId1"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>'
+              + '<p:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="914400" cy="914400"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>'
+              + '</p:spTree></p:cSld></p:sld>',
+          ),
+          'ppt/slides/_rels/slide1.xml.rels': new TextEncoder().encode(
+            '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+              + '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+              + '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/disguised.bin"/>'
+              + '</Relationships>',
+          ),
+          'ppt/media/disguised.bin': rawBe,
+        });
+        const binPres = await lib.parse(binZip, { lazy: false });
+        try {
+          check('伪扩展名 .bin TIFF 按魔数识别为 image/png', binPres.slides[0]?.elements?.[0]?.src?.startsWith('data:image/png;base64,'));
+        } finally {
+          binPres.dispose?.();
+        }
+      }
+
+      // 7. Slide 1 双路径渲染：smGrid / ltUpDiag / 宽屏径向渐变 userSpaceOnUse / 图片 scene3d 透视
+      const pic3d = findNamed(s1, 'pic-scene3d');
+      eq('图片 scene3d 相机类型解析', pic3d?.scene3d?.camera, 'perspectiveFront');
+      lib.setShape3DRenderer(meshMod.renderShape3D);
+      let s1Svg = '';
+      let s1Html = '';
+      try {
+        s1Svg = lib.renderSlideToSvg(pres, s1, { textMode: 'svg' });
+        s1Html = lib.renderSlideToSvg(pres, s1, { textMode: 'html' });
+      } finally {
+        lib.setShape3DRenderer(null);
+      }
+      check('smGrid 图案使用 4x4 精细网格', s1Svg.includes('M0 0h4v1H0zM0 0h1v4H0z'));
+      check('ltUpDiag 图案使用 4x4 周期与 0.75 线宽', s1Svg.includes('width="4" height="4"') && s1Svg.includes('stroke-width="0.75"'));
+      check('宽屏径向渐变使用 userSpaceOnUse 正圆投影', s1Svg.includes('gradientUnits="userSpaceOnUse" cx="160" cy="60" r="170.88"'));
+      check(
+        '图片 scene3d 启用透视投影且不产生不透明灰斜角裁边',
+        s1Svg.includes('data-projection="perspective"') && !s1Svg.includes('d3bevel'),
+      );
+      check(
+        'Slide 1 双路径均无渲染错误与脏值',
+        !s1Svg.includes('data-render-error') && !s1Html.includes('data-render-error') && !BAD.test(s1Svg) && !BAD.test(s1Html),
+      );
+
+      // 8. SmartArt <dsp:txXfrm rot="-5400000"/> 旋转 90° 六边形直立文字
+      const smartArt = s2.elements.find((e) => e.kind === 'group');
+      eq('SmartArt 拆分为几何与纯文本两兄弟', smartArt?.children?.length, 2);
+      eq('SmartArt 六边形保留 90° 旋转', smartArt?.children?.[0]?.rot, 90);
+      eq('SmartArt 直立文本兄弟旋转归零', smartArt?.children?.[1]?.rot, 0);
+      eq('SmartArt 直立文本内容保留', smartArt?.children?.[1]?.text?.paragraphs?.[0]?.runs?.[0]?.text, 'UprightHex');
+
+      // 9. 超链接三态（默认 hlink+sng / ahyp:hlinkClr="tx" / u="none"）
+      const hlinkRuns = findNamed(s2, 'hlink-variants')?.text?.paragraphs?.[0]?.runs ?? [];
+      eq('超链接默认采用主题 hlink 色与单下划线', `${hlinkRuns[0]?.color}|${hlinkRuns[0]?.underline}`, 'rgb(5,99,193)|sng');
+      eq('ahyp:hlinkClr="tx" 保留文字原色并补单下划线', `${hlinkRuns[1]?.color}|${hlinkRuns[1]?.underline}`, 'rgb(27,122,61)|sng');
+      eq('超链接显式 u="none" 不覆盖下划线', `${hlinkRuns[2]?.color}|${hlinkRuns[2]?.u}`, 'rgb(5,99,193)|false');
+
+      // 10. 空段落抑制项目符号且不推进 buAutoNum（1. -> null -> 2.）
+      const autoParas = findNamed(s2, 'empty-para-autonum')?.text?.paragraphs ?? [];
+      eq('空段落抑制项目符号且不推进自动编号', autoParas.map((p) => p.bullet).join('|'), '1.||2.');
+
+      // 11. 母版 <a:buBlip> 跨部件 rels 解析 + 双路径渲染 + SYMBOL_BULLETS 字体守卫
+      const buBlipParas = findNamed(s2, 'master-bublip-body')?.text?.paragraphs ?? [];
+      check(
+        '母版跨部件 buBlip 解析出有效图片 URL',
+        typeof buBlipParas[0]?.bulletImage === 'string' && buBlipParas[0].bulletImage.length > 0,
+      );
+      eq('母版 buBlip 空段落抑制图片项目符号', buBlipParas[1]?.bulletImage, null);
+      const symParas = findNamed(s2, 'symbol-bullet-guard')?.text?.paragraphs ?? [];
+      eq('非符号字体下 buChar="n" 原样保留', symParas[0]?.bullet, 'n');
+      eq('Wingdings 字体下 buChar="n" 映射为实心方块', symParas[1]?.bullet, '▪');
+      const s2Html = lib.renderSlideToSvg(pres, s2, { textMode: 'html' });
+      const s2Svg = lib.renderSlideToSvg(pres, s2, { textMode: 'svg' });
+      check('图片项目符号在 HTML 路径输出 <img>', s2Html.includes('<img '));
+      check('图片项目符号在 SVG 路径输出 <image> 且不含 foreignObject', s2Svg.includes('<image ') && !s2Svg.includes('<foreignObject'));
+
+      // 12. Slide 3 双路径排版 7 项回归
+      const midSvg = lib.renderElementToSvg(findNamed(s3, 'svg-middle-overflow'), { textMode: 'svg' }).markup;
+      const midYs = [...midSvg.matchAll(/<text[^>]*\by="(-?\d+(?:\.\d+)?)"/g)].map((m) => Number(m[1]));
+      check('SVG middle 溢出首行向上延伸不钳制在框内', midYs.length === 3 && midYs[0] < 0);
+
+      const supSvg = lib.renderElementToSvg(findNamed(s3, 'svg-super-sub'), { textMode: 'svg' }).markup;
+      const dys = [...supSvg.matchAll(/\bdy="(-?\d+(?:\.\d+)?)"/g)].map((m) => Number(m[1]));
+      check('SVG 上下标移除失效空 tspan', !/<tspan[^>]*\bdy="[^"]*"[^>]*><\/tspan>/.test(supSvg));
+      near(
+        'SVG 上下标行内累积 dy 复位归零',
+        dys.reduce((a, b) => a + b, 0),
+        0,
+        1e-4,
+      );
+
+      const quoteEl = findNamed(s3, 'western-curly-quotes');
+      const quoteSvg = lib.renderElementToSvg(quoteEl, { textMode: 'svg' }).markup;
+      const quoteHtml = lib.renderElementToSvg(quoteEl, { textMode: 'html' }).markup;
+      check(
+        '纯西文弯引号双路径均不触发 CJK 标点挤压',
+        !quoteSvg.includes(' dx="') && !quoteHtml.includes('margin-left:-') && !quoteHtml.includes('margin-right:-'),
+      );
+
+      const justSvg = lib.renderElementToSvg(findNamed(s3, 'svg-justify'), { textMode: 'svg' }).markup;
+      const justLines = [...justSvg.matchAll(/<text[^>]*>/g)].map((m) => m[0]);
+      check(
+        'SVG justify 仅对软折行施加 word-spacing，末行不拉宽',
+        justLines.length >= 2
+          && justLines.slice(0, -1).every((t) => t.includes('word-spacing='))
+          && !justLines.at(-1)?.includes('word-spacing='),
+      );
+
+      const clusterSvg = lib.renderElementToSvg(findNamed(s3, 'cross-run-word-cluster'), { textMode: 'svg' }).markup;
+      const clusterLines = [...clusterSvg.matchAll(/<text[^>]*>([\s\S]*?)<\/text>/g)].map((m) => m[1]);
+      check(
+        '跨 run 紧邻西文词簇整体换行不拆词',
+        clusterLines.some((line) => line.includes('&lt;person') && line.includes('Grp&gt;')),
+      );
+
+      const smallHtml = lib.renderElementToSvg(findNamed(s3, 'small-font-html-strut'), { textMode: 'html' }).markup;
+      check('HTML <16px 段落显式声明 font-size 消除 strut', smallHtml.includes(';font-size:12px;line-height:1.2;'));
+
+      const bigBulletEl = findNamed(s3, 'large-bullet-line-height');
+      const bigBulletHtml = lib.renderElementToSvg(bigBulletEl, { textMode: 'html' }).markup;
+      const bigBulletSvg = lib.renderElementToSvg(bigBulletEl, { textMode: 'svg' }).markup;
+      const bulletYs = [...bigBulletSvg.matchAll(/<text x="30" y="(-?\d+(?:\.\d+)?)"/g)].map((m) => Number(m[1]));
+      check(
+        'HTML 放大项目符号声明 line-height:0 与悬挂缩进 inline-block',
+        bigBulletHtml.includes('display:inline-block;min-width:30px;text-indent:0;font-size:30px;line-height:0;'),
+      );
+      near('SVG buSzPct=125000 放大项目符号不撑高段落行距', (bulletYs[1] ?? 0) - (bulletYs[0] ?? 0), 28.8, 0.2);
+
+      // Slide 3 双路径合法性
+      const s3Html = lib.renderSlideToSvg(pres, s3, { textMode: 'html' });
+      const s3Svg = lib.renderSlideToSvg(pres, s3, { textMode: 'svg' });
+      check('Slide 3 双路径均合法且无渲染错误', !parseXml(s3Html).error && !parseXml(s3Svg).error && !s3Svg.includes('<foreignObject'));
+    } finally {
+      pres.dispose?.();
+    }
+  }
+}
+
 // ---------------- 汇总 ----------------
 
 console.log('\n' + '─'.repeat(60));
