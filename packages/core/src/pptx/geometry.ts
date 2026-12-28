@@ -8,7 +8,7 @@ import { ep, rad } from '../geometry/index';
 import type { Adj, Geom, Pt } from '../geometry/index';
 import { builtinGuideValues, DRAWINGML_DEGREE, evaluateGuideDefinitions, guideToken } from '../geometry/guides';
 import type { GuideDefinition } from '../geometry/guides';
-import { serializeNormalizedSubpaths } from '../geometry/custom';
+import { buildCustomSubPaths, normalizePathFillMode, serializeNormalizedSubpaths } from '../geometry/custom';
 import type {
   CustomGeometry,
   CustomGeometryCommand,
@@ -16,11 +16,19 @@ import type {
   CustomGeometryPoint,
   CustomGeometryPointRole,
   CustomGeometryScalar,
+  RawSubPathEntry,
   ScaledPathSegment,
 } from '../geometry/custom';
+import { normalizeTextRect } from '../geometry/text-rect';
+import type { ShapeSubPath, TextRect } from '../types';
 
-export { isKnownPreset, presetGeom, resolveGeomPath } from '../geometry/index';
+export { isKnownPreset, presetGeom, resolveGeomPath, resolvePresetTextRect } from '../geometry/index';
 export type { Adj, Geom, GeomSpec, Pt } from '../geometry/index';
+
+export interface CustGeomResult extends Geom {
+  subPaths?: ShapeSubPath[];
+  textRect?: TextRect;
+}
 
 /** avLst → 调节值表（保留 100000 制原值） */
 export function parseAdjustments(avLst: Element | null): Adj {
@@ -138,14 +146,42 @@ export function customGeometryModel(custGeom: Element, w: number, h: number): Cu
   return { adjustments, guides, paths };
 }
 
-/** custGeom → SVG path，支持 gdLst 公式与 guide 引用 */
-export function custGeomPath(custGeom: Element, w: number, h: number): Geom | null {
+/** 解析 <a:custGeom> 的非满框 <a:rect l t r b/>；满框或缺失返回 undefined。 */
+function custGeomTextRect(
+  custGeom: Element,
+  w: number,
+  h: number,
+  adjustmentDefinitions: readonly GuideDefinition[],
+  guideDefinitions: readonly GuideDefinition[],
+): TextRect | undefined {
+  const rectEl = kid(custGeom, 'rect');
+  if (!rectEl || w <= 0 || h <= 0) return undefined;
+  const rl = attr(rectEl, 'l') ?? 'l';
+  const rt = attr(rectEl, 't') ?? 't';
+  const rr = attr(rectEl, 'r') ?? 'r';
+  const rb = attr(rectEl, 'b') ?? 'b';
+  if ((rl === 'l' || rl === '0') && (rt === 't' || rt === '0') && rr === 'r' && rb === 'b') return undefined;
+  const spaceW = w * 9525;
+  const spaceH = h * 9525;
+  const g = builtinGuideValues(spaceW, spaceH);
+  evaluateGuideDefinitions(adjustmentDefinitions, g);
+  evaluateGuideDefinitions(guideDefinitions, g);
+  const sx = w / spaceW;
+  const sy = h / spaceH;
+  return (
+    normalizeTextRect(guideToken(rl, g) * sx, guideToken(rt, g) * sy, guideToken(rr, g) * sx, guideToken(rb, g) * sy, w, h) ?? undefined
+  );
+}
+
+/** custGeom → SVG path，支持 gdLst 公式、多 path 独立 fill/stroke 与非满框 <a:rect> */
+export function custGeomPath(custGeom: Element, w: number, h: number): CustGeomResult | null {
   const paths = kids(kid(custGeom, 'pathLst'), 'path');
   if (!paths.length) return null;
   const adjustmentDefinitions = geometryGuideDefinitions(kid(custGeom, 'avLst'));
   const guideDefinitions = geometryGuideDefinitions(kid(custGeom, 'gdLst'));
 
   const out: string[] = [];
+  const entries: RawSubPathEntry[] = [];
   let anyFill = false;
   let anyStroke = false;
 
@@ -165,11 +201,13 @@ export function custGeomPath(custGeom: Element, w: number, h: number): Geom | nu
     const num = (v: string | null): number => guideToken(v, g);
     const ptOf = (el: Element | null): Pt => [num(attr(el, 'x')) * sx, num(attr(el, 'y')) * sy];
 
-    const fillMode = attr(p, 'fill') ?? 'norm';
+    const fillMode = normalizePathFillMode(attr(p, 'fill'));
     if (fillMode !== 'none') anyFill = true;
     const st = attr(p, 'stroke');
-    if (st !== '0' && st !== 'false') anyStroke = true;
+    const hasStroke = st !== '0' && st !== 'false';
+    if (hasStroke) anyStroke = true;
 
+    const pathOut: string[] = [];
     type MutableSubpath = {
       start: readonly [number, number];
       segments: ScaledPathSegment[];
@@ -241,15 +279,24 @@ export function custGeomPath(custGeom: Element, w: number, h: number): Geom | nu
         }
         case 'close':
           if (current) current.closed = true;
-          else out.push('Z');
+          else pathOut.push('Z');
           [cx, cy] = [startX, startY];
           break;
       }
     }
-    out.push(...serializeNormalizedSubpaths(subpaths, fillMode !== 'none'));
+    pathOut.push(...serializeNormalizedSubpaths(subpaths, fillMode !== 'none'));
+    out.push(...pathOut);
+    entries.push({ d: pathOut.join(' '), fill: fillMode, stroke: hasStroke });
   }
 
   const d = out.join(' ');
   if (!d.trim()) return null;
-  return { d, open: !anyFill && anyStroke };
+  const subPaths = buildCustomSubPaths(entries);
+  const textRect = custGeomTextRect(custGeom, w, h, adjustmentDefinitions, guideDefinitions);
+  return {
+    d,
+    open: !anyFill && anyStroke,
+    ...(subPaths ? { subPaths: subPaths.map((sp) => ({ ...sp })) } : {}),
+    ...(textRect ? { textRect } : {}),
+  };
 }

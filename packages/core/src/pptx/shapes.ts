@@ -10,14 +10,16 @@ import type {
   ImageElement,
   MediaInfo,
   ShapeElement,
+  ShapeSubPath,
   SlideElement,
   TextBody,
+  TextRect,
   UnsupportedElement,
 } from '../types';
 import { attr, kid, numAttr, walk } from '../xml';
 import { parseColor } from './color';
 import { parse3D, parseEffects } from './effects';
-import { custGeomPath, customGeometryModel, parseAdjustments, presetGeom } from './geometry';
+import { custGeomPath, customGeometryModel, parseAdjustments, presetGeom, resolvePresetTextRect } from './geometry';
 import { extractLstStyle, parseTextBody, TextEnv } from './text';
 import type { LevelStyles } from './text';
 import { completeTextTemplateLevels } from './text-template';
@@ -173,6 +175,8 @@ function parseSp(sp: Element, env: Env): ShapeElement | ShapeElement[] | null {
   const custGeom = kid(geomHost, 'custGeom');
   let path: string | null = null;
   let openGeom = false;
+  let subPaths: ShapeSubPath[] | undefined;
+  let geomTextRect: TextRect | undefined;
   let editableGeom: NonNullable<ElementBase['editInfo']>['geom'] | undefined;
   let editableCustomGeometry: NonNullable<ElementBase['editInfo']>['customGeometry'] | undefined;
   if (prstGeom) {
@@ -181,12 +185,15 @@ function parseSp(sp: Element, env: Env): ShapeElement | ShapeElement[] | null {
     const g = presetGeom(preset, xf.w, xf.h, adj);
     path = g.d;
     openGeom = g.open;
+    geomTextRect = resolvePresetTextRect({ preset, adj }, xf.w, xf.h) ?? undefined;
     if (env.edit) editableGeom = { preset, adj };
   } else if (custGeom) {
     const g = custGeomPath(custGeom, xf.w, xf.h);
     if (g) {
       path = g.d;
       openGeom = g.open;
+      subPaths = g.subPaths;
+      geomTextRect = g.textRect;
     }
     if (env.edit) editableCustomGeometry = customGeometryModel(custGeom, xf.w, xf.h);
   }
@@ -331,6 +338,7 @@ function parseSp(sp: Element, env: Env): ShapeElement | ShapeElement[] | null {
           stroke,
           text: null,
           openGeom: openGeom || undefined,
+          ...(subPaths ? { subPaths } : {}),
           effects,
           scene3d,
           link: hyperlink.link,
@@ -343,6 +351,7 @@ function parseSp(sp: Element, env: Env): ShapeElement | ShapeElement[] | null {
     }
   }
 
+  const textRect = text && !txXfrm ? geomTextRect : undefined;
   return {
     kind: 'shape',
     ...base(xf),
@@ -351,6 +360,8 @@ function parseSp(sp: Element, env: Env): ShapeElement | ShapeElement[] | null {
     stroke,
     text,
     openGeom: openGeom || undefined,
+    ...(subPaths ? { subPaths } : {}),
+    ...(textRect ? { textRect } : {}),
     effects,
     scene3d,
     link: hyperlink.link,

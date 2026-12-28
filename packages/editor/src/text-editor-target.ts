@@ -34,15 +34,27 @@ export function resolveActiveText(editor: Editor, id: string, address: TableCell
   const element = editor.renderedElement(id);
   if (!address) {
     const text = element.kind === 'shape' ? (element.text ?? record.meta.textTemplate) : null;
-    return element.kind === 'shape' && text
-      ? {
-          id,
-          text,
-          width: element.w,
-          height: element.h,
-          matrix: editor.renderedFrameToSlideMatrix(id),
-        }
-      : null;
+    if (element.kind !== 'shape' || !text) return null;
+    const frameMatrix = editor.renderedFrameToSlideMatrix(id);
+    const tr = element.textRect;
+    if (!tr) {
+      return {
+        id,
+        text,
+        width: element.w,
+        height: element.h,
+        matrix: frameMatrix,
+      };
+    }
+    const rx = element.flipH ? element.w - tr.x - tr.w : tr.x;
+    const ry = element.flipV ? element.h - tr.y - tr.h : tr.y;
+    return {
+      id,
+      text,
+      width: tr.w,
+      height: tr.h,
+      matrix: composeSpaceMatrices(frameMatrix, translation(rx, ry)),
+    };
   }
   if (element.kind !== 'table') return null;
   const frame = tableCellFrame(element, address);
