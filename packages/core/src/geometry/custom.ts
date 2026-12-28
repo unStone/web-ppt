@@ -89,6 +89,268 @@ export interface ResolvedCustomGeometry {
 
 const format = (value: number): string => (Number.isFinite(value) ? String(Math.round(value * 1000) / 1000) : '0');
 
+/** 已缩放到目标元素坐标系的自定义路径段；供 custGeomPath 与 resolveCustomGeometry 共用绕向规范化。 */
+export type ScaledPathSegment =
+  | { readonly type: 'line'; readonly to: readonly [number, number] }
+  | {
+      readonly type: 'cubic';
+      readonly c1: readonly [number, number];
+      readonly c2: readonly [number, number];
+      readonly to: readonly [number, number];
+    }
+  | {
+      readonly type: 'quadratic';
+      readonly c1: readonly [number, number];
+      readonly to: readonly [number, number];
+    }
+  | {
+      readonly type: 'arc';
+      readonly wr: number;
+      readonly hr: number;
+      readonly startAngle: number;
+      readonly sweepAngle: number;
+      readonly to: readonly [number, number];
+    };
+
+export interface ScaledSubpath {
+  readonly start: readonly [number, number];
+  readonly segments: readonly ScaledPathSegment[];
+  readonly closed: boolean;
+  /** close 之后紧跟非 moveTo 命令的异常子路径不参与绕向反转，保持原样输出。 */
+  readonly hasPostCloseSegments?: boolean;
+}
+
+const CUBIC_SAMPLES = 12;
+const QUAD_SAMPLES = 8;
+
+function sampleSubpath(subpath: ScaledSubpath): readonly (readonly [number, number])[] {
+  const pts: [number, number][] = [[subpath.start[0], subpath.start[1]]];
+  let [cx, cy] = subpath.start;
+  const push = (x: number, y: number): void => {
+    const last = pts[pts.length - 1];
+    if (Math.hypot(x - last[0], y - last[1]) > 1e-9) pts.push([x, y]);
+  };
+  for (const seg of subpath.segments) {
+    if (seg.type === 'line') {
+      push(seg.to[0], seg.to[1]);
+      [cx, cy] = seg.to;
+    } else if (seg.type === 'quadratic') {
+      const [x1, y1] = seg.c1;
+      const [x2, y2] = seg.to;
+      for (let i = 1; i <= QUAD_SAMPLES; i++) {
+        const t = i / QUAD_SAMPLES;
+        const mt = 1 - t;
+        push(mt * mt * cx + 2 * mt * t * x1 + t * t * x2, mt * mt * cy + 2 * mt * t * y1 + t * t * y2);
+      }
+      [cx, cy] = seg.to;
+    } else if (seg.type === 'cubic') {
+      const [x1, y1] = seg.c1;
+      const [x2, y2] = seg.c2;
+      const [x3, y3] = seg.to;
+      for (let i = 1; i <= CUBIC_SAMPLES; i++) {
+        const t = i / CUBIC_SAMPLES;
+        const mt = 1 - t;
+        const mt2 = mt * mt;
+        const t2 = t * t;
+        push(
+          mt2 * mt * cx + 3 * mt2 * t * x1 + 3 * mt * t2 * x2 + t2 * t * x3,
+          mt2 * mt * cy + 3 * mt2 * t * y1 + 3 * mt * t2 * y2 + t2 * t * y3,
+        );
+      }
+      [cx, cy] = seg.to;
+    } else {
+      const startRad = (seg.startAngle * Math.PI) / 180;
+      const centerX = cx - seg.wr * Math.cos(startRad);
+      const centerY = cy - seg.hr * Math.sin(startRad);
+      const steps = Math.max(4, Math.min(64, Math.ceil(Math.abs(seg.sweepAngle) / 15)));
+      for (let i = 1; i <= steps; i++) {
+        const rad = ((seg.startAngle + (seg.sweepAngle * i) / steps) * Math.PI) / 180;
+        push(centerX + seg.wr * Math.cos(rad), centerY + seg.hr * Math.sin(rad));
+      }
+      [cx, cy] = seg.to;
+    }
+  }
+  if (pts.length > 1 && Math.hypot(pts[pts.length - 1][0] - pts[0][0], pts[pts.length - 1][1] - pts[0][1]) <= 1e-9) {
+    pts.pop();
+  }
+  return pts;
+}
+
+/** SVG Y 轴向下坐标系：带符号面积 > 0 表示顺时针（CW），< 0 表示逆时针（CCW）。 */
+function signedDoubleArea(poly: readonly (readonly [number, number])[]): number {
+  let sum = 0;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    sum += poly[j][0] * poly[i][1] - poly[i][0] * poly[j][1];
+  }
+  return sum;
+}
+
+function pointOnPolygonEdge(px: number, py: number, poly: readonly (readonly [number, number])[], eps: number): boolean {
+  const eps2 = eps * eps;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [ax, ay] = poly[j];
+    const [bx, by] = poly[i];
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len2 = dx * dx + dy * dy;
+    const t = len2 > 1e-12 ? Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / len2)) : 0;
+    const ex = ax + t * dx - px;
+    const ey = ay + t * dy - py;
+    if (ex * ex + ey * ey <= eps2) return true;
+  }
+  return false;
+}
+
+function pointInPolygon(px: number, py: number, poly: readonly (readonly [number, number])[]): boolean {
+  let inside = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i];
+    const [xj, yj] = poly[j];
+    if (yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi) + xi) {
+      inside = !inside;
+    }
+  }
+  return inside;
+}
+
+function polygonContainedIn(
+  inner: readonly (readonly [number, number])[],
+  outer: readonly (readonly [number, number])[],
+  edgeEps: number,
+): boolean {
+  const step = Math.max(1, Math.floor(inner.length / 9));
+  let inside = 0;
+  let outside = 0;
+  for (let i = 0; i < inner.length; i += step) {
+    const [px, py] = inner[i];
+    if (pointOnPolygonEdge(px, py, outer, edgeEps)) continue;
+    if (pointInPolygon(px, py, outer)) inside++;
+    else outside++;
+  }
+  if (inside + outside > 0) return inside > outside;
+  // 全部采样顶点恰落在外轮廓边上时，改测内多边形质心。
+  let cx = 0;
+  let cy = 0;
+  for (const [x, y] of inner) {
+    cx += x;
+    cy += y;
+  }
+  return pointInPolygon(cx / inner.length, cy / inner.length, outer);
+}
+
+function reverseSubpath(subpath: ScaledSubpath): ScaledSubpath {
+  if (!subpath.segments.length) return subpath;
+  const segments: ScaledPathSegment[] = [];
+  for (let i = subpath.segments.length - 1; i >= 0; i--) {
+    const seg = subpath.segments[i];
+    const prev = i > 0 ? subpath.segments[i - 1].to : subpath.start;
+    if (seg.type === 'line') {
+      segments.push({ type: 'line', to: prev });
+    } else if (seg.type === 'quadratic') {
+      segments.push({ type: 'quadratic', c1: seg.c1, to: prev });
+    } else if (seg.type === 'cubic') {
+      segments.push({ type: 'cubic', c1: seg.c2, c2: seg.c1, to: prev });
+    } else {
+      segments.push({
+        type: 'arc',
+        wr: seg.wr,
+        hr: seg.hr,
+        startAngle: seg.startAngle + seg.sweepAngle,
+        sweepAngle: -seg.sweepAngle,
+        to: prev,
+      });
+    }
+  }
+  return {
+    start: subpath.segments[subpath.segments.length - 1].to,
+    segments,
+    closed: subpath.closed,
+  };
+}
+
+/**
+ * PowerPoint 对同一 <a:path> 内多子路径按 ALTERNATE（evenodd）规则填充，而渲染层为了保护重叠实心预设
+ * （ribbon / foldedCorner 等）固定使用 fill-rule="nonzero"。在进入 SVG 之前将同 <a:path> 内的嵌套子路径
+ * 按深度规范化绕向（偶深度 CW、奇深度 CCW），即可在不破坏预设与编辑源命令的前提下让孔洞天然镂空。
+ */
+function normalizeSubpathWindings(subpaths: readonly ScaledSubpath[]): readonly ScaledSubpath[] {
+  if (subpaths.length < 2) return subpaths;
+  const meta = subpaths.map((sub) => {
+    if (sub.hasPostCloseSegments || !sub.segments.length) return null;
+    const poly = sampleSubpath(sub);
+    if (poly.length < 3) return null;
+    const area2 = signedDoubleArea(poly);
+    if (Math.abs(area2) <= 1e-6) return null;
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const [x, y] of poly) {
+      if (x < minX) minX = x;
+      if (y < minY) minY = y;
+      if (x > maxX) maxX = x;
+      if (y > maxY) maxY = y;
+    }
+    return { poly, area2, absArea2: Math.abs(area2), minX, minY, maxX, maxY };
+  });
+
+  return subpaths.map((sub, i) => {
+    const cur = meta[i];
+    if (!cur) return sub;
+    let depth = 0;
+    for (let j = 0; j < subpaths.length; j++) {
+      if (i === j) continue;
+      const other = meta[j];
+      if (!other || other.absArea2 <= cur.absArea2 + 1e-6) continue;
+      const tol = Math.max(1e-3, Math.max(other.maxX - other.minX, other.maxY - other.minY) * 1e-3);
+      if (cur.minX < other.minX - tol || cur.maxX > other.maxX + tol || cur.minY < other.minY - tol || cur.maxY > other.maxY + tol) {
+        continue;
+      }
+      if (polygonContainedIn(cur.poly, other.poly, tol)) depth++;
+    }
+    const wantPositive = depth % 2 === 0;
+    const isPositive = cur.area2 > 0;
+    return wantPositive === isPositive ? sub : reverseSubpath(sub);
+  });
+}
+
+export function serializeNormalizedSubpaths(subpaths: readonly ScaledSubpath[], normalizeWinding: boolean): string[] {
+  const ordered = normalizeWinding && subpaths.length >= 2 ? normalizeSubpathWindings(subpaths) : subpaths;
+  const out: string[] = [];
+  for (const sub of ordered) {
+    let [cx, cy] = sub.start;
+    out.push(`M ${format(cx)} ${format(cy)}`);
+    for (const seg of sub.segments) {
+      if (seg.type === 'line') {
+        [cx, cy] = seg.to;
+        out.push(`L ${format(cx)} ${format(cy)}`);
+      } else if (seg.type === 'quadratic') {
+        [cx, cy] = seg.to;
+        out.push(`Q ${format(seg.c1[0])} ${format(seg.c1[1])} ${format(cx)} ${format(cy)}`);
+      } else if (seg.type === 'cubic') {
+        [cx, cy] = seg.to;
+        out.push(`C ${format(seg.c1[0])} ${format(seg.c1[1])} ${format(seg.c2[0])} ${format(seg.c2[1])} ${format(cx)} ${format(cy)}`);
+      } else {
+        const radians = (seg.startAngle * Math.PI) / 180;
+        const centerX = cx - seg.wr * Math.cos(radians);
+        const centerY = cy - seg.hr * Math.sin(radians);
+        const steps = Math.max(1, Math.ceil(Math.abs(seg.sweepAngle) / 180));
+        for (let index = 0; index < steps; index++) {
+          const segment = seg.sweepAngle / steps;
+          const angle = ((seg.startAngle + segment * (index + 1)) * Math.PI) / 180;
+          cx = centerX + seg.wr * Math.cos(angle);
+          cy = centerY + seg.hr * Math.sin(angle);
+          out.push(
+            `A ${format(seg.wr)} ${format(seg.hr)} 0 ${Math.abs(segment) > 180 ? 1 : 0} ${segment >= 0 ? 1 : 0} ${format(cx)} ${format(cy)}`,
+          );
+        }
+      }
+    }
+    if (sub.closed) out.push('Z');
+  }
+  return out;
+}
+
 export type CubicArcSegment = readonly [
   control1: readonly [number, number],
   control2: readonly [number, number],
@@ -205,53 +467,76 @@ export function resolveCustomGeometry(geometry: CustomGeometry, width: number, h
     const point = (value: CustomGeometryPoint): readonly [number, number] => [value.x.value * sx, value.y.value * sy];
     if (path.fill !== 'none') anyFill = true;
     if (path.stroke) anyStroke = true;
+
+    type MutableSubpath = {
+      start: readonly [number, number];
+      segments: ScaledPathSegment[];
+      closed: boolean;
+      hasPostCloseSegments?: boolean;
+    };
+    const subpaths: MutableSubpath[] = [];
+    let current: MutableSubpath | null = null;
     let cx = 0;
     let cy = 0;
     let startX = 0;
     let startY = 0;
+    const ensureCurrent = (): MutableSubpath => {
+      if (!current) {
+        current = { start: [cx, cy], segments: [], closed: false };
+        subpaths.push(current);
+      } else if (current.closed) {
+        current.hasPostCloseSegments = true;
+        current = { start: [cx, cy], segments: [], closed: false, hasPostCloseSegments: true };
+        subpaths.push(current);
+      }
+      return current;
+    };
+
     for (const command of path.commands) {
       if (command.type === 'close') {
-        out.push('Z');
+        if (current) current.closed = true;
+        else out.push('Z');
         cx = startX;
         cy = startY;
         continue;
       }
       if (command.type === 'arc') {
+        const sub = ensureCurrent();
         const wr = command.widthRadius.value * sx;
         const hr = command.heightRadius.value * sy;
         const start = command.startAngle.value / 60000;
         const sweep = command.sweepAngle.value / 60000;
-        const radians = (start * Math.PI) / 180;
-        const centerX = cx - wr * Math.cos(radians);
-        const centerY = cy - hr * Math.sin(radians);
-        const steps = Math.max(1, Math.ceil(Math.abs(sweep) / 180));
-        for (let index = 0; index < steps; index++) {
-          const segment = sweep / steps;
-          const angle = ((start + segment * (index + 1)) * Math.PI) / 180;
-          cx = centerX + wr * Math.cos(angle);
-          cy = centerY + hr * Math.sin(angle);
-          out.push(
-            `A ${format(wr)} ${format(hr)} 0 ${Math.abs(segment) > 180 ? 1 : 0} ${segment >= 0 ? 1 : 0} ${format(cx)} ${format(cy)}`,
-          );
-        }
+        const startRad = (start * Math.PI) / 180;
+        const endRad = ((start + sweep) * Math.PI) / 180;
+        const centerX = cx - wr * Math.cos(startRad);
+        const centerY = cy - hr * Math.sin(startRad);
+        const endX = centerX + wr * Math.cos(endRad);
+        const endY = centerY + hr * Math.sin(endRad);
+        sub.segments.push({ type: 'arc', wr, hr, startAngle: start, sweepAngle: sweep, to: [endX, endY] });
+        cx = endX;
+        cy = endY;
         continue;
       }
       const points = command.points.map(point);
       const anchor = points[points.length - 1] ?? [cx, cy];
       if (command.type === 'move') {
-        out.push(`M ${format(anchor[0])} ${format(anchor[1])}`);
         [startX, startY] = anchor;
-      } else if (command.type === 'line') out.push(`L ${format(anchor[0])} ${format(anchor[1])}`);
-      else if (command.type === 'quadratic') {
-        out.push(`Q ${format(points[0][0])} ${format(points[0][1])} ${format(anchor[0])} ${format(anchor[1])}`);
+        current = { start: anchor, segments: [], closed: false };
+        subpaths.push(current);
+      } else if (command.type === 'line') {
+        ensureCurrent().segments.push({ type: 'line', to: anchor });
+      } else if (command.type === 'quadratic') {
+        ensureCurrent().segments.push({ type: 'quadratic', c1: points[0], to: anchor });
       } else {
-        out.push(
-          `C ${format(points[0][0])} ${format(points[0][1])} ${format(points[1][0])} ${format(points[1][1])} ${format(anchor[0])} ${format(anchor[1])}`,
-        );
+        ensureCurrent().segments.push({ type: 'cubic', c1: points[0], c2: points[1], to: anchor });
       }
       [cx, cy] = anchor;
     }
-    if (path.closed) out.push('Z');
+    if (path.closed) {
+      if (current) current.closed = true;
+      else out.push('Z');
+    }
+    out.push(...serializeNormalizedSubpaths(subpaths, path.fill !== 'none'));
   }
   return { d: out.join(' '), open: !anyFill && anyStroke };
 }

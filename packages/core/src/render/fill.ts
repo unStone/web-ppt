@@ -22,11 +22,11 @@ const PATTERN_DEFS: Record<string, string> = {
   ltVert: 'M2 0h1v8H0z',
   vert: 'M2 0h2v8H2z',
   dkVert: 'M1 0h3v8H1z',
-  ltUpDiag: 'M0 8L8 0M-2 2L2 -2M6 10L10 6',
+  ltUpDiag: 'M0 4L4 0M-1 1L1 -1M3 5L5 3',
   upDiag: 'M0 8L8 0M-2 2L2 -2M6 10L10 6',
-  ltDnDiag: 'M0 0L8 8M-2 6L2 10M6 -2L10 2',
+  ltDnDiag: 'M0 0L4 4M-1 3L1 5M3 -1L5 1',
   dnDiag: 'M0 0L8 8M-2 6L2 10M6 -2L10 2',
-  smGrid: 'M0 0h8v1H0zM0 0h1v8H0z',
+  smGrid: 'M0 0h4v1H0zM0 0h1v4H0z',
   lgGrid: 'M0 0h8v1H0zM0 0h1v8H0z',
   cross: 'M0 3h8v2H0zM3 0h2v8H3z',
   diagCross: 'M0 0L8 8M8 0L0 8',
@@ -47,6 +47,14 @@ const PATTERN_SIZE: Record<string, number> = {
   pct75: 4,
   pct80: 5,
   pct90: 5,
+  ltUpDiag: 4,
+  ltDnDiag: 4,
+  smGrid: 4,
+};
+
+const PATTERN_STROKE_WIDTH: Record<string, number> = {
+  ltUpDiag: 0.75,
+  ltDnDiag: 0.75,
 };
 
 export function paint(fill: Fill, ctx: ImageFillContext, w: number, h: number): string {
@@ -61,7 +69,17 @@ export function paint(fill: Fill, ctx: ImageFillContext, w: number, h: number): 
         .map((stop) => `<stop offset="${round(Math.max(0, Math.min(1, stop.pos)) * 100)}%" stop-color="${stop.color}"/>`)
         .join('');
       if (fill.radial) {
-        ctx.defs.push(`<radialGradient id="${id}" cx="50%" cy="50%" r="70%">${stops}</radialGradient>`);
+        // DrawingML path="circle" 是欧氏正圆（覆盖至四角），默认 objectBoundingBox 会在宽屏/非正方形元素上压扁成椭圆。
+        if (w > 0 && h > 0) {
+          const cx = round(w / 2);
+          const cy = round(h / 2);
+          const rad = round(Math.hypot(w / 2, h / 2));
+          ctx.defs.push(
+            `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${rad}">${stops}</radialGradient>`,
+          );
+        } else {
+          ctx.defs.push(`<radialGradient id="${id}" cx="50%" cy="50%" r="70%">${stops}</radialGradient>`);
+        }
       } else {
         const radians = (fill.angle * Math.PI) / 180;
         const dx = Math.cos(radians) / 2;
@@ -80,10 +98,11 @@ export function paint(fill: Fill, ctx: ImageFillContext, w: number, h: number): 
       const size = PATTERN_SIZE[fill.preset] ?? 8;
       const path = PATTERN_DEFS[fill.preset] ?? PATTERN_DEFS.pct50;
       const stroked = /^[MLQT].*[ML]/.test(path) && !path.includes('h') && !path.includes('v');
+      const strokeWidth = PATTERN_STROKE_WIDTH[fill.preset] ?? 1;
       ctx.defs.push(
         `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${size}" height="${size}">`
           + `<rect width="${size}" height="${size}" fill="${fill.bg}"/>`
-          + `<path d="${path}" ${stroked ? `stroke="${fill.fg}" stroke-width="1" fill="none"` : `fill="${fill.fg}"`}/>`
+          + `<path d="${path}" ${stroked ? `stroke="${fill.fg}" stroke-width="${strokeWidth}" fill="none"` : `fill="${fill.fg}"`}/>`
           + '</pattern>',
       );
       return `url(#${id})`;

@@ -486,6 +486,7 @@ export function parsePic(pic: Element, env: Env): ImageElement | UnsupportedElem
     ...(tones.length === 2 ? { duotone: tones as [string, string] } : {}),
     stroke: parseLnElement(kid(spPr, 'ln'), env, null),
     effects: parseEffects(kid(spPr, 'effectLst'), env.ctx),
+    scene3d: parse3D(spPr, env.ctx),
     link: hyperlink.link,
     name: attr(cNvPr, 'name') ?? undefined,
     id: numAttr(cNvPr, 'id') ?? undefined,
