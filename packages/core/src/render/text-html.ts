@@ -181,9 +181,10 @@ function positionedEngineRun(
   allowQuotes = true,
 ): string {
   const body = renderRun({ ...run, text }, scale, squeeze, marker, allowQuotes);
+  const family = run.fonts.length ? `font-family:${fontFamily(run)};` : '';
   const style =
     `position:absolute;left:${r(left)}px;top:0;height:${r(lineHeight)}px;`
-    + `font-size:${r(run.size * scale)}px;line-height:${r(lineHeight)}px;white-space:pre;`
+    + `font-size:${r(run.size * scale)}px;${family}line-height:${r(lineHeight)}px;white-space:pre;`
     + (semanticOnly ? 'width:0;overflow:hidden;opacity:0;' : 'overflow:visible;');
   return `<span data-engine-${semanticOnly ? 'semantic' : 'segment'}="true" style="${esc(style)}">${body}</span>`;
 }
@@ -357,13 +358,22 @@ export function renderTextBodyToHtml(source: TextBody, w: number, h: number, opt
     .map((p, pi) => {
       const first = p.runs[0];
       const baseSize = (first?.size ?? 18) * scale;
-      // 显式在段落 <div> 声明最小正文字号，消除浏览器继承宿主 16px CSS strut 导致小字行盒撑高下沉。
+      // 在段落 <div> 同步声明最小正文字号与同源 font-family：
+      // 既消除浏览器宿主 16px CSS strut 撑高小字行盒，又避免未设 font-family 时默认 serif strut 与正文异字体基线碰撞。
       let paraMinSize = Number.POSITIVE_INFINITY;
+      let paraMinRun: TextRun | undefined;
       for (const run of p.runs) {
         const s = run.size * scale;
-        if (Number.isFinite(s) && s > 0 && s < paraMinSize) paraMinSize = s;
+        if (Number.isFinite(s) && s > 0 && s < paraMinSize) {
+          paraMinSize = s;
+          paraMinRun = run;
+        }
       }
-      if (!Number.isFinite(paraMinSize)) paraMinSize = baseSize;
+      if (!Number.isFinite(paraMinSize)) {
+        paraMinSize = baseSize;
+        paraMinRun = first;
+      }
+      const paraFont = paraMinRun?.fonts.length ? `font-family:${fontFamily(paraMinRun)};` : '';
       const allowQuotes = p.runs.some((run) => hasFullWidth(run.text));
       const squeeze = t.wrap && paraNeedsSqueeze(p, w - pl - pr - Math.max(0, p.marL), scale, true, opts.measureText);
       const runs = p.runs.map((run, ri) => renderRun(run, scale, squeeze, markers ? ` data-r="${pi}.${ri}"` : '', allowQuotes)).join('');
@@ -396,7 +406,7 @@ export function renderTextBodyToHtml(source: TextBody, w: number, h: number, opt
         + `text-align:${p.align};`
         + `padding-left:${r(Math.max(0, p.marL))}px;`
         + `text-indent:${r(p.indent)}px;`
-        + `font-size:${r(paraMinSize)}px;`
+        + `font-size:${r(paraMinSize)}px;${paraFont}`
         + `line-height:${p.lineHeight !== null ? r(p.lineHeight) : '1.2'};`
         + (p.rtl ? 'direction:rtl;' : '')
         + `white-space:${t.wrap ? 'pre-wrap' : 'pre'};word-break:break-word;`;

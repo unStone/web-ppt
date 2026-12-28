@@ -5958,6 +5958,20 @@ group('渲染保真度专项回归');
       eq('超链接默认采用主题 hlink 色与单下划线', `${hlinkRuns[0]?.color}|${hlinkRuns[0]?.underline}`, 'rgb(5,99,193)|sng');
       eq('ahyp:hlinkClr="tx" 保留文字原色并补单下划线', `${hlinkRuns[1]?.color}|${hlinkRuns[1]?.underline}`, 'rgb(27,122,61)|sng');
       eq('超链接显式 u="none" 不覆盖下划线', `${hlinkRuns[2]?.color}|${hlinkRuns[2]?.u}`, 'rgb(5,99,193)|false');
+      const hlinkBulletEl = findNamed(s2, 'hlink-bullet-color');
+      const hlinkBulletPara = hlinkBulletEl?.text?.paragraphs?.[0];
+      eq(
+        '无 buClr 超链接列表项项目符号保留文字原色而非链接色',
+        `${hlinkBulletPara?.bulletColor}|${hlinkBulletPara?.runs?.[0]?.color}`,
+        'rgb(255,255,255)|rgb(5,99,193)',
+      );
+      const hlinkBulletHtml = lib.renderElementToSvg(hlinkBulletEl, { textMode: 'html' }).markup;
+      const hlinkBulletSvg = lib.renderElementToSvg(hlinkBulletEl, { textMode: 'svg' }).markup;
+      check(
+        '无 buClr 超链接列表项双路径项目符号渲染为原文字白色',
+        hlinkBulletHtml.includes('color:rgb(255,255,255);">•&#160;</span>')
+          && hlinkBulletSvg.includes('fill="rgb(255,255,255)">• </tspan>'),
+      );
 
       // 10. 空段落抑制项目符号且不推进 buAutoNum（1. -> null -> 2.）
       const autoParas = findNamed(s2, 'empty-para-autonum')?.text?.paragraphs ?? [];
@@ -6018,7 +6032,12 @@ group('渲染保真度专项回归');
       );
 
       const smallHtml = lib.renderElementToSvg(findNamed(s3, 'small-font-html-strut'), { textMode: 'html' }).markup;
-      check('HTML <16px 段落显式声明 font-size 消除 strut', smallHtml.includes(';font-size:12px;line-height:1.2;'));
+      check(
+        'HTML <16px 段落显式声明 font-size 与同源 font-family 消除异字体 strut',
+        smallHtml.includes(
+          ";font-size:12px;font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;",
+        ),
+      );
 
       const bigBulletEl = findNamed(s3, 'large-bullet-line-height');
       const bigBulletHtml = lib.renderElementToSvg(bigBulletEl, { textMode: 'html' }).markup;

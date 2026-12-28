@@ -401,6 +401,7 @@ export function parseTextBody(txBody: Element | null, env: TextEnv, includeEmpty
     const merged = mergeParagraphProps(inherited, direct);
 
     const runs: TextRun[] = [];
+    let firstRunPreHlinkColor: string | null = null;
     const collectRuns = (parent: Element, depth: number): void => {
       for (let node = parent.firstElementChild; node; node = node.nextElementSibling) {
         if (node.localName === 'r' || node.localName === 'fld') {
@@ -418,6 +419,10 @@ export function parseTextBody(txBody: Element | null, env: TextEnv, includeEmpty
               // 不改动 parsedRun.direct 掩码位，避免编辑态把隐式链接样式误判为用户直设。
               const hlinkColor = hyperlinkColorMode(hlink) === 'tx' ? null : schemeColor('hlink', env.ctx);
               if (hlinkColor) {
+                if (runs.length === 0) {
+                  // 未显式设 buClr 时，项目符号颜色跟随首 run 应用超链接色之前的文字原色（PowerPoint 行为）。
+                  firstRunPreHlinkColor = rp.color ?? env.defaultColor ?? 'rgb(0,0,0)';
+                }
                 rp.color = hlinkColor;
                 rp.gradient = null;
                 if (rp.gradientFill !== undefined) rp.gradientFill = null;
@@ -493,6 +498,7 @@ export function parseTextBody(txBody: Element | null, env: TextEnv, includeEmpty
         lnSpcReduction: layout.lnSpcReduction ?? 0,
         env,
         suppressEmptyBullet: !includeEmpty,
+        firstRunPreHlinkColor,
       }),
     );
   }

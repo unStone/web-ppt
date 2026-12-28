@@ -138,28 +138,34 @@ export interface ParagraphMaterialization {
   env: TextEnv;
   /** 真实正文解析对空段落抑制项目符号并跳过自动编号递增；九级模板与空列表编辑契约不传。 */
   suppressEmptyBullet?: boolean;
+  /** 首 run 应用超链接主题色覆写前的文字原色；无显式 buClr 时项目符号沿用该色而非链接色。 */
+  firstRunPreHlinkColor?: string | null;
 }
 
 /** 正文解析与版式九级模板共用同一套有效段落求值，避免继承语义漂移。 */
 export function materializeParagraph(input: ParagraphMaterialization): Paragraph {
-  const { lvl, resolved, inherited, direct, directRun, runs, counters, lnSpcReduction, env, suppressEmptyBullet } = input;
+  const { lvl, resolved, inherited, direct, directRun, runs, counters, lnSpcReduction, env, suppressEmptyBullet, firstRunPreHlinkColor } =
+    input;
   const maxSize = Math.max(...runs.map((run) => run.size), 1);
   const effective = effectiveParagraphProps(resolved, maxSize, lnSpcReduction);
   const suppressBullet = suppressEmptyBullet === true && !runs.some((run) => run.text.length > 0 || !!run.math?.length);
   const effectiveBulletFont =
     resolved.buFont !== undefined ? resolved.buFont : resolved.bullet?.kind === 'char' ? resolved.bullet.font : null;
+  const bullet = bulletText(resolved.bullet, effectiveBulletFont, counters, lvl, suppressBullet);
   const bulletImage = !suppressBullet && resolved.bullet?.kind === 'image' ? resolveBulletImage(resolved.bullet, env.resolveImage) : null;
+  const bulletColor =
+    resolved.buColor ?? (bullet && firstRunPreHlinkColor && firstRunPreHlinkColor !== runs[0]?.color ? firstRunPreHlinkColor : null);
   return {
     align: effective.align,
     lvl,
     marL: effective.marginLeft,
     indent: effective.indent,
-    bullet: bulletText(resolved.bullet, effectiveBulletFont, counters, lvl, suppressBullet),
+    bullet,
     lineHeight: effective.lineHeight,
     spaceBefore: effective.spaceBefore,
     spaceAfter: effective.spaceAfter,
     runs,
-    bulletColor: resolved.buColor ?? null,
+    bulletColor,
     bulletFont: resolved.buFont ?? null,
     bulletSize: resolved.buSizePts !== undefined ? resolved.buSizePts / maxSize : (resolved.buSizePct ?? null),
     bulletImage,

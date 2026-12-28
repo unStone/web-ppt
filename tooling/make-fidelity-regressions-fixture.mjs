@@ -334,7 +334,20 @@ const symbolBulletGuard = sp({
     + `<a:p><a:pPr marL="${px(24)}" indent="${px(-24)}"><a:buFont typeface="Wingdings"/><a:buChar char="n"/></a:pPr><a:r><a:rPr sz="1600"/><a:t>Wingdings square</a:t></a:r></a:p>`,
 });
 
-const slide2 = slideXml([smartArtFrame, hlinkVariants, emptyParaAutoNum, masterBuBlipBody, symbolBulletGuard].join('\n'));
+const hlinkBulletColor = sp({
+  x: 840,
+  y: 200,
+  w: 380,
+  h: 90,
+  name: 'hlink-bullet-color',
+  fill: solid('1F3864'),
+  bodyPr: '<a:bodyPr anchor="t"/>',
+  text:
+    `<a:p><a:pPr marL="${px(24)}" indent="${px(-24)}"><a:buChar char="•"/></a:pPr>`
+    + '<a:r><a:rPr sz="1600"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:hlinkClick r:id="rId7"/></a:rPr><a:t>WhiteBulletLink</a:t></a:r></a:p>',
+});
+
+const slide2 = slideXml([smartArtFrame, hlinkVariants, emptyParaAutoNum, masterBuBlipBody, symbolBulletGuard, hlinkBulletColor].join('\n'));
 
 // ---------------- Slide 3：双路径文本排版（7 项精细回归） ----------------
 
