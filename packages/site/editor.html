@@ -19,16 +19,20 @@
         <span class="app-mark">P</span>
         <span>Web-PPT</span>
       </a>
-      <span class="beta-badge">编辑器 1.0</span>
+    </div>
+    <div class="task-tabs" role="tablist" aria-label="编辑任务">
+      <button type="button" role="tab" aria-selected="true" aria-controls="taskStart" data-task-tab="start">开始</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="taskInsert" data-task-tab="insert">插入</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="taskReview" data-task-tab="review">审阅</button>
+      <button type="button" role="tab" aria-selected="false" aria-controls="taskPresent" data-task-tab="present">放映</button>
     </div>
     <div class="document-identity">
       <span class="file-name" id="fileName">内置示例</span>
-      <span class="privacy-note"><i data-lucide="shield-check"></i>文件仅在本机处理</span>
     </div>
     <div class="header-actions">
       <span class="site-language" id="siteLanguage" data-site-language role="group" aria-label="Language / 语言"><a href="./editor.html?lang=zh-CN" data-site-locale="zh-CN" lang="zh-CN">中文</a><a href="./editor.en.html" data-site-locale="en" lang="en">English</a></span>
       <button class="button header-command" id="newFile" type="button"><i data-lucide="file-plus-2"></i><span>新建</span></button>
-      <label class="button header-command file-button" for="fileInput"><i data-lucide="folder-open"></i><span>打开本地文件</span></label>
+      <label class="button header-command file-button" for="fileInput" title="打开本地文件"><i data-lucide="folder-open"></i><span>打开文件</span></label>
       <div class="save-cluster">
         <button class="button primary save-button" id="saveFile" type="button" disabled><i data-lucide="save"></i><span>保存副本</span></button>
         <button class="button primary save-menu-toggle" id="fileMenuToggle" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="fileMenu" aria-label="更多保存与导出选项" disabled><i data-lucide="chevron-down"></i></button>
@@ -49,12 +53,6 @@
   </header>
 
   <div class="toolbar" id="editorToolbar" aria-label="编辑工具栏">
-    <div class="task-tabs" role="tablist" aria-label="编辑任务">
-      <button type="button" role="tab" aria-selected="true" aria-controls="taskStart" data-task-tab="start">开始</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="taskInsert" data-task-tab="insert">插入</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="taskReview" data-task-tab="review">审阅</button>
-      <button type="button" role="tab" aria-selected="false" aria-controls="taskPresent" data-task-tab="present">放映</button>
-    </div>
     <div class="task-panels">
       <div class="task-panel" id="taskStart" role="tabpanel" data-task-panel="start">
         <div class="tool-group">
@@ -538,6 +536,7 @@
   <footer class="statusbar">
     <span id="statusText" role="status" aria-live="polite">准备打开示例…</span>
     <span class="status-spacer"></span>
+    <span class="privacy-note"><i data-lucide="shield-check"></i>文件仅在本机处理</span>
     <button id="coiStatus" class="status-coi" type="button" aria-pressed="false">跨源隔离</button>
     <span id="documentKind">PPTX · 可编辑</span>
   </footer>

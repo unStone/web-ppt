@@ -60,7 +60,7 @@ textarea:focus-visible {
 .editor-app {
   height: 100%;
   display: grid;
-  grid-template-rows: 58px 82px minmax(0, 1fr) 30px;
+  grid-template-rows: 48px 48px minmax(0, 1fr) 30px;
 }
 .app-header,
 .toolbar,
@@ -70,8 +70,8 @@ textarea:focus-visible {
   min-width: 0;
 }
 .app-header {
-  gap: 12px;
-  padding: 0 16px;
+  gap: 10px;
+  padding: 0 14px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
   background: var(--chrome);
   color: white;
@@ -87,21 +87,22 @@ textarea:focus-visible {
 }
 .brand-cluster {
   flex: 0 0 auto;
-  gap: 10px;
+  gap: 9px;
 }
 .document-identity {
   flex: 1 1 auto;
-  gap: 12px;
+  justify-content: center;
+  gap: 8px;
 }
 .header-actions {
   flex: 0 0 auto;
-  gap: 8px;
+  gap: 7px;
   margin-left: auto;
 }
 .app-brand {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   flex: 0 0 auto;
   color: white;
   text-decoration: none;
@@ -112,46 +113,85 @@ textarea:focus-visible {
 .app-mark {
   display: grid;
   place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
   background: linear-gradient(145deg, #ff7647, var(--accent));
   color: white;
-  font-size: 14px;
-  box-shadow: 0 6px 16px rgba(240, 90, 40, 0.32);
+  font-size: 13px;
+  box-shadow: 0 4px 12px rgba(240, 90, 40, 0.32);
 }
-.beta-badge {
-  padding: 4px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 999px;
+.task-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  flex: 0 0 auto;
+  height: 48px;
+  min-width: 0;
+  padding-left: 10px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+}
+.task-tabs button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 7px 0;
+  padding: 0 13px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
   color: #cbd5e1;
-  background: rgba(255, 255, 255, 0.06);
-  font-size: 11px;
-  font-weight: 650;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background 0.14s ease,
+    color 0.14s ease;
+}
+.task-tabs button:hover {
+  background: rgba(255, 255, 255, 0.08);
+  color: white;
+}
+.task-tabs button[aria-selected="true"] {
+  background: rgba(255, 255, 255, 0.13);
+  color: white;
+  font-weight: 700;
+}
+.task-tabs button[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  right: 10px;
+  bottom: -7px;
+  left: 10px;
+  height: 2.5px;
+  border-radius: 2px 2px 0 0;
+  background: var(--accent);
 }
 .file-name {
   overflow: hidden;
-  max-width: min(32vw, 420px);
-  padding: 7px 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.05);
+  max-width: min(26vw, 320px);
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
   color: #e5e7eb;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
+  font-size: 12.5px;
 }
 .privacy-note {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 7px;
-  color: var(--chrome-muted);
-  font-size: 12px;
+  gap: 5px;
+  color: #a7f3d0;
+  font-size: 11px;
   white-space: nowrap;
 }
 .privacy-note .lucide {
-  width: 15px;
-  height: 15px;
+  width: 13px;
+  height: 13px;
   color: #34d399;
 }
 #fileInput {
@@ -166,14 +206,14 @@ textarea:focus-visible {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 34px;
-  gap: 7px;
-  padding: 0 13px;
+  min-height: 32px;
+  gap: 6px;
+  padding: 0 11px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: white;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
@@ -318,51 +358,14 @@ textarea:focus-visible {
 .toolbar {
   position: relative;
   z-index: 6;
-  display: grid;
-  grid-template-rows: 30px minmax(0, 1fr);
-  align-items: stretch;
   padding: 0 12px;
   overflow: visible;
   border-bottom: 1px solid var(--line);
   background: var(--panel);
   box-shadow: var(--panel-shadow);
 }
-.task-tabs {
-  display: flex;
-  align-items: end;
-  gap: 2px;
-  min-width: 0;
-  border-bottom: 1px solid var(--soft-line);
-}
-.task-tabs button {
-  position: relative;
-  min-width: 58px;
-  height: 29px;
-  padding: 0 13px;
-  border: 0;
-  background: transparent;
-  color: var(--muted);
-  cursor: pointer;
-  font-size: 12px;
-  font-weight: 700;
-}
-.task-tabs button:hover {
-  color: var(--ink);
-}
-.task-tabs button[aria-selected="true"] {
-  color: #a43814;
-}
-.task-tabs button[aria-selected="true"]::after {
-  content: "";
-  position: absolute;
-  right: 12px;
-  bottom: -1px;
-  left: 12px;
-  height: 2px;
-  border-radius: 2px 2px 0 0;
-  background: var(--accent);
-}
 .task-panels {
+  flex: 1 1 auto;
   min-width: 0;
   overflow: visible;
 }
@@ -370,7 +373,7 @@ textarea:focus-visible {
   display: flex;
   align-items: center;
   gap: 8px;
-  height: 51px;
+  height: 48px;
 }
 .task-panel[hidden] {
   display: none;
@@ -1299,6 +1302,12 @@ kbd {
   color: var(--chrome-muted);
   font-size: 11px;
 }
+#statusText {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 #statusText[data-tone="error"] {
   color: #fca5a5;
 }
@@ -1306,13 +1315,19 @@ kbd {
   color: #6ee7b7;
 }
 .status-coi {
+  flex: 0 0 auto;
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 999px;
   padding: 2px 8px;
   background: transparent;
   color: var(--chrome-muted);
   font: inherit;
+  white-space: nowrap;
   cursor: pointer;
+}
+#documentKind {
+  flex: 0 0 auto;
+  white-space: nowrap;
 }
 .status-coi:hover:not(:disabled) {
   border-color: rgba(255, 255, 255, 0.32);
@@ -1415,9 +1430,22 @@ kbd {
   .workspace {
     grid-template-columns: 164px minmax(0, 1fr);
   }
+  .app-brand > span:not(.app-mark) {
+    display: none;
+  }
+  .file-name {
+    max-width: 150px;
+  }
+  .app-header .header-command span {
+    display: none;
+  }
+  .app-header .header-command {
+    width: 34px;
+    padding: 0;
+  }
   .object-panel {
     position: fixed;
-    inset: 140px 0 30px auto;
+    inset: 96px 0 30px auto;
     z-index: 8;
     display: none;
     width: min(320px, 88vw);
@@ -1427,9 +1455,6 @@ kbd {
   .editor-app[data-inspector-open="true"] .object-panel {
     display: flex;
   }
-  .privacy-note {
-    display: none;
-  }
   .toolbar button > span {
     display: none;
   }
@@ -1438,28 +1463,38 @@ kbd {
   }
 }
 
+@media (max-width: 960px) {
+  .document-identity {
+    display: none;
+  }
+}
+
 @media (max-width: 760px) {
   .editor-app {
-    grid-template-rows: 56px 86px minmax(0, 1fr) 28px;
+    grid-template-rows: auto 48px minmax(0, 1fr) 28px;
   }
   .app-header {
-    gap: 7px;
-    padding: 0 9px;
+    flex-wrap: wrap;
+    row-gap: 0;
+    column-gap: 6px;
+    padding: 6px 8px 0;
   }
   .app-brand > span:not(.app-mark),
-  .beta-badge,
   .privacy-note,
   .file-name {
     display: none;
   }
   .brand-cluster {
+    order: 1;
     gap: 0;
   }
   .document-identity {
     display: none;
   }
   .header-actions {
-    gap: 6px;
+    order: 2;
+    gap: 5px;
+    margin-left: auto;
   }
   .app-header .button {
     min-height: 32px;
@@ -1470,48 +1505,57 @@ kbd {
     display: none;
   }
   .app-header .header-command {
-    width: 34px;
+    width: 32px;
     padding: 0;
   }
   .save-cluster .save-button {
-    min-width: 34px;
-    width: 34px;
+    min-width: 32px;
+    width: 32px;
     padding: 0;
   }
   .save-cluster .save-menu-toggle {
-    width: 30px;
-    min-width: 30px;
+    width: 26px;
+    min-width: 26px;
   }
   .file-button {
     margin-left: 0;
   }
+  .task-tabs {
+    order: 3;
+    flex: 1 0 100%;
+    width: 100%;
+    height: 36px;
+    margin-top: 6px;
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    justify-content: flex-start;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .task-tabs button {
+    flex: 0 0 auto;
+    margin: 4px 0;
+    padding: 0 11px;
+    font-size: 12.5px;
+  }
+  .task-tabs button[aria-selected="true"]::after {
+    bottom: -4px;
+  }
   .toolbar {
-    grid-template-rows: 35px minmax(0, 1fr);
     padding: 0 6px;
   }
-  .task-tabs,
   .task-panel {
+    height: 48px;
+    justify-content: flex-start;
+    gap: 3px;
     overflow-x: auto;
     scrollbar-width: none;
   }
   .task-tabs::-webkit-scrollbar,
   .task-panel::-webkit-scrollbar {
     display: none;
-  }
-  .task-tabs {
-    justify-content: flex-start;
-    gap: 4px;
-  }
-  .task-tabs button {
-    flex: 0 0 auto;
-    min-width: 64px;
-    height: 35px;
-    padding-inline: 12px;
-  }
-  .task-panel {
-    height: 50px;
-    justify-content: flex-start;
-    gap: 3px;
   }
   .toolbar button:not(.button) {
     min-height: 34px;

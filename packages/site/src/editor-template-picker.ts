@@ -26,9 +26,11 @@ const labels = {
 const pickerCss = `
 .template-dialog{width:min(840px,calc(100vw - 32px));padding:0;border:0;border-radius:16px;color:var(--ink);background:#fff;box-shadow:0 24px 80px #11182738}
 .template-dialog::backdrop{background:#11182770;backdrop-filter:blur(2px)}
-.template-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;padding:20px 22px 14px;border-bottom:1px solid var(--soft-line)}
+.template-dialog-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:20px 22px 14px;border-bottom:1px solid var(--soft-line)}
 .template-dialog-head strong,.template-dialog-head small{display:block}.template-dialog-head strong{font-size:18px}.template-dialog-head small{margin-top:4px;color:var(--muted)}
-.template-dialog-head button{border:0;background:transparent;color:var(--muted);font-size:24px;line-height:1;cursor:pointer}
+.template-dialog-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.template-dialog-head button{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted);font-size:22px;line-height:1;cursor:pointer}
+.template-dialog-head button:hover,.template-dialog-head button:focus-visible{background:#f1f5f9;color:var(--ink)}
 .template-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:20px 22px 24px}
 .template-card{min-width:0;padding:0 0 12px;overflow:hidden;text-align:left;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
 .template-card:hover,.template-card:focus-visible{border-color:var(--template-accent);box-shadow:0 8px 24px #11182718;transform:translateY(-2px);outline:none}
@@ -73,10 +75,15 @@ function pickerElements(): {
   close.type = 'button';
   setAttributeText(close, 'aria-label', '关闭模板选择');
   close.textContent = '×';
+  const headActions = document.createElement('div');
+  headActions.className = 'template-dialog-actions';
+  const langSlot = document.createElement('span');
+  langSlot.dataset.langSlot = '';
+  headActions.append(langSlot, close);
   const grid = document.createElement('div');
   grid.id = 'templateGrid';
   grid.className = 'template-grid';
-  head.append(heading, close);
+  head.append(heading, headActions);
   dialog.append(head, grid);
   if (!document.querySelector('style[data-template-picker]')) document.head.append(style);
   document.body.append(dialog);
@@ -139,7 +146,7 @@ export async function chooseNewDocument(signal?: AbortSignal): Promise<NewDocume
         choices.find(({ choice }) => (choice.kind === 'blank' ? 'blank' : choice.id) === button.dataset.templateId)?.choice ?? null;
       dialog.close();
     };
-    const restoreLanguageControl = moveLanguageControl(dialog.querySelector('.template-dialog-head')!);
+    const restoreLanguageControl = moveLanguageControl(dialog.querySelector('[data-lang-slot]')!);
     let finished = false;
     const finish = () => {
       if (finished) return;

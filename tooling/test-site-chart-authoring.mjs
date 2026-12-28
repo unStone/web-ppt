@@ -130,18 +130,41 @@ export * as fileSave from ${JSON.stringify(join(root, 'packages/site/src/editor-
     }
   }
 
-  // 6. 弹窗取消、AbortSignal 取消、非法数值 fast-fail
+  // 6. 弹窗取消、AbortSignal 取消、头部语言插槽归还与 [hidden] 字段联动、非法数值 fast-fail
   {
+    const langHome = document.createElement('header');
+    const langControl = document.createElement('span');
+    langControl.id = 'siteLanguage';
+    langHome.append(langControl);
+    document.body.append(langHome);
+
     const session = await editor.openEditor(sampleBytes, { idPrefix: 'cancel-' });
     const slideId = session.editor.doc.slideOrder[0];
     const ac = new AbortController();
     const p1 = picker.openChartPickerDialog({ editor: session.editor, slideId, signal: ac.signal, lang: 'en' });
     await new Promise((r) => setTimeout(r, 15));
-    assert.ok(document.querySelector('#chartPicker'), 'Abort 前弹窗已打开');
+    const d1 = document.querySelector('#chartPicker');
+    assert.ok(d1, 'Abort 前弹窗已打开');
     assert.equal(document.querySelector('#chartPickerTitle').textContent, 'Insert Chart', '英文模式标题正确');
+    // 头部必须保持左右两个直接子项，语言入口借入右侧动作组插槽且位于关闭按钮前
+    const head = d1.querySelector('header');
+    assert.equal(head.children.length, 2, '头部应仅含标题块与右侧动作组两项');
+    const actions = head.querySelector('.chart-head-actions');
+    assert.ok(actions?.querySelector('[data-lang-slot]')?.contains(langControl), '语言入口应借入独立插槽');
+    assert.equal(actions?.lastElementChild?.hasAttribute('data-close'), true, '关闭按钮应紧靠最右侧');
+    assert.ok(
+      d1.querySelector('style')?.textContent?.includes('#chartPicker [hidden]{display:none!important}'),
+      '样式必须保护 [hidden] 显隐',
+    );
+    assert.equal(d1.querySelector('[data-of-pie]').hidden, true, '默认柱形图应隐藏复合饼图次图形态');
+    d1.querySelector('[data-chart-kind="ofPie"]').click();
+    assert.equal(d1.querySelector('[data-of-pie]').hidden, false, '切到复合饼图应显示次图形态');
+    assert.equal(d1.querySelector('[data-bar-dir]').hidden, true, '切到复合饼图应隐藏柱形方向');
     ac.abort();
     assert.equal(await p1, null, 'AbortSignal 取消返回 null');
     assert.equal(document.querySelector('#chartPicker'), null, 'Abort 后弹窗已清理');
+    assert.equal(langControl.parentElement, langHome, '弹窗关闭后语言入口应归还原位');
+    langHome.remove();
 
     // 非法输入不关闭弹窗并报错
     const p2 = picker.openChartPickerDialog({ editor: session.editor, slideId, lang: 'zh-CN' });
