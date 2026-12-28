@@ -1,5 +1,7 @@
 import { captureChartExParser } from '../chart/hook';
 import { embeddedFontToSfnt } from '../font/eot';
+import { applyColorChanges, colorChangeRulesKey } from '../image/color-change';
+import type { ColorChangeRule } from '../image/color-change';
 import { isTiff, tiffToDataUri } from '../image/tiff';
 import { readImageMetadata } from '../image-metadata';
 import type { ImageMetadata } from '../image-metadata';
@@ -233,6 +235,24 @@ export class Pkg {
     }
     const mime = MIME[ext];
     return mime ? this.blobUrl(path, mime) : null;
+  }
+
+  /**
+   * 按 `<a:clrChange>` 生成色键透明后的独立 PNG 变体 URL。
+   * 仅挂在独立变体缓存键上且不带 sourcePart，绝不覆写原图 existingAssetUrls 或原包字节；
+   * 零命中、不支持的格式或畸形输入自动回退原图。
+   */
+  mediaUrlWithColorChanges(path: string, rules: readonly ColorChangeRule[]): string | null {
+    if (!rules.length) return this.mediaUrl(path);
+    const data = this.files[path];
+    if (!data) return null;
+    const key = `clr|${path}|${colorChangeRulesKey(rules)}`;
+    const result = this.assetStore.cached(key, () => {
+      const transformed = applyColorChanges(data, rules);
+      if (!transformed) return null;
+      return this.assetStore.store(`clr-blob|${key}`, transformed, 'image/png');
+    });
+    return result ?? this.mediaUrl(path);
   }
 
   imageMetadata(path: string): ImageMetadata | null {

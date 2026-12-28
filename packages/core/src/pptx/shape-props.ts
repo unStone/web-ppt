@@ -2,6 +2,8 @@
  * 形状共用属性：xfrm 变换、编辑元数据、填充 / 描边、p:style 主题引用，以及新增形状的默认外观。
  */
 import { PLACEHOLDER_DIRECT_BITS, placeholderDirectFlags } from '../edit-metadata';
+import { parseCssRgba } from '../image/color-change';
+import type { ColorChangeRule } from '../image/color-change';
 import type { ElementBase, Fill, GradientFill, GradientRect, ImageTileAlignment, Slide, Stroke } from '../types';
 import type { PlaceholderDirectFlags } from '../edit-metadata';
 import { attr, boolAttr, emu, kid, kids, numAttr, parseXml } from '../xml';
@@ -255,11 +257,41 @@ function blipTarget(blipFill: Element | null, env: Env): string | null {
   return rid ? (env.rels[rid]?.target ?? null) : null;
 }
 
+function blipColorChanges(blip: Element | null, env: Env): ColorChangeRule[] {
+  const nodes = kids(blip, 'clrChange');
+  if (!nodes.length) return [];
+  const rules: ColorChangeRule[] = [];
+  for (const node of nodes) {
+    const fromEl = kid(node, 'clrFrom');
+    const toEl = kid(node, 'clrTo');
+    const fromCss = childColor(fromEl, env.ctx);
+    const toCss = childColor(toEl, env.ctx);
+    if (!fromCss || !toCss) continue;
+    const from = parseCssRgba(fromCss);
+    const to = parseCssRgba(toCss);
+    if (!from || !to) continue;
+    const useAAttr = attr(node, 'useA');
+    const useA = useAAttr !== '0' && useAAttr !== 'false';
+    let hasToAlpha = to[3] < 255;
+    if (!useA && !hasToAlpha) {
+      for (let c = toEl?.firstElementChild ?? null; c; c = c.nextElementSibling) {
+        if (kid(c, 'alpha') || kid(c, 'alphaMod') || kid(c, 'alphaOff')) {
+          hasToAlpha = true;
+          break;
+        }
+      }
+    }
+    rules.push({ from, to, useA, preserveAlpha: !useA && !hasToAlpha });
+  }
+  return rules;
+}
+
 export function blipUrl(blipFill: Element | null, env: Env): string | null {
   const target = blipTarget(blipFill, env);
   if (!target) return null;
   if (/^https?:/i.test(target)) return target;
-  return env.pkg.mediaUrl(target);
+  const rules = blipColorChanges(kid(blipFill, 'blip'), env);
+  return rules.length && env.pkg.mediaUrlWithColorChanges ? env.pkg.mediaUrlWithColorChanges(target, rules) : env.pkg.mediaUrl(target);
 }
 
 /** blip 的图像效果 → CSS filter */
