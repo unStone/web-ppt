@@ -11,9 +11,11 @@
 <g data-el="109" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(0 0)">
 <path d="M 0 100 A 240 100 0 0 1 480 100 A 240 100 0 0 1 0 100 Z" fill="rgb(255,242,204)" fill-rule="nonzero" stroke="rgb(191,144,0)" stroke-width="4"/>
-<text x="240" y="108.96" text-anchor="middle" xml:space="preserve">
+<g transform="translate(70.29 29.29)">
+<text x="169.71" y="79.67" text-anchor="middle" xml:space="preserve">
 <tspan font-size="26.67" font-family="'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">nested 4px · 20pt</tspan>
 </text>
+</g>
 </g>
 </g>
 </g>
@@ -25,9 +27,11 @@
 <g data-el="112" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(680 140)">
 <path d="M 0 100 A 240 100 0 0 1 480 100 A 240 100 0 0 1 0 100 Z" fill="rgb(255,242,204)" fill-rule="nonzero" stroke="rgb(191,144,0)" stroke-width="4"/>
-<text x="240" y="108.96" text-anchor="middle" xml:space="preserve">
+<g transform="translate(70.29 29.29)">
+<text x="169.71" y="79.67" text-anchor="middle" xml:space="preserve">
 <tspan font-size="26.67" font-family="'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">nested 4px · 20pt</tspan>
 </text>
+</g>
 </g>
 </g>
 </svg>

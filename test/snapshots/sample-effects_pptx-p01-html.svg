@@ -266,13 +266,15 @@
 <g data-el="120" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(1000 330)" filter="url(#s11)">
 <path d="M 0 21.667 A 21.667 21.667 0 0 1 21.667 0 L 178.333 0 A 21.667 21.667 0 0 1 200 21.667 L 200 108.333 A 21.667 21.667 0 0 1 178.333 130 L 21.667 130 A 21.667 21.667 0 0 1 0 108.333 Z" fill="rgb(255,192,0)" fill-rule="nonzero"/>
-<foreignObject width="200" height="130" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:200px;height:130px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(6.35 6.35)">
+<foreignObject width="187.31" height="117.31" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:187.31px;height:117.31px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:21.33px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:21.33px;color:rgb(255,255,255);font-weight:700;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Inner</span>
 </div>
 </div>
 </foreignObject>
+</g>
 </g>
 </g>
 <g data-el="121" style="transform-box:fill-box;transform-origin:center">

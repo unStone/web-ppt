@@ -16,25 +16,31 @@
 <g data-el="1" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(20 40)">
 <path d="M 30 0 L 160 0 L 190 60 L 160 120 L 30 120 L 0 60 Z" fill="rgb(46,117,182)" fill-rule="nonzero"/>
-<text x="95" y="66.27" text-anchor="middle" xml:space="preserve">
+<g transform="translate(25.83 16.32)">
+<text x="69.17" y="49.96" text-anchor="middle" xml:space="preserve">
 <tspan font-size="18.67" font-family="'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)" font-weight="700">缓存A</tspan>
 </text>
+</g>
 </g>
 </g>
 <g data-el="2" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(230 40)">
 <path d="M 30 0 L 160 0 L 190 60 L 160 120 L 30 120 L 0 60 Z" fill="rgb(166,166,166)" fill-rule="nonzero"/>
-<text x="95" y="66.27" text-anchor="middle" xml:space="preserve">
+<g transform="translate(25.83 16.32)">
+<text x="69.17" y="49.96" text-anchor="middle" xml:space="preserve">
 <tspan font-size="18.67" font-family="'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)" font-weight="700">缓存B</tspan>
 </text>
+</g>
 </g>
 </g>
 <g data-el="3" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(440 40)">
 <path d="M 30 0 L 160 0 L 190 60 L 160 120 L 30 120 L 0 60 Z" fill="rgb(112,173,71)" fill-rule="nonzero"/>
-<text x="95" y="66.27" text-anchor="middle" xml:space="preserve">
+<g transform="translate(25.83 16.32)">
+<text x="69.17" y="49.96" text-anchor="middle" xml:space="preserve">
 <tspan font-size="18.67" font-family="'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)" font-weight="700">缓存C</tspan>
 </text>
+</g>
 </g>
 </g>
 </g>

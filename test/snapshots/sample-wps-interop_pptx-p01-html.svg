@@ -59,13 +59,15 @@
 <g data-el="108" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(80 300)">
 <path d="M 0 13.334 A 13.334 13.334 0 0 1 13.334 0 L 40 0 L 39.427 -25.67 L 100 0 L 226.666 0 A 13.334 13.334 0 0 1 240 13.334 L 240 13.333 L 240 13.333 L 240 33.333 L 240 66.666 A 13.334 13.334 0 0 1 226.666 80 L 100 80 L 40 80 L 40 80 L 13.334 80 A 13.334 13.334 0 0 1 0 66.666 L 0 33.333 L 0 13.333 L 0 13.333 Z" fill="rgb(62,112,174)" fill-rule="nonzero"/>
-<foreignObject width="240" height="80" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:240px;height:80px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(3.91 3.91)">
+<foreignObject width="232.19" height="72.19" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:232.19px;height:72.19px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:32px;font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:32px;color:rgb(26,26,26);font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">上</span>
 </div>
 </div>
 </foreignObject>
+</g>
 </g>
 </g>
 <g data-el="109" style="transform-box:fill-box;transform-origin:center">

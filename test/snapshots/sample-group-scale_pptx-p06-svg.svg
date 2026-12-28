@@ -8,9 +8,11 @@
 <g data-el="113" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(30 15)">
 <path d="M 0 20.63 L 307.5 20.63 L 307.5 0 L 390 41.25 L 307.5 82.5 L 307.5 61.88 L 0 61.88 Z" fill="rgb(222,235,247)" fill-rule="nonzero" stroke="rgb(46,117,182)" stroke-width="3"/>
-<text x="195" y="49.31" text-anchor="middle" xml:space="preserve">
+<g transform="translate(0 20.63)">
+<text x="174.37" y="28.69" text-anchor="middle" xml:space="preserve">
 <tspan font-size="24" font-family="'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">flip</tspan>
 </text>
+</g>
 </g>
 </g>
 <g data-el="114" style="transform-box:fill-box;transform-origin:center">

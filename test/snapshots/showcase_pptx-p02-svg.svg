@@ -56,33 +56,41 @@
 <g data-el="391" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(40 80)" filter="url(#s1)">
 <path d="M 0 18.334 A 18.334 18.334 0 0 1 18.334 0 L 171.666 0 A 18.334 18.334 0 0 1 190 18.334 L 190 91.666 A 18.334 18.334 0 0 1 171.666 110 L 18.334 110 A 18.334 18.334 0 0 1 0 91.666 Z" fill="rgb(68,114,196)" fill-rule="nonzero"/>
-<text x="95" y="59.48" text-anchor="middle" xml:space="preserve">
+<g transform="translate(5.37 5.37)">
+<text x="89.63" y="54.11" text-anchor="middle" xml:space="preserve">
 <tspan font-size="13.33" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">外阴影</tspan>
 </text>
+</g>
 </g>
 </g>
 <g data-el="392" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(340 80)" filter="url(#s2)">
 <path d="M 0 18.334 A 18.334 18.334 0 0 1 18.334 0 L 171.666 0 A 18.334 18.334 0 0 1 190 18.334 L 190 91.666 A 18.334 18.334 0 0 1 171.666 110 L 18.334 110 A 18.334 18.334 0 0 1 0 91.666 Z" fill="rgb(237,125,49)" fill-rule="nonzero"/>
-<text x="95" y="59.48" text-anchor="middle" xml:space="preserve">
+<g transform="translate(5.37 5.37)">
+<text x="89.63" y="54.11" text-anchor="middle" xml:space="preserve">
 <tspan font-size="13.33" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">发光</tspan>
 </text>
+</g>
 </g>
 </g>
 <g data-el="393" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(640 80)" filter="url(#s3)">
 <path d="M 0 18.334 A 18.334 18.334 0 0 1 18.334 0 L 171.666 0 A 18.334 18.334 0 0 1 190 18.334 L 190 91.666 A 18.334 18.334 0 0 1 171.666 110 L 18.334 110 A 18.334 18.334 0 0 1 0 91.666 Z" fill="rgb(112,173,71)" fill-rule="nonzero"/>
-<text x="95" y="59.48" text-anchor="middle" xml:space="preserve">
+<g transform="translate(5.37 5.37)">
+<text x="89.63" y="54.11" text-anchor="middle" xml:space="preserve">
 <tspan font-size="13.33" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">柔化边缘</tspan>
 </text>
+</g>
 </g>
 </g>
 <g data-el="394" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(940 80)" filter="url(#s4)">
 <path d="M 0 18.334 A 18.334 18.334 0 0 1 18.334 0 L 171.666 0 A 18.334 18.334 0 0 1 190 18.334 L 190 91.666 A 18.334 18.334 0 0 1 171.666 110 L 18.334 110 A 18.334 18.334 0 0 1 0 91.666 Z" fill="rgb(255,192,0)" fill-rule="nonzero"/>
-<text x="95" y="59.48" text-anchor="middle" xml:space="preserve">
+<g transform="translate(5.37 5.37)">
+<text x="89.63" y="54.11" text-anchor="middle" xml:space="preserve">
 <tspan font-size="13.33" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">阴影+发光</tspan>
 </text>
+</g>
 </g>
 </g>
 <g data-el="395" style="transform-box:fill-box;transform-origin:center">

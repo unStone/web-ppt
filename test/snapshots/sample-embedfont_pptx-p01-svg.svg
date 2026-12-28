@@ -46,9 +46,11 @@
 <g data-el="106" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(60 540)">
 <path d="M 0 20 A 20 20 0 0 1 20 0 L 1140 0 A 20 20 0 0 1 1160 20 L 1160 100 A 20 20 0 0 1 1140 120 L 20 120 A 20 20 0 0 1 0 100 Z" fill="rgb(0,0,0)" fill-rule="nonzero"/>
-<text x="580" y="64.93" text-anchor="middle" xml:space="preserve">
+<g transform="translate(5.86 5.86)">
+<text x="574.14" y="59.07" text-anchor="middle" xml:space="preserve">
 <tspan font-size="14.67" font-family="'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">四段文字都指定 WebPPT Embedded；能不能真按它渲染，取决于容器有没有被还原成 sfnt</tspan>
 </text>
+</g>
 </g>
 </g>
 </svg>

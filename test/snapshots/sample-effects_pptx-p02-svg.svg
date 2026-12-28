@@ -135,9 +135,11 @@
 </g>
 <g id="s18">
 <path d="M 0 20 A 20 20 0 0 1 20 0 L 240 0 A 20 20 0 0 1 260 20 L 260 100 A 20 20 0 0 1 240 120 L 20 120 A 20 20 0 0 1 0 100 Z" fill="rgb(91,155,213)" fill-rule="nonzero"/>
-<text x="130" y="68.06" text-anchor="middle" xml:space="preserve">
+<g transform="translate(5.86 5.86)">
+<text x="124.14" y="62.21" text-anchor="middle" xml:space="preserve">
 <tspan font-size="24" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)" font-weight="700">REFLECT</tspan>
 </text>
+</g>
 </g>
 </g>
 </g>

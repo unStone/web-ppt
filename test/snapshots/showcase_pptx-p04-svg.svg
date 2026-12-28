@@ -214,7 +214,7 @@
 <g data-el="433" style="transform-box:fill-box;transform-origin:center">
 <g transform="rotate(30 90 555) translate(30 520)">
 <path d="M 0 0 L 85 0 L 120 35 L 85 70 L 0 70 Z" fill="rgb(68,114,196)" fill-rule="nonzero"/>
-<text x="60" y="38.58" text-anchor="middle" xml:space="preserve">
+<text x="51.25" y="38.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">rot=1800000</tspan>
 </text>
 </g>
@@ -222,7 +222,7 @@
 <g data-el="434" style="transform-box:fill-box;transform-origin:center">
 <g transform="rotate(-30 240 555) translate(180 520)">
 <path d="M 0 0 L 85 0 L 120 35 L 85 70 L 0 70 Z" fill="rgb(237,125,49)" fill-rule="nonzero"/>
-<text x="60" y="38.58" text-anchor="middle" xml:space="preserve">
+<text x="51.25" y="38.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">rot=-1800000</tspan>
 </text>
 </g>
@@ -232,9 +232,11 @@
 <g transform="translate(60 35) scale(-1 1) translate(-60 -35)">
 <path d="M 0 0 L 85 0 L 120 35 L 85 70 L 0 70 Z" fill="rgb(165,165,165)" fill-rule="nonzero"/>
 </g>
-<text x="60" y="38.58" text-anchor="middle" xml:space="preserve">
+<g transform="translate(17.5 0)">
+<text x="51.25" y="38.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">flipH</tspan>
 </text>
+</g>
 </g>
 </g>
 <g data-el="436" style="transform-box:fill-box;transform-origin:center">
@@ -242,7 +244,7 @@
 <g transform="translate(60 35) scale(1 -1) translate(-60 -35)">
 <path d="M 0 0 L 85 0 L 120 35 L 85 70 L 0 70 Z" fill="rgb(255,192,0)" fill-rule="nonzero"/>
 </g>
-<text x="60" y="38.58" text-anchor="middle" xml:space="preserve">
+<text x="51.25" y="38.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">flipV</tspan>
 </text>
 </g>

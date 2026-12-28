@@ -5,8 +5,9 @@
 <g data-el="5121" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(40 40)">
 <path d="M 0 106.667 A 106.667 106.667 0 0 1 106.667 0 L 1093.333 0 A 106.667 106.667 0 0 1 1200 106.667 L 1200 533.333 A 106.667 106.667 0 0 1 1093.333 640 L 106.667 640 A 106.667 106.667 0 0 1 0 533.333 Z" fill="rgb(166,166,166)" fill-rule="nonzero"/>
-<foreignObject width="1200" height="640" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:1200px;height:640px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
+<g transform="translate(31.24 31.24)">
+<foreignObject width="1137.52" height="577.52" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:1137.52px;height:577.52px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
 <div style="margin:0px 0 2px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:128px;font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:128px;color:rgb(255,255,255);font-weight:700;font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">3</span>
 </div>
@@ -15,6 +16,7 @@
 </div>
 </div>
 </foreignObject>
+</g>
 </g>
 </g>
 <g data-el="5122" style="transform-box:fill-box;transform-origin:center">

@@ -20,8 +20,9 @@
 <g data-el="1" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(20 40)">
 <path d="M 30 0 L 160 0 L 190 60 L 160 120 L 30 120 L 0 60 Z" fill="rgb(46,117,182)" fill-rule="nonzero"/>
-<foreignObject width="190" height="120" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:190px;height:120px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(25.83 16.32)">
+<foreignObject width="138.33" height="87.37" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:138.33px;height:87.37px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:18.67px;font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:18.67px;color:rgb(255,255,255);font-weight:700;font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">缓存A</span>
 </div>
@@ -29,11 +30,13 @@
 </foreignObject>
 </g>
 </g>
+</g>
 <g data-el="2" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(230 40)">
 <path d="M 30 0 L 160 0 L 190 60 L 160 120 L 30 120 L 0 60 Z" fill="rgb(166,166,166)" fill-rule="nonzero"/>
-<foreignObject width="190" height="120" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:190px;height:120px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(25.83 16.32)">
+<foreignObject width="138.33" height="87.37" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:138.33px;height:87.37px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:18.67px;font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:18.67px;color:rgb(255,255,255);font-weight:700;font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">缓存B</span>
 </div>
@@ -41,16 +44,19 @@
 </foreignObject>
 </g>
 </g>
+</g>
 <g data-el="3" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(440 40)">
 <path d="M 30 0 L 160 0 L 190 60 L 160 120 L 30 120 L 0 60 Z" fill="rgb(112,173,71)" fill-rule="nonzero"/>
-<foreignObject width="190" height="120" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:190px;height:120px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(25.83 16.32)">
+<foreignObject width="138.33" height="87.37" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:138.33px;height:87.37px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:18.67px;font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:18.67px;color:rgb(255,255,255);font-weight:700;font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">缓存C</span>
 </div>
 </div>
 </foreignObject>
+</g>
 </g>
 </g>
 </g>

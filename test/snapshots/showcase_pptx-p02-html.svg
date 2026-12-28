@@ -60,8 +60,9 @@
 <g data-el="391" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(40 80)" filter="url(#s1)">
 <path d="M 0 18.334 A 18.334 18.334 0 0 1 18.334 0 L 171.666 0 A 18.334 18.334 0 0 1 190 18.334 L 190 91.666 A 18.334 18.334 0 0 1 171.666 110 L 18.334 110 A 18.334 18.334 0 0 1 0 91.666 Z" fill="rgb(68,114,196)" fill-rule="nonzero"/>
-<foreignObject width="190" height="110" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:190px;height:110px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(5.37 5.37)">
+<foreignObject width="179.26" height="99.26" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:179.26px;height:99.26px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:13.33px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:13.33px;color:rgb(255,255,255);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">外阴影</span>
 </div>
@@ -69,11 +70,13 @@
 </foreignObject>
 </g>
 </g>
+</g>
 <g data-el="392" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(340 80)" filter="url(#s2)">
 <path d="M 0 18.334 A 18.334 18.334 0 0 1 18.334 0 L 171.666 0 A 18.334 18.334 0 0 1 190 18.334 L 190 91.666 A 18.334 18.334 0 0 1 171.666 110 L 18.334 110 A 18.334 18.334 0 0 1 0 91.666 Z" fill="rgb(237,125,49)" fill-rule="nonzero"/>
-<foreignObject width="190" height="110" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:190px;height:110px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(5.37 5.37)">
+<foreignObject width="179.26" height="99.26" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:179.26px;height:99.26px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:13.33px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:13.33px;color:rgb(255,255,255);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">发光</span>
 </div>
@@ -81,11 +84,13 @@
 </foreignObject>
 </g>
 </g>
+</g>
 <g data-el="393" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(640 80)" filter="url(#s3)">
 <path d="M 0 18.334 A 18.334 18.334 0 0 1 18.334 0 L 171.666 0 A 18.334 18.334 0 0 1 190 18.334 L 190 91.666 A 18.334 18.334 0 0 1 171.666 110 L 18.334 110 A 18.334 18.334 0 0 1 0 91.666 Z" fill="rgb(112,173,71)" fill-rule="nonzero"/>
-<foreignObject width="190" height="110" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:190px;height:110px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(5.37 5.37)">
+<foreignObject width="179.26" height="99.26" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:179.26px;height:99.26px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:13.33px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:13.33px;color:rgb(255,255,255);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">柔化边缘</span>
 </div>
@@ -93,16 +98,19 @@
 </foreignObject>
 </g>
 </g>
+</g>
 <g data-el="394" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(940 80)" filter="url(#s4)">
 <path d="M 0 18.334 A 18.334 18.334 0 0 1 18.334 0 L 171.666 0 A 18.334 18.334 0 0 1 190 18.334 L 190 91.666 A 18.334 18.334 0 0 1 171.666 110 L 18.334 110 A 18.334 18.334 0 0 1 0 91.666 Z" fill="rgb(255,192,0)" fill-rule="nonzero"/>
-<foreignObject width="190" height="110" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:190px;height:110px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(5.37 5.37)">
+<foreignObject width="179.26" height="99.26" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:179.26px;height:99.26px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:13.33px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:13.33px;color:rgb(255,255,255);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">阴影+发光</span>
 </div>
 </div>
 </foreignObject>
+</g>
 </g>
 </g>
 <g data-el="395" style="transform-box:fill-box;transform-origin:center">

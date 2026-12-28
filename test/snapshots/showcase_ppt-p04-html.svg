@@ -174,8 +174,8 @@
 <g data-el="6151" style="transform-box:fill-box;transform-origin:center">
 <g transform="rotate(30 90 554.83) translate(30 519.83)">
 <path d="M 0 0 L 85 0 L 120 35 L 85 70 L 0 70 Z" fill="rgb(68,114,196)" fill-rule="nonzero"/>
-<foreignObject width="120" height="70" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:120px;height:70px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
+<foreignObject width="102.5" height="70" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:102.5px;height:70px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:10.67px;font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:10.67px;color:rgb(255,255,255);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">rot=1800000</span>
 </div>
@@ -186,8 +186,8 @@
 <g data-el="6152" style="transform-box:fill-box;transform-origin:center">
 <g transform="rotate(330 239.83 555) translate(179.83 520)">
 <path d="M 0 0 L 85 0 L 120 35 L 85 70 L 0 70 Z" fill="rgb(237,125,49)" fill-rule="nonzero"/>
-<foreignObject width="120" height="70" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:120px;height:70px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
+<foreignObject width="102.5" height="70" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:102.5px;height:70px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:10.67px;font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:10.67px;color:rgb(255,255,255);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">rot=-1800000</span>
 </div>
@@ -200,8 +200,9 @@
 <g transform="translate(60 35) scale(-1 1) translate(-60 -35)">
 <path d="M 0 0 L 85 0 L 120 35 L 85 70 L 0 70 Z" fill="rgb(165,165,165)" fill-rule="nonzero"/>
 </g>
-<foreignObject width="120" height="70" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:120px;height:70px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
+<g transform="translate(17.5 0)">
+<foreignObject width="102.5" height="70" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:102.5px;height:70px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:10.67px;font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:10.67px;color:rgb(255,255,255);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">flipH</span>
 </div>
@@ -209,13 +210,14 @@
 </foreignObject>
 </g>
 </g>
+</g>
 <g data-el="6154" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(480 519.83)">
 <g transform="translate(60 35) scale(1 -1) translate(-60 -35)">
 <path d="M 0 0 L 85 0 L 120 35 L 85 70 L 0 70 Z" fill="rgb(255,192,0)" fill-rule="nonzero"/>
 </g>
-<foreignObject width="120" height="70" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:120px;height:70px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
+<foreignObject width="102.5" height="70" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:102.5px;height:70px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:3.6px 7.2px 3.6px 7.2px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:10.67px;font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:10.67px;color:rgb(255,255,255);font-family:'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">flipV</span>
 </div>

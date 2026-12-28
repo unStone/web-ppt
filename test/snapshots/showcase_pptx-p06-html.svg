@@ -38,13 +38,15 @@
 <g data-el="446" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(0 0)">
 <path d="M 0 40 A 40 40 0 0 1 40 0 L 200 0 A 40 40 0 0 1 240 40 L 240 220 A 40 40 0 0 1 200 260 L 40 260 A 40 40 0 0 1 0 220 Z" fill="rgb(91,155,213)" fill-rule="nonzero"/>
-<foreignObject width="240" height="260" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:240px;height:260px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(11.72 11.72)">
+<foreignObject width="216.57" height="236.57" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:216.57px;height:236.57px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:12px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:12px;color:rgb(255,255,255);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">外层 A</span>
 </div>
 </div>
 </foreignObject>
+</g>
 </g>
 </g>
 <g data-el="611" style="transform-box:fill-box;transform-origin:center">
@@ -53,8 +55,9 @@
 <g data-el="447" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(0 0)">
 <path d="M 0 50 A 120 50 0 0 1 240 50 A 120 50 0 0 1 0 50 Z" fill="rgb(112,173,71)" fill-rule="nonzero"/>
-<foreignObject width="240" height="100" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:240px;height:100px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(35.15 14.64)">
+<foreignObject width="169.71" height="70.71" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:169.71px;height:70.71px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:9.33px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:9.33px;color:rgb(255,255,255);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">内层1</span>
 </div>
@@ -62,16 +65,19 @@
 </foreignObject>
 </g>
 </g>
+</g>
 <g data-el="448" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(0 120)">
 <path d="M 0 50 A 120 50 0 0 1 240 50 A 120 50 0 0 1 0 50 Z" fill="rgb(255,192,0)" fill-rule="nonzero"/>
-<foreignObject width="240" height="100" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:240px;height:100px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(35.15 14.64)">
+<foreignObject width="169.71" height="70.71" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:169.71px;height:70.71px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:9.33px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:9.33px;color:rgb(255,255,255);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">内层2</span>
 </div>
 </div>
 </foreignObject>
+</g>
 </g>
 </g>
 </g>
@@ -119,8 +125,9 @@
 <g data-el="453" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(60 410)">
 <path d="M 0 10 A 10 10 0 0 1 10 0 L 110 0 A 10 10 0 0 1 120 10 L 120 90 A 10 10 0 0 1 110 100 L 10 100 A 10 10 0 0 1 0 90 Z" fill="rgb(68,114,196)" fill-rule="nonzero"/>
-<foreignObject width="120" height="100" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:120px;height:100px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(2.93 2.93)">
+<foreignObject width="114.14" height="94.14" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:114.14px;height:94.14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:10.67px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:10.67px;color:rgb(255,255,255);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">adj 10%</span>
 </div>
@@ -128,11 +135,13 @@
 </foreignObject>
 </g>
 </g>
+</g>
 <g data-el="454" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(210 410)">
 <path d="M 0 25 A 25 25 0 0 1 25 0 L 95 0 A 25 25 0 0 1 120 25 L 120 75 A 25 25 0 0 1 95 100 L 25 100 A 25 25 0 0 1 0 75 Z" fill="rgb(68,114,196)" fill-rule="nonzero"/>
-<foreignObject width="120" height="100" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:120px;height:100px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(7.32 7.32)">
+<foreignObject width="105.36" height="85.36" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:105.36px;height:85.36px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:10.67px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:10.67px;color:rgb(255,255,255);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">adj 25%</span>
 </div>
@@ -140,16 +149,19 @@
 </foreignObject>
 </g>
 </g>
+</g>
 <g data-el="455" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(360 410)">
 <path d="M 0 45 A 45 45 0 0 1 45 0 L 75 0 A 45 45 0 0 1 120 45 L 120 55 A 45 45 0 0 1 75 100 L 45 100 A 45 45 0 0 1 0 55 Z" fill="rgb(68,114,196)" fill-rule="nonzero"/>
-<foreignObject width="120" height="100" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:120px;height:100px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(13.18 13.18)">
+<foreignObject width="93.64" height="73.64" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:93.64px;height:73.64px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:10.67px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:10.67px;color:rgb(255,255,255);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">adj 45%</span>
 </div>
 </div>
 </foreignObject>
+</g>
 </g>
 </g>
 <g data-el="456" style="transform-box:fill-box;transform-origin:center">
