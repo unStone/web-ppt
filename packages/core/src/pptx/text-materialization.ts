@@ -155,6 +155,10 @@ export function materializeParagraph(input: ParagraphMaterialization): Paragraph
   const bulletImage = !suppressBullet && resolved.bullet?.kind === 'image' ? resolveBulletImage(resolved.bullet, env.resolveImage) : null;
   const bulletColor =
     resolved.buColor ?? (bullet && firstRunPreHlinkColor && firstRunPreHlinkColor !== runs[0]?.color ? firstRunPreHlinkColor : null);
+  // 只在段落含 \t 或显式非空 tabLst 时物化制表位元数据，避免无制表符页面产生无关 JSON 膨胀。
+  const hasTab = runs.some((run) => run.text.includes('\t'));
+  const tabs = resolved.tabs?.length ? resolved.tabs.map((stop) => ({ ...stop })) : undefined;
+  const defTabSz = (hasTab || tabs !== undefined) && resolved.defTabSz !== undefined ? resolved.defTabSz : undefined;
   return {
     align: effective.align,
     lvl,
@@ -170,6 +174,8 @@ export function materializeParagraph(input: ParagraphMaterialization): Paragraph
     bulletSize: resolved.buSizePts !== undefined ? resolved.buSizePts / maxSize : (resolved.buSizePct ?? null),
     bulletImage,
     rtl: resolved.rtl,
+    ...(tabs ? { tabs } : {}),
+    ...(defTabSz !== undefined ? { defTabSz } : {}),
     ...(env.edit
       ? {
           editInfo: {

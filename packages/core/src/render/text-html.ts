@@ -9,10 +9,12 @@ import type { TextBody, TextRun, TextVert } from '../types';
 import { hasFullWidth, isOpening, squeezeEm } from './cjk-punct';
 import {
   BULLET_IMAGE_GAP,
+  DEFAULT_TAB_SIZE,
   bulletImageSize,
   bulletImageTop,
   layoutText,
   paraNeedsSqueeze,
+  paragraphTabWidths,
   resolveTextScale,
   safeBulletImageUrl,
 } from './text-layout';
@@ -107,14 +109,26 @@ function runStyle(run: TextRun, scale: number): string {
  * 相邻侧——它是字符级性质，与浏览器怎么断行无关。行首行尾的收半格
  * 在这条路径上做不了：断行归浏览器，输出时不知道首尾落在哪。
  */
-function squeezedHtml(text: string, forceAll: boolean, allowQuotes = true): string {
+function squeezedHtml(text: string, forceAll: boolean, allowQuotes = true, runIndex = -1, tabWidths?: ReadonlyMap<string, number>): string {
   const chars = [...text];
   let out = '';
+  let utf16Pos = 0;
   for (let i = 0; i < chars.length; i++) {
     const ch = chars[i];
+    const pos = utf16Pos;
+    utf16Pos += ch.length;
     if (ch === '\n') {
       out += '<br/>';
       continue;
+    }
+    if (ch === '\t' && tabWidths) {
+      const adv = tabWidths.get(`${runIndex}:${pos}`);
+      if (adv !== undefined) {
+        // DOM 内必须保留真实 "\t" 字符以维持编辑器 text-dom.ts 字符偏移映射；
+        // height:0 避免 CSS 2.1 §10.8.1 将 overflow:hidden inline-block 的底缘压到基线上而撑高行盒。
+        out += `<span style="display:inline-block;width:${r(adv)}px;height:0;overflow:hidden;vertical-align:baseline;text-indent:0">\t</span>`;
+        continue;
+      }
     }
     const em = squeezeEm(ch, allowQuotes);
     if (!em || !(forceAll || (i > 0 && squeezeEm(chars[i - 1], allowQuotes) > 0))) {
@@ -126,7 +140,15 @@ function squeezedHtml(text: string, forceAll: boolean, allowQuotes = true): stri
   return out;
 }
 
-function renderRun(run: TextRun, scale: number, squeeze: boolean, marker: string, allowQuotes = true): string {
+function renderRun(
+  run: TextRun,
+  scale: number,
+  squeeze: boolean,
+  marker: string,
+  allowQuotes = true,
+  runIndex = -1,
+  tabWidths?: ReadonlyMap<string, number>,
+): string {
   // 公式在编辑模型里是一个原子；data-r 放在 SVG 根上不会引入额外 inline 盒，
   // 因而带标记与不带标记的排版完全相同。
   if (run.math?.length) {
@@ -140,7 +162,7 @@ function renderRun(run: TextRun, scale: number, squeeze: boolean, marker: string
     }
   }
   const empty = !run.text;
-  const content = run.text ? squeezedHtml(run.text, squeeze, allowQuotes) : '&#160;';
+  const content = run.text ? squeezedHtml(run.text, squeeze, allowQuotes, runIndex, tabWidths) : '&#160;';
   const emptyMarker = marker && empty ? ' data-empty="true"' : '';
   const span = `<span${marker}${emptyMarker} style="${esc(runStyle(run, scale))}">${decorateText(content, run, 'span')}</span>`;
   return withHyperlink(span, run.link);
@@ -179,13 +201,19 @@ function positionedEngineRun(
   lineHeight: number,
   semanticOnly = false,
   allowQuotes = true,
+  fixedWidth?: number,
 ): string {
   const body = renderRun({ ...run, text }, scale, squeeze, marker, allowQuotes);
   const family = run.fonts.length ? `font-family:${fontFamily(run)};` : '';
+  const boxCss = semanticOnly
+    ? 'width:0;overflow:hidden;opacity:0;'
+    : fixedWidth !== undefined
+      ? `width:${r(fixedWidth)}px;overflow:hidden;`
+      : 'overflow:visible;';
   const style =
     `position:absolute;left:${r(left)}px;top:0;height:${r(lineHeight)}px;`
     + `font-size:${r(run.size * scale)}px;${family}line-height:${r(lineHeight)}px;white-space:pre;`
-    + (semanticOnly ? 'width:0;overflow:hidden;opacity:0;' : 'overflow:visible;');
+    + boxCss;
   return `<span data-engine-${semanticOnly ? 'semantic' : 'segment'}="true" style="${esc(style)}">${body}</span>`;
 }
 
@@ -286,6 +314,7 @@ function renderEngineParagraph(text: TextBody, paragraphIndex: number, lines: re
           state.line.height,
           false,
           allowQuotes,
+          segment.text === '\t' ? segment.width : undefined,
         ),
       );
       cursors[segment.runIndex] = segment.to;
@@ -354,6 +383,10 @@ export function renderTextBodyToHtml(source: TextBody, w: number, h: number, opt
   const markers = opts.includeEditMarkers !== false;
 
   const last = t.paragraphs.length - 1;
+  const keepEnds = t.spcFirstLastPara === true;
+  const rawBoxW = w - pl - pr;
+  const columns = Math.max(1, Math.min(Math.floor(t.columns ?? 1), 16));
+  const colW = columns === 1 ? rawBoxW : (rawBoxW - (t.columnGap ?? 0) * (columns - 1)) / columns;
   const paras = t.paragraphs
     .map((p, pi) => {
       const first = p.runs[0];
@@ -376,7 +409,16 @@ export function renderTextBodyToHtml(source: TextBody, w: number, h: number, opt
       const paraFont = paraMinRun?.fonts.length ? `font-family:${fontFamily(paraMinRun)};` : '';
       const allowQuotes = p.runs.some((run) => hasFullWidth(run.text));
       const squeeze = t.wrap && paraNeedsSqueeze(p, w - pl - pr - Math.max(0, p.marL), scale, true, opts.measureText);
-      const runs = p.runs.map((run, ri) => renderRun(run, scale, squeeze, markers ? ` data-r="${pi}.${ri}"` : '', allowQuotes)).join('');
+      const hasTab = p.runs.some((run) => run.text.includes('\t'));
+      // PowerPoint 制表位均相对文本框内容左缘（marL 之前）计位，而 CSS tab-size 相对 padding-left 之后计位；
+      // 含显式 tabs 或非零 marL/indent 时统一走 layoutText 精确推进宽，其余无显式 tabs 场景直接用 CSS tab-size。
+      const useMeasuredTabs = hasTab && (!!p.tabs?.length || p.marL > 0 || p.indent !== 0);
+      const tabWidths = useMeasuredTabs
+        ? paragraphTabWidths(p, Math.max(1, colW - Math.max(0, p.marL)), scale, t.wrap, opts.measureText)
+        : undefined;
+      const runs = p.runs
+        .map((run, ri) => renderRun(run, scale, squeeze, markers ? ` data-r="${pi}.${ri}"` : '', allowQuotes, ri, tabWidths))
+        .join('');
 
       let bullet = '';
       // 项目符号由段落属性控制，不是正文字符；编辑层里禁止直接把光标落进去。
@@ -401,14 +443,16 @@ export function renderTextBodyToHtml(source: TextBody, w: number, h: number, opt
         bullet = `<span${bulletMarker} style="${esc(`${hangingCss}font-size:${r(size)}px;line-height:0;color:${color};${font}`)}">${esc(p.bullet)}&#160;</span>`;
       }
 
+      const tabSizeCss = hasTab && !p.tabs?.length ? `tab-size:${r(p.defTabSz ?? DEFAULT_TAB_SIZE)}px;` : '';
       const style =
-        `margin:${pi === 0 ? 0 : r(p.spaceBefore)}px 0 ${pi === last ? 0 : r(p.spaceAfter)}px 0;`
+        `margin:${pi === 0 && !keepEnds ? 0 : r(p.spaceBefore)}px 0 ${pi === last && !keepEnds ? 0 : r(p.spaceAfter)}px 0;`
         + `text-align:${p.align};`
         + `padding-left:${r(Math.max(0, p.marL))}px;`
         + `text-indent:${r(p.indent)}px;`
         + `font-size:${r(paraMinSize)}px;${paraFont}`
         + `line-height:${p.lineHeight !== null ? r(p.lineHeight) : '1.2'};`
         + (p.rtl ? 'direction:rtl;' : '')
+        + tabSizeCss
         + `white-space:${t.wrap ? 'pre-wrap' : 'pre'};word-break:break-word;`;
       const paraMarker = markers ? ` data-p="${pi}"` : '';
       return `<div${paraMarker} style="${esc(style)}">${bullet}${runs}</div>`;

@@ -1,5 +1,5 @@
 import { parseSafeExternalUrl } from '../types';
-import type { Paragraph, TextBody, TextRun } from '../types';
+import type { Paragraph, ParagraphTabStop, TextBody, TextRun } from '../types';
 import { hasFullWidth, squeezePlan, squeezeTotal } from './cjk-punct';
 import { fontSize, mathOf, measureTextWidth } from './text-measure';
 import type { TextMeasure } from './text-measure';
@@ -18,6 +18,22 @@ export type {
 export type { TextMeasure } from './text-measure';
 
 export const BULLET_IMAGE_GAP = 4;
+export const DEFAULT_TAB_SIZE = 96;
+const MIN_TAB_ADVANCE = 4;
+
+/**
+ * 计算距文本框内容左缘 `cursorX` 之后的下一个制表位：
+ * 优先命中显式 `tabs`（按 pos 升序），超出或无显式表时回退到 `defTabSz` 等距网格。
+ */
+export function nextTabStop(cursorX: number, tabs: readonly ParagraphTabStop[] | undefined, defTabSz = DEFAULT_TAB_SIZE): ParagraphTabStop {
+  if (tabs?.length) {
+    for (const stop of tabs) {
+      if (stop.pos > cursorX + 0.5) return stop;
+    }
+  }
+  const step = Number.isFinite(defTabSz) && defTabSz > 0 ? defTabSz : DEFAULT_TAB_SIZE;
+  return { pos: (Math.floor((cursorX + 0.5) / step) + 1) * step, align: 'l' };
+}
 
 const SAFE_DATA_IMAGE_URL = /^data:image\/[a-z0-9.+-]+(?:;[a-z0-9=._+-]+)*(?:;base64)?,/i;
 
@@ -137,6 +153,8 @@ export interface Token {
   /** 硬换行 */
   br: boolean;
   space: boolean;
+  /** 水平制表符 \t；宽度在断行阶段按当前横坐标与制表位动态求值 */
+  tab?: boolean;
   /** 全角标点的空半格，放不下时可以挤掉（见 cjk-punct.ts） */
   squeeze: number;
   /** 仅含双语弯引号（“/”）的可挤量，须本行含全角 CJK 字符时才启用 */
@@ -198,15 +216,16 @@ function tokenize(runs: IndexedRun[], scale: number, measurer?: TextMeasure): To
     const display = displayWithSource(run);
     const text = display.text;
     if (!text) continue;
-    // 保留空格、按 CJK 逐字、按空白与拉丁词切分
-    const pieces = text.matchAll(/\n|[^\S\n]+|[⺀-鿿가-퟿＀-｠　-〿]|[^\s⺀-鿿가-퟿＀-｠　-〿]+/g);
+    // 保留空格、将 \t 切为独立原子 token、按 CJK 逐字、按空白与拉丁词切分
+    const pieces = text.matchAll(/\n|\t|[^\S\n\t]+|[⺀-鿿가-퟿＀-｠　-〿]|[^\s⺀-鿿가-퟿＀-｠　-〿]+/g);
     for (const match of pieces) {
       const piece = match[0];
       const start = match.index;
       const end = start + piece.length;
+      const isTab = piece === '\t';
       const em = fontSize(run, scale);
-      const strictSqueeze = squeezeTotal(piece, false) * em;
-      const fullSqueeze = squeezeTotal(piece, true) * em;
+      const strictSqueeze = isTab ? 0 : squeezeTotal(piece, false) * em;
+      const fullSqueeze = isTab ? 0 : squeezeTotal(piece, true) * em;
       out.push({
         text: piece,
         run,
@@ -214,10 +233,11 @@ function tokenize(runs: IndexedRun[], scale: number, measurer?: TextMeasure): To
         from: display.starts[start] ?? 0,
         to: display.ends[end] ?? run.text.length,
         bullet,
-        atomic: false,
-        width: piece === '\n' ? 0 : measureTextWidth(piece, run, scale, measurer),
+        atomic: isTab,
+        width: piece === '\n' || isTab ? 0 : measureTextWidth(piece, run, scale, measurer),
         br: piece === '\n',
-        space: /^[^\S\n]+$/.test(piece),
+        space: !isTab && /^[^\S\n]+$/.test(piece),
+        ...(isTab ? { tab: true } : {}),
         squeeze: strictSqueeze,
         quoteSqueeze: fullSqueeze - strictSqueeze,
       });
@@ -234,6 +254,7 @@ export interface Seg {
   to?: number;
   bullet?: boolean;
   atomic?: boolean;
+  tab?: boolean;
   tokens?: Token[];
   width: number;
 }
@@ -278,7 +299,8 @@ function baseSqueezeOf(line: Line): number {
 
 function pushSeg(line: Line, token: Token): void {
   const last = line.segs[line.segs.length - 1];
-  if (last && last.run === token.run && last.to === token.from && last.bullet === token.bullet) {
+  // \t 保持独立段，让 SVG 路径可跳过字形并以精确 x 定位后续片段、HTML 路径可逐位映射推进宽度。
+  if (last && !last.tab && !token.tab && last.run === token.run && last.to === token.from && last.bullet === token.bullet) {
     last.text += token.text;
     last.width += token.width;
     last.to = token.to;
@@ -293,6 +315,7 @@ function pushSeg(line: Line, token: Token): void {
       to: token.to,
       bullet: token.bullet,
       atomic: token.atomic,
+      ...(token.tab ? { tab: true } : {}),
       tokens: [token],
       width: token.width,
     });
@@ -308,7 +331,46 @@ function pushSeg(line: Line, token: Token): void {
   }
 }
 
-function wrap(tokens: Token[], maxWidth: number, wrapOn: boolean, firstIndent: number): Line[] {
+interface TabLayoutContext {
+  marL: number;
+  tabs?: readonly ParagraphTabStop[];
+  defTabSz?: number;
+  scale: number;
+  measurer?: TextMeasure;
+}
+
+/** 计算当前制表位所需的水平推进量与紧随片段宽度（用于 r/ctr/dec 对齐及右边界防浮点误折行）。 */
+function computeTabAdvance(
+  cursorX: number,
+  stop: ParagraphTabStop,
+  tokens: readonly Token[],
+  tabIndex: number,
+  scale: number,
+  measurer?: TextMeasure,
+): { adv: number; segW: number } {
+  if (stop.align === 'l') return { adv: Math.max(MIN_TAB_ADVANCE, stop.pos - cursorX), segW: 0 };
+  let segW = 0;
+  let decW = 0;
+  let foundDot = false;
+  for (let k = tabIndex + 1; k < tokens.length; k++) {
+    const tk = tokens[k];
+    if (tk.br || tk.tab) break;
+    if (stop.align === 'dec' && !foundDot) {
+      const dot = tk.text.indexOf('.');
+      if (dot >= 0) {
+        if (dot > 0) decW += measureTextWidth(tk.text.slice(0, dot), tk.run, scale, measurer);
+        foundDot = true;
+      } else {
+        decW += tk.width;
+      }
+    }
+    segW += tk.width;
+  }
+  const offset = stop.align === 'ctr' ? segW / 2 : stop.align === 'dec' ? decW : segW;
+  return { adv: Math.max(MIN_TAB_ADVANCE, stop.pos - cursorX - offset), segW };
+}
+
+function wrap(tokens: Token[], maxWidth: number, wrapOn: boolean, firstIndent: number, tabCtx?: TabLayoutContext): Line[] {
   const lines: Line[] = [];
   const blank = (): Line => ({
     segs: [],
@@ -321,8 +383,10 @@ function wrap(tokens: Token[], maxWidth: number, wrapOn: boolean, firstIndent: n
     baseSqueeze: 0,
   });
   let line: Line = blank();
+  const marL = tabCtx?.marL ?? 0;
   // 悬挂缩进（firstIndent < 0）把首行起点向左拉出 marL，右边界不变，故首行可用宽为 maxWidth - firstIndent。
   let limit = Math.max(1, maxWidth - firstIndent);
+  let lineStartOffset = marL + firstIndent;
 
   const flush = (): void => {
     if (line.hasCjk) line.squeeze += line.quoteSqueeze;
@@ -333,15 +397,47 @@ function wrap(tokens: Token[], maxWidth: number, wrapOn: boolean, firstIndent: n
     lines.push(line);
     line = blank();
     limit = Math.max(1, maxWidth);
+    lineStartOffset = marL;
   };
 
   const isLatinWordPart = (token: Token): boolean =>
-    !token.br && !token.space && !token.bullet && !token.atomic && !hasFullWidth(token.text);
+    !token.br && !token.space && !token.tab && !token.bullet && !token.atomic && !hasFullWidth(token.text);
 
   for (let i = 0; i < tokens.length; ) {
     const token = tokens[i];
     if (token.br) {
       flush();
+      i++;
+      continue;
+    }
+    if (token.tab) {
+      const tabs = tabCtx?.tabs;
+      const defTabSz = tabCtx?.defTabSz ?? DEFAULT_TAB_SIZE;
+      const scale = tabCtx?.scale ?? 1;
+      const measurer = tabCtx?.measurer;
+      const resolveTab = (): { adv: number; stop: ParagraphTabStop; segW: number } => {
+        const cursorX = lineStartOffset + line.width;
+        const stop = nextTabStop(cursorX, tabs, defTabSz);
+        const { adv, segW } = computeTabAdvance(cursorX, stop, tokens, i, scale, measurer);
+        return { adv, stop, segW };
+      };
+      let { adv, stop, segW } = resolveTab();
+      const hasFollowingContent = i + 1 < tokens.length && !tokens[i + 1].br;
+      if (wrapOn && line.width > 0 && line.segs.some((seg) => !seg.bullet) && line.width + adv > limit) {
+        if (hasFollowingContent) {
+          flush();
+          ({ adv, stop, segW } = resolveTab());
+        } else {
+          // 行尾孤立 \t 不另起空行，仅收紧到行末避免误报溢出。
+          adv = Math.max(0, limit - line.width);
+        }
+      }
+      // 右对齐制表位恰好贴齐右边界时，避免 IEEE-754 微小舍入误差把末词误折到下一行。
+      if (wrapOn && stop.align === 'r' && segW > 0) {
+        const end = line.width + adv + segW;
+        if (end > limit && end - limit < 0.5) adv = Math.max(0, adv - (end - limit) - 1e-4);
+      }
+      pushSeg(line, { ...token, width: adv });
       i++;
       continue;
     }
@@ -384,6 +480,43 @@ function wrap(tokens: Token[], maxWidth: number, wrapOn: boolean, firstIndent: n
   return lines;
 }
 
+function layoutSingleParagraph(p: Paragraph, availWidth: number, scale: number, wrapOn: boolean, measurer?: TextMeasure): Line[] {
+  const bullet = bulletToken(p, scale, measurer);
+  const runs: IndexedRun[] = p.runs.map((run, runIndex) => ({ run, runIndex, bullet: false }));
+  const tokens = [...(bullet ? [bullet] : []), ...tokenize(runs, scale, measurer)];
+  return wrap(tokens, Math.max(1, availWidth), wrapOn, p.indent, {
+    marL: Math.max(0, p.marL),
+    tabs: p.tabs,
+    defTabSz: p.defTabSz,
+    scale,
+    measurer,
+  });
+}
+
+/**
+ * 计算段落内每个 `\t` 的精确推进宽度（px），键为 `${runIndex}:${utf16Offset}`。
+ * 供 HTML 路径在显式 `tabLst` 或非零缩进/左边距下与原生 SVG 路径保持逐像素一致。
+ */
+export function paragraphTabWidths(
+  p: Paragraph,
+  availWidth: number,
+  scale: number,
+  wrapOn: boolean,
+  measurer?: TextMeasure,
+): Map<string, number> {
+  const out = new Map<string, number>();
+  const lines = layoutSingleParagraph(p, availWidth, scale, wrapOn, measurer);
+  for (const line of lines) {
+    for (const seg of line.segs) {
+      if (!seg.tab) continue;
+      for (const token of seg.tokens ?? []) {
+        if (token.tab) out.set(`${token.runIndex}:${token.from}`, token.width);
+      }
+    }
+  }
+  return out;
+}
+
 /**
  * 这个段落在给定宽度下需要挤压标点才放得下吗。
  *
@@ -393,10 +526,7 @@ function wrap(tokens: Token[], maxWidth: number, wrapOn: boolean, firstIndent: n
 export function paraNeedsSqueeze(p: Paragraph, maxWidth: number, scale: number, wrapOn: boolean, measurer?: TextMeasure): boolean {
   const allowQuotes = p.runs.some((run) => hasFullWidth(run.text));
   if (maxWidth <= 0 || !p.runs.some((run) => squeezeTotal(run.text, allowQuotes) > 0)) return false;
-  const bullet = bulletToken(p, scale, measurer);
-  const runs = p.runs.map((run, runIndex) => ({ run, runIndex, bullet: false }));
-  const tokens = [...(bullet ? [bullet] : []), ...tokenize(runs, scale, measurer)];
-  return wrap(tokens, maxWidth, wrapOn, p.indent).some((l) => l.squeezed);
+  return layoutSingleParagraph(p, maxWidth, scale, wrapOn, measurer).some((l) => l.squeezed);
 }
 
 // ---------------- 渲染 ----------------
@@ -429,19 +559,23 @@ interface RenderItem {
 /** 段落排版：把每段拆成行并算出行高。renderTextSvg 与自动缩放测量共用。 */
 function layoutParagraphs(t: TextBody, boxW: number, scale: number, measurer?: TextMeasure): LaidPara[] {
   const last = t.paragraphs.length - 1;
+  const keepEnds = t.spcFirstLastPara === true;
   return t.paragraphs.map((p, pi) => {
     const first = p.runs[0];
-    const bullet = bulletToken(p, scale, measurer);
-    const runs: IndexedRun[] = p.runs.map((run, runIndex) => ({ run, runIndex, bullet: false }));
-    const tokens = [...(bullet ? [bullet] : []), ...tokenize(runs, scale, measurer)];
     const avail = Math.max(1, boxW - Math.max(0, p.marL));
-    const lines = wrap(tokens, avail, t.wrap, p.indent);
+    const lines = layoutSingleParagraph(p, avail, scale, t.wrap, measurer);
     const lineHeights = lines.map((l) => {
       const base = (l.size || first?.size || 18) * scale;
       return base * (p.lineHeight ?? 1.2);
     });
-    // PowerPoint 不画文本框首段的段前和末段的段后，text-html.ts 与此一致。
-    return { lines, para: p, before: pi === 0 ? 0 : p.spaceBefore, after: pi === last ? 0 : p.spaceAfter, lineHeights };
+    // 缺省下 PowerPoint 不画文本框首段的段前和末段的段后；bodyPr@spcFirstLastPara="1" 时保留。
+    return {
+      lines,
+      para: p,
+      before: pi === 0 && !keepEnds ? 0 : p.spaceBefore,
+      after: pi === last && !keepEnds ? 0 : p.spaceAfter,
+      lineHeights,
+    };
   });
 }
 

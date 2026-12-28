@@ -258,13 +258,35 @@ export function renderTextSvg(
     const colOriginX = pl + line.columnIndex * (colW + columnGap);
     const colRight = colOriginX + colW;
     const canJustify = line.align === 'justify' && isSoftWrappedLine(para, line, nextLine);
+    const hasTab = segs.some((segment) => segment.text === '\t');
+    const emitTabChunked = (chunkSource: readonly Seg[], rangeSource: ReadonlyArray<readonly [number, number]>): void => {
+      // SVG/XML 会把 <text> 内的原始 \t 折叠为单空格，且矢量 PDF 仅按 <text x> 定位；
+      // 因此跳过 \t 字形本身，将各内容段按精确布局 x 分别输出为独立 <text>。
+      let chunkStart = 0;
+      for (let i = 0; i <= chunkSource.length; i++) {
+        if (i < chunkSource.length && chunkSource[i].text !== '\t') continue;
+        if (i > chunkStart) {
+          const chunkSegs = chunkSource.slice(chunkStart, i);
+          const chunkRanges = rangeSource.slice(chunkStart, i);
+          const head = chunkSegs[0];
+          const chunkX = line.rtl ? (head.x ?? line.x) + (head.layoutWidth ?? head.width) : (head.x ?? line.x);
+          const tspans = renderLineSpans(chunkSegs, chunkRanges, plan, scale, addDef, includeEditMarkers);
+          out.push(
+            `<text x="${r(chunkX)}" y="${r(line.baseline)}" text-anchor="start"`
+              + (line.rtl ? ' direction="rtl" unicode-bidi="embed"' : '')
+              + ` xml:space="preserve">${tspans}</text>`,
+          );
+        }
+        chunkStart = i + 1;
+      }
+    };
     if (segs.some((segment) => segment.run.math?.length)) {
       // 公式是 <g>，塞不进 <text>。含公式的行按绝对 x 逐段输出。
       let x = line.x;
       for (const [i, seg] of segs.entries()) {
         if (seg.bulletImage) {
           out.push(renderBulletImage(seg));
-        } else {
+        } else if (seg.text !== '\t') {
           const math = seg.run.math?.length ? mathOf(seg.run, scale) : null;
           if (math) {
             out.push(withHyperlink(`<g transform="translate(${r(x)} ${r(line.baseline)})">${math.svg}</g>`, seg.run.link));
@@ -296,20 +318,26 @@ export function renderTextSvg(
       if (contentSegs.length) {
         const contentRanges = segRanges.slice(1);
         const contentSqueeze = segSqueeze.slice(1);
-        const firstContent = contentSegs[0];
-        const contentAnchorX = line.rtl
-          ? (firstContent.x ?? line.x) + (firstContent.layoutWidth ?? firstContent.width)
-          : (firstContent.x ?? line.x);
-        const targetWidth = line.rtl ? contentAnchorX - colOriginX : colRight - contentAnchorX;
-        const justify = canJustify ? justifyAttr(contentSegs, contentSqueeze, targetWidth, scale, measureText) : '';
-        const tspans = renderLineSpans(contentSegs, contentRanges, plan, scale, addDef, includeEditMarkers);
-        out.push(
-          `<text x="${r(contentAnchorX)}" y="${r(line.baseline)}" text-anchor="start"`
-            + (line.rtl ? ' direction="rtl" unicode-bidi="embed"' : '')
-            + justify
-            + ` xml:space="preserve">${tspans}</text>`,
-        );
+        if (hasTab) {
+          emitTabChunked(contentSegs, contentRanges);
+        } else {
+          const firstContent = contentSegs[0];
+          const contentAnchorX = line.rtl
+            ? (firstContent.x ?? line.x) + (firstContent.layoutWidth ?? firstContent.width)
+            : (firstContent.x ?? line.x);
+          const targetWidth = line.rtl ? contentAnchorX - colOriginX : colRight - contentAnchorX;
+          const justify = canJustify ? justifyAttr(contentSegs, contentSqueeze, targetWidth, scale, measureText) : '';
+          const tspans = renderLineSpans(contentSegs, contentRanges, plan, scale, addDef, includeEditMarkers);
+          out.push(
+            `<text x="${r(contentAnchorX)}" y="${r(line.baseline)}" text-anchor="start"`
+              + (line.rtl ? ' direction="rtl" unicode-bidi="embed"' : '')
+              + justify
+              + ` xml:space="preserve">${tspans}</text>`,
+          );
+        }
       }
+    } else if (hasTab) {
+      emitTabChunked(segs, segRanges);
     } else {
       const targetWidth = line.rtl ? line.anchorX - colOriginX : colRight - line.x;
       const justify = canJustify ? justifyAttr(segs, segSqueeze, targetWidth, scale, measureText) : '';

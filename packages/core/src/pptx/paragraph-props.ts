@@ -12,6 +12,9 @@ const ALIGN: Record<string, Paragraph['align']> = {
 
 export function mergeParagraphProps(base: ParaProps, over: ParaProps): ParaProps {
   const merged = { ...base, ...over, rp: { ...base.rp, ...over.rp } };
+  // 本层 <a:tabLst> 整表替换继承表，未声明（undefined）时保留基表。
+  if (over.tabs === undefined && base.tabs !== undefined) merged.tabs = base.tabs;
+  if (over.defTabSz === undefined && base.defTabSz !== undefined) merged.defTabSz = base.defTabSz;
   // lnSpc / spcBef / spcAft 的 spcPct / spcPts 是同一 choice；直接层选择一种时必须遮住继承层的另一种。
   if (over.lnPct !== undefined) delete merged.lnPx;
   if (over.lnPx !== undefined) delete merged.lnPct;
