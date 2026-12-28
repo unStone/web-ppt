@@ -1,4 +1,4 @@
-import type { Fill } from '@web-ppt/core';
+import type { Fill, GradientFill, GradientRect } from '@web-ppt/core';
 import { assertDataObject, own } from './data-validation';
 import { effectiveElement } from './projection';
 import type { EditDoc, ElementFillState, ElementId } from './types';
@@ -71,19 +71,58 @@ export function normalizeDrawingColor(value: string): string {
   return alpha >= 1 ? `rgb(${channels.join(',')})` : `rgba(${channels.join(',')},${alpha})`;
 }
 
+const RADIAL_PATHS = new Set<NonNullable<GradientFill['radialPath']>>(['circle', 'rect', 'shape']);
+
+function normalizeGradientRect(rect: GradientRect): GradientRect {
+  const quantize = (value: number): number => Math.round(value * 100000) / 100000 || 0;
+  return { l: quantize(rect.l), t: quantize(rect.t), r: quantize(rect.r), b: quantize(rect.b) };
+}
+
+function assertGradientRect(value: unknown, label: string): asserts value is GradientRect {
+  assertDataObject(value, ['l', 't', 'r', 'b'], label);
+  const rect = value as Partial<Record<keyof GradientRect, unknown>>;
+  for (const field of ['l', 't', 'r', 'b'] as const) {
+    const raw = rect[field];
+    const scaled = typeof raw === 'number' ? Math.round(raw * 100000) : Number.NaN;
+    if (typeof raw !== 'number' || !Number.isFinite(raw) || scaled < -2147483648 || scaled > 2147483647) {
+      throw new Error(`${label}.${field} 必须是 DrawingML 范围内可写回的有限比例`);
+    }
+  }
+}
+
 export function normalizeVectorFill(fill: VectorFill): VectorFill {
   if (fill.type === 'none') return { type: 'none' };
   if (fill.type === 'solid') return { type: 'solid', color: normalizeDrawingColor(fill.color) };
   if (fill.type === 'gradient') {
     const angle = fill.radial === true ? 0 : Math.round(fill.angle * 60000) / 60000;
+    const stops = fill.stops.map((stop) => ({
+      pos: Math.round(stop.pos * 100000) / 100000,
+      color: normalizeDrawingColor(stop.color),
+    }));
+    const rawTile = fill.tileRect ? normalizeGradientRect(fill.tileRect) : undefined;
+    const tileRect = rawTile && (rawTile.l !== 0 || rawTile.t !== 0 || rawTile.r !== 0 || rawTile.b !== 0) ? rawTile : undefined;
+    if (fill.radial === true) {
+      const radialPath = fill.radialPath ?? 'circle';
+      const fillToRect = fill.fillToRect ? normalizeGradientRect(fill.fillToRect) : undefined;
+      const centered = !fillToRect || (fillToRect.l === 0.5 && fillToRect.t === 0.5 && fillToRect.r === 0.5 && fillToRect.b === 0.5);
+      if (radialPath === 'circle' && !tileRect && centered) {
+        return { type: 'gradient', angle, stops, radial: true };
+      }
+      return {
+        type: 'gradient',
+        angle,
+        stops,
+        radial: true,
+        radialPath,
+        ...(fillToRect ? { fillToRect } : {}),
+        ...(tileRect ? { tileRect } : {}),
+      };
+    }
     return {
       type: 'gradient',
       angle,
-      stops: fill.stops.map((stop) => ({
-        pos: Math.round(stop.pos * 100000) / 100000,
-        color: normalizeDrawingColor(stop.color),
-      })),
-      ...(fill.radial === true ? { radial: true } : {}),
+      stops,
+      ...(tileRect ? { tileRect } : {}),
     };
   }
   return {
@@ -107,8 +146,15 @@ export function assertVectorFill(value: unknown, label: string): asserts value i
     return;
   }
   if (type === 'gradient') {
-    assertDataObject(value, ['type', 'angle', 'stops', 'radial'], label);
-    const gradient = value as { angle?: unknown; stops?: unknown; radial?: unknown };
+    assertDataObject(value, ['type', 'angle', 'stops', 'radial', 'radialPath', 'fillToRect', 'tileRect'], label);
+    const gradient = value as {
+      angle?: unknown;
+      stops?: unknown;
+      radial?: unknown;
+      radialPath?: unknown;
+      fillToRect?: unknown;
+      tileRect?: unknown;
+    };
     const angleUnits = typeof gradient.angle === 'number' ? Math.round(gradient.angle * 60000) : Number.NaN;
     if (
       typeof gradient.angle !== 'number'
@@ -121,6 +167,22 @@ export function assertVectorFill(value: unknown, label: string): asserts value i
     }
     if (gradient.radial !== undefined && typeof gradient.radial !== 'boolean') {
       throw new Error(`${label}.radial 必须是布尔值`);
+    }
+    if (gradient.radialPath !== undefined) {
+      if (
+        gradient.radial !== true
+        || typeof gradient.radialPath !== 'string'
+        || !RADIAL_PATHS.has(gradient.radialPath as NonNullable<GradientFill['radialPath']>)
+      ) {
+        throw new Error(`${label}.radialPath 仅允许在径向渐变上使用 circle / rect / shape`);
+      }
+    }
+    if (gradient.fillToRect !== undefined) {
+      if (gradient.radial !== true) throw new Error(`${label}.fillToRect 仅允许在径向渐变上使用`);
+      assertGradientRect(gradient.fillToRect, `${label}.fillToRect`);
+    }
+    if (gradient.tileRect !== undefined) {
+      assertGradientRect(gradient.tileRect, `${label}.tileRect`);
     }
     if (!Array.isArray(gradient.stops) || gradient.stops.length < 2 || gradient.stops.length > 10) {
       throw new Error(`${label}.stops 必须包含 2–10 个 stop`);

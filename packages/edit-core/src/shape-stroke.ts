@@ -1,7 +1,7 @@
-import type { LineEnd, Stroke } from '@web-ppt/core';
+import type { GradientFill, LineEnd, Stroke } from '@web-ppt/core';
 import { assertDataObject, own } from './data-validation';
 import { effectiveElement } from './projection';
-import { assertDrawingColor, normalizeDrawingColor } from './shape-fill';
+import { assertDrawingColor, assertVectorFill, normalizeDrawingColor, normalizeVectorFill } from './shape-fill';
 import type { EditDoc, ElementId, ElementStrokeState } from './types';
 
 export type StrokeCommandValue = Stroke | { readonly type: 'none' } | null;
@@ -39,7 +39,7 @@ function assertLineEnd(value: unknown, label: string): asserts value is LineEnd 
 }
 
 export function assertStroke(value: unknown, label: string): asserts value is Stroke {
-  assertDataObject(value, ['color', 'width', 'dash', 'cap', 'join', 'head', 'tail', 'compound'], label);
+  assertDataObject(value, ['color', 'width', 'dash', 'cap', 'join', 'head', 'tail', 'compound', 'gradientFill'], label);
   const stroke = value as Partial<Record<keyof Stroke, unknown>>;
   assertDrawingColor(stroke.color, `${label}.color`);
   if (
@@ -80,6 +80,12 @@ export function assertStroke(value: unknown, label: string): asserts value is St
   }
   if (stroke.head !== undefined) assertLineEnd(stroke.head, `${label}.head`);
   if (stroke.tail !== undefined) assertLineEnd(stroke.tail, `${label}.tail`);
+  if (stroke.gradientFill !== undefined && stroke.gradientFill !== null) {
+    if (typeof stroke.gradientFill !== 'object' || (stroke.gradientFill as { type?: unknown }).type !== 'gradient') {
+      throw new Error(`${label}.gradientFill 必须是渐变填充对象或 null`);
+    }
+    assertVectorFill(stroke.gradientFill, `${label}.gradientFill`);
+  }
 }
 
 export function strokeDashName(stroke: Stroke): string | null {
@@ -103,8 +109,9 @@ export function normalizeStroke(stroke: Stroke): Stroke {
     w: end?.w ?? 3,
     h: end?.h ?? 3,
   });
+  const gradientFill = stroke.gradientFill ? (normalizeVectorFill(stroke.gradientFill) as GradientFill) : undefined;
   return {
-    color: normalizeDrawingColor(stroke.color),
+    color: gradientFill ? gradientFill.stops[0].color : normalizeDrawingColor(stroke.color),
     width,
     dash: ratios ? ratios.map((ratio) => ratio * unit) : null,
     cap: stroke.cap ?? 'butt',
@@ -112,6 +119,7 @@ export function normalizeStroke(stroke: Stroke): Stroke {
     head: normalizeEnd(stroke.head),
     tail: normalizeEnd(stroke.tail),
     compound: stroke.compound ?? 'sng',
+    ...(gradientFill ? { gradientFill } : {}),
   };
 }
 

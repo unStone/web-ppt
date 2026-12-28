@@ -1,4 +1,4 @@
-import type { Fill, LineEnd, Stroke } from '@web-ppt/core';
+import type { Fill, GradientRect, LineEnd, Stroke } from '@web-ppt/core';
 import { own } from '../data-validation';
 import { strokeDashName } from '../shape-stroke';
 import type { ElementRecord } from '../types';
@@ -15,6 +15,15 @@ import { patchBackgroundImageFill } from './background-image';
 
 const FILL_NAMES = new Set(['noFill', 'solidFill', 'gradFill', 'blipFill', 'pattFill', 'grpFill']);
 const LINE_CONTROLLED = new Set([...FILL_NAMES, 'prstDash', 'custDash', 'round', 'bevel', 'miter', 'headEnd', 'tailEnd']);
+
+function appendRelativeRect(parent: XmlElement, name: 'fillToRect' | 'tileRect', rect: GradientRect): void {
+  const node = namespacedElement(parent, DRAWINGML_NS, name);
+  setXmlAttribute(node, 'l', String(Math.round(rect.l * 100000)));
+  setXmlAttribute(node, 't', String(Math.round(rect.t * 100000)));
+  setXmlAttribute(node, 'r', String(Math.round(rect.r * 100000)));
+  setXmlAttribute(node, 'b', String(Math.round(rect.b * 100000)));
+  insertXmlChildUnchecked(parent, node);
+}
 
 export function appendVectorFill(properties: XmlElement, fill: Exclude<Fill, { type: 'image' }>): void {
   const node = namespacedElement(
@@ -39,12 +48,14 @@ export function appendVectorFill(properties: XmlElement, fill: Exclude<Fill, { t
       appendDrawingColor(item, stop.color);
     }
     const direction = namespacedElement(node, DRAWINGML_NS, fill.radial ? 'path' : 'lin');
-    if (fill.radial) setXmlAttribute(direction, 'path', 'circle');
+    if (fill.radial) setXmlAttribute(direction, 'path', fill.radialPath ?? 'circle');
     else {
       setXmlAttribute(direction, 'ang', String(Math.round(fill.angle * 60000)));
       setXmlAttribute(direction, 'scaled', '1');
     }
     insertXmlChildUnchecked(node, direction);
+    if (fill.radial && fill.fillToRect) appendRelativeRect(direction, 'fillToRect', fill.fillToRect);
+    if (fill.tileRect) appendRelativeRect(node, 'tileRect', fill.tileRect);
     return;
   }
   setXmlAttribute(node, 'prst', fill.preset);
@@ -98,9 +109,13 @@ function patchLine(properties: XmlElement, stroke: Stroke | null, materializeDef
   if (stroke.compound !== undefined || materializeDefaults) {
     setXmlAttribute(line, 'cmpd', stroke.compound ?? 'sng');
   }
-  const solid = namespacedElement(line, DRAWINGML_NS, 'solidFill');
-  insertXmlInOrder(line, solid);
-  appendDrawingColor(solid, stroke.color);
+  if (stroke.gradientFill?.stops.length) {
+    appendVectorFill(line, stroke.gradientFill);
+  } else {
+    const solid = namespacedElement(line, DRAWINGML_NS, 'solidFill');
+    insertXmlInOrder(line, solid);
+    appendDrawingColor(solid, stroke.color);
+  }
   const dashName = strokeDashName(stroke);
   if (dashName || materializeDefaults) {
     const dash = namespacedElement(line, DRAWINGML_NS, 'prstDash');
