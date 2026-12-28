@@ -16,7 +16,7 @@
 <path d="M 0 27.997 A 27.997 27.997 0 0 1 27.997 0 L 286.964 0 A 27.997 27.997 0 0 1 314.961 27.997 L 314.961 139.982 A 27.997 27.997 0 0 1 286.964 167.979 L 27.997 167.979 A 27.997 27.997 0 0 1 0 139.982 Z" fill="url(#s1)" fill-rule="nonzero"/>
 <foreignObject width="314.96" height="167.98" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:314.96px;height:167.98px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:26.67px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:26.67px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:26.67px;color:rgb(255,255,255);font-weight:700;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">渐变圆角矩形</span>
 </div>
 </div>
@@ -28,7 +28,7 @@
 <path d="M 0 83.99 A 120.735 83.99 0 0 1 241.47 83.99 A 120.735 83.99 0 0 1 0 83.99 Z" fill="rgb(237,125,49)" fill-rule="nonzero" stroke="rgb(31,56,100)" stroke-width="4"/>
 <foreignObject width="241.47" height="167.98" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:241.47px;height:167.98px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:21.33px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:21.33px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:21.33px;color:rgb(255,255,255);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">椭圆+描边</span>
 </div>
 </div>
@@ -55,11 +55,11 @@
 <path d="M 0 0 L 566.929 0 L 566.929 356.955 L 0 356.955 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="566.93" height="356.96" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:566.93px;height:356.96px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:30px;text-indent:-30px;font-size:24px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:30px;text-indent:-30px;font-size:24px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="display:inline-block;min-width:30px;text-indent:0;font-size:24px;line-height:0;color:rgb(0,0,0);">•&#160;</span>
 <span style="font-size:24px;color:rgb(0,0,0);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">字符项目符号第一条</span>
 </div>
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:30px;text-indent:-30px;font-size:18.67px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:30px;text-indent:-30px;font-size:18.67px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="display:inline-block;min-width:30px;text-indent:0;font-size:24px;line-height:0;color:rgb(0,0,0);">•&#160;</span>
 <span style="font-size:24px;color:rgb(0,0,0);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">第二条，带换行</span>
 <span style="font-size:24px;color:rgb(0,0,0);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
@@ -67,15 +67,15 @@
 </span>
 <span style="font-size:18.67px;color:rgb(0,0,0);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">（软换行后的小字）</span>
 </div>
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:36px;text-indent:-36px;font-size:24px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:36px;text-indent:-36px;font-size:24px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="display:inline-block;min-width:36px;text-indent:0;font-size:24px;line-height:0;color:rgb(0,0,0);">1.&#160;</span>
 <span style="font-size:24px;color:rgb(0,0,0);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">自动编号一</span>
 </div>
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:36px;text-indent:-36px;font-size:24px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:36px;text-indent:-36px;font-size:24px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="display:inline-block;min-width:36px;text-indent:0;font-size:24px;line-height:0;color:rgb(0,0,0);">2.&#160;</span>
 <span style="font-size:24px;color:rgb(0,0,0);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">自动编号二</span>
 </div>
-<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;font-size:21.33px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;font-size:21.33px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:21.33px;color:rgb(0,0,0);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">
 <span style="text-decoration-line:line-through;text-decoration-style:solid">右对齐删除线</span>
 </span>
