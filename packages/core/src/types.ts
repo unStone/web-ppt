@@ -517,12 +517,34 @@ export interface InteractiveSequence {
   restart: 'always' | 'whenNotActive' | 'never';
 }
 
+/** DrawingML 相对矩形（ST_RelativeRect）：四边内缩比例（0-1，可为负值或 >1）。 */
+export interface GradientRect {
+  l: number;
+  t: number;
+  r: number;
+  b: number;
+}
+
 export type Fill =
   | { type: 'solid'; color: string }
-  | { type: 'gradient'; angle: number; stops: GradientStop[]; radial?: boolean }
+  | {
+      type: 'gradient';
+      angle: number;
+      stops: GradientStop[];
+      radial?: boolean;
+      /** DrawingML a:path@path；缺省按 'circle' 处理。 */
+      radialPath?: 'circle' | 'rect' | 'shape';
+      /** DrawingML a:path/a:fillToRect；定义径向渐变焦点矩形。 */
+      fillToRect?: GradientRect;
+      /** DrawingML a:gradFill/a:tileRect；定义渐变铺展区域相对框。 */
+      tileRect?: GradientRect;
+    }
   | { type: 'image'; src: string; tile?: ImageTile; alpha?: number; crop?: { l: number; t: number; r: number; b: number } }
   | { type: 'pattern'; fg: string; bg: string; preset: string }
   | { type: 'none' };
+
+/** 渐变填充（线性或径向）；供 Fill 与 Stroke.gradientFill 共用。 */
+export type GradientFill = Extract<Fill, { type: 'gradient' }>;
 
 export interface ImageTile {
   sx: number;
@@ -568,6 +590,11 @@ export interface Stroke {
   tail?: LineEnd;
   /** 复合线型（双线等）暂只用于标记 */
   compound?: string;
+  /**
+   * 渐变描边（`a:ln/a:gradFill`）。非空时 `color` 仍保留首个色标，
+   * 供不支持渐变描边的旧消费方与端点箭头 marker 回退。
+   */
+  gradientFill?: GradientFill | null;
 }
 
 /** 格式无关的三维场景；按需 three-d 模块投影为 SVG，默认渲染保留轻量近似。 */
@@ -600,6 +627,13 @@ export interface Shape3D {
   bevelBottomWidth?: number;
   lightRig?: string;
   lightDirection?: string;
+  /** lightRig/rot 的三轴旋转角（度），来自 lat/lon/rev（1/60000 度）。 */
+  lightRotX?: number;
+  lightRotY?: number;
+  lightRotZ?: number;
+  /** 顶部/底部斜角剖面预设名（DrawingML ST_BevelPresetType，缺省 'circle'）。 */
+  bevelTopPreset?: string;
+  bevelBottomPreset?: string;
 }
 
 export interface Effects {
@@ -672,6 +706,26 @@ export interface ElementEditInfo {
 
 export type SlideElement = ShapeElement | ImageElement | GroupElement | TableElement | UnsupportedElement;
 
+/** DrawingML ST_PathFillMode；控制多 <a:path> 形状中单条子路径的填色明暗或关闭填充。 */
+export type PathFillMode = 'norm' | 'none' | 'darken' | 'darkenLess' | 'lighten' | 'lightenLess';
+
+/** 自定义几何中携带独立 fill/stroke 属性的单条 <a:path> 投影。 */
+export interface ShapeSubPath {
+  d: string;
+  /** 缺省 'norm'。 */
+  fill?: PathFillMode;
+  /** 缺省 true；false 表示 a:path@stroke="0" 不描边。 */
+  stroke?: boolean;
+}
+
+/** 形状几何固有的文本排布框（局部坐标 0..w, 0..h，来自预设或 custGeom 的 <a:rect>）。 */
+export interface TextRect {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
 export interface ShapeElement extends ElementBase {
   kind: 'shape';
   /** SVG path d（局部坐标 0,0-w,h）；null 表示纯文本框，无可见几何 */
@@ -681,6 +735,10 @@ export interface ShapeElement extends ElementBase {
   text: TextBody | null;
   /** 开放路径：只描边不填充 */
   openGeom?: boolean;
+  /** 多 <a:path> 存在异构 fill/stroke 时的分层路径；缺省表示整条 path 统一应用 fill/stroke。 */
+  subPaths?: ShapeSubPath[];
+  /** 几何非满框时的文本容器区域；缺省表示整个元素框 (0, 0, w, h)。 */
+  textRect?: TextRect;
 }
 
 /** 媒体对象（音频 / 视频）：封面帧走 ImageElement.src，本字段记录可播放的源 */
@@ -822,6 +880,8 @@ export interface TextBodyLayoutProperties {
   /** 分栏 */
   columns?: number;
   columnGap?: number;
+  /** a:bodyPr@spcFirstLastPara；true 时保留首段 spaceBefore 与末段 spaceAfter（缺省 false）。 */
+  spcFirstLastPara?: boolean;
 }
 
 export interface TextBody extends TextBodyLayoutProperties {
@@ -855,6 +915,14 @@ export interface ParagraphBulletStyleInfo {
   readonly size?: { readonly kind: 'percent' | 'points'; readonly value: number } | null;
 }
 
+/** DrawingML 段落制表位（a:pPr/a:tabLst/a:tab）。 */
+export interface ParagraphTabStop {
+  /** 距文本框内容左缘的绝对位置（px，由 EMU 换算）。 */
+  pos: number;
+  /** l=左对齐（默认）, ctr=居中, r=右对齐, dec=小数点对齐。 */
+  align: 'l' | 'ctr' | 'r' | 'dec';
+}
+
 export interface Paragraph {
   align: 'left' | 'center' | 'right' | 'justify';
   lvl: number;
@@ -875,6 +943,10 @@ export interface Paragraph {
   bulletImage?: string | null;
   /** 从右到左 */
   rtl?: boolean;
+  /** 显式制表位表（按 pos 升序）；省略表示仅按默认制表间隔推进。 */
+  tabs?: ParagraphTabStop[];
+  /** 默认制表间隔（px，来自 pPr@defTabSz）；省略表示 OOXML 缺省 914400 EMU（96px）。 */
+  defTabSz?: number;
   /** 只在 edit 解析保留；删除直接 pPr 时恢复继承链，而不是把有效值摊平。 */
   editInfo?: {
     inheritedParagraphProps: {
