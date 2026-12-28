@@ -198,7 +198,7 @@ export function parseFillElement(el: Element | null, env: Env): Fill | null {
         preset: attr(el, 'prst') ?? 'pct50',
       };
     case 'grpFill':
-      return null;
+      return env.groupFill ?? null;
   }
   return null;
 }
@@ -252,6 +252,20 @@ const DASH: Record<string, number[]> = {
 
 const CAPS: Record<string, Stroke['cap']> = { flat: 'butt', rnd: 'round', sq: 'square' };
 
+/** ECMA-376 §20.1.8.21：custDash 的 d / sp 为相对线宽的百分比（十万分数或 Strict %）。 */
+function parseCustDash(custDash: Element | null, strokeWidth: number): number[] | null {
+  if (!custDash) return null;
+  const stops = kids(custDash, 'ds');
+  if (!stops.length) return null;
+  const out: number[] = [];
+  for (const ds of stops) {
+    const d = Math.max(0, numAttr(ds, 'd') ?? 100000);
+    const sp = Math.max(0, numAttr(ds, 'sp') ?? 100000);
+    out.push((d / 100000) * strokeWidth, (sp / 100000) * strokeWidth);
+  }
+  return out.some((v) => v > 0) ? out : null;
+}
+
 /** 解析 a:ln 元素；themeLn 为主题线样式（已带 phClr 的 env） */
 export function parseLnElement(ln: Element | null, env: Env, fallback: Stroke | null): Stroke | null {
   if (!ln) return fallback;
@@ -264,8 +278,18 @@ export function parseLnElement(ln: Element | null, env: Env, fallback: Stroke | 
   if (!color) return fallback ? { ...fallback, width } : null;
 
   const dashName = attr(kid(ln, 'prstDash'), 'val');
+  const custDashEl = kid(ln, 'custDash');
+  const custDash = parseCustDash(custDashEl, width > 0 ? width : 1);
   const unit = Math.max(width, 1);
-  const dash = dashName ? (dashName === 'solid' ? null : (DASH[dashName] ?? [4, 3]).map((m) => m * unit)) : (fallback?.dash ?? null);
+  const dash =
+    custDash
+    ?? (dashName
+      ? dashName === 'solid'
+        ? null
+        : (DASH[dashName] ?? [4, 3]).map((m) => m * unit)
+      : custDashEl
+        ? null
+        : (fallback?.dash ?? null));
 
   const head = parseLineEnd(kid(ln, 'headEnd')) ?? fallback?.head;
   const tail = parseLineEnd(kid(ln, 'tailEnd')) ?? fallback?.tail;

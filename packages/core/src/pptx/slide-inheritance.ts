@@ -4,7 +4,7 @@ import { extractLstStyle } from './text';
 import type { LevelStyles, ThemeFonts } from './text';
 import type { ImageMetadata } from '../image-metadata';
 import { findPlaceholderByIdentity } from '../placeholder-match';
-import type { TextBody } from '../types';
+import type { Fill, TextBody } from '../types';
 import { parseThemeSource, themeColorsForInheritance } from './theme-catalog';
 
 /** external：TargetMode="External"，target 保持原文；否则 target 已解析为包内绝对路径 */
@@ -53,6 +53,8 @@ export interface Env {
   layoutCatalog?: boolean;
   /** 同一页大量文本框通常共享九级样式；按值驻留可避免编辑快照重复深拷贝。 */
   textLevelTemplateCache?: Map<string, TextBody>;
+  /** 来自祖先 p:grpSpPr 的填充，供子形状 <a:grpFill/> 继承。 */
+  groupFill?: Fill | null;
 }
 
 export interface SlideInheritance {
