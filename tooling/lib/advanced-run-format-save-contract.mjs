@@ -103,7 +103,9 @@ export async function runAdvancedRunFormatSaveContract({ core, edit, generate, l
       && reopenedTarget.spacing === 4
       && reopenedTarget.caps === 'small'
       && reopenedTarget.baseline === -22
-      && reopenedIdentity.some((run) => run.field === 'datetime1' && run.link === 'https://example.com/advanced-format' && !run.u)
+      && reopenedIdentity.some(
+        (run) => run.field === 'datetime1' && run.link === 'https://example.com/advanced-format' && run.u && run.underline === 'sng',
+      )
       && reopenedIdentity.some((run) => run.math?.length)
       && reopenedNoHighlight.highlight === 'rgba(0,0,0,0)',
   );

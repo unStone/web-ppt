@@ -114,7 +114,7 @@
 <g data-el="103" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(40 226)">
 <path d="M 0 0 L 200 0 L 200 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="100" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="100" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">外阴影</tspan>
 </text>
 </g>
@@ -127,7 +127,7 @@
 <g data-el="105" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(280 226)">
 <path d="M 0 0 L 200 0 L 200 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="100" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="100" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">内阴影（右下）</tspan>
 </text>
 </g>
@@ -140,7 +140,7 @@
 <g data-el="107" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(520 226)">
 <path d="M 0 0 L 200 0 L 200 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="100" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="100" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">内阴影（左上）</tspan>
 </text>
 </g>
@@ -153,7 +153,7 @@
 <g data-el="109" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(760 226)">
 <path d="M 0 0 L 200 0 L 200 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="100" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="100" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">内阴影（无位移）</tspan>
 </text>
 </g>
@@ -166,7 +166,7 @@
 <g data-el="111" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(1000 226)">
 <path d="M 0 0 L 200 0 L 200 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="100" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="100" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">内阴影（彩色）</tspan>
 </text>
 </g>
@@ -179,7 +179,7 @@
 <g data-el="113" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(40 466)">
 <path d="M 0 0 L 200 0 L 200 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="100" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="100" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">发光</tspan>
 </text>
 </g>
@@ -192,7 +192,7 @@
 <g data-el="115" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(280 466)">
 <path d="M 0 0 L 200 0 L 200 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="100" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="100" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">柔化边缘</tspan>
 </text>
 </g>
@@ -205,7 +205,7 @@
 <g data-el="117" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(520 466)">
 <path d="M 0 0 L 200 0 L 200 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="100" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="100" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">内阴影 + 发光</tspan>
 </text>
 </g>
@@ -218,7 +218,7 @@
 <g data-el="119" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(760 466)">
 <path d="M 0 0 L 200 0 L 200 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="100" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="100" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">内阴影（渐变填充）</tspan>
 </text>
 </g>
@@ -234,7 +234,7 @@
 <g data-el="121" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(1000 466)">
 <path d="M 0 0 L 200 0 L 200 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="100" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="100" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">内阴影 + 文字</tspan>
 </text>
 </g>

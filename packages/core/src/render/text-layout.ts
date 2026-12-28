@@ -1,5 +1,6 @@
+import { parseSafeExternalUrl } from '../types';
 import type { Paragraph, TextBody, TextRun } from '../types';
-import { squeezePlan, squeezeTotal } from './cjk-punct';
+import { hasFullWidth, squeezePlan, squeezeTotal } from './cjk-punct';
 import { fontSize, mathOf, measureTextWidth } from './text-measure';
 import type { TextMeasure } from './text-measure';
 import type { TextLayout, TextLayoutLine, TextLayoutOptions } from './text-layout-types';
@@ -15,6 +16,112 @@ export type {
   TextLayoutSegment,
 } from './text-layout-types';
 export type { TextMeasure } from './text-measure';
+
+export const BULLET_IMAGE_GAP = 4;
+
+const SAFE_DATA_IMAGE_URL = /^data:image\/[a-z0-9.+-]+(?:;[a-z0-9=._+-]+)*(?:;base64)?,/i;
+
+/** 图片项目符号仅接受图片 data URI、blob URL 或安全 http(s) URL，拒绝危险协议与控制字符。 */
+export function safeBulletImageUrl(src: string | null | undefined): string | null {
+  if (!src || /[\u0000-\u001f\u007f]/.test(src)) return null;
+  if (SAFE_DATA_IMAGE_URL.test(src)) return src;
+  if (src.startsWith('blob:') && !/[\s"'<>\\]/.test(src)) {
+    try {
+      return new URL(src).protocol === 'blob:' ? src : null;
+    } catch {
+      return null;
+    }
+  }
+  const external = parseSafeExternalUrl(src);
+  return external && (external.protocol === 'http:' || external.protocol === 'https:') ? src : null;
+}
+
+/** 图片项目符号边长（px）；与 HTML 路径保持同比例并遵守 bulletSize 覆盖。 */
+export function bulletImageSize(p: Paragraph, scale: number): number {
+  const baseSize = (p.runs[0]?.size ?? 18) * scale;
+  const bulletScale =
+    p.bulletSize !== null && p.bulletSize !== undefined && Number.isFinite(p.bulletSize) && p.bulletSize > 0 ? p.bulletSize : 1;
+  return baseSize * 0.8 * bulletScale;
+}
+
+/** 图片项目符号相对基线的垂直居中顶部 y（px）；SVG 与 engine HTML 共用，保证双路径一致。 */
+export function bulletImageTop(baseline: number, baseSize: number, imgSize: number): number {
+  return baseline - baseSize * 0.3 - imgSize / 2;
+}
+
+/** 构造项目符号的原子 token：图片与文本统一遵守悬挂缩进（indent < 0）制表对齐至 marL。 */
+function bulletToken(p: Paragraph, scale: number, measurer?: TextMeasure): Token | null {
+  const hanging = p.indent < 0 ? -p.indent : 0;
+  const first = p.runs[0];
+  if (p.bulletImage) {
+    const imgUrl = safeBulletImageUrl(p.bulletImage);
+    if (!imgUrl) return null;
+    const imgSize = bulletImageSize(p, scale);
+    const bulletScale =
+      p.bulletSize !== null && p.bulletSize !== undefined && Number.isFinite(p.bulletSize) && p.bulletSize > 0 ? p.bulletSize : 1;
+    const baseRun: TextRun = first ?? {
+      text: '',
+      b: false,
+      i: false,
+      u: false,
+      strike: false,
+      size: 18,
+      color: '#000',
+      fonts: [],
+    };
+    const run = bulletTextRun({
+      ...baseRun,
+      text: '',
+      size: baseRun.size * Math.max(1, 0.8 * bulletScale),
+      color: p.bulletColor ?? baseRun.color,
+    });
+    return {
+      text: '',
+      run,
+      runIndex: -1,
+      from: 0,
+      to: 0,
+      bullet: true,
+      atomic: true,
+      width: Math.max(imgSize + BULLET_IMAGE_GAP, hanging),
+      br: false,
+      space: false,
+      squeeze: 0,
+    };
+  }
+  if (p.bullet && first) {
+    const text = `${p.bullet} `;
+    const run = bulletTextRun({
+      ...first,
+      text,
+      size: first.size * (p.bulletSize ?? 1),
+      color: p.bulletColor ?? first.color,
+    });
+    let width: number;
+    if (hanging > 0) {
+      const glyphWidth = measureTextWidth(p.bullet, run, scale, measurer);
+      const gap = Math.min(measureTextWidth(' ', run, scale, measurer), fontSize(run, scale) * 0.3);
+      // 悬挂缩进在符号本体后制表至 marL；本体与 marL 之间至少留 3px 时精确齐平，否则保留正常空格避免粘连。
+      width = glyphWidth + 3 <= hanging ? hanging : glyphWidth + gap;
+    } else {
+      width = measureTextWidth(text, run, scale, measurer);
+    }
+    return {
+      text,
+      run,
+      runIndex: -1,
+      from: 0,
+      to: 0,
+      bullet: true,
+      atomic: false,
+      width,
+      br: false,
+      space: false,
+      squeeze: 0,
+    };
+  }
+  return null;
+}
 
 // ---------------- 断行 ----------------
 
@@ -32,6 +139,8 @@ export interface Token {
   space: boolean;
   /** 全角标点的空半格，放不下时可以挤掉（见 cjk-punct.ts） */
   squeeze: number;
+  /** 仅含双语弯引号（“/”）的可挤量，须本行含全角 CJK 字符时才启用 */
+  quoteSqueeze?: number;
 }
 
 interface IndexedRun {
@@ -95,6 +204,9 @@ function tokenize(runs: IndexedRun[], scale: number, measurer?: TextMeasure): To
       const piece = match[0];
       const start = match.index;
       const end = start + piece.length;
+      const em = fontSize(run, scale);
+      const strictSqueeze = squeezeTotal(piece, false) * em;
+      const fullSqueeze = squeezeTotal(piece, true) * em;
       out.push({
         text: piece,
         run,
@@ -106,7 +218,8 @@ function tokenize(runs: IndexedRun[], scale: number, measurer?: TextMeasure): To
         width: piece === '\n' ? 0 : measureTextWidth(piece, run, scale, measurer),
         br: piece === '\n',
         space: /^[^\S\n]+$/.test(piece),
-        squeeze: squeezeTotal(piece) * fontSize(run, scale),
+        squeeze: strictSqueeze,
+        quoteSqueeze: fullSqueeze - strictSqueeze,
       });
     }
   }
@@ -131,6 +244,10 @@ export interface Line {
   size: number;
   /** 本行全角标点合计能挤掉多少 */
   squeeze: number;
+  /** 本行双语弯引号合计可挤量（行内含全角字符时并入 squeeze） */
+  quoteSqueeze: number;
+  /** 本行是否含全角 CJK 字符 */
+  hasCjk: boolean;
   /** 本行确实挤了标点才放得下；渲染时要把位移做出来 */
   squeezed: boolean;
   /** 无条件挤压量（行首起始标点、行尾句读、连续标点对），成行即生效、与 squeezed 无关 */
@@ -182,18 +299,33 @@ function pushSeg(line: Line, token: Token): void {
   }
   line.width += token.width;
   line.squeeze += token.squeeze;
-  // 公式比正文高，行高得按它的实际高度算，否则上下行会咬在一起
-  const mh = token.run.math?.length ? mathOf(token.run, 1) : null;
-  line.size = Math.max(line.size, mh ? (mh.h + mh.d) / 1.2 : token.run.size);
+  line.quoteSqueeze += token.quoteSqueeze ?? 0;
+  if (!line.hasCjk && hasFullWidth(token.text)) line.hasCjk = true;
+  if (!token.bullet) {
+    // 公式比正文高，行高得按它的实际高度算，否则上下行会咬在一起；项目符号放大不撑高段落行距。
+    const mh = token.run.math?.length ? mathOf(token.run, 1) : null;
+    line.size = Math.max(line.size, mh ? (mh.h + mh.d) / 1.2 : token.run.size);
+  }
 }
 
 function wrap(tokens: Token[], maxWidth: number, wrapOn: boolean, firstIndent: number): Line[] {
   const lines: Line[] = [];
-  const blank = (): Line => ({ segs: [], width: 0, size: 0, squeeze: 0, squeezed: false, baseSqueeze: 0 });
+  const blank = (): Line => ({
+    segs: [],
+    width: 0,
+    size: 0,
+    squeeze: 0,
+    quoteSqueeze: 0,
+    hasCjk: false,
+    squeezed: false,
+    baseSqueeze: 0,
+  });
   let line: Line = blank();
-  let limit = Math.max(1, maxWidth - Math.max(0, firstIndent));
+  // 悬挂缩进（firstIndent < 0）把首行起点向左拉出 marL，右边界不变，故首行可用宽为 maxWidth - firstIndent。
+  let limit = Math.max(1, maxWidth - firstIndent);
 
   const flush = (): void => {
+    if (line.hasCjk) line.squeeze += line.quoteSqueeze;
     // 自然宽度放不下、挤掉标点的空半格才放得下 —— 那就挤
     line.squeezed = line.width > limit && line.width - line.squeeze <= limit;
     // 断行判定按全角，成行的无条件挤压只影响有效宽度，不反过来影响断行
@@ -203,18 +335,50 @@ function wrap(tokens: Token[], maxWidth: number, wrapOn: boolean, firstIndent: n
     limit = Math.max(1, maxWidth);
   };
 
-  for (const token of tokens) {
+  const isLatinWordPart = (token: Token): boolean =>
+    !token.br && !token.space && !token.bullet && !token.atomic && !hasFullWidth(token.text);
+
+  for (let i = 0; i < tokens.length; ) {
+    const token = tokens[i];
     if (token.br) {
       flush();
+      i++;
       continue;
     }
-    // 挤压优先于断行：先看挤掉标点空半格后放不放得下，放不下才断
-    const fits = line.width + token.width - (line.squeeze + token.squeeze) <= limit;
-    if (wrapOn && line.width > 0 && !fits) {
-      if (token.space) continue; // 行尾空格丢弃
+    // 跨 run 紧邻的非空白西文/符号片段属于同一词簇（如 "<" + "personGrp"、"t" + "win"），避免在 run 边界拆词。
+    if (isLatinWordPart(token)) {
+      let end = i + 1;
+      while (end < tokens.length && isLatinWordPart(tokens[end])) end++;
+      if (end > i + 1) {
+        let clusterWidth = 0;
+        let clusterStrictSqueeze = 0;
+        let clusterQuoteSqueeze = 0;
+        for (let k = i; k < end; k++) {
+          clusterWidth += tokens[k].width;
+          clusterStrictSqueeze += tokens[k].squeeze;
+          clusterQuoteSqueeze += tokens[k].quoteSqueeze ?? 0;
+        }
+        const availSqueeze = line.squeeze + clusterStrictSqueeze + (line.hasCjk ? line.quoteSqueeze + clusterQuoteSqueeze : 0);
+        const fitsCluster = line.width + clusterWidth - availSqueeze <= limit;
+        if (!fitsCluster && wrapOn && line.width > 0 && line.segs.some((seg) => !seg.bullet)) flush();
+        for (let k = i; k < end; k++) pushSeg(line, tokens[k]);
+        i = end;
+        continue;
+      }
+    }
+    // 挤压优先于断行：先看挤掉标点空半格后放不放得下，放不下才断；项目符号不得单独留在一行。
+    const nextHasCjk = line.hasCjk || hasFullWidth(token.text);
+    const availSqueeze = line.squeeze + token.squeeze + (nextHasCjk ? line.quoteSqueeze + (token.quoteSqueeze ?? 0) : 0);
+    const fits = line.width + token.width - availSqueeze <= limit;
+    if (wrapOn && line.width > 0 && !fits && line.segs.some((seg) => !seg.bullet)) {
+      if (token.space) {
+        i++;
+        continue; // 行尾空格丢弃
+      }
       flush();
     }
     pushSeg(line, token);
+    i++;
   }
   flush();
   return lines;
@@ -227,9 +391,12 @@ function wrap(tokens: Token[], maxWidth: number, wrapOn: boolean, firstIndent: n
  * 输出挤压标记。判断复用这里的分词与断行，两条路径的结论因此一致。
  */
 export function paraNeedsSqueeze(p: Paragraph, maxWidth: number, scale: number, wrapOn: boolean, measurer?: TextMeasure): boolean {
-  if (maxWidth <= 0 || !p.runs.some((run) => squeezeTotal(run.text) > 0)) return false;
+  const allowQuotes = p.runs.some((run) => hasFullWidth(run.text));
+  if (maxWidth <= 0 || !p.runs.some((run) => squeezeTotal(run.text, allowQuotes) > 0)) return false;
+  const bullet = bulletToken(p, scale, measurer);
   const runs = p.runs.map((run, runIndex) => ({ run, runIndex, bullet: false }));
-  return wrap(tokenize(runs, scale, measurer), maxWidth, wrapOn, p.indent).some((l) => l.squeezed);
+  const tokens = [...(bullet ? [bullet] : []), ...tokenize(runs, scale, measurer)];
+  return wrap(tokens, maxWidth, wrapOn, p.indent).some((l) => l.squeezed);
 }
 
 // ---------------- 渲染 ----------------
@@ -264,21 +431,11 @@ function layoutParagraphs(t: TextBody, boxW: number, scale: number, measurer?: T
   const last = t.paragraphs.length - 1;
   return t.paragraphs.map((p, pi) => {
     const first = p.runs[0];
-    const bulletRun: TextRun | null =
-      p.bullet && first
-        ? bulletTextRun({
-            ...first,
-            text: `${p.bullet} `,
-            size: first.size * (p.bulletSize ?? 1),
-            color: p.bulletColor ?? first.color,
-          })
-        : null;
-    const runs: IndexedRun[] = [
-      ...(bulletRun ? [{ run: bulletRun, runIndex: -1, bullet: true }] : []),
-      ...p.runs.map((run, runIndex) => ({ run, runIndex, bullet: false })),
-    ];
+    const bullet = bulletToken(p, scale, measurer);
+    const runs: IndexedRun[] = p.runs.map((run, runIndex) => ({ run, runIndex, bullet: false }));
+    const tokens = [...(bullet ? [bullet] : []), ...tokenize(runs, scale, measurer)];
     const avail = Math.max(1, boxW - Math.max(0, p.marL));
-    const lines = wrap(tokenize(runs, scale, measurer), avail, t.wrap, p.indent);
+    const lines = wrap(tokens, avail, t.wrap, p.indent);
     const lineHeights = lines.map((l) => {
       const base = (l.size || first?.size || 18) * scale;
       return base * (p.lineHeight ?? 1.2);
@@ -425,8 +582,9 @@ export function layoutText(t: TextBody, w: number, h: number, opts: TextLayoutOp
   buckets.forEach((bucket, columnIndex) => {
     let y = pt;
     const contentHeight = itemsHeight(bucket);
-    if (anchor === 'middle') y = pt + Math.max(0, (h - pt - pb - contentHeight) / 2);
-    else if (anchor === 'bottom') y = Math.max(pt, h - pb - contentHeight);
+    // 溢出时允许向框外对称/向上延伸，与 HTML（flex justify-content:center/flex-end）及 PowerPoint 一致。
+    if (anchor === 'middle') y = pt + (h - pt - pb - contentHeight) / 2;
+    else if (anchor === 'bottom') y = h - pb - contentHeight;
     const originX = pl + columnIndex * (colW + gap);
 
     for (const { lp, line, paragraphIndex, li, padTop } of bucket) {

@@ -12,8 +12,6 @@
 <tspan style="text-decoration-line:line-through;text-decoration-style:double">Inherited small caps</tspan>
 </tspan>
 </tspan>
-<tspan dy="-3.9">
-</tspan>
 </text>
 </g>
 </g>
@@ -88,8 +86,6 @@
 <tspan style="text-decoration-line:line-through;text-decoration-style:double">ADVANCED FORMAT</tspan>
 </tspan>
 </tspan>
-<tspan dy="8.58">
-</tspan>
 </text>
 </g>
 </g>
@@ -98,7 +94,7 @@
 <path d="M 0 0 L 1140 0 L 1140 90 L 0 90 Z" fill="rgb(239,246,255)" fill-rule="nonzero"/>
 <text x="9.6" y="52.78" text-anchor="start" xml:space="preserve">
 <a href="https://example.com/advanced-format" target="_blank" rel="noopener noreferrer">
-<tspan font-size="22.67" font-family="'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">
+<tspan font-size="22.67" font-family="'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(5,99,193)">
 <tspan style="text-decoration-line:underline;text-decoration-style:dashed;text-decoration-thickness:0.12em">2026-09-03</tspan>
 </tspan>
 </a>

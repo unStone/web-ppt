@@ -10,14 +10,20 @@
 <g transform="translate(57.6 172.8)">
 <text x="8" y="22.72" text-anchor="start" xml:space="preserve">
 <tspan font-size="20" font-family="'Helvetica','Arial','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(50,50,50)">• </tspan>
+</text>
+<text x="32" y="22.72" text-anchor="start" xml:space="preserve">
 <tspan font-size="20" font-family="'Helvetica','Arial','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(50,50,50)">CFB 复合文档容器读取</tspan>
 </text>
 <text x="8" y="52.72" text-anchor="start" xml:space="preserve">
 <tspan font-size="20" font-family="'Helvetica','Arial','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(50,50,50)">• </tspan>
+</text>
+<text x="32" y="52.72" text-anchor="start" xml:space="preserve">
 <tspan font-size="20" font-family="'Helvetica','Arial','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(50,50,50)">PowerPoint Document 流记录遍历</tspan>
 </text>
 <text x="8" y="82.72" text-anchor="start" xml:space="preserve">
 <tspan font-size="20" font-family="'Helvetica','Arial','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(50,50,50)">• </tspan>
+</text>
+<text x="32" y="82.72" text-anchor="start" xml:space="preserve">
 <tspan font-size="20" font-family="'Helvetica','Arial','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(50,50,50)">SlideListWithText 文本提取</tspan>
 </text>
 </g>

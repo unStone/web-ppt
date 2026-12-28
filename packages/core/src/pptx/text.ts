@@ -3,7 +3,7 @@ import { TEXT_STRIKE_STYLES, TEXT_UNDERLINE_STYLES } from '../types';
 import type { Paragraph, TextBody, TextCapsStyle, TextRun, TextStrikeStyle, TextUnderlineStyle, TextWarp } from '../types';
 import type { TextRunDirectFlags } from '../edit-metadata';
 import { attr, boolAttr, emu, kid, kids, numAttr, pt100 } from '../xml';
-import { ColorCtx, childColor } from './color';
+import { ColorCtx, childColor, parseCssRgb } from './color';
 import { mathPlainText, parseOmml } from './omml';
 import { mergeParagraphProps, resolveParagraphLevel } from './paragraph-props';
 import { materializeParagraph } from './text-materialization';
@@ -22,7 +22,7 @@ export type Bullet =
   | { kind: 'none' }
   | { kind: 'char'; char: string; font: string | null }
   | { kind: 'auto'; scheme: string; startAt: number }
-  | { kind: 'image'; rid: string };
+  | { kind: 'image'; rid: string; src?: string | null; resolve?: () => string | null };
 
 export interface RunProps {
   sz?: number;
@@ -98,26 +98,65 @@ export interface TextEnv {
   edit?: boolean;
 }
 
-export function extractLstStyle(el: Element | null, ctx: ColorCtx, fonts: ThemeFonts): LevelStyles {
+const HYPERLINK_COLOR_NS = 'http://schemas.microsoft.com/office/drawing/2018/hyperlinkcolor';
+const lstStyleImageResolvers = new WeakMap<Element, (rid: string) => string | null>();
+
+/** 为跨部件继承的 lstStyle（母版 / 版式占位符）绑定所属部件的图片关系解析器，避免误查幻灯片 rels。 */
+export function bindLstStyleImageResolver(el: Element | null, resolveImage: ((rid: string) => string | null) | undefined): void {
+  if (el && resolveImage) lstStyleImageResolvers.set(el, resolveImage);
+}
+
+function schemeColor(name: string, ctx: ColorCtx): string | null {
+  const mapped = ctx.clrMap[name] ?? name;
+  const raw = ctx.theme[mapped] ?? ctx.theme[name];
+  if (!raw) return null;
+  const [r, g, b] = parseCssRgb(raw);
+  return `rgb(${Math.round(r)},${Math.round(g)},${Math.round(b)})`;
+}
+
+/** `[MS-ODRAWXML]` a:hlinkClick/a:extLst/a:ext/ahyp:hlinkClr@val：仅 "tx" 保留文字原色，默认用主题 hlink 色。 */
+function hyperlinkColorMode(hlink: Element): string | null {
+  for (const ext of kids(kid(hlink, 'extLst'), 'ext')) {
+    const node = kid(ext, 'hlinkClr');
+    if (node && (!node.namespaceURI || node.namespaceURI === HYPERLINK_COLOR_NS)) {
+      return attr(node, 'val');
+    }
+  }
+  return null;
+}
+
+export function extractLstStyle(
+  el: Element | null,
+  ctx: ColorCtx,
+  fonts: ThemeFonts,
+  resolveImage?: (rid: string) => string | null,
+): LevelStyles {
   const out: LevelStyles = { lvls: [] };
   if (!el) return out;
+  const resolver = resolveImage ?? lstStyleImageResolvers.get(el);
   const def = kid(el, 'defPPr');
-  if (def) out.def = parseParaProps(def, ctx, fonts);
+  if (def) out.def = parseParaProps(def, ctx, fonts, resolver);
   for (let i = 1; i <= 9; i++) {
     const lvl = kid(el, `lvl${i}pPr`);
-    if (lvl) out.lvls[i - 1] = parseParaProps(lvl, ctx, fonts);
+    if (lvl) out.lvls[i - 1] = parseParaProps(lvl, ctx, fonts, resolver);
   }
   return out;
 }
 
-export function parseParaProps(pPr: Element | null, ctx: ColorCtx, fonts: ThemeFonts): ParaProps {
-  return parseParaPropsDetailed(pPr, ctx, fonts).props;
+export function parseParaProps(
+  pPr: Element | null,
+  ctx: ColorCtx,
+  fonts: ThemeFonts,
+  resolveImage?: (rid: string) => string | null,
+): ParaProps {
+  return parseParaPropsDetailed(pPr, ctx, fonts, resolveImage).props;
 }
 
 export function parseParaPropsDetailed(
   pPr: Element | null,
   ctx: ColorCtx,
   fonts: ThemeFonts,
+  resolveImage?: (rid: string) => string | null,
 ): { props: ParaProps; directRun: TextRunDirectFlags } {
   const out: ParaProps = { rp: {} };
   if (!pPr) return { props: out, directRun: textRunDirectFlags(0) };
@@ -166,7 +205,8 @@ export function parseParaPropsDetailed(
   const buBlip = kid(kid(pPr, 'buBlip'), 'blip');
   if (buBlip) {
     const rid = attr(buBlip, 'r:embed');
-    if (rid) out.bullet = { kind: 'image', rid };
+    // 惰性按来源部件解析图片：避免母版未使用的级别提前分配 defer asset 令牌或触发无关 part 读取。
+    if (rid) out.bullet = resolveImage ? { kind: 'image', rid, resolve: () => resolveImage(rid) } : { kind: 'image', rid };
   }
   const buClr = kid(pPr, 'buClr');
   if (buClr) out.buColor = childColor(buClr, ctx) ?? null;
@@ -356,11 +396,12 @@ export function parseTextBody(txBody: Element | null, env: TextEnv, includeEmpty
     const pPr = kid(p, 'pPr');
     const lvl = numAttr(pPr, 'lvl') ?? 0;
     const inherited = resolveParagraphLevel(env.chain, lvl);
-    const parsedParagraph = parseParaPropsDetailed(pPr, env.ctx, env.fonts);
+    const parsedParagraph = parseParaPropsDetailed(pPr, env.ctx, env.fonts, env.resolveImage);
     const direct = parsedParagraph.props;
     const merged = mergeParagraphProps(inherited, direct);
 
     const runs: TextRun[] = [];
+    let firstRunPreHlinkColor: string | null = null;
     const collectRuns = (parent: Element, depth: number): void => {
       for (let node = parent.firstElementChild; node; node = node.nextElementSibling) {
         if (node.localName === 'r' || node.localName === 'fld') {
@@ -369,14 +410,42 @@ export function parseTextBody(txBody: Element | null, env: TextEnv, includeEmpty
           const rp = mergeRun(merged.rp, parsedRun.props);
           const hlink = kid(rPr, 'hlinkClick');
           let readonlyLink = false;
+          let inheritedRp = merged.rp;
           if (hlink && env.resolveLink) {
             const url = env.resolveLink(attr(hlink, 'r:id') ?? '', attr(hlink, 'action'));
-            if (url) rp.link = url;
-            else readonlyLink = true;
+            if (url) {
+              rp.link = url;
+              // 仅 ahyp:hlinkClr@val="tx" 保留文字原色；否则强制走主题 hlink 色，并按 rPr 未显式设 u 时补单下划线。
+              // 不改动 parsedRun.direct 掩码位，避免编辑态把隐式链接样式误判为用户直设。
+              const hlinkColor = hyperlinkColorMode(hlink) === 'tx' ? null : schemeColor('hlink', env.ctx);
+              if (hlinkColor) {
+                if (runs.length === 0) {
+                  // 未显式设 buClr 时，项目符号颜色跟随首 run 应用超链接色之前的文字原色（PowerPoint 行为）。
+                  firstRunPreHlinkColor = rp.color ?? env.defaultColor ?? 'rgb(0,0,0)';
+                }
+                rp.color = hlinkColor;
+                rp.gradient = null;
+                if (rp.gradientFill !== undefined) rp.gradientFill = null;
+              }
+              if (!(parsedRun.direct & TEXT_RUN_DIRECT_BITS.u)) rp.u = 'sng';
+              if (env.edit) {
+                inheritedRp = {
+                  ...merged.rp,
+                  ...(hlinkColor
+                    ? {
+                        color: hlinkColor,
+                        gradient: null,
+                        ...(merged.rp.gradientFill !== undefined ? { gradientFill: null } : {}),
+                      }
+                    : {}),
+                  u: 'sng',
+                };
+              }
+            } else readonlyLink = true;
           }
           let text = kid(node, 't')?.textContent ?? '';
           if (node.localName === 'fld' && !text) text = fieldText(attr(node, 'type'), env);
-          const run = finalizeRun(text, rp, env, merged.rp, parsedRun.direct);
+          const run = finalizeRun(text, rp, env, inheritedRp, parsedRun.direct);
           if (env.edit && readonlyLink && run.editInfo) run.editInfo = { ...run.editInfo, readonlyLink: true };
           runs.push(node.localName === 'fld' ? { ...run, field: attr(node, 'type') ?? 'unknown' } : run);
           if (text.trim()) hasContent = true;
@@ -428,6 +497,8 @@ export function parseTextBody(txBody: Element | null, env: TextEnv, includeEmpty
         counters,
         lnSpcReduction: layout.lnSpcReduction ?? 0,
         env,
+        suppressEmptyBullet: !includeEmpty,
+        firstRunPreHlinkColor,
       }),
     );
   }

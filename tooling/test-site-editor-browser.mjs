@@ -337,7 +337,11 @@ const applicationAdditional = [...closure([applicationEntry], false)]
 // raw 实测 2,563,305B，上调至 +309_000B；gzip 实测 610,011B，上调至 +100_500B
 // OOXML Strict 动画 / 切换命名空间解析（packages/core/src/pptx/，同步解析必经代码）：
 // raw 实测 2,564,278B（+973B），上调至 +310_000B；gzip 实测 610,226B 仍在 +100_500B 预算内
-const activatedBudget = { raw: initialBudget.raw + 310_000, gzip: initialBudget.gzip + 100_500 };
+// 渲染保真度专项修复（Strict % / alphaMod / custDash / grpFill / dsp:txXfrm / 超链接主题色与项目符号原色 /
+// 空段抑制 / 跨部件 buBlip / 双路径图片项目符号与悬挂缩进 / 溢出对齐与上下标基线追踪 / 5 个预设几何 /
+// custGeom 嵌套绕向 / 图片 scene3d / 纯 JS 基线 TIFF 软解码，均位于 core/edit-core 同步解析与渲染闭包）：
+// raw 实测 2,608,488B（+44,210B），上调至 +354_000B；gzip 实测 621,335B（+11,109B），上调至 +112_000B
+const activatedBudget = { raw: initialBudget.raw + 354_000, gzip: initialBudget.gzip + 112_000 };
 const activatedSize = { raw: initialSize.raw + applicationAdditional.raw, gzip: initialSize.gzip + applicationAdditional.gzip };
 if (activatedSize.raw > activatedBudget.raw || activatedSize.gzip > activatedBudget.gzip) {
   throw new Error(`官网首次打开的应用依赖闭包体积回归：${JSON.stringify({ activatedBudget, activatedSize })}`);

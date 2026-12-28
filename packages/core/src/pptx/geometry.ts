@@ -4,10 +4,11 @@
  */
 import { attr, kid, kids, numAttr } from '../xml';
 // 写全 /index：dist 同时存在 geometry.js 与 geometry/，声明文件里的 '../geometry' 会被解析到无类型的 JS 产物
-import { ep, n, rad } from '../geometry/index';
+import { ep, rad } from '../geometry/index';
 import type { Adj, Geom, Pt } from '../geometry/index';
 import { builtinGuideValues, DRAWINGML_DEGREE, evaluateGuideDefinitions, guideToken } from '../geometry/guides';
 import type { GuideDefinition } from '../geometry/guides';
+import { serializeNormalizedSubpaths } from '../geometry/custom';
 import type {
   CustomGeometry,
   CustomGeometryCommand,
@@ -15,6 +16,7 @@ import type {
   CustomGeometryPoint,
   CustomGeometryPointRole,
   CustomGeometryScalar,
+  ScaledPathSegment,
 } from '../geometry/custom';
 
 export { isKnownPreset, presetGeom, resolveGeomPath } from '../geometry/index';
@@ -163,62 +165,88 @@ export function custGeomPath(custGeom: Element, w: number, h: number): Geom | nu
     const num = (v: string | null): number => guideToken(v, g);
     const ptOf = (el: Element | null): Pt => [num(attr(el, 'x')) * sx, num(attr(el, 'y')) * sy];
 
-    if ((attr(p, 'fill') ?? 'norm') !== 'none') anyFill = true;
+    const fillMode = attr(p, 'fill') ?? 'norm';
+    if (fillMode !== 'none') anyFill = true;
     const st = attr(p, 'stroke');
     if (st !== '0' && st !== 'false') anyStroke = true;
 
+    type MutableSubpath = {
+      start: readonly [number, number];
+      segments: ScaledPathSegment[];
+      closed: boolean;
+      hasPostCloseSegments?: boolean;
+    };
+    const subpaths: MutableSubpath[] = [];
+    let current: MutableSubpath | null = null;
     let cx = 0,
       cy = 0,
       startX = 0,
       startY = 0;
+    const ensureCurrent = (): MutableSubpath => {
+      if (!current) {
+        current = { start: [cx, cy], segments: [], closed: false };
+        subpaths.push(current);
+      } else if (current.closed) {
+        current.hasPostCloseSegments = true;
+        current = { start: [cx, cy], segments: [], closed: false, hasPostCloseSegments: true };
+        subpaths.push(current);
+      }
+      return current;
+    };
+
     for (let cmd = p.firstElementChild; cmd; cmd = cmd.nextElementSibling) {
       const pts = kids(cmd, 'pt');
       switch (cmd.localName) {
-        case 'moveTo':
-          [cx, cy] = ptOf(pts[0]);
-          [startX, startY] = [cx, cy];
-          out.push(`M ${n(cx)} ${n(cy)}`);
+        case 'moveTo': {
+          const anchor = ptOf(pts[0]);
+          [cx, cy] = anchor;
+          [startX, startY] = anchor;
+          current = { start: anchor, segments: [], closed: false };
+          subpaths.push(current);
           break;
-        case 'lnTo':
-          [cx, cy] = ptOf(pts[0]);
-          out.push(`L ${n(cx)} ${n(cy)}`);
+        }
+        case 'lnTo': {
+          const anchor = ptOf(pts[0]);
+          ensureCurrent().segments.push({ type: 'line', to: anchor });
+          [cx, cy] = anchor;
           break;
+        }
         case 'cubicBezTo': {
-          const [x1, y1] = ptOf(pts[0]);
-          const [x2, y2] = ptOf(pts[1]);
-          [cx, cy] = ptOf(pts[2]);
-          out.push(`C ${n(x1)} ${n(y1)} ${n(x2)} ${n(y2)} ${n(cx)} ${n(cy)}`);
+          const c1 = ptOf(pts[0]);
+          const c2 = ptOf(pts[1]);
+          const anchor = ptOf(pts[2]);
+          ensureCurrent().segments.push({ type: 'cubic', c1, c2, to: anchor });
+          [cx, cy] = anchor;
           break;
         }
         case 'quadBezTo': {
-          const [x1, y1] = ptOf(pts[0]);
-          [cx, cy] = ptOf(pts[1]);
-          out.push(`Q ${n(x1)} ${n(y1)} ${n(cx)} ${n(cy)}`);
+          const c1 = ptOf(pts[0]);
+          const anchor = ptOf(pts[1]);
+          ensureCurrent().segments.push({ type: 'quadratic', c1, to: anchor });
+          [cx, cy] = anchor;
           break;
         }
         case 'arcTo': {
+          const sub = ensureCurrent();
           const wr = num(attr(cmd, 'wR')) * sx;
           const hr = num(attr(cmd, 'hR')) * sy;
           const stAng = num(attr(cmd, 'stAng')) / DRAWINGML_DEGREE;
           const swAng = num(attr(cmd, 'swAng')) / DRAWINGML_DEGREE;
           const ccx = cx - wr * Math.cos(rad(stAng));
           const ccy = cy - hr * Math.sin(rad(stAng));
-          const steps = Math.max(1, Math.ceil(Math.abs(swAng) / 180));
-          for (let i = 0; i < steps; i++) {
-            const seg = swAng / steps;
-            const [ex, ey] = ep(ccx, ccy, wr, hr, stAng + seg * (i + 1));
-            out.push(`A ${n(wr)} ${n(hr)} 0 ${Math.abs(seg) > 180 ? 1 : 0} ${seg >= 0 ? 1 : 0} ${n(ex)} ${n(ey)}`);
-            cx = ex;
-            cy = ey;
-          }
+          const anchor = ep(ccx, ccy, wr, hr, stAng + swAng);
+          sub.segments.push({ type: 'arc', wr, hr, startAngle: stAng, sweepAngle: swAng, to: anchor });
+          [cx, cy] = anchor;
           break;
         }
         case 'close':
-          out.push('Z');
+          if (current) current.closed = true;
+          else out.push('Z');
           [cx, cy] = [startX, startY];
           break;
       }
     }
+    out.push(...serializeNormalizedSubpaths(subpaths, fillMode !== 'none'));
   }
 
   const d = out.join(' ');

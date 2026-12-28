@@ -1,4 +1,4 @@
-import { PathFn, Pt, n, open, av, poly, ell, waveEdge } from './path-kit';
+import { PathFn, Pt, n, open, av, pinAdj, poly, arcSeg, seg, ell, waveEdge } from './path-kit';
 
 /** 数学符号、括号与缎带 / 卷轴 / 波浪 */
 export const SYMBOL_PRESETS: Record<string, PathFn> = {
@@ -291,34 +291,136 @@ export const SYMBOL_PRESETS: Record<string, PathFn> = {
     ]);
   },
   verticalScroll: (w, h, a) => {
-    const t = Math.min(w, h) * Math.min(av(a, 'adj', 12500), 0.25);
-    return (
-      `M ${n(t)} ${n(t)} L ${n(t)} ${n(h - t)} A ${n(t)} ${n(t)} 0 0 0 ${n(t * 2)} ${n(h)} L ${n(w)} ${n(h)} `
-      + `L ${n(w)} ${n(t)} A ${n(t)} ${n(t)} 0 0 0 ${n(w - t * 2)} ${n(t)} Z `
-      + `M ${n(t)} ${n(t)} A ${n(t)} ${n(t)} 0 0 1 ${n(t * 2)} 0 L ${n(w - t)} 0 A ${n(t)} ${n(t)} 0 0 1 ${n(w - t * 2)} ${n(t)} Z`
-    );
+    // ECMA-376 <verticalScroll>（guide 见 handles/generated.ts）：
+    // ch 为卷筒直径（默认 adj=12500，限幅 [0, 25000]），ch2/ch4 为外/内卷半径；
+    // 单 <path fill-rule="nonzero"> 下，内折卷描边采用零面积往返路径，保留折线且绝不挖空主体。
+    const ch = (Math.min(w, h) * pinAdj(a, 'adj', 12500, 0, 25000)) / 100000;
+    if (ch <= 0) {
+      return poly([
+        [0, 0],
+        [w, 0],
+        [w, h],
+        [0, h],
+      ]);
+    }
+    const ch2 = ch / 2;
+    const ch4 = ch / 4;
+    const x3 = ch + ch2;
+    const x4 = ch + ch;
+    const x6 = w - ch;
+    const x7 = w - ch2;
+    const x5 = x6 - ch2;
+    const y3 = h - ch;
+    const y4 = h - ch2;
+
+    const body =
+      `M ${n(ch2)} ${n(h)} ${arcSeg(ch2, y4, ch2, ch2, 90, 180)} `
+      + `L ${n(ch)} ${n(y3)} L ${n(ch)} ${n(ch2)} ${arcSeg(x3, ch2, ch2, ch2, 180, 90)} `
+      + `L ${n(x7)} 0 ${arcSeg(x7, ch2, ch2, ch2, 270, 180)} `
+      + `L ${n(x6)} ${n(ch)} L ${n(x6)} ${n(y4)} ${arcSeg(x5, y4, ch2, ch2, 0, 90)} Z`;
+
+    const topCurl =
+      `M ${n(x3)} 0 ${arcSeg(x3, ch2, ch2, ch2, 270, 180)} ${arcSeg(x3, ch2 + ch4, ch4, ch4, 90, 180)} `
+      + `L ${n(x4)} ${n(ch2)} L ${n(x3)} ${n(ch2)} `
+      + `${arcSeg(x3, ch2 + ch4, ch4, ch4, 270, -180)} ${arcSeg(x3, ch2, ch2, ch2, 90, -180)}`;
+
+    const topCrease = seg([
+      [x3, ch],
+      [x6, ch],
+    ]);
+
+    const botWall =
+      `M ${n(ch)} ${n(y3)} L ${n(ch)} ${n(y4)} ${arcSeg(ch2, y4, ch2, ch2, 0, 90)} `
+      + `${arcSeg(ch2, y4, ch2, ch2, 90, -90)} L ${n(ch)} ${n(y3)}`;
+
+    const botCurl =
+      `M ${n(ch2)} ${n(y3)} ${arcSeg(ch2, y3 + ch4, ch4, ch4, 270, 180)} `
+      + `L ${n(ch)} ${n(y4)} L ${n(ch2)} ${n(y4)} ${arcSeg(ch2, y3 + ch4, ch4, ch4, 90, -180)}`;
+
+    return `${body} ${topCurl} ${topCrease} ${botWall} ${botCurl}`;
   },
   horizontalScroll: (w, h, a) => {
-    const t = Math.min(w, h) * Math.min(av(a, 'adj', 12500), 0.25);
-    return (
-      `M ${n(t)} ${n(t)} L ${n(w - t)} ${n(t)} A ${n(t)} ${n(t)} 0 0 1 ${n(w)} ${n(t * 2)} L ${n(w)} ${n(h)} `
-      + `L ${n(t * 2)} ${n(h)} A ${n(t)} ${n(t)} 0 0 1 ${n(t)} ${n(h - t * 2)} Z `
-      + `M ${n(t)} ${n(t)} A ${n(t)} ${n(t)} 0 0 0 0 ${n(t * 2)} L 0 ${n(h - t)} A ${n(t)} ${n(t)} 0 0 0 ${n(t)} ${n(h - t * 2)} Z`
-    );
+    // ECMA-376 <horizontalScroll>（guide 见 handles/generated.ts），与 verticalScroll 成 X↔Y 转置
+    const ch = (Math.min(w, h) * pinAdj(a, 'adj', 12500, 0, 25000)) / 100000;
+    if (ch <= 0) {
+      return poly([
+        [0, 0],
+        [w, 0],
+        [w, h],
+        [0, h],
+      ]);
+    }
+    const ch2 = ch / 2;
+    const ch4 = ch / 4;
+    const y3 = ch + ch2;
+    const y4 = ch + ch;
+    const y6 = h - ch;
+    const y7 = h - ch2;
+    const y5 = y6 - ch2;
+    const x3 = w - ch;
+    const x4 = w - ch2;
+
+    const body =
+      `M 0 ${n(y3)} ${arcSeg(ch2, y3, ch2, ch2, 180, 90)} `
+      + `L ${n(x3)} ${n(ch)} L ${n(x3)} ${n(ch2)} ${arcSeg(x4, ch2, ch2, ch2, 180, 180)} `
+      + `L ${n(w)} ${n(y5)} ${arcSeg(x4, y5, ch2, ch2, 0, 90)} `
+      + `L ${n(ch)} ${n(y6)} L ${n(ch)} ${n(y7)} ${arcSeg(ch2, y7, ch2, ch2, 0, 180)} Z`;
+
+    const leftCurl =
+      `M 0 ${n(y3)} ${arcSeg(ch2, y3, ch2, ch2, 180, -180)} ${arcSeg(ch2 + ch4, y3, ch4, ch4, 0, -180)} `
+      + `L ${n(ch2)} ${n(y4)} L ${n(ch2)} ${n(y3)} `
+      + `${arcSeg(ch2 + ch4, y3, ch4, ch4, 180, 180)} ${arcSeg(ch2, y3, ch2, ch2, 0, 180)}`;
+
+    const leftCrease = seg([
+      [ch, y3],
+      [ch, y6],
+    ]);
+
+    const rightWall =
+      `M ${n(x3)} ${n(ch)} L ${n(x4)} ${n(ch)} ${arcSeg(x4, ch2, ch2, ch2, 90, -90)} `
+      + `${arcSeg(x4, ch2, ch2, ch2, 0, 90)} L ${n(x3)} ${n(ch)}`;
+
+    const rightCurl =
+      `M ${n(x3)} ${n(ch2)} ${arcSeg(x3 + ch4, ch2, ch4, ch4, 180, -180)} `
+      + `L ${n(x4)} ${n(ch)} L ${n(x4)} ${n(ch2)} ${arcSeg(x3 + ch4, ch2, ch4, ch4, 0, 180)}`;
+
+    return `${body} ${leftCurl} ${leftCrease} ${rightWall} ${rightCurl}`;
   },
   wave: (w, h, a) => {
-    const amp = h * Math.min(av(a, 'adj1', 12500), 0.4);
-    return `M 0 ${n(amp)} ${waveEdge(amp, w, amp, false)} L ${n(w)} ${n(h - amp)} ${waveEdge(h - amp, w, amp, true)} Z`;
+    // ECMA-376 <wave>（guide 见 handles/generated.ts）：adj1 限幅 [0, 20000]，adj2 水平错切限幅 [-10000, 10000]
+    const a1 = pinAdj(a, 'adj1', 12500, 0, 20000);
+    const a2 = pinAdj(a, 'adj2', 0, -10000, 10000);
+    const y1 = (h * a1) / 100000;
+    const dy2 = (y1 * 10) / 3;
+    const y4 = h - y1;
+    const of2 = (w * a2) / 50000;
+    const dx2 = of2 > 0 ? 0 : of2;
+    const dx5 = of2 > 0 ? of2 : 0;
+    const x2 = -dx2;
+    const x5 = w - dx5;
+    const x6 = dx5;
+    const x10 = w + dx2;
+    return `M ${n(x2)} ${n(y1)} ${waveEdge(x2, x5, y1, dy2, false)} L ${n(x10)} ${n(y4)} ${waveEdge(x6, x10, y4, dy2, true)} Z`;
   },
   doubleWave: (w, h, a) => {
-    const amp = h * Math.min(av(a, 'adj1', 6250), 0.25);
-    const q = w / 8;
-    const top =
-      `C ${n(q)} ${n(amp - amp * 2)} ${n(q * 3)} ${n(amp + amp * 2)} ${n(w / 2)} ${n(amp)} `
-      + `C ${n(w / 2 + q)} ${n(amp - amp * 2)} ${n(w / 2 + q * 3)} ${n(amp + amp * 2)} ${n(w)} ${n(amp)}`;
-    const bot =
-      `C ${n(w - q)} ${n(h - amp + amp * 2)} ${n(w - q * 3)} ${n(h - amp - amp * 2)} ${n(w / 2)} ${n(h - amp)} `
-      + `C ${n(w / 2 - q)} ${n(h - amp + amp * 2)} ${n(w / 2 - q * 3)} ${n(h - amp - amp * 2)} 0 ${n(h - amp)}`;
-    return `M 0 ${n(amp)} ${top} L ${n(w)} ${n(h - amp)} ${bot} Z`;
+    // ECMA-376 <doubleWave>（guide 见 handles/generated.ts）：adj1 限幅 [0, 12500]，adj2 水平错切限幅 [-10000, 10000]
+    const a1 = pinAdj(a, 'adj1', 6250, 0, 12500);
+    const a2 = pinAdj(a, 'adj2', 0, -10000, 10000);
+    const y1 = (h * a1) / 100000;
+    const dy2 = (y1 * 10) / 3;
+    const y4 = h - y1;
+    const of2 = (w * a2) / 50000;
+    const dx2 = of2 > 0 ? 0 : of2;
+    const dx8 = of2 > 0 ? of2 : 0;
+    const x2 = -dx2;
+    const x8 = w - dx8;
+    const x5 = (x2 + x8) / 2;
+    const x9 = dx8;
+    const x15 = w + dx2;
+    const x12 = (x9 + x15) / 2;
+    return (
+      `M ${n(x2)} ${n(y1)} ${waveEdge(x2, x5, y1, dy2, false)} ${waveEdge(x5, x8, y1, dy2, false)} `
+      + `L ${n(x15)} ${n(y4)} ${waveEdge(x12, x15, y4, dy2, true)} ${waveEdge(x9, x12, y4, dy2, true)} Z`
+    );
   },
 };

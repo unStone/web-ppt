@@ -1,10 +1,10 @@
 import { attr, kid, walk } from '../xml';
 import type { ColorCtx } from './color';
-import { extractLstStyle } from './text';
+import { bindLstStyleImageResolver, extractLstStyle } from './text';
 import type { LevelStyles, ThemeFonts } from './text';
 import type { ImageMetadata } from '../image-metadata';
 import { findPlaceholderByIdentity } from '../placeholder-match';
-import type { TextBody } from '../types';
+import type { Fill, TextBody } from '../types';
 import { parseThemeSource, themeColorsForInheritance } from './theme-catalog';
 
 /** external：TargetMode="External"，target 保持原文；否则 target 已解析为包内绝对路径 */
@@ -53,6 +53,8 @@ export interface Env {
   layoutCatalog?: boolean;
   /** 同一页大量文本框通常共享九级样式；按值驻留可避免编辑快照重复深拷贝。 */
   textLevelTemplateCache?: Map<string, TextBody>;
+  /** 来自祖先 p:grpSpPr 的填充，供子形状 <a:grpFill/> 继承。 */
+  groupFill?: Fill | null;
 }
 
 export interface SlideInheritance {
@@ -92,11 +94,19 @@ function parseTheme(root: Element | null): Theme {
   };
 }
 
-function collectPh(tree: Element | null): PhInfo[] {
+function partImageResolver(pkg: PptxPackageReader, partPath: string): (rid: string) => string | null {
+  return (rid) => {
+    const target = pkg.rels(partPath)[rid]?.target;
+    return target ? pkg.mediaUrl(target) : null;
+  };
+}
+
+function collectPh(tree: Element | null, resolveImage?: (rid: string) => string | null): PhInfo[] {
   const out: PhInfo[] = [];
   for (const shape of Array.from(tree?.children ?? []).filter((node) => node.localName === 'sp')) {
     const placeholder = walk(shape, 'nvSpPr', 'nvPr', 'ph');
     if (placeholder) {
+      bindLstStyleImageResolver(walk(shape, 'txBody', 'lstStyle'), resolveImage);
       out.push({ type: attr(placeholder, 'type'), idx: attr(placeholder, 'idx'), sp: shape });
     }
   }
@@ -195,24 +205,31 @@ function buildInheritance(
     .sort(([left], [right]) => left.localeCompare(right))
     .map(([name, value]) => `${name}=${value}`)
     .join(';')}`;
+  const masterResolveImage = masterPath ? partImageResolver(pkg, masterPath) : undefined;
+  const layoutResolveImage = layoutPath ? partImageResolver(pkg, layoutPath) : undefined;
   let docDefaults = sharedDocDefaults?.get(defaultsKey);
   if (!docDefaults) {
     docDefaults = { lvls: [] };
-    const defaults = extractLstStyle(kid(presentationRoot, 'defaultTextStyle'), ctx, theme.fonts);
+    const defaults = extractLstStyle(
+      kid(presentationRoot, 'defaultTextStyle'),
+      ctx,
+      theme.fonts,
+      partImageResolver(pkg, 'ppt/presentation.xml'),
+    );
     docDefaults.def = defaults.def;
     docDefaults.lvls = defaults.lvls;
     sharedDocDefaults?.set(defaultsKey, docDefaults);
   }
   const textStyles = kid(masterRoot, 'txStyles');
   const masterStyles = {
-    title: extractLstStyle(kid(textStyles, 'titleStyle'), ctx, theme.fonts),
-    body: extractLstStyle(kid(textStyles, 'bodyStyle'), ctx, theme.fonts),
-    other: extractLstStyle(kid(textStyles, 'otherStyle'), ctx, theme.fonts),
+    title: extractLstStyle(kid(textStyles, 'titleStyle'), ctx, theme.fonts, masterResolveImage),
+    body: extractLstStyle(kid(textStyles, 'bodyStyle'), ctx, theme.fonts, masterResolveImage),
+    other: extractLstStyle(kid(textStyles, 'otherStyle'), ctx, theme.fonts, masterResolveImage),
   };
   const masterTree = walk(masterRoot, 'cSld', 'spTree');
   const layoutTree = walk(layoutRoot, 'cSld', 'spTree');
-  const layoutPh = collectPh(layoutTree);
-  const masterPh = collectPh(masterTree);
+  const layoutPh = collectPh(layoutTree, layoutResolveImage);
+  const masterPh = collectPh(masterTree, masterResolveImage);
   const hiddenPh = new Set<string>();
   const textLevelTemplateCache = edit ? new Map<string, TextBody>() : undefined;
   const headerFooter = kid(layoutRoot, 'hf') ?? kid(masterRoot, 'hf');

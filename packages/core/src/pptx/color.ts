@@ -50,7 +50,13 @@ export function parseColor(el: Element, ctx: ColorCtx): string {
     const val = (numAttr(n, 'val') ?? 0) / 100000;
     switch (n.localName) {
       case 'alpha':
-        alpha = val;
+        alpha = clamp(val, 0, 1);
+        break;
+      case 'alphaMod':
+        alpha = clamp(alpha * val, 0, 1);
+        break;
+      case 'alphaOff':
+        alpha = clamp(alpha + val, 0, 1);
         break;
       // shade / tint 在**线性** RGB 空间做，直接对 sRGB 分量乘会明显偏暗 / 偏艳。
       // 实测对照 LibreOffice：线性空间误差 Δ≤8，sRGB 直乘最大 Δ≈69。

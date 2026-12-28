@@ -12,7 +12,7 @@
 <path d="M 0 0 L 700 0 L 700 34 L 0 34 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="700" height="34" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:700px;height:34px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;font-size:24px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:24px;color:rgb(31,56,100);font-weight:700;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">预设形状库（144 个）</span>
 </div>
 </div>
@@ -29,7 +29,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">rect</span>
 </div>
 </div>
@@ -46,7 +46,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">roundRect</span>
 </div>
 </div>
@@ -63,7 +63,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">round1Rect</span>
 </div>
 </div>
@@ -80,7 +80,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">round2DiagRect</span>
 </div>
 </div>
@@ -97,7 +97,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">snip1Rect</span>
 </div>
 </div>
@@ -114,7 +114,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">snip2DiagRect</span>
 </div>
 </div>
@@ -131,7 +131,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">plaque</span>
 </div>
 </div>
@@ -148,7 +148,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">bevel</span>
 </div>
 </div>
@@ -165,7 +165,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">frame</span>
 </div>
 </div>
@@ -182,7 +182,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">halfFrame</span>
 </div>
 </div>
@@ -199,7 +199,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">corner</span>
 </div>
 </div>
@@ -216,7 +216,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">diagStripe</span>
 </div>
 </div>
@@ -233,7 +233,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">foldedCorner</span>
 </div>
 </div>
@@ -250,7 +250,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">ellipse</span>
 </div>
 </div>
@@ -267,7 +267,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">triangle</span>
 </div>
 </div>
@@ -284,7 +284,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">rtTriangle</span>
 </div>
 </div>
@@ -301,7 +301,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">diamond</span>
 </div>
 </div>
@@ -318,7 +318,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">parallelogram</span>
 </div>
 </div>
@@ -335,7 +335,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">trapezoid</span>
 </div>
 </div>
@@ -352,7 +352,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">pentagon</span>
 </div>
 </div>
@@ -369,7 +369,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">hexagon</span>
 </div>
 </div>
@@ -386,7 +386,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">heptagon</span>
 </div>
 </div>
@@ -403,7 +403,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">octagon</span>
 </div>
 </div>
@@ -420,7 +420,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">decagon</span>
 </div>
 </div>
@@ -437,7 +437,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">homePlate</span>
 </div>
 </div>
@@ -454,7 +454,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">chevron</span>
 </div>
 </div>
@@ -471,7 +471,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">plus</span>
 </div>
 </div>
@@ -488,7 +488,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">teardrop</span>
 </div>
 </div>
@@ -505,7 +505,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">can</span>
 </div>
 </div>
@@ -522,7 +522,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">cube</span>
 </div>
 </div>
@@ -539,7 +539,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">donut</span>
 </div>
 </div>
@@ -556,7 +556,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">noSmoking</span>
 </div>
 </div>
@@ -573,7 +573,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">pie</span>
 </div>
 </div>
@@ -590,7 +590,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">chord</span>
 </div>
 </div>
@@ -607,7 +607,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">blockArc</span>
 </div>
 </div>
@@ -624,7 +624,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">cloud</span>
 </div>
 </div>
@@ -641,7 +641,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">heart</span>
 </div>
 </div>
@@ -658,7 +658,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">lightningBolt</span>
 </div>
 </div>
@@ -675,7 +675,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">sun</span>
 </div>
 </div>
@@ -692,7 +692,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">moon</span>
 </div>
 </div>
@@ -709,7 +709,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">smileyFace</span>
 </div>
 </div>
@@ -726,7 +726,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">irregularSeal1</span>
 </div>
 </div>
@@ -743,7 +743,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">gear6</span>
 </div>
 </div>
@@ -760,7 +760,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">funnel</span>
 </div>
 </div>
@@ -777,7 +777,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">star4</span>
 </div>
 </div>
@@ -794,7 +794,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">star5</span>
 </div>
 </div>
@@ -811,7 +811,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">star6</span>
 </div>
 </div>
@@ -828,7 +828,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">star8</span>
 </div>
 </div>
@@ -845,7 +845,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">star12</span>
 </div>
 </div>
@@ -862,7 +862,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">star24</span>
 </div>
 </div>
@@ -879,7 +879,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">rightArrow</span>
 </div>
 </div>
@@ -896,7 +896,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">leftRightArrow</span>
 </div>
 </div>
@@ -913,7 +913,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">upDownArrow</span>
 </div>
 </div>
@@ -930,7 +930,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">quadArrow</span>
 </div>
 </div>
@@ -947,7 +947,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">bentArrow</span>
 </div>
 </div>
@@ -964,7 +964,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">uturnArrow</span>
 </div>
 </div>
@@ -981,7 +981,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">curvedRightArrow</span>
 </div>
 </div>
@@ -998,7 +998,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">curvedUpArrow</span>
 </div>
 </div>
@@ -1015,7 +1015,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">stripedRightArrow</span>
 </div>
 </div>
@@ -1032,7 +1032,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">notchedRightArrow</span>
 </div>
 </div>
@@ -1049,7 +1049,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">circularArrow</span>
 </div>
 </div>
@@ -1066,7 +1066,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">rightArrowCallout</span>
 </div>
 </div>
@@ -1083,7 +1083,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">leftRightArrowCallout</span>
 </div>
 </div>
@@ -1100,7 +1100,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">mathPlus</span>
 </div>
 </div>
@@ -1117,7 +1117,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">mathMultiply</span>
 </div>
 </div>
@@ -1134,7 +1134,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">mathDivide</span>
 </div>
 </div>
@@ -1151,7 +1151,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">mathEqual</span>
 </div>
 </div>
@@ -1168,7 +1168,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">mathNotEqual</span>
 </div>
 </div>
@@ -1185,7 +1185,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">ribbon</span>
 </div>
 </div>
@@ -1202,7 +1202,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">ribbon2</span>
 </div>
 </div>
@@ -1211,7 +1211,7 @@
 </g>
 <g data-el="241" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(485 296)">
-<path d="M 4.25 4.25 L 4.25 29.75 A 4.25 4.25 0 0 0 8.5 34 L 50 34 L 50 4.25 A 4.25 4.25 0 0 0 41.5 4.25 Z M 4.25 4.25 A 4.25 4.25 0 0 1 8.5 0 L 45.75 0 A 4.25 4.25 0 0 1 41.5 4.25 Z" fill="rgb(91,155,213)" fill-rule="nonzero" stroke="rgb(31,56,100)" stroke-width="1"/>
+<path d="M 2.125 34 A 2.125 2.125 0 0 1 2.125 29.75 L 4.25 29.75 L 4.25 2.125 A 2.125 2.125 0 0 1 6.375 0 L 47.875 0 A 2.125 2.125 0 0 1 47.875 4.25 L 45.75 4.25 L 45.75 31.875 A 2.125 2.125 0 0 1 43.625 34 Z M 6.375 0 A 2.125 2.125 0 0 1 6.375 4.25 A 1.063 1.063 0 0 1 6.375 2.125 L 8.5 2.125 L 6.375 2.125 A 1.063 1.063 0 0 0 6.375 4.25 A 2.125 2.125 0 0 0 6.375 0 M 6.375 4.25 L 45.75 4.25 L 6.375 4.25 M 4.25 29.75 L 4.25 31.875 A 2.125 2.125 0 0 1 2.125 34 A 2.125 2.125 0 0 0 4.25 31.875 L 4.25 29.75 M 2.125 29.75 A 1.063 1.063 0 0 1 2.125 31.875 L 4.25 31.875 L 2.125 31.875 A 1.063 1.063 0 0 0 2.125 29.75" fill="rgb(91,155,213)" fill-rule="nonzero" stroke="rgb(31,56,100)" stroke-width="1"/>
 </g>
 </g>
 <g data-el="242" style="transform-box:fill-box;transform-origin:center">
@@ -1219,7 +1219,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">verticalScroll</span>
 </div>
 </div>
@@ -1228,7 +1228,7 @@
 </g>
 <g data-el="243" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(561 296)">
-<path d="M 4.25 4.25 L 45.75 4.25 A 4.25 4.25 0 0 1 50 8.5 L 50 34 L 8.5 34 A 4.25 4.25 0 0 1 4.25 25.5 Z M 4.25 4.25 A 4.25 4.25 0 0 0 0 8.5 L 0 29.75 A 4.25 4.25 0 0 0 4.25 25.5 Z" fill="rgb(112,173,71)" fill-rule="nonzero" stroke="rgb(31,56,100)" stroke-width="1"/>
+<path d="M 0 6.375 A 2.125 2.125 0 0 1 2.125 4.25 L 45.75 4.25 L 45.75 2.125 A 2.125 2.125 0 0 1 50 2.125 L 50 27.625 A 2.125 2.125 0 0 1 47.875 29.75 L 4.25 29.75 L 4.25 31.875 A 2.125 2.125 0 0 1 0 31.875 Z M 0 6.375 A 2.125 2.125 0 0 0 4.25 6.375 A 1.063 1.063 0 0 0 2.125 6.375 L 2.125 8.5 L 2.125 6.375 A 1.063 1.063 0 0 1 4.25 6.375 A 2.125 2.125 0 0 1 0 6.375 M 4.25 6.375 L 4.25 29.75 L 4.25 6.375 M 45.75 4.25 L 47.875 4.25 A 2.125 2.125 0 0 0 50 2.125 A 2.125 2.125 0 0 1 47.875 4.25 L 45.75 4.25 M 45.75 2.125 A 1.063 1.063 0 0 0 47.875 2.125 L 47.875 4.25 L 47.875 2.125 A 1.063 1.063 0 0 1 45.75 2.125" fill="rgb(112,173,71)" fill-rule="nonzero" stroke="rgb(31,56,100)" stroke-width="1"/>
 </g>
 </g>
 <g data-el="244" style="transform-box:fill-box;transform-origin:center">
@@ -1236,7 +1236,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">horizontalScroll</span>
 </div>
 </div>
@@ -1245,7 +1245,7 @@
 </g>
 <g data-el="245" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(637 296)">
-<path d="M 0 4.25 C 12.5 0 37.5 8.5 50 4.25 L 50 29.75 C 37.5 34 12.5 25.5 0 29.75 Z" fill="rgb(68,114,196)" fill-rule="nonzero" stroke="rgb(31,56,100)" stroke-width="1"/>
+<path d="M 0 4.25 C 16.667 18.417 33.333 -9.917 50 4.25 L 50 29.75 C 33.333 15.583 16.667 43.917 0 29.75 Z" fill="rgb(68,114,196)" fill-rule="nonzero" stroke="rgb(31,56,100)" stroke-width="1"/>
 </g>
 </g>
 <g data-el="246" style="transform-box:fill-box;transform-origin:center">
@@ -1253,7 +1253,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">wave</span>
 </div>
 </div>
@@ -1262,7 +1262,7 @@
 </g>
 <g data-el="247" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(713 296)">
-<path d="M 0 2.125 C 6.25 -2.125 18.75 6.375 25 2.125 C 31.25 -2.125 43.75 6.375 50 2.125 L 50 31.875 C 43.75 36.125 31.25 27.625 25 31.875 C 18.75 36.125 6.25 27.625 0 31.875 Z" fill="rgb(237,125,49)" fill-rule="nonzero" stroke="rgb(31,56,100)" stroke-width="1"/>
+<path d="M 0 2.125 C 8.333 9.208 16.667 -4.958 25 2.125 C 33.333 9.208 41.667 -4.958 50 2.125 L 50 31.875 C 41.667 24.792 33.333 38.958 25 31.875 C 16.667 24.792 8.333 38.958 0 31.875 Z" fill="rgb(237,125,49)" fill-rule="nonzero" stroke="rgb(31,56,100)" stroke-width="1"/>
 </g>
 </g>
 <g data-el="248" style="transform-box:fill-box;transform-origin:center">
@@ -1270,7 +1270,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">doubleWave</span>
 </div>
 </div>
@@ -1287,7 +1287,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">wedgeRectCallout</span>
 </div>
 </div>
@@ -1304,7 +1304,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">wedgeRoundRectCallout</span>
 </div>
 </div>
@@ -1321,7 +1321,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">wedgeEllipseCallout</span>
 </div>
 </div>
@@ -1338,7 +1338,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">cloudCallout</span>
 </div>
 </div>
@@ -1355,7 +1355,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">leftBracket</span>
 </div>
 </div>
@@ -1372,7 +1372,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">bracketPair</span>
 </div>
 </div>
@@ -1389,7 +1389,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">leftBrace</span>
 </div>
 </div>
@@ -1406,7 +1406,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">bracePair</span>
 </div>
 </div>
@@ -1423,7 +1423,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Process</span>
 </div>
 </div>
@@ -1440,7 +1440,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Decision</span>
 </div>
 </div>
@@ -1457,7 +1457,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">InputOutput</span>
 </div>
 </div>
@@ -1474,7 +1474,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">PredefinedProcess</span>
 </div>
 </div>
@@ -1491,7 +1491,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">InternalStorage</span>
 </div>
 </div>
@@ -1508,7 +1508,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Document</span>
 </div>
 </div>
@@ -1525,7 +1525,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Multidocument</span>
 </div>
 </div>
@@ -1542,7 +1542,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Terminator</span>
 </div>
 </div>
@@ -1559,7 +1559,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Preparation</span>
 </div>
 </div>
@@ -1576,7 +1576,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">ManualInput</span>
 </div>
 </div>
@@ -1593,7 +1593,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">ManualOperation</span>
 </div>
 </div>
@@ -1610,7 +1610,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Connector</span>
 </div>
 </div>
@@ -1627,7 +1627,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">OffpageConnector</span>
 </div>
 </div>
@@ -1644,7 +1644,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">PunchedCard</span>
 </div>
 </div>
@@ -1653,7 +1653,7 @@
 </g>
 <g data-el="293" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(29 420)">
-<path d="M 0 3.74 C 12.5 0 37.5 7.48 50 3.74 L 50 30.26 C 37.5 34 12.5 26.52 0 30.26 Z" fill="rgb(68,114,196)" fill-rule="nonzero" stroke="rgb(31,56,100)" stroke-width="1"/>
+<path d="M 0 3.4 A 12.5 3.4 0 0 0 25 3.4 A 12.5 3.4 0 0 1 50 3.4 L 50 30.6 A 12.5 3.4 0 0 0 25 30.6 A 12.5 3.4 0 0 1 0 30.6 Z" fill="rgb(68,114,196)" fill-rule="nonzero" stroke="rgb(31,56,100)" stroke-width="1"/>
 </g>
 </g>
 <g data-el="294" style="transform-box:fill-box;transform-origin:center">
@@ -1661,7 +1661,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">PunchedTape</span>
 </div>
 </div>
@@ -1678,7 +1678,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">SummingJunction</span>
 </div>
 </div>
@@ -1695,7 +1695,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Or</span>
 </div>
 </div>
@@ -1712,7 +1712,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Collate</span>
 </div>
 </div>
@@ -1729,7 +1729,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Sort</span>
 </div>
 </div>
@@ -1746,7 +1746,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Extract</span>
 </div>
 </div>
@@ -1763,7 +1763,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Merge</span>
 </div>
 </div>
@@ -1780,7 +1780,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">OnlineStorage</span>
 </div>
 </div>
@@ -1797,7 +1797,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">MagneticTape</span>
 </div>
 </div>
@@ -1814,7 +1814,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">MagneticDisk</span>
 </div>
 </div>
@@ -1831,7 +1831,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">MagneticDrum</span>
 </div>
 </div>
@@ -1848,7 +1848,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Display</span>
 </div>
 </div>
@@ -1865,7 +1865,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Delay</span>
 </div>
 </div>
@@ -1882,7 +1882,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Home</span>
 </div>
 </div>
@@ -1899,7 +1899,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">ForwardNext</span>
 </div>
 </div>
@@ -1916,7 +1916,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Information</span>
 </div>
 </div>
@@ -1933,7 +1933,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Return</span>
 </div>
 </div>
@@ -1950,7 +1950,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Sound</span>
 </div>
 </div>
@@ -1967,7 +1967,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Movie</span>
 </div>
 </div>
@@ -1984,7 +1984,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">Help</span>
 </div>
 </div>
@@ -2001,7 +2001,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">chartX</span>
 </div>
 </div>
@@ -2018,7 +2018,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">chartPlus</span>
 </div>
 </div>
@@ -2035,7 +2035,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">chartStar</span>
 </div>
 </div>
@@ -2052,7 +2052,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">gear9</span>
 </div>
 </div>
@@ -2069,7 +2069,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">bentUpArrow</span>
 </div>
 </div>
@@ -2086,7 +2086,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">leftUpArrow</span>
 </div>
 </div>
@@ -2103,7 +2103,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">leftCircularArrow</span>
 </div>
 </div>
@@ -2120,7 +2120,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">leftRightCircularArrow</span>
 </div>
 </div>
@@ -2137,7 +2137,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">swooshArrow</span>
 </div>
 </div>
@@ -2154,7 +2154,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">quadArrowCallout</span>
 </div>
 </div>
@@ -2171,7 +2171,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">upDownArrowCallout</span>
 </div>
 </div>
@@ -2188,7 +2188,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">pieWedge</span>
 </div>
 </div>
@@ -2205,7 +2205,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">ellipseRibbon</span>
 </div>
 </div>
@@ -2222,7 +2222,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">ellipseRibbon2</span>
 </div>
 </div>
@@ -2239,7 +2239,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">leftRightRibbon</span>
 </div>
 </div>
@@ -2256,7 +2256,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">cornerTabs</span>
 </div>
 </div>
@@ -2273,7 +2273,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">squareTabs</span>
 </div>
 </div>
@@ -2290,7 +2290,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">plaqueTabs</span>
 </div>
 </div>
@@ -2307,7 +2307,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">lineInv</span>
 </div>
 </div>
@@ -2324,7 +2324,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">OfflineStorage</span>
 </div>
 </div>
@@ -2341,7 +2341,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">callout3</span>
 </div>
 </div>
@@ -2358,7 +2358,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">borderCallout3</span>
 </div>
 </div>
@@ -2375,7 +2375,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">accentCallout1</span>
 </div>
 </div>
@@ -2392,7 +2392,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">accentCallout2</span>
 </div>
 </div>
@@ -2409,7 +2409,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">accentCallout3</span>
 </div>
 </div>
@@ -2426,7 +2426,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">accentBorderCallout1</span>
 </div>
 </div>
@@ -2443,7 +2443,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">accentBorderCallout2</span>
 </div>
 </div>
@@ -2460,7 +2460,7 @@
 <path d="M 0 0 L 76 0 L 76 14 L 0 14 Z" fill="none" fill-rule="nonzero"/>
 <foreignObject width="76" height="14" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:76px;height:14px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:8px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:8px;color:rgb(102,102,102);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">accentBorderCallout3</span>
 </div>
 </div>

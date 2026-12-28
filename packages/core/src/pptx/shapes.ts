@@ -146,7 +146,7 @@ function brokenShapePlaceholder(node: Element, err: unknown, env: Env): Unsuppor
   };
 }
 
-function parseSp(sp: Element, env: Env): ShapeElement | null {
+function parseSp(sp: Element, env: Env): ShapeElement | ShapeElement[] | null {
   const nvName = sp.localName === 'cxnSp' ? 'nvCxnSpPr' : 'nvSpPr';
   const nv = kid(sp, nvName);
   const cNvPr = kid(nv, 'cNvPr');
@@ -276,6 +276,73 @@ function parseSp(sp: Element, env: Env): ShapeElement | null {
   if (editing.editInfo && placeholderInheritedEffects) {
     editing.editInfo.placeholderInheritedEffects = placeholderInheritedEffects;
   }
+  const name = attr(cNvPr, 'name') ?? undefined;
+  const id = numAttr(cNvPr, 'id') ?? undefined;
+  const scene3d = parse3D(spPr, env.ctx);
+
+  // SmartArt 绘图节点可通过 <dsp:txXfrm> 为文本框指定独立外框与相对旋转（如六边形 +90° 配文本 -90° 回正）。
+  // 拆成相邻几何与纯文本两元素，可在不改变 ShapeElement 公开模型的前提下保持双文本路径与组缩放一致。
+  const txXfrmEl = kid(sp, 'txXfrm');
+  const txXfrm = parseXfrm(txXfrmEl);
+  if (txXfrm && text) {
+    const hasTxOff = !!kid(txXfrmEl, 'off');
+    const hasTxExt = !!kid(txXfrmEl, 'ext');
+    const txX = hasTxOff ? txXfrm.x : xf.x;
+    const txY = hasTxOff ? txXfrm.y : xf.y;
+    const txW = hasTxExt ? txXfrm.w : xf.w;
+    const txH = hasTxExt ? txXfrm.h : xf.h;
+    const txRot = (((xf.rot + txXfrm.rot) % 360) + 360) % 360;
+    const xfRotNorm = ((xf.rot % 360) + 360) % 360;
+    const eps = 1e-4;
+    const txDiffers =
+      Math.abs(txX - xf.x) > eps
+      || Math.abs(txY - xf.y) > eps
+      || Math.abs(txW - xf.w) > eps
+      || Math.abs(txH - xf.h) > eps
+      || Math.abs(txRot - xfRotNorm) > eps
+      || txXfrm.rot !== 0
+      || txXfrm.flipH !== xf.flipH
+      || txXfrm.flipV !== xf.flipV;
+    if (txDiffers) {
+      const textShape: ShapeElement = {
+        kind: 'shape',
+        x: txX,
+        y: txY,
+        w: txW,
+        h: txH,
+        rot: txRot,
+        flipH: txXfrm.flipH,
+        flipV: txXfrm.flipV,
+        path: null,
+        fill: null,
+        stroke: null,
+        text,
+        link: hyperlink.link,
+        name,
+        id,
+      };
+      if (!path) return textShape;
+      return [
+        {
+          kind: 'shape',
+          ...base(xf),
+          path,
+          fill,
+          stroke,
+          text: null,
+          openGeom: openGeom || undefined,
+          effects,
+          scene3d,
+          link: hyperlink.link,
+          name,
+          id,
+          ...editing,
+        },
+        textShape,
+      ];
+    }
+  }
+
   return {
     kind: 'shape',
     ...base(xf),
@@ -285,10 +352,10 @@ function parseSp(sp: Element, env: Env): ShapeElement | null {
     text,
     openGeom: openGeom || undefined,
     effects,
-    scene3d: parse3D(spPr, env.ctx),
+    scene3d,
     link: hyperlink.link,
-    name: attr(cNvPr, 'name') ?? undefined,
-    id: numAttr(cNvPr, 'id') ?? undefined,
+    name,
+    id,
     ...editing,
   };
 }
@@ -419,6 +486,7 @@ export function parsePic(pic: Element, env: Env): ImageElement | UnsupportedElem
     ...(tones.length === 2 ? { duotone: tones as [string, string] } : {}),
     stroke: parseLnElement(kid(spPr, 'ln'), env, null),
     effects: parseEffects(kid(spPr, 'effectLst'), env.ctx),
+    scene3d: parse3D(spPr, env.ctx),
     link: hyperlink.link,
     name: attr(cNvPr, 'name') ?? undefined,
     id: numAttr(cNvPr, 'id') ?? undefined,
@@ -474,7 +542,9 @@ function parseGroup(grp: Element, env: Env, skipPh: boolean): GroupElement | nul
   const grpSpPr = kid(grp, 'grpSpPr');
   const xf = parseXfrm(kid(grpSpPr, 'xfrm'));
   if (!xf) return null;
-  const children = parseShapeTree(grp, env, skipPh);
+  const groupFill = parseFillProps(grpSpPr, env);
+  const childEnv = groupFill ? { ...env, groupFill } : env;
+  const children = parseShapeTree(grp, childEnv, skipPh);
   if (!children.length) return null;
   const cNvPr = kid(nv, 'cNvPr');
   const hyperlink = hyperlinkOf(cNvPr, env);

@@ -10,7 +10,7 @@
 <g data-el="6145" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(24 14)">
 <path d="M 0 0 L 600 0 L 600 34 L 0 34 Z" fill="none" fill-rule="nonzero"/>
-<text x="7.2" y="26.06" text-anchor="start" xml:space="preserve">
+<text x="7.2" y="25.06" text-anchor="start" xml:space="preserve">
 <tspan font-size="24" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(31,56,100)" font-weight="700">文字特性</tspan>
 </text>
 </g>
@@ -63,22 +63,32 @@
 </text>
 <text x="13.2" y="314.27" text-anchor="start" xml:space="preserve">
 <tspan font-size="18.67" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">● </tspan>
+</text>
+<text x="37.2" y="314.27" text-anchor="start" xml:space="preserve">
 <tspan font-size="18.67" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">一级项目符号</tspan>
 </text>
 <text x="43.2" y="337.42" text-anchor="start" xml:space="preserve">
 <tspan font-size="17.33" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">◦ </tspan>
+</text>
+<text x="67.2" y="337.42" text-anchor="start" xml:space="preserve">
 <tspan font-size="17.33" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">二级项目符号</tspan>
 </text>
 <text x="19.2" y="360.22" text-anchor="start" xml:space="preserve">
 <tspan font-size="17.33" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">i. </tspan>
+</text>
+<text x="43.2" y="360.22" text-anchor="start" xml:space="preserve">
 <tspan font-size="17.33" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">罗马数字编号一</tspan>
 </text>
 <text x="19.2" y="383.02" text-anchor="start" xml:space="preserve">
 <tspan font-size="17.33" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">ii. </tspan>
+</text>
+<text x="53" y="383.02" text-anchor="start" xml:space="preserve">
 <tspan font-size="17.33" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">罗马数字编号二</tspan>
 </text>
 <text x="19.2" y="405.82" text-anchor="start" xml:space="preserve">
 <tspan font-size="17.33" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">(c) </tspan>
+</text>
+<text x="53" y="405.82" text-anchor="start" xml:space="preserve">
 <tspan font-size="17.33" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">带括号编号</tspan>
 </text>
 </g>

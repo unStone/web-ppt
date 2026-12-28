@@ -7,7 +7,7 @@
 <path d="M 0 0 L 240 0 L 240 120 L 0 120 Z" fill="rgb(147,197,253)" fill-rule="nonzero"/>
 <foreignObject width="240" height="120" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:240px;height:120px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;font-size:32px;font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:32px;color:rgb(0,0,0);font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">音频播放前的效果</span>
 </div>
 </div>

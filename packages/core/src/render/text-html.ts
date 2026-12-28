@@ -6,8 +6,16 @@
  */
 
 import type { TextBody, TextRun, TextVert } from '../types';
-import { isOpening, squeezeEm } from './cjk-punct';
-import { layoutText, paraNeedsSqueeze, resolveTextScale } from './text-layout';
+import { hasFullWidth, isOpening, squeezeEm } from './cjk-punct';
+import {
+  BULLET_IMAGE_GAP,
+  bulletImageSize,
+  bulletImageTop,
+  layoutText,
+  paraNeedsSqueeze,
+  resolveTextScale,
+  safeBulletImageUrl,
+} from './text-layout';
 import type { TextLayoutLine } from './text-layout-types';
 import { fontFamily, mathOf } from './text-measure';
 import type { TextMeasure } from './text-measure';
@@ -99,7 +107,7 @@ function runStyle(run: TextRun, scale: number): string {
  * 相邻侧——它是字符级性质，与浏览器怎么断行无关。行首行尾的收半格
  * 在这条路径上做不了：断行归浏览器，输出时不知道首尾落在哪。
  */
-function squeezedHtml(text: string, forceAll: boolean): string {
+function squeezedHtml(text: string, forceAll: boolean, allowQuotes = true): string {
   const chars = [...text];
   let out = '';
   for (let i = 0; i < chars.length; i++) {
@@ -108,8 +116,8 @@ function squeezedHtml(text: string, forceAll: boolean): string {
       out += '<br/>';
       continue;
     }
-    const em = squeezeEm(ch);
-    if (!em || !(forceAll || (i > 0 && squeezeEm(chars[i - 1]) > 0))) {
+    const em = squeezeEm(ch, allowQuotes);
+    if (!em || !(forceAll || (i > 0 && squeezeEm(chars[i - 1], allowQuotes) > 0))) {
       out += esc(ch);
       continue;
     }
@@ -118,7 +126,7 @@ function squeezedHtml(text: string, forceAll: boolean): string {
   return out;
 }
 
-function renderRun(run: TextRun, scale: number, squeeze: boolean, marker: string): string {
+function renderRun(run: TextRun, scale: number, squeeze: boolean, marker: string, allowQuotes = true): string {
   // 公式在编辑模型里是一个原子；data-r 放在 SVG 根上不会引入额外 inline 盒，
   // 因而带标记与不带标记的排版完全相同。
   if (run.math?.length) {
@@ -132,7 +140,7 @@ function renderRun(run: TextRun, scale: number, squeeze: boolean, marker: string
     }
   }
   const empty = !run.text;
-  const content = run.text ? squeezedHtml(run.text, squeeze) : '&#160;';
+  const content = run.text ? squeezedHtml(run.text, squeeze, allowQuotes) : '&#160;';
   const emptyMarker = marker && empty ? ' data-empty="true"' : '';
   const span = `<span${marker}${emptyMarker} style="${esc(runStyle(run, scale))}">${decorateText(content, run, 'span')}</span>`;
   return withHyperlink(span, run.link);
@@ -170,17 +178,20 @@ function positionedEngineRun(
   left: number,
   lineHeight: number,
   semanticOnly = false,
+  allowQuotes = true,
 ): string {
-  const body = renderRun({ ...run, text }, scale, squeeze, marker);
+  const body = renderRun({ ...run, text }, scale, squeeze, marker, allowQuotes);
+  const family = run.fonts.length ? `font-family:${fontFamily(run)};` : '';
   const style =
     `position:absolute;left:${r(left)}px;top:0;height:${r(lineHeight)}px;`
-    + `line-height:${r(lineHeight)}px;white-space:pre;`
+    + `font-size:${r(run.size * scale)}px;${family}line-height:${r(lineHeight)}px;white-space:pre;`
     + (semanticOnly ? 'width:0;overflow:hidden;opacity:0;' : 'overflow:visible;');
   return `<span data-engine-${semanticOnly ? 'semantic' : 'segment'}="true" style="${esc(style)}">${body}</span>`;
 }
 
 function renderEngineParagraph(text: TextBody, paragraphIndex: number, lines: readonly TextLayoutLine[], scale: number): string {
   const paragraph = text.paragraphs[paragraphIndex];
+  const allowQuotes = paragraph.runs.some((run) => hasFullWidth(run.text));
   const states: EngineLineState[] = lines.map((line) => ({ line, pieces: [] }));
   if (!states.length) return `<div data-p="${paragraphIndex}"></div>`;
   const cursors = paragraph.runs.map(() => 0);
@@ -203,6 +214,7 @@ function renderEngineParagraph(text: TextBody, paragraphIndex: number, lines: re
         x - state.line.x,
         state.line.height,
         true,
+        allowQuotes,
       ),
     );
   };
@@ -217,6 +229,20 @@ function renderEngineParagraph(text: TextBody, paragraphIndex: number, lines: re
     lastState = state;
     for (const segment of state.line.segments) {
       if (segment.bullet) {
+        const bulletImg = safeBulletImageUrl(paragraph.bulletImage);
+        if (bulletImg) {
+          const imgSize = bulletImageSize(paragraph, scale);
+          const baseSize = (paragraph.runs[0]?.size ?? 18) * scale;
+          const imgLeft = state.line.rtl ? segment.x - state.line.x + segment.width - imgSize : segment.x - state.line.x;
+          const imgTop = bulletImageTop(state.line.baseline, baseSize, imgSize) - state.line.y;
+          const style =
+            `position:absolute;left:${r(imgLeft)}px;top:${r(imgTop)}px;`
+            + `width:${r(imgSize)}px;height:${r(imgSize)}px;object-fit:contain;`;
+          state.pieces.push(
+            `<img data-engine-segment="true" data-bullet="true" contenteditable="false" src="${esc(bulletImg)}" style="${esc(style)}"/>`,
+          );
+          continue;
+        }
         const first = paragraph.runs[0];
         if (first) {
           const bullet = bulletTextRun({
@@ -258,6 +284,8 @@ function renderEngineParagraph(text: TextBody, paragraphIndex: number, lines: re
           engineRunMarker(paragraphIndex, segment.runIndex, from, to),
           segment.x - state.line.x,
           state.line.height,
+          false,
+          allowQuotes,
         ),
       );
       cursors[segment.runIndex] = segment.to;
@@ -330,20 +358,47 @@ export function renderTextBodyToHtml(source: TextBody, w: number, h: number, opt
     .map((p, pi) => {
       const first = p.runs[0];
       const baseSize = (first?.size ?? 18) * scale;
+      // 在段落 <div> 同步声明最小正文字号与同源 font-family：
+      // 既消除浏览器宿主 16px CSS strut 撑高小字行盒，又避免未设 font-family 时默认 serif strut 与正文异字体基线碰撞。
+      let paraMinSize = Number.POSITIVE_INFINITY;
+      let paraMinRun: TextRun | undefined;
+      for (const run of p.runs) {
+        const s = run.size * scale;
+        if (Number.isFinite(s) && s > 0 && s < paraMinSize) {
+          paraMinSize = s;
+          paraMinRun = run;
+        }
+      }
+      if (!Number.isFinite(paraMinSize)) {
+        paraMinSize = baseSize;
+        paraMinRun = first;
+      }
+      const paraFont = paraMinRun?.fonts.length ? `font-family:${fontFamily(paraMinRun)};` : '';
+      const allowQuotes = p.runs.some((run) => hasFullWidth(run.text));
       const squeeze = t.wrap && paraNeedsSqueeze(p, w - pl - pr - Math.max(0, p.marL), scale, true, opts.measureText);
-      const runs = p.runs.map((run, ri) => renderRun(run, scale, squeeze, markers ? ` data-r="${pi}.${ri}"` : '')).join('');
+      const runs = p.runs.map((run, ri) => renderRun(run, scale, squeeze, markers ? ` data-r="${pi}.${ri}"` : '', allowQuotes)).join('');
 
       let bullet = '';
       // 项目符号由段落属性控制，不是正文字符；编辑层里禁止直接把光标落进去。
       const bulletMarker = markers ? ' data-bullet="true" contenteditable="false"' : '';
+      // 悬挂缩进列表（indent < 0）在符号后制表对齐至 marL；inline-block 须清零继承的 text-indent。
+      const hangingCss = p.indent < 0 ? `display:inline-block;min-width:${r(-p.indent)}px;text-indent:0;` : '';
       if (p.bulletImage) {
-        bullet = `<img${bulletMarker} src="${esc(p.bulletImage)}" style="height:${r(baseSize * 0.8)}px;vertical-align:middle;margin-right:4px"/>`;
+        const bulletImg = safeBulletImageUrl(p.bulletImage);
+        if (bulletImg) {
+          const imgSize = bulletImageSize(p, scale);
+          const img =
+            `<img${hangingCss ? '' : bulletMarker} src="${esc(bulletImg)}" `
+            + `style="height:${r(imgSize)}px;vertical-align:middle;margin-right:${BULLET_IMAGE_GAP}px"/>`;
+          bullet = hangingCss ? `<span${bulletMarker} style="${esc(`${hangingCss}font-size:${r(baseSize)}px;`)}">${img}</span>` : img;
+        }
       } else if (p.bullet) {
         const size = baseSize * (p.bulletSize ?? 1);
         const color = p.bulletColor ?? first?.color ?? '#000';
         const font =
           p.bulletFont && !/wingdings|webdings|symbol/i.test(p.bulletFont) ? `font-family:${stack([p.bulletFont], FONT_FALLBACK)};` : '';
-        bullet = `<span${bulletMarker} style="${esc(`font-size:${r(size)}px;color:${color};${font}`)}">${esc(p.bullet)}&#160;</span>`;
+        // 项目符号放大比例（buSzPct > 100%）不撑高段落行盒，line-height:0 保持基线对齐且不增行高。
+        bullet = `<span${bulletMarker} style="${esc(`${hangingCss}font-size:${r(size)}px;line-height:0;color:${color};${font}`)}">${esc(p.bullet)}&#160;</span>`;
       }
 
       const style =
@@ -351,6 +406,7 @@ export function renderTextBodyToHtml(source: TextBody, w: number, h: number, opt
         + `text-align:${p.align};`
         + `padding-left:${r(Math.max(0, p.marL))}px;`
         + `text-indent:${r(p.indent)}px;`
+        + `font-size:${r(paraMinSize)}px;${paraFont}`
         + `line-height:${p.lineHeight !== null ? r(p.lineHeight) : '1.2'};`
         + (p.rtl ? 'direction:rtl;' : '')
         + `white-space:${t.wrap ? 'pre-wrap' : 'pre'};word-break:break-word;`;

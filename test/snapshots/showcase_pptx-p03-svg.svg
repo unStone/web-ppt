@@ -52,7 +52,7 @@
 <g data-el="411" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(24 14)">
 <path d="M 0 0 L 600 0 L 600 34 L 0 34 Z" fill="none" fill-rule="nonzero"/>
-<text x="9.6" y="27.26" text-anchor="start" xml:space="preserve">
+<text x="9.6" y="25.06" text-anchor="start" xml:space="preserve">
 <tspan font-size="24" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(31,56,100)" font-weight="700">线条 · 箭头 · 连接线</tspan>
 </text>
 </g>
@@ -234,7 +234,7 @@
 <g data-el="425" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(60 530)">
 <path d="M 0 0 L 200 0 L 200 22 L 0 22 Z" fill="none" fill-rule="nonzero"/>
-<text x="100" y="16.03" text-anchor="middle" xml:space="preserve">
+<text x="100" y="15.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">bentConnector2</tspan>
 </text>
 </g>
@@ -247,7 +247,7 @@
 <g data-el="426" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(360 530)">
 <path d="M 0 0 L 200 0 L 200 22 L 0 22 Z" fill="none" fill-rule="nonzero"/>
-<text x="100" y="16.03" text-anchor="middle" xml:space="preserve">
+<text x="100" y="15.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">bentConnector3</tspan>
 </text>
 </g>
@@ -260,7 +260,7 @@
 <g data-el="427" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(660 530)">
 <path d="M 0 0 L 200 0 L 200 22 L 0 22 Z" fill="none" fill-rule="nonzero"/>
-<text x="100" y="16.03" text-anchor="middle" xml:space="preserve">
+<text x="100" y="15.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">curvedConnector3</tspan>
 </text>
 </g>
@@ -273,7 +273,7 @@
 <g data-el="428" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(960 530)">
 <path d="M 0 0 L 200 0 L 200 22 L 0 22 Z" fill="none" fill-rule="nonzero"/>
-<text x="100" y="16.03" text-anchor="middle" xml:space="preserve">
+<text x="100" y="15.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">curvedConnector4</tspan>
 </text>
 </g>
@@ -286,7 +286,7 @@
 <g data-el="429" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(100 640)">
 <path d="M 0 0 L 220 0 L 220 22 L 0 22 Z" fill="none" fill-rule="nonzero"/>
-<text x="110" y="16.03" text-anchor="middle" xml:space="preserve">
+<text x="110" y="15.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">cap=flat</tspan>
 </text>
 </g>
@@ -299,7 +299,7 @@
 <g data-el="430" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(420 640)">
 <path d="M 0 0 L 220 0 L 220 22 L 0 22 Z" fill="none" fill-rule="nonzero"/>
-<text x="110" y="16.03" text-anchor="middle" xml:space="preserve">
+<text x="110" y="15.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">cap=rnd</tspan>
 </text>
 </g>
@@ -312,7 +312,7 @@
 <g data-el="431" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(740 640)">
 <path d="M 0 0 L 220 0 L 220 22 L 0 22 Z" fill="none" fill-rule="nonzero"/>
-<text x="110" y="16.03" text-anchor="middle" xml:space="preserve">
+<text x="110" y="15.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">cap=sq</tspan>
 </text>
 </g>

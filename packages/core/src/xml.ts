@@ -64,8 +64,18 @@ export function attr(el: Element | null, name: string): string | null {
 
 export function numAttr(el: Element | null, name: string): number | null {
   const v = attr(el, name);
-  if (v === null || v === '') return null;
-  const n = Number(v);
+  if (v === null) return null;
+  const trimmed = v.trim();
+  if (!trimmed) return null;
+  // OOXML Strict 的 ST_Percentage 用尾随 % 表达百分比，而 Transitional 用十万分数，恒满足 p% = p * 1000。
+  if (trimmed.endsWith('%')) {
+    if (trimmed.length <= 1) return null;
+    const raw = trimmed.slice(0, -1);
+    if (/\s/.test(raw)) return null;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n * 1000 : null;
+  }
+  const n = Number(trimmed);
   return Number.isFinite(n) ? n : null;
 }
 

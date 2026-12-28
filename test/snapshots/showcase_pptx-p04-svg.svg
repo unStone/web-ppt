@@ -14,7 +14,7 @@
 <g data-el="432" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(24 14)">
 <path d="M 0 0 L 600 0 L 600 34 L 0 34 Z" fill="none" fill-rule="nonzero"/>
-<text x="9.6" y="27.26" text-anchor="start" xml:space="preserve">
+<text x="9.6" y="25.06" text-anchor="start" xml:space="preserve">
 <tspan font-size="24" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(31,56,100)" font-weight="700">文字特性</tspan>
 </text>
 </g>
@@ -36,16 +36,10 @@
 <text x="9.6" y="56.06" text-anchor="start" xml:space="preserve">
 <tspan font-size="24" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">化学式 H</tspan>
 <tspan font-size="15.6" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)" dy="3.9">2</tspan>
-<tspan dy="-3.9">
-</tspan>
-<tspan font-size="24" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">O，数学 x</tspan>
+<tspan font-size="24" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)" dy="-3.9">O，数学 x</tspan>
 <tspan font-size="15.6" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)" dy="-7.02">2</tspan>
-<tspan dy="7.02">
-</tspan>
-<tspan font-size="24" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)"> + y</tspan>
+<tspan font-size="24" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)" dy="7.02"> + y</tspan>
 <tspan font-size="15.6" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)" dy="-7.02">2</tspan>
-<tspan dy="7.02">
-</tspan>
 </text>
 <text x="9.6" y="84.86" text-anchor="start" xml:space="preserve">
 <tspan font-size="24" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)" letter-spacing="8">宽字间距文本</tspan>
@@ -71,24 +65,34 @@
 <text x="300" y="275.07" text-anchor="middle" xml:space="preserve">
 <tspan font-size="18.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">段落对齐：居中</tspan>
 </text>
-<text x="9.6" y="300.97" text-anchor="start" xml:space="preserve">
+<text x="9.6" y="297.47" text-anchor="start" xml:space="preserve">
 <tspan font-size="22.4" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(237,125,49)">● </tspan>
+</text>
+<text x="39.6" y="297.47" text-anchor="start" xml:space="preserve">
 <tspan font-size="18.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">一级项目符号</tspan>
 </text>
-<text x="39.6" y="323.1" text-anchor="start" xml:space="preserve">
+<text x="39.6" y="318.62" text-anchor="start" xml:space="preserve">
 <tspan font-size="17.33" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">◦ </tspan>
+</text>
+<text x="69.6" y="318.62" text-anchor="start" xml:space="preserve">
 <tspan font-size="17.33" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">二级项目符号</tspan>
 </text>
-<text x="9.6" y="343.9" text-anchor="start" xml:space="preserve">
+<text x="9.6" y="339.42" text-anchor="start" xml:space="preserve">
 <tspan font-size="17.33" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">i. </tspan>
+</text>
+<text x="45.6" y="339.42" text-anchor="start" xml:space="preserve">
 <tspan font-size="17.33" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">罗马数字编号一</tspan>
 </text>
-<text x="9.6" y="364.7" text-anchor="start" xml:space="preserve">
+<text x="9.6" y="360.22" text-anchor="start" xml:space="preserve">
 <tspan font-size="17.33" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">ii. </tspan>
+</text>
+<text x="45.6" y="360.22" text-anchor="start" xml:space="preserve">
 <tspan font-size="17.33" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">罗马数字编号二</tspan>
 </text>
-<text x="9.6" y="385.5" text-anchor="start" xml:space="preserve">
+<text x="9.6" y="381.02" text-anchor="start" xml:space="preserve">
 <tspan font-size="17.33" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">(c) </tspan>
+</text>
+<text x="45.6" y="381.02" text-anchor="start" xml:space="preserve">
 <tspan font-size="17.33" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">带括号编号</tspan>
 </text>
 </g>
@@ -193,12 +197,16 @@
 <path d="M 0 0 L 560 0 L 560 90 L 0 90 Z" fill="none" fill-rule="nonzero"/>
 <text x="9.6" y="22.27" text-anchor="start" xml:space="preserve">
 <a href="https://example.com" target="_blank" rel="noopener noreferrer">
-<tspan font-size="18.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">外部超链接（example.com）</tspan>
+<tspan font-size="18.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(5,99,193)">
+<tspan style="text-decoration-line:underline;text-decoration-style:solid">外部超链接（example.com）</tspan>
+</tspan>
 </a>
 </text>
 <text x="9.6" y="44.67" text-anchor="start" xml:space="preserve">
 <a data-slide="1" tabindex="0" role="link" style="cursor:pointer;text-decoration:underline">
-<tspan font-size="18.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">跳转到第 1 页</tspan>
+<tspan font-size="18.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(5,99,193)">
+<tspan style="text-decoration-line:underline;text-decoration-style:solid">跳转到第 1 页</tspan>
+</tspan>
 </a>
 </text>
 </g>

@@ -547,8 +547,8 @@ async function openSample(s: Sample, applyAddressPage = false): Promise<void> {
   viewer.onAnimStep = () => {
     syncAnimUi();
   };
-  // 浮层里点到幻灯片自带的外链会把人从站点带走，放映时才放行
-  viewer.onLinkClick = () => !present.presenting();
+  // 核心渲染层已过滤危险协议并统一附加 target="_blank" rel="noopener noreferrer"，
+  // 样本浮层、对比分屏与放映统一放行原生新标签页打开，避免静默吞掉外链点击。
   syncPager();
   speaker.sync();
   slideGrid?.syncChrome();

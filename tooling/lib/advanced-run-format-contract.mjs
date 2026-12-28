@@ -65,7 +65,7 @@ export async function runAdvancedRunFormatContract({ edit, core, load, check }) 
     .text.paragraphs[0].runs.find((run) => run.field === 'datetime1');
   check(
     '局部清除动态字段按字段原子恢复 Source Value，不把字段拆成普通文字',
-    partialField?.text === identityText.paragraphs[0].runs[0].text && !partialField.u,
+    partialField?.text === identityText.paragraphs[0].runs[0].text && partialField.u && partialField.underline === 'sng',
   );
   fixtureEditor.undo();
   fixtureEditor.exec({

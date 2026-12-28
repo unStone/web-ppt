@@ -423,6 +423,7 @@ function audioPlayer(face: string, media: MediaInfo): string {
 }
 
 function renderImage(el: ImageElement, ctx: Ctx): string {
+  const d3 = el.scene3d;
   let filter = el.filter ?? '';
   if (el.duotone) {
     const id = ctx.nextId('dt');
@@ -448,19 +449,49 @@ function renderImage(el: ImageElement, ctx: Ctx): string {
     img = `<image href="${esc(el.src)}" width="${r(el.w)}" height="${r(el.h)}" preserveAspectRatio="none"${attrs}/>`;
   }
 
+  const outlinePath = el.clipPath ?? `M0 0 H${r(el.w)} V${r(el.h)} H0 Z`;
   if (el.clipPath) {
     const cid = ctx.nextId('cs');
     ctx.defs.push(`<clipPath id="${cid}"><path d="${el.clipPath}"/></clipPath>`);
     img = `<g clip-path="url(#${cid})">${img}</g>`;
   }
-  if (el.stroke) {
-    img += `<path d="${el.clipPath ?? `M0 0 H${r(el.w)} V${r(el.h)} H0 Z`}" fill="none"${strokeAttrs(el.stroke, ctx)}/>`;
+  if (d3?.contourWidth) {
+    img += `<path d="${outlinePath}" fill="none" stroke="${d3.contourColor ?? 'rgb(70,70,70)'}" stroke-width="${r(d3.contourWidth)}"/>`;
+  } else if (el.stroke) {
+    img += `<path d="${outlinePath}" fill="none"${strokeAttrs(el.stroke, ctx)}/>`;
   }
 
   const flip = flipTransform(el);
   if (flip) img = `<g transform="${flip}">${img}</g>`;
-  // 播放标识画在翻转之外，避免图标被镜像。音频的封面就是 PowerPoint 生成的喇叭图标，
-  // 再叠一层标识只会把它盖住；没有封面或源不可用时才需要标识说明情况。
+
+  if (d3) {
+    const baseColor = d3.extrusionColor ?? 'rgb(128,128,128)';
+    const proxy: ShapeElement = {
+      kind: 'shape',
+      x: el.x,
+      y: el.y,
+      w: el.w,
+      h: el.h,
+      rot: el.rot,
+      flipH: el.flipH,
+      flipV: el.flipV,
+      path: outlinePath,
+      fill: { type: 'image', src: el.src },
+      stroke: el.stroke ?? null,
+      text: null,
+      scene3d: d3,
+    };
+    // 位图表面不能像纯色矢量那样裁掉外圈并用不透明灰斜角覆盖，否则会切掉边缘文字/画面；
+    // 改用半透明斜角叠加在正面上，再把旋转/透视/挤出交给已有三维投影管线。
+    if (d3.bevelTop) img += bevelOverlay(proxy, d3, 'rgb(200,200,200)', ctx);
+    if (shape3DRenderer) {
+      img = shape3DRenderer({ ...proxy, scene3d: { ...d3, bevelTop: undefined, bevelTopWidth: undefined } }, img, ctx);
+    } else {
+      img = extrusionLayers(proxy, d3, baseColor) + img;
+    }
+  }
+
+  // 播放标识画在翻转与三维投影之外，避免图标被镜像或 <foreignObject> 落入 <defs><use>。
   if (el.media) {
     const player = ctx.media === 'player' && !!el.media.src;
     if (player && el.media.kind === 'video') {

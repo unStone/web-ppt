@@ -1,5 +1,6 @@
 import { captureChartExParser } from '../chart/hook';
 import { embeddedFontToSfnt } from '../font/eot';
+import { isTiff, tiffToDataUri } from '../image/tiff';
 import { readImageMetadata } from '../image-metadata';
 import type { ImageMetadata } from '../image-metadata';
 import { METAFILE_EXT, metafileDataUrl } from '../metafile';
@@ -219,6 +220,16 @@ export class Pkg {
         this.assetStore.publish(result, data, METAFILE_MIME[ext] ?? 'application/octet-stream', path);
       }
       return result;
+    }
+    const data = this.files[path];
+    if (data && isTiff(data)) {
+      // 主流浏览器不原生解码 TIFF；按魔数识别并软解码为 PNG data URI，同时仍向编辑包发布原始 TIFF 字节。
+      const result = this.assetStore.cached(`tiff|${path}`, () => tiffToDataUri(data));
+      if (result) {
+        this.assetStore.publish(result, data, 'image/tiff', path);
+        return result;
+      }
+      return this.blobUrl(path, 'image/tiff');
     }
     const mime = MIME[ext];
     return mime ? this.blobUrl(path, mime) : null;

@@ -14,7 +14,6 @@ import {
   wedgeTail,
   wedgeEdges,
   callout,
-  waveEdge,
   bevelFrame,
   actionButton,
 } from './path-kit';
@@ -208,8 +207,15 @@ export const DIAGRAM_PRESETS: Record<string, PathFn> = {
       [0, h],
       [0, h * 0.2],
     ]),
-  flowChartPunchedTape: (w, h) =>
-    `M 0 ${n(h * 0.11)} ${waveEdge(h * 0.11, w, h * 0.11, false)} L ${n(w)} ${n(h * 0.89)} ${waveEdge(h * 0.89, w, h * 0.11, true)} Z`,
+  flowChartPunchedTape: (w, h) => {
+    // ECMA-376 <flowChartPunchedTape>：顶边左凹右凸两段 180° 椭圆弧（wR=w/4, hR=h/10），底边平行左凸右凹
+    const rx = w / 4;
+    const ry = h / 10;
+    return (
+      `M 0 ${n(ry)} ${arcSeg(rx, ry, rx, ry, 180, -180)} ${arcSeg(w - rx, ry, rx, ry, 180, 180)} `
+      + `L ${n(w)} ${n(h - ry)} ${arcSeg(w - rx, h - ry, rx, ry, 0, -180)} ${arcSeg(rx, h - ry, rx, ry, 0, 180)} Z`
+    );
+  },
   flowChartSummingJunction: (w, h) => {
     const k = 0.1464;
     return (

@@ -20,7 +20,7 @@
 <path d="M 0 0 L 150 0 L 150 235 L 0 235 Z" fill="rgb(245,243,255)" fill-rule="nonzero"/>
 <foreignObject width="150" height="235" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:150px;height:235px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;font-size:24px;font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:24px;color:rgb(0,0,0);font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">文字方向-水平</span>
 </div>
 </div>
@@ -32,7 +32,7 @@
 <path d="M 0 0 L 150 0 L 150 235 L 0 235 Z" fill="rgb(245,243,255)" fill-rule="nonzero"/>
 <foreignObject width="150" height="235" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:150px;height:235px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;writing-mode:vertical-rl;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;font-size:24px;font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:24px;color:rgb(0,0,0);font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">文字方向-竖排</span>
 </div>
 </div>
@@ -44,7 +44,7 @@
 <path d="M 0 0 L 150 0 L 150 235 L 0 235 Z" fill="rgb(245,243,255)" fill-rule="nonzero"/>
 <foreignObject width="150" height="235" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:150px;height:235px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;writing-mode:vertical-rl;transform:rotate(180deg);overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;font-size:24px;font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:24px;color:rgb(0,0,0);font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">文字方向-反向竖排</span>
 </div>
 </div>
@@ -56,7 +56,7 @@
 <path d="M 0 0 L 150 0 L 150 235 L 0 235 Z" fill="rgb(245,243,255)" fill-rule="nonzero"/>
 <foreignObject width="150" height="235" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:150px;height:235px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;writing-mode:vertical-rl;text-orientation:upright;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;font-size:24px;font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:24px;color:rgb(0,0,0);font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">文字方向-逐字竖排</span>
 </div>
 </div>
@@ -68,7 +68,7 @@
 <path d="M 0 0 L 240 0 L 240 75 L 0 75 Z" fill="rgb(236,253,245)" fill-rule="nonzero"/>
 <foreignObject width="240" height="75" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:240px;height:75px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;font-size:24px;font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:24px;color:rgb(0,0,0);font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">自动适应-无 内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容</span>
 </div>
 </div>
@@ -80,7 +80,7 @@
 <path d="M 0 0 L 240 0 L 240 75 L 0 75 Z" fill="rgb(236,253,245)" fill-rule="nonzero"/>
 <foreignObject width="240" height="75" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:240px;height:75px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;font-size:19.68px;font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:19.68px;color:rgb(0,0,0);font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">自动适应-缩小 内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容</span>
 </div>
 </div>
@@ -92,7 +92,7 @@
 <path d="M 0 0 L 240 0 L 240 75 L 0 75 Z" fill="rgb(236,253,245)" fill-rule="nonzero"/>
 <foreignObject width="240" height="75" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:240px;height:75px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;font-size:24px;font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:24px;color:rgb(0,0,0);font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">自动适应-改高 内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容内容</span>
 </div>
 </div>
@@ -109,7 +109,7 @@
 <path d="M 0 0 L 600 0 L 600 170 L 0 170 Z" fill="rgb(254,243,199)" fill-rule="nonzero"/>
 <foreignObject width="600" height="170" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:600px;height:170px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;font-size:24px;font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:24px;color:rgb(0,0,0);font-family:'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">分栏布局验证 甲乙丙丁甲乙丙丁甲乙丙丁甲乙丙丁甲乙丙丁甲乙丙丁甲乙丙丁甲乙丙丁甲乙丙丁甲乙丙丁甲乙丙丁甲乙丙丁甲乙丙丁甲乙丙丁甲乙丙丁甲乙丙丁甲乙丙丁甲乙丙丁</span>
 </div>
 </div>
