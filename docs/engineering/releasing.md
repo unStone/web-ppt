@@ -26,7 +26,7 @@ PR 连续推送通过 `cancel-in-progress` 取消旧运行；master / main 的 C
 | 4 | `git tag -a vX.Y.Z -m "vX.Y.Z" && git push origin vX.Y.Z` | OIDC Trusted Publishing，**Secrets 里不存任何 npm 凭据** |
 | 5 | 等待发布流水线成功，逐包查询官方 registry 的版本与 dist-tag，并完成安装验证 | beta 使用 `next`，稳定版使用 `latest`；tag、提交或文档条目不代表 npm 已发布。新包首发与发布授权未完成时，保留待发布状态 |
 
-流水线内部顺序：**门禁信任判定** → `npm ci` → Python / 中文字体与 .NET 环境准备 → [LibreOffice / xmllint 安装] → tag 版本校验 → [`check`] → npm 首发引导校验 → `fixtures` → [`test:functional`] → `build` → [OOXML 门禁] → `verify` → 按 `core → edit-core → viewer-core → editor → react → vue → fonts → collab → agent-mcp` 顺序发布（peer 依赖序，不能反）。
+流水线内部顺序：**门禁信任判定** → `npm ci` → Python / 中文字体 / ffmpeg 与 .NET 环境准备 → 媒体工具校验 → [LibreOffice / xmllint 安装] → tag 版本校验 → [`check`] → npm 首发引导校验 → `fixtures` → [`test:functional`] → `build` → [OOXML 门禁] → `verify` → 按 `core → edit-core → viewer-core → editor → react → vue → fonts → collab → agent-mcp` 顺序发布（peer 依赖序，不能反）。
 
 方括号里的步骤只在**门禁信任判定**拿不到绿色时执行。判定逻辑（`tooling/check-ci-green.mjs`）：查询 tag 指向的 commit 上可信 `push` CI 的完整门禁证据；纯文档跳过的绿色运行不作为全量通过证据。查无完整运行、run 未完成、结论非 success 或 API 请求失败一律全量跑，安全级别与没有信任链时一致；判定用 `git rev-parse "<ref>^{commit}"` 解引用 annotated tag，CI run 按 commit SHA 索引。
 
@@ -80,5 +80,6 @@ npm trust list @web-ppt/agent-mcp --json --registry=https://registry.npmjs.org/
 | scoped 包发布报 404（不是 401） | OIDC 没配上或包不存在：新包先本地首发 + 配 trusted publisher。已有包也要**逐包**在 npm 包设置里配 Trusted Publisher（GitHub Actions · `unStone/web-ppt` · `release.yml`，允许直接 publish）——每个包单独配置、互相不继承，0.5.0-beta.7 的 7 个包曾因此全部 404。配完 2 天内须完成一次成功发布，否则配置过期 |
 | verify 报体积 / 断言数漂移 | 数字声明与实测不符：先本地实测（`npm test` 后 `npm run build` 再 `npm run verify`），不要照抄旧值 |
 | verify 跳过体积核对 | 没先 `npm run build`，dist 不存在时体积组整体跳过——「跳过」不等于「通过」 |
+| `ffprobe ENOENT` | 发布机缺 ffmpeg / ffprobe：「安装媒体工具」与「校验媒体工具」必须都在两条路径上执行。`v1.0.0-rc.1` 的发布测试在 2026-12-22 因此中止，九步发布全部跳过、没有任何包发布 |
 | CLI 显示成功或 processing，但精确版本尚不可读 | 等待官方 registry 的目标版本与 tarball 可读并比对 integrity，再做全新安装；`0.0.0-stage` 占位版本不计作目标版本发布完成，不据此猜测或执行审批 |
 | `npm whoami` 返回 401 | 当前登录凭据无效，先通过 `npm login --registry=https://registry.npmjs.org/` 刷新身份；`PUT 404` 本身不能判定是身份、scope 还是发布状态问题 |

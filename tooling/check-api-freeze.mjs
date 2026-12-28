@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { EDITOR_RECOVERY_VERSION } from '@web-ppt/edit-core';
+import { consistentReleaseVersion, frozenSnapshotMatches } from './lib/frozen-release.mjs';
 
 const read = (file) => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 const digest = (file) => createHash('sha256').update(read(file)).digest('hex');
@@ -12,14 +13,17 @@ const inventory = 'docs/api/frozen-1.0.json';
 const paths = {};
 const reports = new Set();
 const schemas = {};
+// 快照只记录冻结线；各包的实际版本另行收集，核对通过后才映射到冻结线。
 const versions = {};
+const actualVersions = {};
+const manifests = [];
 for (const dir of readdirSync('packages').sort()) {
   const root = join('packages', dir);
   if (!existsSync(join(root, 'package.json'))) continue;
   const pkg = JSON.parse(read(join(root, 'package.json')));
   if (pkg.private) continue;
-  assert.equal(pkg.version, release, pkg.name);
-  versions[pkg.name] = pkg.version;
+  actualVersions[pkg.name] = pkg.version;
+  manifests.push(pkg);
   for (const [key, target] of Object.entries(pkg.exports).sort()) {
     const name = pkg.name + key.slice(1);
     assert(!Object.hasOwn(paths, name), name);
@@ -49,6 +53,18 @@ for (const dir of readdirSync('packages').sort()) {
   for (const file of readdirSync(join(root, 'api')))
     if (file.endsWith('.api.md')) assert.ok(reports.has(join(root, 'api', file)), file + ' 不再对应导出');
 }
+// 九包实际版本必须完全一致，且只能是正式版或 rc.N 候选版（规则与正反例见 lib/frozen-release.mjs）；
+// 内部依赖与 peer 精确等于实际版本。通过后候选版才映射到冻结线，整条 1.0.0 线共用同一份清单。
+const actual = consistentReleaseVersion(actualVersions, release);
+const ownNames = new Set(Object.keys(actualVersions));
+for (const pkg of manifests) {
+  for (const field of ['dependencies', 'peerDependencies']) {
+    for (const [name, spec] of Object.entries(pkg[field] ?? {})) {
+      if (ownNames.has(name)) assert.equal(spec, actual, `${pkg.name} 的 ${field}.${name} 必须精确等于实际版本 ${actual}`);
+    }
+  }
+}
+for (const name of ownNames) versions[name] = release;
 const documented = [...contract.matchAll(/^\| `(@web-ppt\/[^\x60]+)` \| (稳定|排除) \| ([^|]+) \|$/gm)].map((m) => m[1]);
 assert.deepEqual(documented.sort(), Object.keys(paths).sort(), '文档必须逐项覆盖 exports 且无重复');
 assert.equal(Object.keys(versions).length, 9);
@@ -82,7 +98,7 @@ for (const [name, file] of [
 }
 const snapshot = { release, versions, paths, commands, schemas, protocols };
 if (process.argv.includes('--write')) writeFileSync(inventory, JSON.stringify(snapshot, null, 2) + '\n');
-assert.deepEqual(JSON.parse(read(inventory)), snapshot, '公开面、声明或 Schema 变更需要重新审查兼容性');
+frozenSnapshotMatches(snapshot, JSON.parse(read(inventory)));
 console.log(
   'API 冻结核对通过',
   reports.size,
@@ -90,5 +106,5 @@ console.log(
   Object.keys(paths).length,
   '个导出，',
   commands.length,
-  '条命令，4 份 Schema，4 个版本契约',
+  `条命令，4 份 Schema，4 个版本契约（实际版本 ${actual}，冻结线 ${release}）`,
 );

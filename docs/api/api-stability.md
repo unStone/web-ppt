@@ -68,6 +68,8 @@
 
 [机器可读清单](frozen-1.0.json)记录导出目标、声明报告摘要、Schema 摘要、命令与协议版本。`npm run verify` 先用 API Extractor 比对实际产物，再核对本页和清单。类型正反例位于 [v1.ts](../../tooling/type-contracts/v1.ts)，会在源码和已构建包上执行。报告、Schema 或公开签名变化必须先完成兼容性评审，不能只更新版本号。
 
+候选版（`1.0.0-rc.N`）与正式版共用同一份清单：`check-api-freeze.mjs` 要求九包实际版本完全一致，且只能是 `1.0.0` 或规范的 `1.0.0-rc.N`，内部 peer 精确等于实际版本；核对时把候选版映射到冻结线，清单字节不变。规则的正反例见 `tooling/test-frozen-release.mjs`。
+
 | 公开路径 | 结论 | 冻结内容 |
 |---|---|---|
 | `@web-ppt/agent-mcp` | 稳定 | 本机 stdio 服务、文件会话、队列与取消。工具清单与参数见工具 Schema |

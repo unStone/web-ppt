@@ -2,17 +2,17 @@
 
 本文件记录对使用者可见的变化。版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。发布过程的验证证据（npm 发布、安装验收、体积口径、真机验收状态）记录在 [docs/releases/](docs/releases/)。
 
-## 未发布
+## 1.0.0 - 2026-12-28
 
+九包统一发布 `1.0.0` 稳定版（npm `latest`），内部 peer 精确锁定。公开路径、四份 Schema、编辑命令及消息版本见[迁移表与冻结清单](docs/api/api-stability.md)，发布与验证边界见[1.0.0 发布说明](docs/releases/1.0.0.md)（此前 `1.0.0-rc.2` 经 npm `next` 分发完成候选验证）。
+
+- `@web-ppt/agent-mcp` 新增独立离线终端 CLI（`web-ppt` / `web-ppt-agent`，支持 `info`/`describe`/`element`/`lint`/`render`/`edit`/`fill`/`a11y`/`diff`/`validate`/`mcp` 11 个子命令、`@file` 与 `-` stdin 管道及原子保存）、扩展 MCP 工具集至 12 项（新增 `ppt_info` / `ppt_fill`），并附带 4 份经 `skills-ref` 校验的专项 Agent Skills（`web-ppt-cli`、`web-ppt-template-fill`、`web-ppt-audit`、`web-ppt-webmcp`）。
+- 官网与编辑器新增浏览器 WebMCP 双命名空间注册（`document` / `navigator.modelContext`，12 工具 + 声明式表单 + `?cli=1` 控制台 CLI）及可选 Browser COI 跨源隔离模式（COOP 安全的双屏放映与打印降级）。
+- 编辑器新增图表新建（全部 23 种经典/现代图表）与趋势线/误差线/数据表分析面板、无障碍检查器（含内联修复与 JSON 导出）、演示文稿比较（逐页/逐元素 Diff 与按项接受）、主题库与 `.thmx`/`.potx` 交换、普通/大纲/备注页/阅读四视图切换；顶栏收拢为 2 层（48px 深色融合顶栏 + 48px 工具栏），隐私标识下沉至底部状态栏，并修复图表与各类模态框头部错位、条件字段隐藏与独立双栏滚动。
+- 官网样本库预览新增可选「对比 Office」左右分屏模式（`&compare=office`），默认关闭零外链请求，开启后自动切入动画演示模式并将翻页控制条归入左栏；COI 开启或非公网/本地/加密文件自动降级提示。
 - 修复 OOXML Strict（`http://purl.oclc.org/ooxml/presentationml/main`）动画时间轴（`p:timing`）、页面切换（`p:transition`）与形状/关系兼容分支被忽略的问题：Strict 替换动画页在静态渲染与放映分步中不再叠字，编辑态保持只读原样直通不混写命名空间。
-- 官网样本库预览新增可选「对比 Office」左右分屏模式（`&compare=office`），默认关闭零外链请求，严格拒绝本地/加密/非公网地址，COI 开启时自动降级为新标签页外链提示。
-- 修复 `.pptx` 段前 / 段后的百分比写法（`a:spcBef` / `a:spcAft` 里的 `a:spcPct`）被忽略，段落挤在一起。百分比按单倍行高折算，与 PowerPoint 一致。
-- 文本框首段的段前与末段的段后不再占高度，与 PowerPoint 一致；顶端对齐的文字不再整体下移。`.ppt` 同样生效。
-
-## 1.0.0 - 本地集成候选，未发布
-
-九包统一为 1.0.0，内部 peer 精确锁定。公开路径、四份 Schema、编辑命令及消息版本见[迁移表与冻结清单](docs/api/api-stability.md)。[发布说明](docs/releases/1.0.0.md)列出待验证边界，尚未投放 RC 或正式包。
-
+- 修复 `.pptx` 段前 / 段后的百分比写法（`a:spcBef` / `a:spcAft` 里的 `a:spcPct`）被忽略，段落挤在一起；文本框首段的段前与末段的段后不再占高度（`.ppt` 同样生效）。
+- 修复编辑器拼写检查 `insertReplacementText` 选区失步问题。
 - 新增七类 SmartArt 创建、布局切换和文字转换，95 项动画预设、路径和时间轴编辑，以及 UnicodeMath / LaTeX 子集与 OMML 的双向转换和行内编辑。
 - 增加双窗口演讲者视图、墨迹与形状转换、放映设置和排练计时。字幕只使用浏览器可用的本机识别。
 - 增加 MP4、JPEG、GIF、讲义、备注页与大纲。宣告不支持编码器时停止对应导出。打印与两种 PDF 使用同一份排版。
