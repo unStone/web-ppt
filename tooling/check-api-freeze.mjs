@@ -53,8 +53,8 @@ for (const dir of readdirSync('packages').sort()) {
   for (const file of readdirSync(join(root, 'api')))
     if (file.endsWith('.api.md')) assert.ok(reports.has(join(root, 'api', file)), file + ' 不再对应导出');
 }
-// 九包实际版本必须完全一致，且只能是正式版或 rc.N 候选版（规则与正反例见 lib/frozen-release.mjs）；
-// 内部依赖与 peer 精确等于实际版本。通过后候选版才映射到冻结线，整条 1.0.0 线共用同一份清单。
+// 九包实际版本必须完全一致，且只能是同冻结线的补丁正式版或其 rc.N 候选版（规则与正反例见 lib/frozen-release.mjs）；
+// 内部依赖与 peer 精确等于实际版本。通过后统一映射到冻结线，整条 1.0.x 补丁线共用同一份清单。
 const actual = consistentReleaseVersion(actualVersions, release);
 const ownNames = new Set(Object.keys(actualVersions));
 for (const pkg of manifests) {

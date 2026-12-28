@@ -3,18 +3,27 @@ import semver from 'semver';
 
 /**
  * 冻结线的版本规则。`docs/api/frozen-<线>.json` 记录的是一条 API 冻结线（如 1.0.0）：
- * 该线的正式版与规范的候选版 `rc.N` 共用同一份清单，因为候选版的公开面、声明与 Schema 与正式版相同，
- * 只是版本号带预发布后缀。除正式版与 `rc.N` 之外的任何写法一律拒绝，不做任意后缀剥离。
+ * 同 `major.minor` 且 `patch >= releasePatch` 的补丁正式版及其规范的 `rc.N` 候选版共用同一份清单，
+ * 因为补丁版与候选版的公开面、声明与 Schema 必须与冻结线完全一致（零公开 API 改动）。
+ * 除同线补丁正式版与 `rc.N` 之外的任何写法一律拒绝，不做任意后缀剥离。
  */
 
 /**
- * 版本属于冻结线时返回线号（`1.0.0-rc.1` → `1.0.0`），否则断言失败。
+ * 版本属于冻结线时返回线号（`1.0.0-rc.1` / `1.0.1` / `1.0.1-rc.1` → `1.0.0`），否则断言失败。
  * 规范写法指 `semver.valid` 原样返回的字符串：不接受前导 `v`、前导零、构建元数据或其他预发布标识。
  */
 export function frozenReleaseLine(version, release) {
   assert.ok(typeof version === 'string' && semver.valid(version) === version, `版本号必须是规范的 semver：${version}`);
+  assert.ok(
+    typeof release === 'string' && semver.valid(release) === release && semver.prerelease(release) === null,
+    `冻结线必须是规范的正式版 semver：${release}`,
+  );
   const parsed = new semver.SemVer(version);
-  assert.equal(`${parsed.major}.${parsed.minor}.${parsed.patch}`, release, `版本 ${version} 不属于冻结线 ${release}`);
+  const base = new semver.SemVer(release);
+  assert.ok(
+    parsed.major === base.major && parsed.minor === base.minor && parsed.patch >= base.patch,
+    `版本 ${version} 不属于冻结线 ${release}`,
+  );
   const prerelease = semver.prerelease(version);
   if (prerelease === null) return release;
   assert.ok(

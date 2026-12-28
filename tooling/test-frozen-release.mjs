@@ -1,34 +1,45 @@
 import assert from 'node:assert/strict';
 import { consistentReleaseVersion, frozenReleaseLine, frozenSnapshotMatches } from './lib/frozen-release.mjs';
 
-// 冻结线版本规则的正反例：正式版与 rc.N 候选版通过；其他预发布、非法后缀、构建元数据、不同版本线，
-// 以及混用正式版与候选版、混用不同候选号一律拒绝；公开面、声明、命令或协议漂移使快照不再等于冻结清单。
+// 冻结线版本规则的正反例：同 major.minor 且 patch >= releasePatch 的补丁正式版与 rc.N 候选版通过；
+// 其他预发布、非法后缀、构建元数据、不同版本线、低于冻结线基线的补丁号，
+// 以及混用不同版本或候选号一律拒绝；公开面、声明、命令或协议漂移使快照不再等于冻结清单。
 const release = '1.0.0';
 const names = ['agent-mcp', 'collab', 'core', 'edit-core', 'editor', 'fonts', 'react', 'viewer-core', 'vue'];
 const nine = (version) => Object.fromEntries(names.map((name) => [`@web-ppt/${name}`, version]));
 let passed = 0;
-const accept = (version) => {
-  assert.equal(frozenReleaseLine(version, release), release);
+const accept = (version, line = release) => {
+  assert.equal(frozenReleaseLine(version, line), line);
   passed++;
 };
-const reject = (version, pattern) => {
-  assert.throws(() => frozenReleaseLine(version, release), pattern);
+const reject = (version, pattern, line = release) => {
+  assert.throws(() => frozenReleaseLine(version, line), pattern);
   passed++;
 };
 
-for (const version of ['1.0.0', '1.0.0-rc.1', '1.0.0-rc.2', '1.0.0-rc.10']) accept(version);
+for (const version of ['1.0.0', '1.0.1', '1.0.2', '1.0.10', '1.0.0-rc.1', '1.0.0-rc.2', '1.0.0-rc.10', '1.0.1-rc.1', '1.0.2-rc.3'])
+  accept(version);
+accept('1.0.1', '1.0.1');
+accept('1.0.2-rc.1', '1.0.1');
+reject('1.0.0', /不属于冻结线/, '1.0.1');
+reject('1.0.0-rc.1', /不属于冻结线/, '1.0.1');
 for (const [version, pattern] of [
   ['1.0.0-beta.1', /只接受正式版或 rc\.N 候选版/],
+  ['1.0.1-beta.1', /只接受正式版或 rc\.N 候选版/],
   ['1.0.0-alpha', /只接受正式版或 rc\.N 候选版/],
   ['1.0.0-pre', /只接受正式版或 rc\.N 候选版/],
   ['1.0.0-rc', /只接受正式版或 rc\.N 候选版/],
+  ['1.0.1-rc', /只接受正式版或 rc\.N 候选版/],
   ['1.0.0-RC.1', /只接受正式版或 rc\.N 候选版/],
   ['1.0.0-rc.1.2', /只接受正式版或 rc\.N 候选版/],
   ['1.0.0-rc.x', /只接受正式版或 rc\.N 候选版/],
   ['1.0.0-rc.01', /规范的 semver/],
   ['1.0.0-rc.1+build', /规范的 semver/],
   ['1.0.0+build', /规范的 semver/],
+  ['1.0.1+build', /规范的 semver/],
+  ['1.0.1-rc.1+build', /规范的 semver/],
   ['v1.0.0', /规范的 semver/],
+  ['v1.0.1', /规范的 semver/],
   ['=1.0.0', /规范的 semver/],
   ['1.0.00', /规范的 semver/],
   ['1.0.0 ', /规范的 semver/],
@@ -37,9 +48,8 @@ for (const [version, pattern] of [
   [undefined, /规范的 semver/],
   [null, /规范的 semver/],
   [1, /规范的 semver/],
-  ['1.0.1', /不属于冻结线/],
-  ['1.0.1-rc.1', /不属于冻结线/],
   ['1.1.0', /不属于冻结线/],
+  ['1.1.0-rc.1', /不属于冻结线/],
   ['2.0.0', /不属于冻结线/],
   ['0.9.0', /不属于冻结线/],
   ['0.9.0-rc.1', /不属于冻结线/],
@@ -48,10 +58,16 @@ for (const [version, pattern] of [
 
 assert.equal(consistentReleaseVersion(nine('1.0.0'), release), '1.0.0');
 passed++;
+assert.equal(consistentReleaseVersion(nine('1.0.1'), release), '1.0.1');
+passed++;
 assert.equal(consistentReleaseVersion(nine('1.0.0-rc.1'), release), '1.0.0-rc.1');
+passed++;
+assert.equal(consistentReleaseVersion(nine('1.0.1-rc.1'), release), '1.0.1-rc.1');
 passed++;
 const withOne = (versions, name, version) => ({ ...versions, [`@web-ppt/${name}`]: version });
 assert.throws(() => consistentReleaseVersion(withOne(nine('1.0.0'), 'core', '1.0.0-rc.1'), release), /实际版本不一致/);
+passed++;
+assert.throws(() => consistentReleaseVersion(withOne(nine('1.0.0'), 'core', '1.0.1'), release), /实际版本不一致/);
 passed++;
 assert.throws(() => consistentReleaseVersion(withOne(nine('1.0.0-rc.1'), 'editor', '1.0.0'), release), /实际版本不一致/);
 passed++;
@@ -59,7 +75,9 @@ assert.throws(() => consistentReleaseVersion(withOne(nine('1.0.0-rc.1'), 'core',
 passed++;
 assert.throws(() => consistentReleaseVersion(nine('1.0.0-beta.1'), release), /只接受正式版或 rc\.N 候选版/);
 passed++;
-assert.throws(() => consistentReleaseVersion(nine('1.0.1-rc.1'), release), /不属于冻结线/);
+assert.throws(() => consistentReleaseVersion(nine('1.0.1-beta.1'), release), /只接受正式版或 rc\.N 候选版/);
+passed++;
+assert.throws(() => consistentReleaseVersion(nine('1.1.0-rc.1'), release), /不属于冻结线/);
 passed++;
 assert.throws(() => consistentReleaseVersion({}, release), /没有可核对的发布包/);
 passed++;

@@ -2,6 +2,17 @@
 
 本文件记录对使用者可见的变化。版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。发布过程的验证证据（npm 发布、安装验收、体积口径、真机验收状态）记录在 [docs/releases/](docs/releases/)。
 
+## 1.0.1 - 2026-12-28
+
+补丁版本：九包统一升级至 `1.0.1`，严格保持 `1.0.0` 公开 API 零变动（100 个导出、66 条基础命令、4 份 Schema 与 4 个协议版本均未变化），与 `1.0.0` 共用同一份冻结清单。发版校验与实测体积口径见[1.0.1 发布说明](docs/releases/1.0.1.md)。
+
+本版集中修复全样本库 Office 真值对比发现的 23 项渲染保真度、预设几何、图片解码、双路径排版与样本页外链交互问题（PR #111）：
+
+- **OOXML 兼容与图形填充 / 描边 / 3D**：兼容 OOXML Strict 百分号数值写法（`alpha` / `shade` / `srcRect` 等）、颜色 `alphaMod` / `alphaOff` 组合透明度、自定义虚线 `a:custDash`（按线宽缩放）、`a:grpFill` 组合继承填充与 SmartArt `<dsp:txXfrm>` 旋转形状内直立文字拆分；规范化 `custGeom` 嵌套同向子路径绕向（外框顺时针 + 内孔逆时针自动镂空）；支持图片 `a:scene3d` 透视投影并消除灰斜角裁边；修正 `smGrid` / `ltUpDiag` 图案填充周期与线宽，以及宽屏径向渐变 `userSpaceOnUse` 正圆投影。
+- **预设几何与纯 JS TIFF 软解码**：按 ECMA-376 规范修正 `verticalScroll`、`horizontalScroll`、`wave`、`doubleWave`、`flowChartPunchedTape` 5 个预设形状几何；新增纯 JS、Worker 安全（无 DOM 依赖）的基线 TIFF 6.0 软解码（支持小端 `II` / 大端 `MM`，按文件魔数识别并兼容伪扩展名），接入媒体 URL 自动转码为 PNG。
+- **超链接、项目符号与双路径文本排版**：修复文本超链接默认主题 `hlink` 色与单下划线、`ahyp:hlinkClr="tx"` 保留文字原色及显式 `u="none"` 不覆盖下划线，无 `buClr` 超链接列表项的项目符号保留文字原色；空段落抑制项目符号且不推进 `buAutoNum` 自动编号；修复母版跨部件 `<a:buBlip>` 解析、符号字体 `SYMBOL_BULLETS` 字体守卫（非符号字体原样保留字符）与原生 SVG 图片项目符号 `<image>` 输出；修复双路径悬挂缩进对齐与放大项目符号（`buSzPct`）撑高行距问题；消除 HTML 路径 `<16px` 段落及异字体 CSS strut 膨胀；修复原生 SVG 垂直对齐溢出被钳制、上下标基线追踪复位、西文弯引号误触发 CJK 标点挤压、原生 SVG 两端对齐（`justify` 末行不拉宽）及跨 run 西文词簇拆词问题。
+- **样本页外链交互与回归基线**：官网样本库预览与「对比 Office」分屏模式统一放行幻灯片外链原生新标签页点击（沿用核心危险协议过滤与 `target="_blank" rel="noopener noreferrer"`），并补齐可点击光标、悬停与键盘焦点反馈样式；新增确定性回归固件 `fixtures/sample-fidelity-regressions.pptx` 与双路径回归断言并同步渲染快照基线。
+
 ## 1.0.0 - 2026-12-28
 
 九包统一发布 `1.0.0` 稳定版（npm `latest`），内部 peer 精确锁定。公开路径、四份 Schema、编辑命令及消息版本见[迁移表与冻结清单](docs/api/api-stability.md)，发布与验证边界见[1.0.0 发布说明](docs/releases/1.0.0.md)（此前 `1.0.0-rc.2` 经 npm `next` 分发完成候选验证）。
