@@ -341,7 +341,11 @@ const applicationAdditional = [...closure([applicationEntry], false)]
 // 空段抑制 / 跨部件 buBlip / 双路径图片项目符号与悬挂缩进 / 溢出对齐与上下标基线追踪 / 5 个预设几何 /
 // custGeom 嵌套绕向 / 图片 scene3d / 纯 JS 基线 TIFF 软解码，均位于 core/edit-core 同步解析与渲染闭包）：
 // raw 实测 2,608,488B（+44,210B），上调至 +354_000B；gzip 实测 621,335B（+11,109B），上调至 +112_000B
-const activatedBudget = { raw: initialBudget.raw + 354_000, gzip: initialBudget.gzip + 112_000 };
+// 1.1 渲染保真度增量能力（文本制表符 tabLst/defTabSz / spcFirstLastPara / custGeom 多路径 subPaths /
+// 187 预设与 custGeom 固有 textRect / 偏心径向与矩形渐变 / 形状渐变描边 / 纯 JS 图片色键透明 clrChange /
+// 3D lightRig/rot 与曲面圆弧斜角着色，以及 Agent 校验器增量字段与编辑器文本覆盖层 textRect，均属同步闭包）：
+// raw 实测 2,679,901B（+71,413B），上调至 +425_500B；gzip 实测 637,452B（+16,117B），上调至 +128_200B
+const activatedBudget = { raw: initialBudget.raw + 425_500, gzip: initialBudget.gzip + 128_200 };
 const activatedSize = { raw: initialSize.raw + applicationAdditional.raw, gzip: initialSize.gzip + applicationAdditional.gzip };
 if (activatedSize.raw > activatedBudget.raw || activatedSize.gzip > activatedBudget.gzip) {
   throw new Error(`官网首次打开的应用依赖闭包体积回归：${JSON.stringify({ activatedBudget, activatedSize })}`);

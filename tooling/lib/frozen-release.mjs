@@ -53,3 +53,40 @@ export function consistentReleaseVersion(versionsByName, release) {
 export function frozenSnapshotMatches(snapshot, inventory) {
   assert.deepEqual(inventory, snapshot, '公开面、声明或 Schema 变更需要重新审查兼容性');
 }
+
+/**
+ * 校验同主版本下新次版本快照严格向后兼容上一冻结基线（如 1.0.0 → 1.1.0）：
+ * 既有的全部发布包、公开导出路径及目标形态、基础命令、JSON Schema 与协议版本均不得删减或破坏。
+ */
+export function assertBackwardCompatibleBaseline(snapshot, baseline) {
+  for (const name of Object.keys(baseline.versions)) {
+    assert.ok(Object.hasOwn(snapshot.versions, name), `向后兼容校验失败（${baseline.release} → ${snapshot.release}）：缺少发布包 ${name}`);
+  }
+  for (const [name, entry] of Object.entries(baseline.paths)) {
+    assert.ok(Object.hasOwn(snapshot.paths, name), `向后兼容校验失败（${baseline.release} → ${snapshot.release}）：删除公开导出 ${name}`);
+    assert.deepEqual(
+      snapshot.paths[name].target,
+      entry.target,
+      `向后兼容校验失败（${baseline.release} → ${snapshot.release}）：公开导出 ${name} 的 target 发生变化`,
+    );
+  }
+  const currentCommands = new Set(snapshot.commands);
+  for (const cmd of baseline.commands) {
+    assert.ok(currentCommands.has(cmd), `向后兼容校验失败（${baseline.release} → ${snapshot.release}）：删除基础命令 ${cmd}`);
+  }
+  for (const [name, entry] of Object.entries(baseline.schemas)) {
+    assert.ok(Object.hasOwn(snapshot.schemas, name), `向后兼容校验失败（${baseline.release} → ${snapshot.release}）：删除 Schema ${name}`);
+    assert.equal(
+      snapshot.schemas[name].type,
+      entry.type,
+      `向后兼容校验失败（${baseline.release} → ${snapshot.release}）：Schema ${name} 根类型变化`,
+    );
+  }
+  for (const [name, version] of Object.entries(baseline.protocols)) {
+    assert.equal(
+      snapshot.protocols[name],
+      version,
+      `向后兼容校验失败（${baseline.release} → ${snapshot.release}）：协议 ${name} 版本不再兼容 ${version}`,
+    );
+  }
+}

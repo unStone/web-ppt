@@ -134,6 +134,9 @@ export interface CustomGeometryScalar {
 }
 
 // @public
+export type CustomPathFillMode = 'norm' | 'none' | 'darken' | 'darkenLess' | 'lighten' | 'lightenLess';
+
+// @public
 export function ep(cx: number, cy: number, rx: number, ry: number, deg: number): Pt;
 
 // @public
@@ -173,8 +176,43 @@ export const rad: (deg: number) => number;
 // @public
 export function resolveCustomGeometry(geometry: CustomGeometry, width: number, height: number): ResolvedCustomGeometry;
 
+// @public (undocumented)
+export interface ResolvedCustomGeometry {
+    // (undocumented)
+    readonly d: string;
+    // (undocumented)
+    readonly open: boolean;
+    // (undocumented)
+    readonly subPaths?: readonly ResolvedCustomSubPath[];
+}
+
+// @public
+export interface ResolvedCustomSubPath {
+    // (undocumented)
+    readonly d: string;
+    // (undocumented)
+    readonly fill?: CustomPathFillMode;
+    // (undocumented)
+    readonly stroke?: boolean;
+}
+
 // @public
 export function resolveGeomPath(geom: GeomSpec, w: number, h: number): Geom;
+
+// @public
+export function resolvePresetTextRect(spec: GeomSpec, w: number, h: number): TextRect | null;
+
+// @public
+export interface TextRect {
+    // (undocumented)
+    h: number;
+    // (undocumented)
+    w: number;
+    // (undocumented)
+    x: number;
+    // (undocumented)
+    y: number;
+}
 
 // (No @packageDocumentation comment for this package)
 

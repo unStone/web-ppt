@@ -1279,6 +1279,17 @@
         "openGeom": {
           "type": "boolean",
           "description": "开放路径：只描边不填充"
+        },
+        "subPaths": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ShapeSubPath"
+          },
+          "description": "多 <a:path> 存在异构 fill/stroke 时的分层路径；缺省表示整条 path 统一应用 fill/stroke。"
+        },
+        "textRect": {
+          "$ref": "#/definitions/TextRect",
+          "description": "几何非满框时的文本容器区域；缺省表示整个元素框 (0, 0, w, h)。"
         }
       },
       "required": [
@@ -1880,6 +1891,10 @@
         "columnGap": {
           "type": "number"
         },
+        "spcFirstLastPara": {
+          "type": "boolean",
+          "description": "a:bodyPr@spcFirstLastPara；true 时保留首段 spaceBefore 与末段 spaceAfter（缺省 false）。"
+        },
         "paragraphs": {
           "type": "array",
           "items": {
@@ -1988,6 +2003,17 @@
         "rtl": {
           "type": "boolean",
           "description": "从右到左"
+        },
+        "tabs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/ParagraphTabStop"
+          },
+          "description": "显式制表位表（按 pos 升序）；省略表示仅按默认制表间隔推进。"
+        },
+        "defTabSz": {
+          "type": "number",
+          "description": "默认制表间隔（px，来自 pPr@defTabSz）；省略表示 OOXML 缺省 914400 EMU（96px）。"
         },
         "editInfo": {
           "type": "object",
@@ -2868,6 +2894,31 @@
     "TextRunDirectFlags": {
       "type": "number"
     },
+    "ParagraphTabStop": {
+      "type": "object",
+      "properties": {
+        "pos": {
+          "type": "number",
+          "description": "距文本框内容左缘的绝对位置（px，由 EMU 换算）。"
+        },
+        "align": {
+          "type": "string",
+          "enum": [
+            "l",
+            "ctr",
+            "r",
+            "dec"
+          ],
+          "description": "l=左对齐（默认）, ctr=居中, r=右对齐, dec=小数点对齐。"
+        }
+      },
+      "required": [
+        "pos",
+        "align"
+      ],
+      "additionalProperties": false,
+      "description": "DrawingML 段落制表位（a:pPr/a:tabLst/a:tab）。"
+    },
     "ParagraphLayoutDirectFlags": {
       "type": "number"
     },
@@ -3169,6 +3220,10 @@
         },
         "columnGap": {
           "type": "number"
+        },
+        "spcFirstLastPara": {
+          "type": "boolean",
+          "description": "a:bodyPr@spcFirstLastPara；true 时保留首段 spaceBefore 与末段 spaceAfter（缺省 false）。"
         }
       },
       "required": [
@@ -3347,6 +3402,23 @@
             },
             "radial": {
               "type": "boolean"
+            },
+            "radialPath": {
+              "type": "string",
+              "enum": [
+                "circle",
+                "rect",
+                "shape"
+              ],
+              "description": "DrawingML a:path@path；缺省按 'circle' 处理。"
+            },
+            "fillToRect": {
+              "$ref": "#/definitions/GradientRect",
+              "description": "DrawingML a:path/a:fillToRect；定义径向渐变焦点矩形。"
+            },
+            "tileRect": {
+              "$ref": "#/definitions/GradientRect",
+              "description": "DrawingML a:gradFill/a:tileRect；定义渐变铺展区域相对框。"
             }
           },
           "required": [
@@ -3442,6 +3514,31 @@
           "additionalProperties": false
         }
       ]
+    },
+    "GradientRect": {
+      "type": "object",
+      "properties": {
+        "l": {
+          "type": "number"
+        },
+        "t": {
+          "type": "number"
+        },
+        "r": {
+          "type": "number"
+        },
+        "b": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "l",
+        "t",
+        "r",
+        "b"
+      ],
+      "additionalProperties": false,
+      "description": "DrawingML 相对矩形（ST_RelativeRect）：四边内缩比例（0-1，可为负值或 >1）。"
     },
     "ImageTile": {
       "type": "object",
@@ -3588,6 +3685,17 @@
         "compound": {
           "type": "string",
           "description": "复合线型（双线等）暂只用于标记"
+        },
+        "gradientFill": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/GradientFill"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "渐变描边（`a:ln/a:gradFill`）。非空时 `color` 仍保留首个色标， 供不支持渐变描边的旧消费方与端点箭头 marker 回退。"
         }
       },
       "required": [
@@ -3628,6 +3736,51 @@
         "oval",
         "arrow"
       ]
+    },
+    "GradientFill": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "const": "gradient"
+        },
+        "angle": {
+          "type": "number"
+        },
+        "stops": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GradientStop"
+          }
+        },
+        "radial": {
+          "type": "boolean"
+        },
+        "radialPath": {
+          "type": "string",
+          "enum": [
+            "circle",
+            "rect",
+            "shape"
+          ],
+          "description": "DrawingML a:path@path；缺省按 'circle' 处理。"
+        },
+        "fillToRect": {
+          "$ref": "#/definitions/GradientRect",
+          "description": "DrawingML a:path/a:fillToRect；定义径向渐变焦点矩形。"
+        },
+        "tileRect": {
+          "$ref": "#/definitions/GradientRect",
+          "description": "DrawingML a:gradFill/a:tileRect；定义渐变铺展区域相对框。"
+        }
+      },
+      "required": [
+        "type",
+        "angle",
+        "stops"
+      ],
+      "additionalProperties": false,
+      "description": "渐变填充（线性或径向）；供 Fill 与 Stroke.gradientFill 共用。"
     },
     "TableCellStyleBase": {
       "type": "object",
@@ -3769,10 +3922,85 @@
         },
         "lightDirection": {
           "type": "string"
+        },
+        "lightRotX": {
+          "type": "number",
+          "description": "lightRig/rot 的三轴旋转角（度），来自 lat/lon/rev（1/60000 度）。"
+        },
+        "lightRotY": {
+          "type": "number"
+        },
+        "lightRotZ": {
+          "type": "number"
+        },
+        "bevelTopPreset": {
+          "type": "string",
+          "description": "顶部/底部斜角剖面预设名（DrawingML ST_BevelPresetType，缺省 'circle'）。"
+        },
+        "bevelBottomPreset": {
+          "type": "string"
         }
       },
       "additionalProperties": false,
       "description": "格式无关的三维场景；按需 three-d 模块投影为 SVG，默认渲染保留轻量近似。"
+    },
+    "ShapeSubPath": {
+      "type": "object",
+      "properties": {
+        "d": {
+          "type": "string"
+        },
+        "fill": {
+          "$ref": "#/definitions/PathFillMode",
+          "description": "缺省 'norm'。"
+        },
+        "stroke": {
+          "type": "boolean",
+          "description": "缺省 true；false 表示 a:path@stroke=\"0\" 不描边。"
+        }
+      },
+      "required": [
+        "d"
+      ],
+      "additionalProperties": false,
+      "description": "自定义几何中携带独立 fill/stroke 属性的单条 <a:path> 投影。"
+    },
+    "PathFillMode": {
+      "type": "string",
+      "enum": [
+        "norm",
+        "none",
+        "darken",
+        "darkenLess",
+        "lighten",
+        "lightenLess"
+      ],
+      "description": "DrawingML ST_PathFillMode；控制多 <a:path> 形状中单条子路径的填色明暗或关闭填充。"
+    },
+    "TextRect": {
+      "type": "object",
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "w": {
+          "type": "number"
+        },
+        "h": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "w",
+        "h"
+      ],
+      "additionalProperties": false,
+      "description": "形状几何固有的文本排布框（局部坐标 0..w, 0..h，来自预设或 custGeom 的 <a:rect>）。"
     },
     "ImageElement": {
       "type": "object",
@@ -6444,6 +6672,23 @@
                     },
                     "radial": {
                       "type": "boolean"
+                    },
+                    "radialPath": {
+                      "type": "string",
+                      "enum": [
+                        "circle",
+                        "rect",
+                        "shape"
+                      ],
+                      "description": "DrawingML a:path@path；缺省按 'circle' 处理。"
+                    },
+                    "fillToRect": {
+                      "$ref": "#/definitions/GradientRect",
+                      "description": "DrawingML a:path/a:fillToRect；定义径向渐变焦点矩形。"
+                    },
+                    "tileRect": {
+                      "$ref": "#/definitions/GradientRect",
+                      "description": "DrawingML a:gradFill/a:tileRect；定义渐变铺展区域相对框。"
                     }
                   },
                   "required": [
@@ -6603,6 +6848,23 @@
                 },
                 "radial": {
                   "type": "boolean"
+                },
+                "radialPath": {
+                  "type": "string",
+                  "enum": [
+                    "circle",
+                    "rect",
+                    "shape"
+                  ],
+                  "description": "DrawingML a:path@path；缺省按 'circle' 处理。"
+                },
+                "fillToRect": {
+                  "$ref": "#/definitions/GradientRect",
+                  "description": "DrawingML a:path/a:fillToRect；定义径向渐变焦点矩形。"
+                },
+                "tileRect": {
+                  "$ref": "#/definitions/GradientRect",
+                  "description": "DrawingML a:gradFill/a:tileRect；定义渐变铺展区域相对框。"
                 }
               },
               "required": [
@@ -6826,6 +7088,23 @@
                     },
                     "radial": {
                       "type": "boolean"
+                    },
+                    "radialPath": {
+                      "type": "string",
+                      "enum": [
+                        "circle",
+                        "rect",
+                        "shape"
+                      ],
+                      "description": "DrawingML a:path@path；缺省按 'circle' 处理。"
+                    },
+                    "fillToRect": {
+                      "$ref": "#/definitions/GradientRect",
+                      "description": "DrawingML a:path/a:fillToRect；定义径向渐变焦点矩形。"
+                    },
+                    "tileRect": {
+                      "$ref": "#/definitions/GradientRect",
+                      "description": "DrawingML a:gradFill/a:tileRect；定义渐变铺展区域相对框。"
                     }
                   },
                   "required": [
@@ -6934,6 +7213,23 @@
                     },
                     "radial": {
                       "type": "boolean"
+                    },
+                    "radialPath": {
+                      "type": "string",
+                      "enum": [
+                        "circle",
+                        "rect",
+                        "shape"
+                      ],
+                      "description": "DrawingML a:path@path；缺省按 'circle' 处理。"
+                    },
+                    "fillToRect": {
+                      "$ref": "#/definitions/GradientRect",
+                      "description": "DrawingML a:path/a:fillToRect；定义径向渐变焦点矩形。"
+                    },
+                    "tileRect": {
+                      "$ref": "#/definitions/GradientRect",
+                      "description": "DrawingML a:gradFill/a:tileRect；定义渐变铺展区域相对框。"
                     }
                   },
                   "required": [

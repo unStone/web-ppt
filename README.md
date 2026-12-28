@@ -120,16 +120,16 @@ session.dispose();
 | 批注面板与导出开关 | [批注](docs/api/comments.md) |
 | Agent 全命令工具、原子编辑与保存 | [命令工具面](docs/api/agent-command-tools.md) |
 | 图表深度编辑、SmartArt/OLE/墨迹、PDF/WebM 与原生 PPT 保存 | [扩展能力](docs/api/expanded-capabilities.md) |
-| 1.0 稳定版契约与发布说明 | [公开入口、兼容性与迁移](docs/api/api-stability.md) · [1.0.1 发布说明](docs/releases/1.0.1.md) |
+| 1.x 稳定版契约与发布说明 | [公开入口、兼容性与迁移](docs/api/api-stability.md) · [1.1.0 发布说明](docs/releases/1.1.0.md) |
 | 矢量 PDF | [支持范围与待验收项](docs/wayfinder/ppt-portability-fidelity/notes/vector-pdf-implementation.md) |
 
 ## 包
 
 | 包 | 作用 | 依赖 | 体积 (gzip) |
 |---|---|---|---|
-| [`@web-ppt/core`](packages/core) | 解析 / 渲染 / 导出，无框架无 DOM | fflate | 146.39KB |
-| [`@web-ppt/edit-core`](packages/edit-core) | 编辑文档、命令历史、投影与增量保存，无框架无 DOM | `core`；lint 使用 Culori / RBush | 179.20KB |
-| [`@web-ppt/editor`](packages/editor) | 编辑会话、原生 SVG 选择与变换、三层增量 DOM | `core` + `edit-core` + `viewer-core` | 57.34KB |
+| [`@web-ppt/core`](packages/core) | 解析 / 渲染 / 导出，无框架无 DOM | fflate | 156.16KB |
+| [`@web-ppt/edit-core`](packages/edit-core) | 编辑文档、命令历史、投影与增量保存，无框架无 DOM | `core`；lint 使用 Culori / RBush | 180.16KB |
+| [`@web-ppt/editor`](packages/editor) | 编辑会话、原生 SVG 选择与变换、三层增量 DOM | `core` + `edit-core` + `viewer-core` | 57.40KB |
 | [`@web-ppt/collab`](packages/collab) | 可选字段级 LWW 协同与 BroadcastChannel provider | `edit-core` optional peer | 11.34KB |
 | [`@web-ppt/agent-mcp`](packages/agent-mcp) | 本机 stdio MCP server 与 Agent Skill | `core` + `edit-core` + MCP SDK | 4.11KB |
 | [`@web-ppt/react`](packages/react) | React 组件 + hook | `editor` + React optional peer | 1.18KB |
