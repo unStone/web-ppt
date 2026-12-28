@@ -7,7 +7,15 @@
 
 import type { TextBody, TextRun, TextVert } from '../types';
 import { isOpening, squeezeEm } from './cjk-punct';
-import { layoutText, paraNeedsSqueeze, resolveTextScale } from './text-layout';
+import {
+  BULLET_IMAGE_GAP,
+  bulletImageSize,
+  bulletImageTop,
+  layoutText,
+  paraNeedsSqueeze,
+  resolveTextScale,
+  safeBulletImageUrl,
+} from './text-layout';
 import type { TextLayoutLine } from './text-layout-types';
 import { fontFamily, mathOf } from './text-measure';
 import type { TextMeasure } from './text-measure';
@@ -217,6 +225,20 @@ function renderEngineParagraph(text: TextBody, paragraphIndex: number, lines: re
     lastState = state;
     for (const segment of state.line.segments) {
       if (segment.bullet) {
+        const bulletImg = safeBulletImageUrl(paragraph.bulletImage);
+        if (bulletImg) {
+          const imgSize = bulletImageSize(paragraph, scale);
+          const baseSize = (paragraph.runs[0]?.size ?? 18) * scale;
+          const imgLeft = state.line.rtl ? segment.x - state.line.x + segment.width - imgSize : segment.x - state.line.x;
+          const imgTop = bulletImageTop(state.line.baseline, baseSize, imgSize) - state.line.y;
+          const style =
+            `position:absolute;left:${r(imgLeft)}px;top:${r(imgTop)}px;`
+            + `width:${r(imgSize)}px;height:${r(imgSize)}px;object-fit:contain;`;
+          state.pieces.push(
+            `<img data-engine-segment="true" data-bullet="true" contenteditable="false" src="${esc(bulletImg)}" style="${esc(style)}"/>`,
+          );
+          continue;
+        }
         const first = paragraph.runs[0];
         if (first) {
           const bullet = bulletTextRun({
@@ -336,14 +358,23 @@ export function renderTextBodyToHtml(source: TextBody, w: number, h: number, opt
       let bullet = '';
       // 项目符号由段落属性控制，不是正文字符；编辑层里禁止直接把光标落进去。
       const bulletMarker = markers ? ' data-bullet="true" contenteditable="false"' : '';
+      // 悬挂缩进列表（indent < 0）在符号后制表对齐至 marL；inline-block 须清零继承的 text-indent。
+      const hangingCss = p.indent < 0 ? `display:inline-block;min-width:${r(-p.indent)}px;text-indent:0;` : '';
       if (p.bulletImage) {
-        bullet = `<img${bulletMarker} src="${esc(p.bulletImage)}" style="height:${r(baseSize * 0.8)}px;vertical-align:middle;margin-right:4px"/>`;
+        const bulletImg = safeBulletImageUrl(p.bulletImage);
+        if (bulletImg) {
+          const imgSize = bulletImageSize(p, scale);
+          const img =
+            `<img${hangingCss ? '' : bulletMarker} src="${esc(bulletImg)}" `
+            + `style="height:${r(imgSize)}px;vertical-align:middle;margin-right:${BULLET_IMAGE_GAP}px"/>`;
+          bullet = hangingCss ? `<span${bulletMarker} style="${esc(`${hangingCss}font-size:${r(baseSize)}px;`)}">${img}</span>` : img;
+        }
       } else if (p.bullet) {
         const size = baseSize * (p.bulletSize ?? 1);
         const color = p.bulletColor ?? first?.color ?? '#000';
         const font =
           p.bulletFont && !/wingdings|webdings|symbol/i.test(p.bulletFont) ? `font-family:${stack([p.bulletFont], FONT_FALLBACK)};` : '';
-        bullet = `<span${bulletMarker} style="${esc(`font-size:${r(size)}px;color:${color};${font}`)}">${esc(p.bullet)}&#160;</span>`;
+        bullet = `<span${bulletMarker} style="${esc(`${hangingCss}font-size:${r(size)}px;color:${color};${font}`)}">${esc(p.bullet)}&#160;</span>`;
       }
 
       const style =

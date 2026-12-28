@@ -1,6 +1,6 @@
 import type { Paragraph, TextBody, TextGradientFill, TextRun } from '../types';
 import { squeezePlan, type SqueezePlan } from './cjk-punct';
-import { layoutText } from './text-layout';
+import { bulletImageSize, bulletImageTop, layoutText, safeBulletImageUrl } from './text-layout';
 import { fontFamily, fontSize, mathOf, measureTextWidth } from './text-measure';
 import type { TextMeasure } from './text-measure';
 import { warpSupported } from './text-warp-presets';
@@ -28,7 +28,11 @@ const applyCaps = (text: string, run: TextRun): string => (run.caps === 'all' ? 
 interface Seg {
   text: string;
   run: TextRun;
+  x?: number;
   width: number;
+  layoutWidth?: number;
+  bullet?: boolean;
+  bulletImage?: string;
   paragraphIndex?: number;
   runIndex?: number;
   from?: number;
@@ -75,26 +79,69 @@ export function renderTextSvg(
   for (const line of positioned.lines) {
     const para = t.paragraphs[line.paragraphIndex];
     const first = para.runs[0];
-    const segs: Seg[] = line.segments.map((segment) => {
-      const run =
-        segment.runIndex >= 0
-          ? para.runs[segment.runIndex]
-          : bulletTextRun({
+    const bulletImg = safeBulletImageUrl(para.bulletImage);
+    const segs: Seg[] = [];
+    for (const segment of line.segments) {
+      if (segment.bullet) {
+        if (bulletImg) {
+          const baseRun: TextRun = first ?? {
+            text: '',
+            b: false,
+            i: false,
+            u: false,
+            strike: false,
+            size: 18,
+            color: '#000',
+            fonts: [],
+          };
+          segs.push({
+            text: '',
+            run: bulletTextRun({ ...baseRun, text: '' }),
+            x: segment.x,
+            width: segment.naturalWidth,
+            layoutWidth: segment.width,
+            bullet: true,
+            bulletImage: bulletImg,
+            paragraphIndex: line.paragraphIndex,
+            runIndex: -1,
+            from: 0,
+            to: 0,
+          });
+        } else if (first) {
+          segs.push({
+            text: segment.text,
+            run: bulletTextRun({
               ...first,
-              text: `${para.bullet} `,
+              text: segment.text,
               size: first.size * (para.bulletSize ?? 1),
               color: para.bulletColor ?? first.color,
-            });
-      return {
+            }),
+            x: segment.x,
+            width: segment.naturalWidth,
+            layoutWidth: segment.width,
+            bullet: true,
+            paragraphIndex: line.paragraphIndex,
+            runIndex: -1,
+            from: 0,
+            to: 0,
+          });
+        }
+        continue;
+      }
+      const run = para.runs[segment.runIndex];
+      if (!run) continue;
+      segs.push({
         text: segment.text,
         run,
+        x: segment.x,
         width: segment.naturalWidth,
+        layoutWidth: segment.width,
         paragraphIndex: line.paragraphIndex,
         runIndex: segment.runIndex,
         from: segment.from,
         to: segment.to,
-      };
-    });
+      });
+    }
     if (!segs.length) continue;
     // 行首行尾与连续标点都是跨 run 的整行性质，拼起来算挤压计划：
     // squeezed 行全量收，其余行只收无条件的三类（行首起始、行尾句读、连续对）
@@ -126,22 +173,70 @@ export function renderTextSvg(
       cursor += seg.width - segSqueeze[i];
     }
 
+    const renderBulletImage = (seg: Seg): string => {
+      const imgSize = bulletImageSize(para, scale);
+      const baseSize = (first?.size ?? 18) * scale;
+      const segX = seg.x ?? line.x;
+      const segW = seg.layoutWidth ?? seg.width;
+      const imgX = line.rtl ? segX + segW - imgSize : segX;
+      const imgY = bulletImageTop(line.baseline, baseSize, imgSize);
+      return (
+        `<image href="${esc(seg.bulletImage!)}" x="${r(imgX)}" y="${r(imgY)}" `
+        + `width="${r(imgSize)}" height="${r(imgSize)}" preserveAspectRatio="xMidYMid meet"/>`
+      );
+    };
+
     const textAnchor = ANCHOR[line.align];
     if (segs.some((segment) => segment.run.math?.length)) {
       // 公式是 <g>，塞不进 <text>。含公式的行按绝对 x 逐段输出。
       let x = line.x;
       for (const [i, seg] of segs.entries()) {
-        const math = seg.run.math?.length ? mathOf(seg.run, scale) : null;
-        if (math) {
-          out.push(withHyperlink(`<g transform="translate(${r(x)} ${r(line.baseline)})">${math.svg}</g>`, seg.run.link));
+        if (seg.bulletImage) {
+          out.push(renderBulletImage(seg));
         } else {
-          out.push(
-            `<text x="${r(x)}" y="${r(line.baseline)}" text-anchor="start"`
-              + (line.rtl ? ' direction="rtl" unicode-bidi="embed"' : '')
-              + ` xml:space="preserve">${spanSvg(seg, scale, addDef, undefined, includeEditMarkers)}</text>`,
-          );
+          const math = seg.run.math?.length ? mathOf(seg.run, scale) : null;
+          if (math) {
+            out.push(withHyperlink(`<g transform="translate(${r(x)} ${r(line.baseline)})">${math.svg}</g>`, seg.run.link));
+          } else {
+            out.push(
+              `<text x="${r(x)}" y="${r(line.baseline)}" text-anchor="start"`
+                + (line.rtl ? ' direction="rtl" unicode-bidi="embed"' : '')
+                + ` xml:space="preserve">${spanSvg(seg, scale, addDef, undefined, includeEditMarkers)}</text>`,
+            );
+          }
         }
         x += seg.width - segSqueeze[i];
+      }
+    } else if (segs[0].bullet && (segs[0].bulletImage || para.indent < 0)) {
+      // 图片项目符号必须独立于 <text> 输出 <image>；悬挂缩进列表（indent < 0）拆分符号与正文，
+      // 保证正文首行起点精确落在 marL 且不随客户端字体的符号实际宽漂移。
+      const bulletSeg = segs[0];
+      if (bulletSeg.bulletImage) {
+        out.push(renderBulletImage(bulletSeg));
+      } else {
+        const bulletAnchorX = line.rtl ? (bulletSeg.x ?? line.x) + (bulletSeg.layoutWidth ?? bulletSeg.width) : (bulletSeg.x ?? line.x);
+        out.push(
+          `<text x="${r(bulletAnchorX)}" y="${r(line.baseline)}" text-anchor="start"`
+            + (line.rtl ? ' direction="rtl" unicode-bidi="embed"' : '')
+            + ` xml:space="preserve">${spanSvg(bulletSeg, scale, addDef, undefined, includeEditMarkers)}</text>`,
+        );
+      }
+      const contentSegs = segs.slice(1);
+      if (contentSegs.length) {
+        const contentRanges = segRanges.slice(1);
+        const firstContent = contentSegs[0];
+        const contentAnchorX = line.rtl
+          ? (firstContent.x ?? line.x) + (firstContent.layoutWidth ?? firstContent.width)
+          : (firstContent.x ?? line.x);
+        const tspans =
+          plan.total > 0
+            ? planSpans(contentSegs, contentRanges, plan, scale, addDef, includeEditMarkers)
+            : contentSegs.map((segment) => spanSvg(segment, scale, addDef, undefined, includeEditMarkers)).join('');
+        out.push(
+          `<text x="${r(contentAnchorX)}" y="${r(line.baseline)}" text-anchor="start"`
+            + (line.rtl ? ' direction="rtl" unicode-bidi="embed"' : '')
+            + ` xml:space="preserve">${tspans}</text>`,
+        );
       }
     } else {
       const tspans =

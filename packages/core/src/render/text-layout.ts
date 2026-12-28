@@ -1,3 +1,4 @@
+import { parseSafeExternalUrl } from '../types';
 import type { Paragraph, TextBody, TextRun } from '../types';
 import { squeezePlan, squeezeTotal } from './cjk-punct';
 import { fontSize, mathOf, measureTextWidth } from './text-measure';
@@ -15,6 +16,112 @@ export type {
   TextLayoutSegment,
 } from './text-layout-types';
 export type { TextMeasure } from './text-measure';
+
+export const BULLET_IMAGE_GAP = 4;
+
+const SAFE_DATA_IMAGE_URL = /^data:image\/[a-z0-9.+-]+(?:;[a-z0-9=._+-]+)*(?:;base64)?,/i;
+
+/** 图片项目符号仅接受图片 data URI、blob URL 或安全 http(s) URL，拒绝危险协议与控制字符。 */
+export function safeBulletImageUrl(src: string | null | undefined): string | null {
+  if (!src || /[\u0000-\u001f\u007f]/.test(src)) return null;
+  if (SAFE_DATA_IMAGE_URL.test(src)) return src;
+  if (src.startsWith('blob:') && !/[\s"'<>\\]/.test(src)) {
+    try {
+      return new URL(src).protocol === 'blob:' ? src : null;
+    } catch {
+      return null;
+    }
+  }
+  const external = parseSafeExternalUrl(src);
+  return external && (external.protocol === 'http:' || external.protocol === 'https:') ? src : null;
+}
+
+/** 图片项目符号边长（px）；与 HTML 路径保持同比例并遵守 bulletSize 覆盖。 */
+export function bulletImageSize(p: Paragraph, scale: number): number {
+  const baseSize = (p.runs[0]?.size ?? 18) * scale;
+  const bulletScale =
+    p.bulletSize !== null && p.bulletSize !== undefined && Number.isFinite(p.bulletSize) && p.bulletSize > 0 ? p.bulletSize : 1;
+  return baseSize * 0.8 * bulletScale;
+}
+
+/** 图片项目符号相对基线的垂直居中顶部 y（px）；SVG 与 engine HTML 共用，保证双路径一致。 */
+export function bulletImageTop(baseline: number, baseSize: number, imgSize: number): number {
+  return baseline - baseSize * 0.3 - imgSize / 2;
+}
+
+/** 构造项目符号的原子 token：图片与文本统一遵守悬挂缩进（indent < 0）制表对齐至 marL。 */
+function bulletToken(p: Paragraph, scale: number, measurer?: TextMeasure): Token | null {
+  const hanging = p.indent < 0 ? -p.indent : 0;
+  const first = p.runs[0];
+  if (p.bulletImage) {
+    const imgUrl = safeBulletImageUrl(p.bulletImage);
+    if (!imgUrl) return null;
+    const imgSize = bulletImageSize(p, scale);
+    const bulletScale =
+      p.bulletSize !== null && p.bulletSize !== undefined && Number.isFinite(p.bulletSize) && p.bulletSize > 0 ? p.bulletSize : 1;
+    const baseRun: TextRun = first ?? {
+      text: '',
+      b: false,
+      i: false,
+      u: false,
+      strike: false,
+      size: 18,
+      color: '#000',
+      fonts: [],
+    };
+    const run = bulletTextRun({
+      ...baseRun,
+      text: '',
+      size: baseRun.size * Math.max(1, 0.8 * bulletScale),
+      color: p.bulletColor ?? baseRun.color,
+    });
+    return {
+      text: '',
+      run,
+      runIndex: -1,
+      from: 0,
+      to: 0,
+      bullet: true,
+      atomic: true,
+      width: Math.max(imgSize + BULLET_IMAGE_GAP, hanging),
+      br: false,
+      space: false,
+      squeeze: 0,
+    };
+  }
+  if (p.bullet && first) {
+    const text = `${p.bullet} `;
+    const run = bulletTextRun({
+      ...first,
+      text,
+      size: first.size * (p.bulletSize ?? 1),
+      color: p.bulletColor ?? first.color,
+    });
+    let width: number;
+    if (hanging > 0) {
+      const glyphWidth = measureTextWidth(p.bullet, run, scale, measurer);
+      const gap = Math.min(measureTextWidth(' ', run, scale, measurer), fontSize(run, scale) * 0.3);
+      // 悬挂缩进在符号本体后制表至 marL；本体与 marL 之间至少留 3px 时精确齐平，否则保留正常空格避免粘连。
+      width = glyphWidth + 3 <= hanging ? hanging : glyphWidth + gap;
+    } else {
+      width = measureTextWidth(text, run, scale, measurer);
+    }
+    return {
+      text,
+      run,
+      runIndex: -1,
+      from: 0,
+      to: 0,
+      bullet: true,
+      atomic: false,
+      width,
+      br: false,
+      space: false,
+      squeeze: 0,
+    };
+  }
+  return null;
+}
 
 // ---------------- 断行 ----------------
 
@@ -191,7 +298,8 @@ function wrap(tokens: Token[], maxWidth: number, wrapOn: boolean, firstIndent: n
   const lines: Line[] = [];
   const blank = (): Line => ({ segs: [], width: 0, size: 0, squeeze: 0, squeezed: false, baseSqueeze: 0 });
   let line: Line = blank();
-  let limit = Math.max(1, maxWidth - Math.max(0, firstIndent));
+  // 悬挂缩进（firstIndent < 0）把首行起点向左拉出 marL，右边界不变，故首行可用宽为 maxWidth - firstIndent。
+  let limit = Math.max(1, maxWidth - firstIndent);
 
   const flush = (): void => {
     // 自然宽度放不下、挤掉标点的空半格才放得下 —— 那就挤
@@ -208,9 +316,9 @@ function wrap(tokens: Token[], maxWidth: number, wrapOn: boolean, firstIndent: n
       flush();
       continue;
     }
-    // 挤压优先于断行：先看挤掉标点空半格后放不放得下，放不下才断
+    // 挤压优先于断行：先看挤掉标点空半格后放不放得下，放不下才断；项目符号不得单独留在一行。
     const fits = line.width + token.width - (line.squeeze + token.squeeze) <= limit;
-    if (wrapOn && line.width > 0 && !fits) {
+    if (wrapOn && line.width > 0 && !fits && line.segs.some((seg) => !seg.bullet)) {
       if (token.space) continue; // 行尾空格丢弃
       flush();
     }
@@ -228,8 +336,10 @@ function wrap(tokens: Token[], maxWidth: number, wrapOn: boolean, firstIndent: n
  */
 export function paraNeedsSqueeze(p: Paragraph, maxWidth: number, scale: number, wrapOn: boolean, measurer?: TextMeasure): boolean {
   if (maxWidth <= 0 || !p.runs.some((run) => squeezeTotal(run.text) > 0)) return false;
+  const bullet = bulletToken(p, scale, measurer);
   const runs = p.runs.map((run, runIndex) => ({ run, runIndex, bullet: false }));
-  return wrap(tokenize(runs, scale, measurer), maxWidth, wrapOn, p.indent).some((l) => l.squeezed);
+  const tokens = [...(bullet ? [bullet] : []), ...tokenize(runs, scale, measurer)];
+  return wrap(tokens, maxWidth, wrapOn, p.indent).some((l) => l.squeezed);
 }
 
 // ---------------- 渲染 ----------------
@@ -264,21 +374,11 @@ function layoutParagraphs(t: TextBody, boxW: number, scale: number, measurer?: T
   const last = t.paragraphs.length - 1;
   return t.paragraphs.map((p, pi) => {
     const first = p.runs[0];
-    const bulletRun: TextRun | null =
-      p.bullet && first
-        ? bulletTextRun({
-            ...first,
-            text: `${p.bullet} `,
-            size: first.size * (p.bulletSize ?? 1),
-            color: p.bulletColor ?? first.color,
-          })
-        : null;
-    const runs: IndexedRun[] = [
-      ...(bulletRun ? [{ run: bulletRun, runIndex: -1, bullet: true }] : []),
-      ...p.runs.map((run, runIndex) => ({ run, runIndex, bullet: false })),
-    ];
+    const bullet = bulletToken(p, scale, measurer);
+    const runs: IndexedRun[] = p.runs.map((run, runIndex) => ({ run, runIndex, bullet: false }));
+    const tokens = [...(bullet ? [bullet] : []), ...tokenize(runs, scale, measurer)];
     const avail = Math.max(1, boxW - Math.max(0, p.marL));
-    const lines = wrap(tokenize(runs, scale, measurer), avail, t.wrap, p.indent);
+    const lines = wrap(tokens, avail, t.wrap, p.indent);
     const lineHeights = lines.map((l) => {
       const base = (l.size || first?.size || 18) * scale;
       return base * (p.lineHeight ?? 1.2);
