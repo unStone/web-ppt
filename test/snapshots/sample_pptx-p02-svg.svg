@@ -14,17 +14,21 @@
 <g data-el="2" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(62.99 52.49)">
 <path d="M 0 27.997 A 27.997 27.997 0 0 1 27.997 0 L 286.964 0 A 27.997 27.997 0 0 1 314.961 27.997 L 314.961 139.982 A 27.997 27.997 0 0 1 286.964 167.979 L 27.997 167.979 A 27.997 27.997 0 0 1 0 139.982 Z" fill="url(#s1)" fill-rule="nonzero"/>
-<text x="157.48" y="92.95" text-anchor="middle" xml:space="preserve">
+<g transform="translate(8.2 8.2)">
+<text x="149.28" y="84.75" text-anchor="middle" xml:space="preserve">
 <tspan font-size="26.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)" font-weight="700">渐变圆角矩形</tspan>
 </text>
+</g>
 </g>
 </g>
 <g data-el="3" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(430.45 52.49)">
 <path d="M 0 83.99 A 120.735 83.99 0 0 1 241.47 83.99 A 120.735 83.99 0 0 1 0 83.99 Z" fill="rgb(237,125,49)" fill-rule="nonzero" stroke="rgb(31,56,100)" stroke-width="4"/>
-<text x="120.73" y="91.16" text-anchor="middle" xml:space="preserve">
+<g transform="translate(35.36 24.6)">
+<text x="85.37" y="66.56" text-anchor="middle" xml:space="preserve">
 <tspan font-size="21.33" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">椭圆+描边</tspan>
 </text>
+</g>
 </g>
 </g>
 <g data-el="4" style="transform-box:fill-box;transform-origin:center">

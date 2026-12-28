@@ -1,4 +1,28 @@
-import { parse, type Presentation, type Slide, type ShowSettings, type ParseOptions } from '@web-ppt/core';
+import {
+  parse,
+  type Fill,
+  type GradientFill,
+  type GradientRect,
+  type Paragraph,
+  type ParagraphTabStop,
+  type ParseOptions,
+  type PathFillMode,
+  type Presentation,
+  type Shape3D,
+  type ShapeElement,
+  type ShapeSubPath,
+  type ShowSettings,
+  type Slide,
+  type Stroke,
+  type TextBodyLayoutProperties,
+  type TextRect,
+} from '@web-ppt/core';
+import {
+  resolvePresetTextRect,
+  type ResolvedCustomGeometry,
+  type ResolvedCustomSubPath,
+  type TextRect as GeometryTextRect,
+} from '@web-ppt/core/geometry';
 import { renderSlideSvgInNode } from '@web-ppt/core/node';
 import { layoutPrintPages } from '@web-ppt/core/print';
 import { slideToJpeg } from '@web-ppt/core/jpeg';
@@ -89,3 +113,60 @@ accept<FontEmbeddingInput>({ family: 'Example', mime: 'font/ttf', styles: [{ bol
 accept<MergeOperation>('subtract');
 // @ts-expect-error 组合图层不是布尔运算。
 accept<MergeOperation>('group');
+
+// ── 1.1 增量类型契约（严格向后兼容 1.0） ──────────────────────────────────────────
+accept<ParagraphTabStop>({ pos: 36, align: 'dec' });
+accept<Pick<Paragraph, 'tabs' | 'defTabSz'>>({ tabs: [{ pos: 72, align: 'r' }], defTabSz: 48 });
+// @ts-expect-error 1.1 制表位对齐只接受 OOXML ST_TextTabAlignType 枚举值。
+accept<ParagraphTabStop>({ pos: 36, align: 'center' });
+
+accept<ShapeSubPath>({ d: 'M0 0L10 0L10 10Z', fill: 'darkenLess', stroke: false });
+accept<Pick<ShapeElement, 'subPaths' | 'textRect'>>({
+  subPaths: [{ d: 'M0 0Z', fill: 'none', stroke: true }],
+  textRect: { x: 1, y: 2, w: 30, h: 20 },
+});
+// @ts-expect-error 1.1 子路径填充模式只接受 DrawingML ST_PathFillMode。
+accept<PathFillMode>('transparent');
+
+accept<Shape3D>({
+  lightRig: 'threePt',
+  lightRotX: 10,
+  lightRotY: 20,
+  lightRotZ: 30,
+  bevelTopPreset: 'circle',
+  bevelBottomPreset: 'relaxedInset',
+});
+// @ts-expect-error 1.1 光源旋转角为数值（度）。
+accept<Shape3D>({ lightRotZ: '30deg' });
+
+const gradFill: GradientFill = {
+  type: 'gradient',
+  angle: 45,
+  radial: true,
+  radialPath: 'rect',
+  fillToRect: { l: 0.2, t: 0.2, r: 0.8, b: 0.8 },
+  tileRect: { l: 0, t: 0, r: 1, b: 1 },
+  stops: [
+    { pos: 0, color: '#ffffff' },
+    { pos: 1, color: '#000000' },
+  ],
+};
+accept<Fill>(gradFill);
+accept<GradientRect>({ l: 0, t: 0, r: 1, b: 1 });
+accept<Stroke>({ color: '#000000', width: 2, dash: null, gradientFill: gradFill });
+// @ts-expect-error 1.1 径向渐变路径只接受 circle / rect / shape。
+accept<GradientFill>({ ...gradFill, radialPath: 'ellipse' });
+// @ts-expect-error 1.1 形状渐变描边只接受渐变填充，不接受纯色填充。
+accept<Stroke>({ color: '#000000', width: 2, dash: null, gradientFill: { type: 'solid', color: '#ff0000' } });
+
+const presetTextRect: TextRect | null = resolvePresetTextRect({ preset: 'wedgeRoundRectCallout', adj: {} }, 200, 100);
+accept<GeometryTextRect | null>(presetTextRect);
+accept<ResolvedCustomGeometry>({ d: 'M0 0Z', open: false, subPaths: [{ d: 'M0 0Z', fill: 'lighten', stroke: true }] });
+// @ts-expect-error 1.1 自定义几何子路径填充模式不接受任意字符串。
+accept<ResolvedCustomSubPath>({ d: 'M0 0Z', fill: 'solid' });
+// @ts-expect-error 1.1 预设文本框求值需要 GeomSpec，不接受裸预设名。
+resolvePresetTextRect('rect', 200, 100);
+
+accept<Pick<TextBodyLayoutProperties, 'spcFirstLastPara'>>({ spcFirstLastPara: true });
+// @ts-expect-error 1.1 spcFirstLastPara 为布尔值。
+accept<Pick<TextBodyLayoutProperties, 'spcFirstLastPara'>>({ spcFirstLastPara: 1 });

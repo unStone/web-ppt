@@ -1,4 +1,5 @@
 import { attr, kid, walk } from '../xml';
+import type { ColorChangeRule } from '../image/color-change';
 import type { ColorCtx } from './color';
 import { bindLstStyleImageResolver, extractLstStyle } from './text';
 import type { LevelStyles, ThemeFonts } from './text';
@@ -16,6 +17,7 @@ export interface PptxPackageReader {
   rels(partPath: string): Rels;
   blobUrl(path: string, mime: string): string | null;
   mediaUrl(path: string): string | null;
+  mediaUrlWithColorChanges?(path: string, rules: readonly ColorChangeRule[]): string | null;
   imageMetadata(path: string): ImageMetadata | null;
 }
 

@@ -2,7 +2,9 @@
  * 形状共用属性：xfrm 变换、编辑元数据、填充 / 描边、p:style 主题引用，以及新增形状的默认外观。
  */
 import { PLACEHOLDER_DIRECT_BITS, placeholderDirectFlags } from '../edit-metadata';
-import type { ElementBase, Fill, ImageTileAlignment, Slide, Stroke } from '../types';
+import { parseCssRgba } from '../image/color-change';
+import type { ColorChangeRule } from '../image/color-change';
+import type { ElementBase, Fill, GradientFill, GradientRect, ImageTileAlignment, Slide, Stroke } from '../types';
 import type { PlaceholderDirectFlags } from '../edit-metadata';
 import { attr, boolAttr, emu, kid, kids, numAttr, parseXml } from '../xml';
 import { childColor } from './color';
@@ -135,6 +137,26 @@ export function parseFillProps(container: Element | null, env: Env): Fill | null
   return null;
 }
 
+const RADIAL_PATHS = new Set<NonNullable<GradientFill['radialPath']>>(['circle', 'rect', 'shape']);
+
+function parseGradientRect(el: Element | null): GradientRect | undefined {
+  if (!el) return undefined;
+  return {
+    l: (numAttr(el, 'l') ?? 0) / 100000,
+    t: (numAttr(el, 't') ?? 0) / 100000,
+    r: (numAttr(el, 'r') ?? 0) / 100000,
+    b: (numAttr(el, 'b') ?? 0) / 100000,
+  };
+}
+
+function isCenteredFillToRect(rect: GradientRect | undefined): boolean {
+  return !rect || (rect.l === 0.5 && rect.t === 0.5 && rect.r === 0.5 && rect.b === 0.5);
+}
+
+function isEmptyTileRect(rect: GradientRect | undefined): boolean {
+  return !rect || (rect.l === 0 && rect.t === 0 && rect.r === 0 && rect.b === 0);
+}
+
 export function parseFillElement(el: Element | null, env: Env): Fill | null {
   if (!el) return null;
   switch (el.localName) {
@@ -147,10 +169,31 @@ export function parseFillElement(el: Element | null, env: Env): Fill | null {
         .map((gs) => ({ pos: (numAttr(gs, 'pos') ?? 0) / 100000, color: childColor(gs, env.ctx) ?? 'rgb(0,0,0)' }))
         .sort((a, b) => a.pos - b.pos);
       if (!stops.length) return null;
+      const rawTileRect = parseGradientRect(kid(el, 'tileRect'));
+      const tileRect = isEmptyTileRect(rawTileRect) ? undefined : rawTileRect;
       const path = kid(el, 'path');
-      if (path) return { type: 'gradient', angle: 0, stops, radial: true };
+      if (path) {
+        const rawPath = attr(path, 'path');
+        const radialPath = RADIAL_PATHS.has(rawPath as NonNullable<GradientFill['radialPath']>)
+          ? (rawPath as NonNullable<GradientFill['radialPath']>)
+          : 'circle';
+        const fillToRect = parseGradientRect(kid(path, 'fillToRect'));
+        // 居中默认（circle + 无 tileRect + 居中/缺失 fillToRect）省略 3 个可选字段，避免旧快照与 1.0 对象结构漂移。
+        if (radialPath === 'circle' && !tileRect && isCenteredFillToRect(fillToRect)) {
+          return { type: 'gradient', angle: 0, stops, radial: true };
+        }
+        const out: GradientFill = { type: 'gradient', angle: 0, stops, radial: true, radialPath };
+        if (fillToRect) out.fillToRect = fillToRect;
+        if (tileRect) out.tileRect = tileRect;
+        return out;
+      }
       const lin = kid(el, 'lin');
-      return { type: 'gradient', angle: lin ? (numAttr(lin, 'ang') ?? 0) / 60000 : 90, stops };
+      return {
+        type: 'gradient',
+        angle: lin ? (numAttr(lin, 'ang') ?? 0) / 60000 : 90,
+        stops,
+        ...(tileRect ? { tileRect } : {}),
+      };
     }
     case 'blipFill': {
       const src = blipUrl(el, env);
@@ -214,11 +257,41 @@ function blipTarget(blipFill: Element | null, env: Env): string | null {
   return rid ? (env.rels[rid]?.target ?? null) : null;
 }
 
+function blipColorChanges(blip: Element | null, env: Env): ColorChangeRule[] {
+  const nodes = kids(blip, 'clrChange');
+  if (!nodes.length) return [];
+  const rules: ColorChangeRule[] = [];
+  for (const node of nodes) {
+    const fromEl = kid(node, 'clrFrom');
+    const toEl = kid(node, 'clrTo');
+    const fromCss = childColor(fromEl, env.ctx);
+    const toCss = childColor(toEl, env.ctx);
+    if (!fromCss || !toCss) continue;
+    const from = parseCssRgba(fromCss);
+    const to = parseCssRgba(toCss);
+    if (!from || !to) continue;
+    const useAAttr = attr(node, 'useA');
+    const useA = useAAttr !== '0' && useAAttr !== 'false';
+    let hasToAlpha = to[3] < 255;
+    if (!useA && !hasToAlpha) {
+      for (let c = toEl?.firstElementChild ?? null; c; c = c.nextElementSibling) {
+        if (kid(c, 'alpha') || kid(c, 'alphaMod') || kid(c, 'alphaOff')) {
+          hasToAlpha = true;
+          break;
+        }
+      }
+    }
+    rules.push({ from, to, useA, preserveAlpha: !useA && !hasToAlpha });
+  }
+  return rules;
+}
+
 export function blipUrl(blipFill: Element | null, env: Env): string | null {
   const target = blipTarget(blipFill, env);
   if (!target) return null;
   if (/^https?:/i.test(target)) return target;
-  return env.pkg.mediaUrl(target);
+  const rules = blipColorChanges(kid(blipFill, 'blip'), env);
+  return rules.length && env.pkg.mediaUrlWithColorChanges ? env.pkg.mediaUrlWithColorChanges(target, rules) : env.pkg.mediaUrl(target);
 }
 
 /** blip 的图像效果 → CSS filter */
@@ -273,8 +346,14 @@ export function parseLnElement(ln: Element | null, env: Env, fallback: Stroke | 
   const width = numAttr(ln, 'w') !== null ? emu(numAttr(ln, 'w')!) : (fallback?.width ?? 1);
   const fill = parseFillProps(ln, env);
   let color = fallback?.color ?? null;
-  if (fill?.type === 'solid') color = fill.color;
-  else if (fill?.type === 'gradient' && fill.stops.length) color = fill.stops[0].color;
+  let gradientFill = fallback?.gradientFill ?? undefined;
+  if (fill?.type === 'solid') {
+    color = fill.color;
+    gradientFill = undefined;
+  } else if (fill?.type === 'gradient' && fill.stops.length) {
+    color = fill.stops[0].color;
+    gradientFill = fill;
+  }
   if (!color) return fallback ? { ...fallback, width } : null;
 
   const dashName = attr(kid(ln, 'prstDash'), 'val');
@@ -296,7 +375,17 @@ export function parseLnElement(ln: Element | null, env: Env, fallback: Stroke | 
   const cap = CAPS[attr(ln, 'cap') ?? ''] ?? fallback?.cap;
   const join = kid(ln, 'round') ? 'round' : kid(ln, 'bevel') ? 'bevel' : kid(ln, 'miter') ? 'miter' : fallback?.join;
 
-  return { color, width, dash, cap, join, head, tail, compound: attr(ln, 'cmpd') ?? fallback?.compound };
+  return {
+    color,
+    width,
+    dash,
+    cap,
+    join,
+    head,
+    tail,
+    compound: attr(ln, 'cmpd') ?? fallback?.compound,
+    ...(gradientFill ? { gradientFill } : {}),
+  };
 }
 
 /**

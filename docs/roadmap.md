@@ -1,6 +1,6 @@
 # 能力盘点与演进路线
 
-> 本地集成日期 2026-12-21，源基线 `3435bab2`。九个包统一至 1.0.0，尚未发布。单票以 wayfinder 的 status 和 Resolution 为准。查看[兼容与迁移](api/api-stability.md)、[功能边界](api/expanded-capabilities.md)和[本地发布说明](releases/1.0.0.md)。
+> 更新日期 2026-12-28。`1.0.0` / `1.0.1` 已正式发布至 npm `latest`；九个包当前统一至 `1.1.0`（严格向后兼容 `1.0.0` 冻结基线）。单票以 wayfinder 的 status 和 Resolution 为准。查看[兼容与迁移](api/api-stability.md)、[功能边界](api/expanded-capabilities.md)和[1.1.0 发布说明](releases/1.1.0.md)。
 
 盘点当前的真实完成度，列全「读 / 写 / 交付」三条线的能力和缺口，给出到 1.0 的版本路径。缺口来自三处：现有开放票据、与 [HeyPuter presentation](https://github.com/HeyPuter/everything/tree/007af35ff7e31684d29030c0056c9d5a238dfc62/src/presentation)（2026-11-02 版本）的逐模块对比、上游 [office-kit/pptx](https://github.com/office-kit/pptx/tree/18b7e75cfa7fd1c6e9891ce1285a76c7889b644b) 0.28.0 的能力核对。
 范围与词汇沿用 [编辑能力技术方案](design/editing-design.md) 与 [CONTEXT.md](../CONTEXT.md)。
@@ -16,8 +16,8 @@
 
 | 线 | 状态 |
 |---|---|
-| 发布 | 1.0.0 仅本地冻结，RC 分发、反馈和正式发布待授权。历史发布见 [0.9 记录](releases/0.9.0.md) |
-| 读：解析与渲染 | `.pptx` / `.ppt` / EMF / WMF / EMF+ / PICT 收敛到统一 Schema；187 个预设几何、三维相机投影、15 种艺术字变形、OMML、ChartEx 与地图、加密文件、嵌入字体读取均已完成 |
+| 发布 | `1.0.0` / `1.0.1` 已发布至 npm `latest`；当前推进 `1.1.0` 渲染保真度次版本发布（[1.1.0 说明](releases/1.1.0.md)）。历史记录见 [0.9](releases/0.9.0.md)、[1.0.0](releases/1.0.0.md)、[1.0.1](releases/1.0.1.md) |
+| 读：解析与渲染 | `.pptx` / `.ppt` / EMF / WMF / EMF+ / PICT 收敛到统一 Schema；187 个预设几何（含公式化 `textRect`）、多路径 `custGeom`、偏心径向渐变、形状渐变描边、图片色键透明 `clrChange`、纯 JS 基线 TIFF 软解码、三维相机投影与 `lightRig/rot` 曲面斜角高光、制表符 `tabLst` 与 `spcFirstLastPara`、15 种艺术字变形、OMML、ChartEx 与地图、加密文件、嵌入字体读取均已完成 |
 | 写：编辑与保存 | 编辑主线（M0–M7）、七类扩展（图表深度编辑、批注、页面适配、SmartArt / OLE / 墨迹内部编辑、高级渲染、PDF / WebM、原生 `.ppt`、无来源复制）与内容流转（高级文本、多级类别、共享工作簿、字体 Provider、矢量 PDF、视频音轨与内嵌视频合成、旧 PPT 外观写入、OLE 深度编辑）已完成 |
 | Agent 接口 | [研发地图](wayfinder/ppt-agent-interface/map.md) 001–008 全部完成：describe、lint、Node 渲染、命令工具面、MCP 与 Skill、WebMCP、模板填充与任务评测 |
 | 桌面能力补齐 | [桌面地图](wayfinder/ppt-desktop-parity/map.md) 001、004–013 已关闭，002 / 003 SDK 与门禁已交付（补齐官网产品 UI）；014–020 不绑定 1.0 冻结，产品层能力按需推进 |
@@ -109,7 +109,7 @@ PNG、JPEG 及其批量 ZIP，独立 SVG、打印 HTML、图片与矢量 PDF、W
 
 | 能力 | 状态 |
 |---|---|
-| 发布包 | 九包统一为本地 1.0.0，历史发布、OIDC 与安装验收按各版记录保留 |
+| 发布包 | 九包当前统一为 `1.1.0`（`1.0.0` / `1.0.1` 已发布），历史发布、OIDC 与安装验收按各版记录保留 |
 | 框架适配 | ✅ React + Vue 薄适配，单一 adapter contract，Svelte / WC 可直接复用 |
 | 崩溃恢复 | ✅ 版本化帧 + IndexedDB 分块 + 原子换代 + 挂载前决策 |
 | 协同 | ✅ 字段级 LWW、分数序、可插拔 provider、BroadcastChannel 双标签页 |

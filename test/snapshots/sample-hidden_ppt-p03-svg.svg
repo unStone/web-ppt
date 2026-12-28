@@ -5,12 +5,14 @@
 <g data-el="5121" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(40 40)">
 <path d="M 0 106.667 A 106.667 106.667 0 0 1 106.667 0 L 1093.333 0 A 106.667 106.667 0 0 1 1200 106.667 L 1200 533.333 A 106.667 106.667 0 0 1 1093.333 640 L 106.667 640 A 106.667 106.667 0 0 1 0 533.333 Z" fill="rgb(166,166,166)" fill-rule="nonzero"/>
-<text x="600" y="342.81" text-anchor="middle" xml:space="preserve">
+<g transform="translate(31.24 31.24)">
+<text x="568.76" y="311.57" text-anchor="middle" xml:space="preserve">
 <tspan font-size="128" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)" font-weight="700">3</tspan>
 </text>
-<text x="600" y="408.55" text-anchor="middle" xml:space="preserve">
+<text x="568.76" y="377.31" text-anchor="middle" xml:space="preserve">
 <tspan font-size="32" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)">隐藏页</tspan>
 </text>
+</g>
 </g>
 </g>
 <g data-el="5122" style="transform-box:fill-box;transform-origin:center">

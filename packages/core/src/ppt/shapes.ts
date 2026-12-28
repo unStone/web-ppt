@@ -2,8 +2,8 @@
  * .ppt 图形树：PPDrawing → DgContainer → SpgrContainer / SpContainer → 统一 Schema 元素。
  * 组、表格还原、锚点换算与形状级超链接都在这一层完成。
  */
-import type { ElementBase, Fill, GroupElement, ImageElement, ShapeElement, SlideElement } from '../types';
-import { presetGeom } from '../geometry';
+import type { ElementBase, Fill, GroupElement, ImageElement, ShapeElement, SlideElement, TextRect } from '../types';
+import { presetGeom, resolvePresetTextRect } from '../geometry';
 import type { AutoNum } from './autonum';
 import {
   ESCHER,
@@ -297,6 +297,7 @@ function parseSpContainer(ctx: Ctx, rec: Rec, origin: Origin): SlideElement | nu
   // 几何
   let path: string | null = null;
   let openGeom = false;
+  let geomTextRect: TextRect | undefined;
   if (shapeType === 0 && props.complex.has(P.pVertices)) {
     path = customPath(dv, props, box.w, box.h);
   }
@@ -314,6 +315,7 @@ function parseSpContainer(ctx: Ctx, rec: Rec, origin: Origin): SlideElement | nu
     const g = presetGeom(preset!, box.w, box.h, adj);
     path = g.d;
     openGeom = g.open;
+    geomTextRect = resolvePresetTextRect({ preset: preset!, adj }, box.w, box.h) ?? undefined;
     if (ctx.edit) base.editInfo = { geom: { preset: preset!, adj } };
   }
 
@@ -338,6 +340,7 @@ function parseSpContainer(ctx: Ctx, rec: Rec, origin: Origin): SlideElement | nu
     stroke,
     text,
     openGeom: openGeom || undefined,
+    ...(text && geomTextRect ? { textRect: geomTextRect } : {}),
   };
   return shape;
 }

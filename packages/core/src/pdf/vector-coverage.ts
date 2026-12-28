@@ -2,7 +2,11 @@ import type { LiteElement } from '../xml-lite';
 import { svgStyle, svgLength } from './vector-style';
 import { vectorGeometry } from './vector-geometry';
 import { svgMatrix } from './vector-matrix';
+import { pathBounds } from './vector-bounds';
 import { pdfColor } from './vector-paint';
+
+const gradientCoord = (value: string | null, fallback: number): number =>
+  value === null ? fallback : Number(value.replace('%', '')) / (value.endsWith('%') ? 100 : 1);
 
 const common = new Set('id style fill stroke stroke-width font-family font-size font-weight font-style letter-spacing'.split(' '));
 const metadata = new Set('role tabindex target rel pointer-events'.split(' '));
@@ -169,22 +173,60 @@ export class VectorCoverage {
         continue;
       }
       const textPaint = inText || tag === 'text' || tag === 'tspan';
-      if (key === 'stroke' || (textPaint && key === 'fill')) {
-        // 文字渐变（填充与描边）放行线性渐变（任意轴，垂直/斜向由字形墨迹框支撑）；
-        // 径向、零长度轴与图形描边渐变仍回退
-        const gid = /^url\(#([^)]*)\)$/.exec(value)?.[1],
-          target2 = gid && this.definitions.get(gid);
-        if (
-          !textPaint
-          || !target2
-          || target2.localName !== 'linearGradient'
-          || (Number(target2.getAttribute('x2') ?? 1) === Number(target2.getAttribute('x1') ?? 0)
-            && Number(target2.getAttribute('y2') ?? 0) === Number(target2.getAttribute('y1') ?? 0))
-        )
-          return 'svg-text-paint';
-      }
       const id = /^url\(#([^)]*)\)$/.exec(value)?.[1],
         target = id && this.definitions.get(id);
+      if (textPaint && (key === 'stroke' || key === 'fill')) {
+        // 文字渐变（填充与描边）放行线性渐变（任意轴，垂直/斜向由字形墨迹框支撑）；
+        // 径向与零长度轴仍回退
+        if (
+          !target
+          || target.localName !== 'linearGradient'
+          || (Number(target.getAttribute('x2') ?? 1) === Number(target.getAttribute('x1') ?? 0)
+            && Number(target.getAttribute('y2') ?? 0) === Number(target.getAttribute('y1') ?? 0))
+        )
+          return 'svg-text-paint';
+      } else if (key === 'stroke') {
+        // 图形渐变描边：不透明线性/径向渐变走 PDF PatternType 2，图案/marker 内部（无页面 CTM）
+        // 与含透明停点的渐变描边（如渐隐发光线）走局部栅格化回退，不崩溃。
+        if (definition) return 'svg-stroke-paint';
+        if (!target || !id) return 'svg-reference';
+        if (target.localName !== 'linearGradient' && target.localName !== 'radialGradient') return 'svg-stroke-paint';
+        if (target.localName === 'linearGradient') {
+          const x1 = gradientCoord(target.getAttribute('x1'), 0),
+            y1 = gradientCoord(target.getAttribute('y1'), 0),
+            x2 = gradientCoord(target.getAttribute('x2'), 1),
+            y2 = gradientCoord(target.getAttribute('y2'), 0);
+          if (![x1, y1, x2, y2].every(Number.isFinite) || (x1 === x2 && y1 === y2)) return 'svg-stroke-paint';
+        } else {
+          const rad = gradientCoord(target.getAttribute('r'), 0.5);
+          if (!Number.isFinite(rad) || rad <= 0) return 'svg-stroke-paint';
+        }
+        if (target.getAttribute('gradientUnits') !== 'userSpaceOnUse') {
+          try {
+            const path = vectorGeometry(el);
+            if (!path) return 'svg-stroke-paint';
+            const [, , bw, bh] = pathBounds(path);
+            if (!bw || !bh) return 'svg-stroke-paint';
+          } catch {
+            return 'svg-geometry';
+          }
+        }
+        let stopCount = 0;
+        for (const child of target.children) {
+          if (child.localName !== 'stop') continue;
+          stopCount++;
+          try {
+            const color = pdfColor(child.getAttribute('stop-color') ?? '#000');
+            const opacity = Number(child.getAttribute('stop-opacity') ?? 1);
+            const alpha = color.alpha * opacity;
+            if (!Number.isFinite(alpha) || alpha < 0 || alpha > 1) return 'svg-value-stop-opacity';
+            if (alpha < 1) return 'svg-stroke-gradient-alpha';
+          } catch {
+            return 'svg-value-stop-color';
+          }
+        }
+        if (!stopCount) return 'svg-stroke-paint';
+      }
       if (!target || !id) return 'svg-reference';
       if (seen.has(id)) return 'svg-reference-cycle';
       if (key === 'fill' && !['linearGradient', 'radialGradient', 'pattern'].includes(target.localName))

@@ -191,8 +191,9 @@
 <g data-el="7" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(0 0)">
 <path d="M 0 29.75 A 29.75 29.75 0 0 1 29.75 0 L 180.23 0 A 29.75 29.75 0 0 1 209.97 29.75 L 209.97 148.73 A 29.75 29.75 0 0 1 180.23 178.48 L 29.75 178.48 A 29.75 29.75 0 0 1 0 148.73 Z" fill="rgb(91,155,213)" fill-rule="nonzero"/>
-<foreignObject width="209.97" height="178.48" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:209.97px;height:178.48px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(8.71 8.71)">
+<foreignObject width="192.55" height="161.05" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:192.55px;height:161.05px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:16px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:16px;color:rgb(255,255,255);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">组合内 A</span>
 </div>
@@ -200,16 +201,19 @@
 </foreignObject>
 </g>
 </g>
+</g>
 <g data-el="8" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(251.97 0)">
 <path d="M 0 89.24 A 104.99 89.24 0 0 1 209.97 89.24 A 104.99 89.24 0 0 1 0 89.24 Z" fill="rgb(112,173,71)" fill-rule="nonzero"/>
-<foreignObject width="209.97" height="178.48" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:209.97px;height:178.48px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(30.75 26.14)">
+<foreignObject width="148.47" height="126.2" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:148.47px;height:126.2px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:16px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:16px;color:rgb(255,255,255);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">组合内 B</span>
 </div>
 </div>
 </foreignObject>
+</g>
 </g>
 </g>
 </g>

@@ -28,10 +28,15 @@ export type {
   CustomGeometryPointRole,
   CustomGeometryQuadraticCommand,
   CustomGeometryScalar,
+  CustomPathFillMode,
+  ResolvedCustomGeometry,
+  ResolvedCustomSubPath,
 } from './custom';
 export { arcToCubicSegments, materializeCustomGeometryArcs, resolveCustomGeometry } from './custom';
 export type { Adj, Geom, GeomSpec, Pt } from './path-kit';
 export { ep, n, rad } from './path-kit';
+export type { TextRect } from './text-rect';
+export { resolvePresetTextRect } from './text-rect';
 
 // ---------------- 预设表 ----------------
 

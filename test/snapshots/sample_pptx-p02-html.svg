@@ -14,8 +14,9 @@
 <g data-el="2" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(62.99 52.49)">
 <path d="M 0 27.997 A 27.997 27.997 0 0 1 27.997 0 L 286.964 0 A 27.997 27.997 0 0 1 314.961 27.997 L 314.961 139.982 A 27.997 27.997 0 0 1 286.964 167.979 L 27.997 167.979 A 27.997 27.997 0 0 1 0 139.982 Z" fill="url(#s1)" fill-rule="nonzero"/>
-<foreignObject width="314.96" height="167.98" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:314.96px;height:167.98px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(8.2 8.2)">
+<foreignObject width="298.56" height="151.58" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:298.56px;height:151.58px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:26.67px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:26.67px;color:rgb(255,255,255);font-weight:700;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">渐变圆角矩形</span>
 </div>
@@ -23,16 +24,19 @@
 </foreignObject>
 </g>
 </g>
+</g>
 <g data-el="3" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(430.45 52.49)">
 <path d="M 0 83.99 A 120.735 83.99 0 0 1 241.47 83.99 A 120.735 83.99 0 0 1 0 83.99 Z" fill="rgb(237,125,49)" fill-rule="nonzero" stroke="rgb(31,56,100)" stroke-width="4"/>
-<foreignObject width="241.47" height="167.98" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:241.47px;height:167.98px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(35.36 24.6)">
+<foreignObject width="170.74" height="118.78" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:170.74px;height:118.78px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:21.33px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:21.33px;color:rgb(255,255,255);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">椭圆+描边</span>
 </div>
 </div>
 </foreignObject>
+</g>
 </g>
 </g>
 <g data-el="4" style="transform-box:fill-box;transform-origin:center">

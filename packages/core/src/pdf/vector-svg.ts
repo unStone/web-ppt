@@ -452,7 +452,8 @@ export class VectorSvg {
       const fill = el.localName === 'line' ? 'none' : style.fill,
         reference = fill.startsWith('url(');
       const stroke = style.strokeWidth === 0 ? 'none' : style.stroke;
-      commands.push(this.paint.solid(reference ? 'none' : fill, stroke));
+      const strokeRef = stroke !== 'none' && stroke.startsWith('url(');
+      commands.push(this.paint.solid(reference ? 'none' : fill, strokeRef ? 'none' : stroke));
       if (stroke !== 'none') {
         commands.push(`${n(style.strokeWidth)} w`);
         const cap = el.getAttribute('stroke-linecap'),
@@ -473,7 +474,13 @@ export class VectorSvg {
         );
       else if (reference) commands.push(this.gradient.fill(path, fill, this.definitions, el.getAttribute('fill-rule') === 'evenodd'));
       else if (fill !== 'none') commands.push(path, el.getAttribute('fill-rule') === 'evenodd' ? 'f*' : 'f');
-      if (stroke !== 'none') commands.push(path, 'S');
+      if (stroke !== 'none') {
+        if (strokeRef) {
+          if (local === null) throw new Error('PDF 暂不支持图案单元内渐变描边');
+          const strokePaint = this.gradient.strokePattern(stroke, this.definitions, path, local);
+          if (strokePaint) commands.push('q', strokePaint, path, 'S', 'Q');
+        } else commands.push(path, 'S');
+      }
       commands.push(
         await drawMarkers(el, path, style.strokeWidth, this.definitions, (child) =>
           this.element(child, initialStyle, [...ancestors, el], null),

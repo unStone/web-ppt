@@ -940,7 +940,13 @@ group('HTML 文本渲染');
     for (const pres of parsed.values()) {
       for (const el of allElements(pres)) {
         if (el.kind === 'shape' && el.text) {
-          auditBody(el.text, el.w, el.h, {}, lib.renderElementToSvg(el, { textMode: 'html', idPrefix: 'text-audit-' }).markup);
+          auditBody(
+            el.text,
+            el.textRect?.w ?? el.w,
+            el.textRect?.h ?? el.h,
+            {},
+            lib.renderElementToSvg(el, { textMode: 'html', idPrefix: 'text-audit-' }).markup,
+          );
         } else if (el.kind === 'table') {
           const tableMarkup = lib.renderElementToSvg(el, { textMode: 'html', idPrefix: 'cell-audit-' }).markup;
           for (let ri = 0; ri < el.rows.length; ri++) {
@@ -6053,6 +6059,250 @@ group('渲染保真度专项回归');
       const s3Html = lib.renderSlideToSvg(pres, s3, { textMode: 'html' });
       const s3Svg = lib.renderSlideToSvg(pres, s3, { textMode: 'svg' });
       check('Slide 3 双路径均合法且无渲染错误', !parseXml(s3Html).error && !parseXml(s3Svg).error && !s3Svg.includes('<foreignObject'));
+    } finally {
+      pres.dispose?.();
+    }
+  }
+}
+
+// ---------------- 25. 1.1 渲染保真度专项回归 ----------------
+
+group('1.1 渲染保真度专项回归');
+{
+  const bytes = load('sample-v11-fidelity.pptx');
+  if (check('sample-v11-fidelity.pptx 存在', bytes !== null, '运行 npm run fixtures 生成')) {
+    const pres = await lib.parse(bytes, { lazy: false });
+    const meshBundle = join(outDir, 'three-d-mesh-bundle.mjs');
+    const meshMod = await import(`file://${meshBundle}?t=${Date.now()}`);
+    const vecPdfBundle = join(outDir, 'vector-pdf-v11-bundle.mjs');
+    execFileSync(
+      'npx',
+      [
+        'esbuild',
+        join(root, 'packages/core/src/pdf/vector.ts'),
+        '--bundle',
+        '--format=esm',
+        '--platform=browser',
+        '--log-level=error',
+        `--alias:@web-ppt/core=${join(root, 'packages/core/src/index.ts')}`,
+        `--outfile=${vecPdfBundle}`,
+      ],
+      { cwd: root, stdio: 'inherit' },
+    );
+    const vecPdfMod = await import(`file://${vecPdfBundle}?t=${Date.now()}`);
+    const { PNG } = await import('pngjs');
+    const findNamed = (slide, name) => {
+      let hit = null;
+      walkElements(slide.elements, (el) => {
+        if (!hit && el.name === name) hit = el;
+      });
+      return hit;
+    };
+    try {
+      eq('1.1 回归固件页数', pres.slides.length, 3);
+      const [s1, s2, s3] = pres.slides;
+
+      // 1. P2-A 制表符 \t + tabLst (l/ctr/r/dec) + defTabSz + 空 <a:tabLst/> 清空继承表
+      const tabDefEl = findNamed(s1, 'tabs-default');
+      const tabAlignedEl = findNamed(s1, 'tabs-aligned');
+      const tabResetEl = findNamed(s1, 'tabs-empty-override');
+      eq('pPr@defTabSz 解析为 80px', tabDefEl?.text?.paragraphs?.[0]?.defTabSz, 80);
+      eq(
+        'tabLst 四种对齐按 pos 升序物化',
+        tabAlignedEl?.text?.paragraphs?.[0]?.tabs?.map((t) => `${t.pos}:${t.align}`).join(','),
+        '200:l,400:ctr,600:r,800:dec',
+      );
+      eq('空 <a:tabLst/> 清空继承制表位表', tabResetEl?.text?.paragraphs?.[0]?.tabs, undefined);
+      const tabDefHtml = lib.renderElementToSvg(tabDefEl, { textMode: 'html' }).markup;
+      check(
+        '无显式 tabs 段落 HTML 输出 tab-size:80px 并保留原始 \\t',
+        tabDefHtml.includes('tab-size:80px;') && tabDefHtml.includes('\tIndented'),
+      );
+      const tabAlignedSvg = lib.renderElementToSvg(tabAlignedEl, { textMode: 'svg' }).markup;
+      const tabAlignedHtml = lib.renderElementToSvg(tabAlignedEl, { textMode: 'html' }).markup;
+      const tabXs = [...tabAlignedSvg.matchAll(/<text x="(-?\d+(?:\.\d+)?)"/g)].map((m) => Number(m[1]));
+      eq('SVG 制表位跳过 raw \\t 并输出 5 段独立定位 <text>', tabXs.length, 5);
+      near('SVG 左对齐制表位落于 x=200', tabXs[1] ?? -1, 200, 0.5);
+      check(
+        'SVG 居中/右齐/小数点对齐依次右移且位于对应制表位左侧',
+        tabXs[2] > 300 && tabXs[2] < 400 && tabXs[3] > 500 && tabXs[3] < 600 && tabXs[4] > 700 && tabXs[4] < 800,
+      );
+      check('SVG 路径不含原始制表符避免空白折叠', !tabAlignedSvg.includes('\t'));
+      check(
+        'HTML 显式 tabLst 保留原始 \\t 并使用 height:0 inline-block 精确推进',
+        tabAlignedHtml.includes('display:inline-block;width:')
+          && tabAlignedHtml.includes('height:0;overflow:hidden')
+          && tabAlignedHtml.includes('>\t</span>'),
+      );
+
+      // 2. v1.1-4 bodyPr@spcFirstLastPara="1" 双路径首末段间距
+      const spcOnEl = findNamed(s1, 'spc-first-last-on');
+      const spcOffEl = findNamed(s1, 'spc-first-last-off');
+      eq('spcFirstLastPara="1" 物化为 true', spcOnEl?.text?.spcFirstLastPara, true);
+      eq('spcFirstLastPara="0" 省略以保旧快照稳定', spcOffEl?.text?.spcFirstLastPara, undefined);
+      const spcOnHtml = lib.renderElementToSvg(spcOnEl, { textMode: 'html' }).markup;
+      const spcOffHtml = lib.renderElementToSvg(spcOffEl, { textMode: 'html' }).markup;
+      check(
+        'HTML 路径 spcFirstLastPara=true 保留首段 spaceBefore 与末段 spaceAfter',
+        spcOnHtml.includes('margin:20px 0 16px 0;') && !spcOffHtml.includes('margin:20px 0 16px 0;'),
+      );
+      const spcOnY = Number(
+        /<text[^>]*\by="(-?\d+(?:\.\d+)?)"/.exec(lib.renderElementToSvg(spcOnEl, { textMode: 'svg' }).markup)?.[1] ?? NaN,
+      );
+      const spcOffY = Number(
+        /<text[^>]*\by="(-?\d+(?:\.\d+)?)"/.exec(lib.renderElementToSvg(spcOffEl, { textMode: 'svg' }).markup)?.[1] ?? NaN,
+      );
+      near('SVG 路径 spcFirstLastPara=true 首行下移 20px', spcOnY - spcOffY, 20, 0.2);
+
+      // 3. P2-B custGeom 多 <a:path> 独立 fill/stroke
+      const multiEl = findNamed(s2, 'custgeom-multi-path');
+      eq('多 path 异构几何产出 4 条 subPaths', multiEl?.subPaths?.length, 4);
+      const multiSvg = lib.renderElementToSvg(multiEl, { textMode: 'svg' }).markup;
+      check(
+        '多 path 先填后描且应用 norm / darken / lighten 调色与 fill=none 描边',
+        multiSvg.includes('fill="rgb(68,114,196)"')
+          && multiSvg.includes('fill="rgb(41,68,118)"')
+          && multiSvg.includes('fill="rgb(143,170,220)"')
+          && multiSvg.includes('fill="none" stroke="rgb(31,56,100)"'),
+      );
+
+      // 4. v1.1-3 预设与自定义几何固有 textRect + flipH 镜像
+      const calloutEl = findNamed(s2, 'textrect-callout');
+      const tapeEl = findNamed(s2, 'textrect-tape');
+      const ellipseEl = findNamed(s2, 'textrect-ellipse');
+      const flipEl = findNamed(s2, 'textrect-custgeom-fliph');
+      check(
+        'wedgeRoundRectCallout 产出内缩 textRect 且不污染 bodyPr.insets',
+        !!calloutEl?.textRect && calloutEl.textRect.x > 5 && calloutEl.text?.insets[1] === 9.6,
+      );
+      near('flowChartPunchedTape textRect 避开上下 20% 波浪', tapeEl?.textRect?.y ?? -1, 24, 0.5);
+      near('ellipse textRect 为内切方框', ellipseEl?.textRect?.w ?? -1, 160 / Math.SQRT2, 0.5);
+      near('非满框 custGeom <a:rect> 解析出局部 0..120 框', flipEl?.textRect?.w ?? -1, 120, 0.5);
+      const flipSvg = lib.renderElementToSvg(flipEl, { textMode: 'svg' }).markup;
+      const flipHtml = lib.renderElementToSvg(flipEl, { textMode: 'html' }).markup;
+      check(
+        'flipH 形状双路径均将非对称 textRect 镜像至 translate(80 0)',
+        flipSvg.includes('translate(80 0)') && flipHtml.includes('translate(80 0)'),
+      );
+
+      // 5. P2-C 3D lightRig/rot + 球体圆弧 bevelT
+      const sphereEl = findNamed(s2, 'sphere-lightrig-rot');
+      eq('3D lightRig/rot 解析出 rev=145°', sphereEl?.scene3d?.lightRotZ, 145);
+      eq('3D bevelT 缺省圆弧预设省略以兼容保存契约', sphereEl?.scene3d?.bevelTopPreset, undefined);
+      lib.setShape3DRenderer(meshMod.renderShape3D);
+      let s2Svg3d = '';
+      try {
+        s2Svg3d = lib.renderSlideToSvg(pres, s2, { textMode: 'svg' });
+      } finally {
+        lib.setShape3DRenderer(null);
+      }
+      check(
+        '3D 正面球体产出平滑高光 radialGradient 遮罩且无错误',
+        s2Svg3d.includes('<radialGradient') && !s2Svg3d.includes('data-render-error') && !BAD.test(s2Svg3d),
+      );
+
+      // 6. v1.1-1 偏心径向渐变 fillToRect + tileRect + path="rect"
+      const rTlDefs = lib.renderElementToSvg(findNamed(s3, 'radial-top-left'), { textMode: 'svg' }).defs;
+      const rBrDefs = lib.renderElementToSvg(findNamed(s3, 'radial-bottom-right'), { textMode: 'svg' }).defs;
+      const rTopDefs = lib.renderElementToSvg(findNamed(s3, 'radial-top-spot'), { textMode: 'svg' }).defs;
+      const rRectEl = findNamed(s3, 'radial-rect-path');
+      const rRectDefs = lib.renderElementToSvg(rRectEl, { textMode: 'svg' }).defs;
+      check('左上偏心径向渐变产出 userSpaceOnUse cx=0 cy=0', rTlDefs.includes('gradientUnits="userSpaceOnUse" cx="0" cy="0"'));
+      check('右下偏心径向渐变产出 userSpaceOnUse cx=200 cy=100', rBrDefs.includes('gradientUnits="userSpaceOnUse" cx="200" cy="100"'));
+      check('顶部聚光偏心径向渐变产出负 cy=-80', rTopDefs.includes('gradientUnits="userSpaceOnUse" cx="100" cy="-80"'));
+      eq(
+        'path="rect" 径向渐变保留 radialPath=rect 且无 gradientTransform',
+        `${rRectEl?.fill?.radialPath}|${rRectDefs.includes('gradientTransform')}`,
+        'rect|false',
+      );
+
+      // 7. v1.1-2 PNG clrChange 色键透明（精确命中 / 零命中直通 / useA="0"）
+      const origUrl = findNamed(s3, 'pic-clrchange-orig')?.src ?? '';
+      const hitUrl = findNamed(s3, 'pic-clrchange-hit')?.src ?? '';
+      const missUrl = findNamed(s3, 'pic-clrchange-miss')?.src ?? '';
+      const useA0Url = findNamed(s3, 'pic-clrchange-usea0')?.src ?? '';
+      eq('clrChange 零命中直通复用原图 URL', missUrl, origUrl);
+      check('clrChange 命中与 useA=0 产出独立转码 PNG URL', hitUrl !== origUrl && useA0Url !== origUrl && useA0Url !== hitUrl);
+      const decodeBlobPng = async (url) => {
+        const blob = blobs.get(url);
+        if (!blob) return null;
+        return PNG.sync.read(Buffer.from(await blob.arrayBuffer()));
+      };
+      const hitPng = await decodeBlobPng(hitUrl);
+      const useA0Png = await decodeBlobPng(useA0Url);
+      const rgbaAt = (png, x, y) => {
+        const i = (y * png.width + x) * 4;
+        return [png.data[i], png.data[i + 1], png.data[i + 2], png.data[i + 3]].join(',');
+      };
+      eq(
+        'clrChange useA=1 精确抠除不透明键像素且保留半透明与非键像素',
+        `${rgbaAt(hitPng, 0, 0)}|${rgbaAt(hitPng, 0, 7)}|${rgbaAt(hitPng, 6, 0)}`,
+        '237,241,242,0|237,241,242,128|46,117,182,255',
+      );
+      eq(
+        'clrChange useA=0 忽略源 alpha 替换 RGB 并保留原像素 alpha',
+        `${rgbaAt(useA0Png, 0, 0)}|${rgbaAt(useA0Png, 0, 7)}|${rgbaAt(useA0Png, 6, 0)}`,
+        '255,0,0,255|255,0,0,128|46,117,182,255',
+      );
+
+      // 8. v1.1-5 形状渐变描边（0 高横线 / 0 宽竖线 / 半透明描边 + 矢量 PDF 验证）
+      const hLineEl = findNamed(s3, 'grad-stroke-hline');
+      const vLineEl = findNamed(s3, 'grad-stroke-vline');
+      const alphaBoxEl = findNamed(s3, 'grad-stroke-alpha-box');
+      eq(
+        '形状渐变描边保留首色标 color 并物化 gradientFill',
+        `${hLineEl?.stroke?.color}|${hLineEl?.stroke?.gradientFill?.stops?.length}`,
+        'rgb(26,54,93)|2',
+      );
+      const hLineDefs = lib.renderElementToSvg(hLineEl, { textMode: 'svg' }).defs;
+      const vLineDefs = lib.renderElementToSvg(vLineEl, { textMode: 'svg' }).defs;
+      check(
+        '0 高横线渐变描边使用 userSpaceOnUse 防 SVG 隐身',
+        hLineDefs.includes('gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="0"'),
+      );
+      check(
+        '0 宽竖线渐变描边使用 userSpaceOnUse 防 SVG 隐身',
+        vLineDefs.includes('gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"'),
+      );
+      check('半透明渐变描边完整保留 3 停点', alphaBoxEl?.stroke?.gradientFill?.stops?.length === 3);
+
+      // 矢量 PDF 端到端验证：Slide 3 全部偏心径向渐变 + 0 高/0 宽渐变描边原生输出 /PatternType 2，半透明渐变描边安全走局部栅格化回退
+      const rasterPng = makePng(4, 4, () => [49, 130, 206]);
+      const pdfRes = await vecPdfMod.presentationToVectorPdf(
+        { ...pres, slides: [{ ...s3, elements: s3.elements.filter((e) => e.kind !== 'image') }] },
+        {
+          fonts: {
+            provider: {
+              resolve: async () => ({ ok: false, reason: 'not-found' }),
+              embedding: async () => ({ ok: false, reason: 'not-found' }),
+              shape: async () => ({ ok: false, reason: 'not-found' }),
+            },
+            segmentText: () => ({ ok: true, value: [] }),
+          },
+          rasterize: async () => ({ bytes: rasterPng, x: 440, y: 350, width: 240, height: 120 }),
+        },
+      );
+      const pdfBytes = new Uint8Array(await pdfRes.blob.arrayBuffer());
+      const pdfLatin1 = Buffer.from(pdfBytes).toString('latin1');
+      check('矢量 PDF 成功输出且不透明渐变描边走原生 /PatternType 2', pdfBytes.length > 500 && pdfLatin1.includes('/PatternType 2'));
+      check(
+        '矢量 PDF 半透明渐变描边安全触发 svg-stroke-gradient-alpha 局部回退',
+        pdfRes.issues.some((issue) => issue.reason === 'svg-stroke-gradient-alpha'),
+      );
+
+      // 全 3 页双路径合法性
+      for (const [idx, slide] of [s1, s2, s3].entries()) {
+        const html = lib.renderSlideToSvg(pres, slide, { textMode: 'html' });
+        const svg = lib.renderSlideToSvg(pres, slide, { textMode: 'svg' });
+        check(
+          `1.1 固件第 ${idx + 1} 页双路径合法且无错误`,
+          !parseXml(html).error
+            && !parseXml(svg).error
+            && !svg.includes('<foreignObject')
+            && !html.includes('data-render-error')
+            && !svg.includes('data-render-error'),
+        );
+      }
     } finally {
       pres.dispose?.();
     }

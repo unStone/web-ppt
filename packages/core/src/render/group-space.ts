@@ -79,7 +79,22 @@ export function placeGroupChild(group: GroupElement, child: SlideElement): Slide
   if (kx === 1 && ky === 1) return { ...child, ...placed };
   switch (child.kind) {
     case 'shape':
-      return { ...child, ...placed, path: child.path && scalePathData(child.path, kx, ky) };
+      return {
+        ...child,
+        ...placed,
+        path: child.path && scalePathData(child.path, kx, ky),
+        ...(child.subPaths ? { subPaths: child.subPaths.map((sp) => ({ ...sp, d: scalePathData(sp.d, kx, ky) })) } : {}),
+        ...(child.textRect
+          ? {
+              textRect: {
+                x: child.textRect.x * kx,
+                y: child.textRect.y * ky,
+                w: child.textRect.w * kx,
+                h: child.textRect.h * ky,
+              },
+            }
+          : {}),
+      };
     case 'image':
       return { ...child, ...placed, ...(child.clipPath ? { clipPath: scalePathData(child.clipPath, kx, ky) } : {}) };
     case 'group':

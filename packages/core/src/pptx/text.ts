@@ -1,6 +1,15 @@
 import { textRunDirectFlags, TEXT_RUN_DIRECT_BITS } from '../edit-metadata';
 import { TEXT_STRIKE_STYLES, TEXT_UNDERLINE_STYLES } from '../types';
-import type { Paragraph, TextBody, TextCapsStyle, TextRun, TextStrikeStyle, TextUnderlineStyle, TextWarp } from '../types';
+import type {
+  Paragraph,
+  ParagraphTabStop,
+  TextBody,
+  TextCapsStyle,
+  TextRun,
+  TextStrikeStyle,
+  TextUnderlineStyle,
+  TextWarp,
+} from '../types';
 import type { TextRunDirectFlags } from '../edit-metadata';
 import { attr, boolAttr, emu, kid, kids, numAttr, pt100 } from '../xml';
 import { ColorCtx, childColor, parseCssRgb } from './color';
@@ -66,6 +75,8 @@ export interface ParaProps {
   spcAft?: number;
   spcAftPct?: number;
   rtl?: boolean;
+  tabs?: ParagraphTabStop[];
+  defTabSz?: number;
   rp: RunProps;
 }
 
@@ -169,6 +180,19 @@ export function parseParaPropsDetailed(
   const indent = numAttr(pPr, 'indent');
   if (indent !== null) out.indent = emu(indent);
   if (attr(pPr, 'rtl') !== null) out.rtl = boolAttr(pPr, 'rtl');
+  const defTabSz = numAttr(pPr, 'defTabSz');
+  if (defTabSz !== null && defTabSz > 0) out.defTabSz = emu(defTabSz);
+  const tabLst = kid(pPr, 'tabLst');
+  if (tabLst) {
+    // ECMA-376 §21.1.2.2.14：本层 <a:tabLst> 整表替换继承制表位，空 <a:tabLst/> 必须清空继承表。
+    out.tabs = kids(tabLst, 'tab')
+      .map((tab): ParagraphTabStop => {
+        const algnRaw = attr(tab, 'algn');
+        const align: ParagraphTabStop['align'] = algnRaw === 'ctr' || algnRaw === 'r' || algnRaw === 'dec' ? algnRaw : 'l';
+        return { pos: emu(numAttr(tab, 'pos') ?? 0), align };
+      })
+      .sort((a, b) => a.pos - b.pos);
+  }
 
   const lnSpc = kid(pPr, 'lnSpc');
   const lnPct = numAttr(kid(lnSpc, 'spcPct'), 'val');

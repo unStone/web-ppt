@@ -1,5 +1,5 @@
 import { round } from './serialize';
-import type { Fill } from '../types';
+import type { Fill, GradientFill } from '../types';
 import { imageFillPaint } from './image-fill';
 import type { ImageFillContext } from './image-fill';
 
@@ -57,6 +57,106 @@ const PATTERN_STROKE_WIDTH: Record<string, number> = {
   ltDnDiag: 0.75,
 };
 
+function gradientStopsMarkup(fill: GradientFill): string {
+  return fill.stops
+    .map((stop) => `<stop offset="${round(Math.max(0, Math.min(1, stop.pos)) * 100)}%" stop-color="${stop.color}"/>`)
+    .join('');
+}
+
+function pushRadialGradientDef(
+  fill: GradientFill,
+  id: string,
+  ctx: ImageFillContext,
+  w: number,
+  h: number,
+  ox = 0,
+  oy = 0,
+  minRadius = 1e-3,
+): void {
+  const stops = gradientStopsMarkup(fill);
+  const radialPath = fill.radialPath ?? 'circle';
+  const ftr = fill.fillToRect;
+  const tr = fill.tileRect;
+  // rect/shape 走不带 gradientTransform 的 objectBoundingBox 椭圆近似，兼顾矩形比例且与矢量 PDF 100% 兼容。
+  if ((radialPath === 'rect' || radialPath === 'shape') && w > 0 && h > 0) {
+    const tx0 = tr?.l ?? 0;
+    const ty0 = tr?.t ?? 0;
+    const tx1 = 1 - (tr?.r ?? 0);
+    const ty1 = 1 - (tr?.b ?? 0);
+    const cx = ftr ? (ftr.l + 1 - ftr.r) / 2 : 0.5;
+    const cy = ftr ? (ftr.t + 1 - ftr.b) / 2 : 0.5;
+    const rad = Math.max(Math.abs(cx - tx0), Math.abs(cx - tx1), Math.abs(cy - ty0), Math.abs(cy - ty1), 1e-3);
+    ctx.defs.push(
+      `<radialGradient id="${id}" cx="${round(cx * 100)}%" cy="${round(cy * 100)}%" r="${round(rad * 100)}%">${stops}</radialGradient>`,
+    );
+    return;
+  }
+  // DrawingML path="circle" 是欧氏正圆（覆盖至 tileRect 四角），默认 objectBoundingBox 会在非正方形元素上压扁成椭圆。
+  if (w > 0 || h > 0) {
+    const tx0 = ox + (tr?.l ?? 0) * w;
+    const ty0 = oy + (tr?.t ?? 0) * h;
+    const tx1 = ox + (1 - (tr?.r ?? 0)) * w;
+    const ty1 = oy + (1 - (tr?.b ?? 0)) * h;
+    const cx = ox + (ftr ? ((ftr.l + 1 - ftr.r) / 2) * w : w / 2);
+    const cy = oy + (ftr ? ((ftr.t + 1 - ftr.b) / 2) * h : h / 2);
+    const rad = Math.max(
+      Math.hypot(cx - tx0, cy - ty0),
+      Math.hypot(cx - tx1, cy - ty0),
+      Math.hypot(cx - tx0, cy - ty1),
+      Math.hypot(cx - tx1, cy - ty1),
+      minRadius,
+    );
+    ctx.defs.push(
+      `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${round(cx)}" cy="${round(cy)}" r="${round(rad)}">${stops}</radialGradient>`,
+    );
+    return;
+  }
+  ctx.defs.push(`<radialGradient id="${id}" cx="50%" cy="50%" r="70%">${stops}</radialGradient>`);
+}
+
+/**
+ * 形状/线段渐变描边：0 高横线与 0 宽竖线在 objectBoundingBox 下会被 SVG 判空导致隐身，
+ * 因此线性渐变描边统一走 userSpaceOnUse 轴向投影，径向渐变描边复用 v1.1-1 真圆/椭圆公式。
+ */
+export function paintStrokeGradient(
+  fill: GradientFill,
+  ctx: ImageFillContext,
+  w: number,
+  h: number,
+  strokeWidth = 1,
+  ox = 0,
+  oy = 0,
+): string {
+  const id = ctx.nextId('g');
+  if (fill.radial) {
+    const minRadius = Math.max((strokeWidth || 1) / 2, 1e-3);
+    if (w > 0 || h > 0) {
+      pushRadialGradientDef(fill, id, ctx, w, h, ox, oy, minRadius);
+    } else {
+      const stops = gradientStopsMarkup(fill);
+      ctx.defs.push(
+        `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${round(ox)}" cy="${round(oy)}" r="${round(minRadius)}">${stops}</radialGradient>`,
+      );
+    }
+    return `url(#${id})`;
+  }
+  const stops = gradientStopsMarkup(fill);
+  const rad = (fill.angle * Math.PI) / 180;
+  const cos = Math.cos(rad);
+  const sin = Math.sin(rad);
+  const bw = Math.max(w, strokeWidth || 1);
+  const bh = Math.max(h, strokeWidth || 1);
+  let half = (Math.abs(w * cos) + Math.abs(h * sin)) / 2;
+  if (half < 0.5) half = Math.max((Math.abs(bw * cos) + Math.abs(bh * sin)) / 2, 0.5);
+  const cx = ox + w / 2;
+  const cy = oy + h / 2;
+  ctx.defs.push(
+    `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${round(cx - cos * half)}" y1="${round(cy - sin * half)}" `
+      + `x2="${round(cx + cos * half)}" y2="${round(cy + sin * half)}">${stops}</linearGradient>`,
+  );
+  return `url(#${id})`;
+}
+
 export function paint(fill: Fill, ctx: ImageFillContext, w: number, h: number): string {
   switch (fill.type) {
     case 'none':
@@ -65,22 +165,10 @@ export function paint(fill: Fill, ctx: ImageFillContext, w: number, h: number): 
       return fill.color;
     case 'gradient': {
       const id = ctx.nextId('g');
-      const stops = fill.stops
-        .map((stop) => `<stop offset="${round(Math.max(0, Math.min(1, stop.pos)) * 100)}%" stop-color="${stop.color}"/>`)
-        .join('');
       if (fill.radial) {
-        // DrawingML path="circle" 是欧氏正圆（覆盖至四角），默认 objectBoundingBox 会在宽屏/非正方形元素上压扁成椭圆。
-        if (w > 0 && h > 0) {
-          const cx = round(w / 2);
-          const cy = round(h / 2);
-          const rad = round(Math.hypot(w / 2, h / 2));
-          ctx.defs.push(
-            `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${cx}" cy="${cy}" r="${rad}">${stops}</radialGradient>`,
-          );
-        } else {
-          ctx.defs.push(`<radialGradient id="${id}" cx="50%" cy="50%" r="70%">${stops}</radialGradient>`);
-        }
+        pushRadialGradientDef(fill, id, ctx, w, h);
       } else {
+        const stops = gradientStopsMarkup(fill);
         const radians = (fill.angle * Math.PI) / 180;
         const dx = Math.cos(radians) / 2;
         const dy = Math.sin(radians) / 2;

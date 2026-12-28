@@ -1283,6 +1283,17 @@ export const agentToolSchema: {
                     readonly type: "boolean";
                     readonly description: "开放路径：只描边不填充";
                 };
+                readonly subPaths: {
+                    readonly type: "array";
+                    readonly items: {
+                        readonly $ref: "#/definitions/ShapeSubPath";
+                    };
+                    readonly description: "多 <a:path> 存在异构 fill/stroke 时的分层路径；缺省表示整条 path 统一应用 fill/stroke。";
+                };
+                readonly textRect: {
+                    readonly $ref: "#/definitions/TextRect";
+                    readonly description: "几何非满框时的文本容器区域；缺省表示整个元素框 (0, 0, w, h)。";
+                };
             };
             readonly required: readonly ["fill", "flipH", "flipV", "h", "kind", "path", "rot", "stroke", "text", "w", "x", "y"];
             readonly additionalProperties: false;
@@ -1780,6 +1791,10 @@ export const agentToolSchema: {
                 readonly columnGap: {
                     readonly type: "number";
                 };
+                readonly spcFirstLastPara: {
+                    readonly type: "boolean";
+                    readonly description: "a:bodyPr@spcFirstLastPara；true 时保留首段 spaceBefore 与末段 spaceAfter（缺省 false）。";
+                };
                 readonly paragraphs: {
                     readonly type: "array";
                     readonly items: {
@@ -1854,6 +1869,17 @@ export const agentToolSchema: {
                 readonly rtl: {
                     readonly type: "boolean";
                     readonly description: "从右到左";
+                };
+                readonly tabs: {
+                    readonly type: "array";
+                    readonly items: {
+                        readonly $ref: "#/definitions/ParagraphTabStop";
+                    };
+                    readonly description: "显式制表位表（按 pos 升序）；省略表示仅按默认制表间隔推进。";
+                };
+                readonly defTabSz: {
+                    readonly type: "number";
+                    readonly description: "默认制表间隔（px，来自 pPr@defTabSz）；省略表示 OOXML 缺省 914400 EMU（96px）。";
                 };
                 readonly editInfo: {
                     readonly type: "object";
@@ -2528,6 +2554,23 @@ export const agentToolSchema: {
         readonly TextRunDirectFlags: {
             readonly type: "number";
         };
+        readonly ParagraphTabStop: {
+            readonly type: "object";
+            readonly properties: {
+                readonly pos: {
+                    readonly type: "number";
+                    readonly description: "距文本框内容左缘的绝对位置（px，由 EMU 换算）。";
+                };
+                readonly align: {
+                    readonly type: "string";
+                    readonly enum: readonly ["l", "ctr", "r", "dec"];
+                    readonly description: "l=左对齐（默认）, ctr=居中, r=右对齐, dec=小数点对齐。";
+                };
+            };
+            readonly required: readonly ["pos", "align"];
+            readonly additionalProperties: false;
+            readonly description: "DrawingML 段落制表位（a:pPr/a:tabLst/a:tab）。";
+        };
         readonly ParagraphLayoutDirectFlags: {
             readonly type: "number";
         };
@@ -2755,6 +2798,10 @@ export const agentToolSchema: {
                 readonly columnGap: {
                     readonly type: "number";
                 };
+                readonly spcFirstLastPara: {
+                    readonly type: "boolean";
+                    readonly description: "a:bodyPr@spcFirstLastPara；true 时保留首段 spaceBefore 与末段 spaceAfter（缺省 false）。";
+                };
             };
             readonly required: readonly ["anchor", "insets", "wrap", "fontScale"];
             readonly additionalProperties: false;
@@ -2901,6 +2948,19 @@ export const agentToolSchema: {
                     readonly radial: {
                         readonly type: "boolean";
                     };
+                    readonly radialPath: {
+                        readonly type: "string";
+                        readonly enum: readonly ["circle", "rect", "shape"];
+                        readonly description: "DrawingML a:path@path；缺省按 'circle' 处理。";
+                    };
+                    readonly fillToRect: {
+                        readonly $ref: "#/definitions/GradientRect";
+                        readonly description: "DrawingML a:path/a:fillToRect；定义径向渐变焦点矩形。";
+                    };
+                    readonly tileRect: {
+                        readonly $ref: "#/definitions/GradientRect";
+                        readonly description: "DrawingML a:gradFill/a:tileRect；定义渐变铺展区域相对框。";
+                    };
                 };
                 readonly required: readonly ["type", "angle", "stops"];
                 readonly additionalProperties: false;
@@ -2972,6 +3032,26 @@ export const agentToolSchema: {
                 readonly required: readonly ["type"];
                 readonly additionalProperties: false;
             }];
+        };
+        readonly GradientRect: {
+            readonly type: "object";
+            readonly properties: {
+                readonly l: {
+                    readonly type: "number";
+                };
+                readonly t: {
+                    readonly type: "number";
+                };
+                readonly r: {
+                    readonly type: "number";
+                };
+                readonly b: {
+                    readonly type: "number";
+                };
+            };
+            readonly required: readonly ["l", "t", "r", "b"];
+            readonly additionalProperties: false;
+            readonly description: "DrawingML 相对矩形（ST_RelativeRect）：四边内缩比例（0-1，可为负值或 >1）。";
         };
         readonly ImageTile: {
             readonly type: "object";
@@ -3082,6 +3162,14 @@ export const agentToolSchema: {
                     readonly type: "string";
                     readonly description: "复合线型（双线等）暂只用于标记";
                 };
+                readonly gradientFill: {
+                    readonly anyOf: readonly [{
+                        readonly $ref: "#/definitions/GradientFill";
+                    }, {
+                        readonly type: "null";
+                    }];
+                    readonly description: "渐变描边（`a:ln/a:gradFill`）。非空时 `color` 仍保留首个色标， 供不支持渐变描边的旧消费方与端点箭头 marker 回退。";
+                };
             };
             readonly required: readonly ["color", "width", "dash"];
             readonly additionalProperties: false;
@@ -3106,6 +3194,43 @@ export const agentToolSchema: {
         readonly LineEndType: {
             readonly type: "string";
             readonly enum: readonly ["none", "triangle", "stealth", "diamond", "oval", "arrow"];
+        };
+        readonly GradientFill: {
+            readonly type: "object";
+            readonly properties: {
+                readonly type: {
+                    readonly type: "string";
+                    readonly const: "gradient";
+                };
+                readonly angle: {
+                    readonly type: "number";
+                };
+                readonly stops: {
+                    readonly type: "array";
+                    readonly items: {
+                        readonly $ref: "#/definitions/GradientStop";
+                    };
+                };
+                readonly radial: {
+                    readonly type: "boolean";
+                };
+                readonly radialPath: {
+                    readonly type: "string";
+                    readonly enum: readonly ["circle", "rect", "shape"];
+                    readonly description: "DrawingML a:path@path；缺省按 'circle' 处理。";
+                };
+                readonly fillToRect: {
+                    readonly $ref: "#/definitions/GradientRect";
+                    readonly description: "DrawingML a:path/a:fillToRect；定义径向渐变焦点矩形。";
+                };
+                readonly tileRect: {
+                    readonly $ref: "#/definitions/GradientRect";
+                    readonly description: "DrawingML a:gradFill/a:tileRect；定义渐变铺展区域相对框。";
+                };
+            };
+            readonly required: readonly ["type", "angle", "stops"];
+            readonly additionalProperties: false;
+            readonly description: "渐变填充（线性或径向）；供 Fill 与 Stroke.gradientFill 共用。";
         };
         readonly TableCellStyleBase: {
             readonly type: "object";
@@ -3230,9 +3355,70 @@ export const agentToolSchema: {
                 readonly lightDirection: {
                     readonly type: "string";
                 };
+                readonly lightRotX: {
+                    readonly type: "number";
+                    readonly description: "lightRig/rot 的三轴旋转角（度），来自 lat/lon/rev（1/60000 度）。";
+                };
+                readonly lightRotY: {
+                    readonly type: "number";
+                };
+                readonly lightRotZ: {
+                    readonly type: "number";
+                };
+                readonly bevelTopPreset: {
+                    readonly type: "string";
+                    readonly description: "顶部/底部斜角剖面预设名（DrawingML ST_BevelPresetType，缺省 'circle'）。";
+                };
+                readonly bevelBottomPreset: {
+                    readonly type: "string";
+                };
             };
             readonly additionalProperties: false;
             readonly description: "格式无关的三维场景；按需 three-d 模块投影为 SVG，默认渲染保留轻量近似。";
+        };
+        readonly ShapeSubPath: {
+            readonly type: "object";
+            readonly properties: {
+                readonly d: {
+                    readonly type: "string";
+                };
+                readonly fill: {
+                    readonly $ref: "#/definitions/PathFillMode";
+                    readonly description: "缺省 'norm'。";
+                };
+                readonly stroke: {
+                    readonly type: "boolean";
+                    readonly description: "缺省 true；false 表示 a:path@stroke=\"0\" 不描边。";
+                };
+            };
+            readonly required: readonly ["d"];
+            readonly additionalProperties: false;
+            readonly description: "自定义几何中携带独立 fill/stroke 属性的单条 <a:path> 投影。";
+        };
+        readonly PathFillMode: {
+            readonly type: "string";
+            readonly enum: readonly ["norm", "none", "darken", "darkenLess", "lighten", "lightenLess"];
+            readonly description: "DrawingML ST_PathFillMode；控制多 <a:path> 形状中单条子路径的填色明暗或关闭填充。";
+        };
+        readonly TextRect: {
+            readonly type: "object";
+            readonly properties: {
+                readonly x: {
+                    readonly type: "number";
+                };
+                readonly y: {
+                    readonly type: "number";
+                };
+                readonly w: {
+                    readonly type: "number";
+                };
+                readonly h: {
+                    readonly type: "number";
+                };
+            };
+            readonly required: readonly ["x", "y", "w", "h"];
+            readonly additionalProperties: false;
+            readonly description: "形状几何固有的文本排布框（局部坐标 0..w, 0..h，来自预设或 custGeom 的 <a:rect>）。";
         };
         readonly ImageElement: {
             readonly type: "object";
@@ -5259,6 +5445,19 @@ export const agentToolSchema: {
                                     readonly radial: {
                                         readonly type: "boolean";
                                     };
+                                    readonly radialPath: {
+                                        readonly type: "string";
+                                        readonly enum: readonly ["circle", "rect", "shape"];
+                                        readonly description: "DrawingML a:path@path；缺省按 'circle' 处理。";
+                                    };
+                                    readonly fillToRect: {
+                                        readonly $ref: "#/definitions/GradientRect";
+                                        readonly description: "DrawingML a:path/a:fillToRect；定义径向渐变焦点矩形。";
+                                    };
+                                    readonly tileRect: {
+                                        readonly $ref: "#/definitions/GradientRect";
+                                        readonly description: "DrawingML a:gradFill/a:tileRect；定义渐变铺展区域相对框。";
+                                    };
                                 };
                                 readonly required: readonly ["type", "angle", "stops"];
                                 readonly additionalProperties: false;
@@ -5375,6 +5574,19 @@ export const agentToolSchema: {
                             };
                             readonly radial: {
                                 readonly type: "boolean";
+                            };
+                            readonly radialPath: {
+                                readonly type: "string";
+                                readonly enum: readonly ["circle", "rect", "shape"];
+                                readonly description: "DrawingML a:path@path；缺省按 'circle' 处理。";
+                            };
+                            readonly fillToRect: {
+                                readonly $ref: "#/definitions/GradientRect";
+                                readonly description: "DrawingML a:path/a:fillToRect；定义径向渐变焦点矩形。";
+                            };
+                            readonly tileRect: {
+                                readonly $ref: "#/definitions/GradientRect";
+                                readonly description: "DrawingML a:gradFill/a:tileRect；定义渐变铺展区域相对框。";
                             };
                         };
                         readonly required: readonly ["type", "angle", "stops"];
@@ -5547,6 +5759,19 @@ export const agentToolSchema: {
                                 readonly radial: {
                                     readonly type: "boolean";
                                 };
+                                readonly radialPath: {
+                                    readonly type: "string";
+                                    readonly enum: readonly ["circle", "rect", "shape"];
+                                    readonly description: "DrawingML a:path@path；缺省按 'circle' 处理。";
+                                };
+                                readonly fillToRect: {
+                                    readonly $ref: "#/definitions/GradientRect";
+                                    readonly description: "DrawingML a:path/a:fillToRect；定义径向渐变焦点矩形。";
+                                };
+                                readonly tileRect: {
+                                    readonly $ref: "#/definitions/GradientRect";
+                                    readonly description: "DrawingML a:gradFill/a:tileRect；定义渐变铺展区域相对框。";
+                                };
                             };
                             readonly required: readonly ["type", "angle", "stops"];
                             readonly additionalProperties: false;
@@ -5629,6 +5854,19 @@ export const agentToolSchema: {
                                 };
                                 readonly radial: {
                                     readonly type: "boolean";
+                                };
+                                readonly radialPath: {
+                                    readonly type: "string";
+                                    readonly enum: readonly ["circle", "rect", "shape"];
+                                    readonly description: "DrawingML a:path@path；缺省按 'circle' 处理。";
+                                };
+                                readonly fillToRect: {
+                                    readonly $ref: "#/definitions/GradientRect";
+                                    readonly description: "DrawingML a:path/a:fillToRect；定义径向渐变焦点矩形。";
+                                };
+                                readonly tileRect: {
+                                    readonly $ref: "#/definitions/GradientRect";
+                                    readonly description: "DrawingML a:gradFill/a:tileRect；定义渐变铺展区域相对框。";
                                 };
                             };
                             readonly required: readonly ["type", "angle", "stops"];

@@ -82,9 +82,57 @@ export interface CustomGeometry {
   readonly paths: readonly CustomGeometryPath[];
 }
 
+/** DrawingML ST_PathFillMode；与 types.ts 的 PathFillMode 同构。 */
+export type CustomPathFillMode = 'norm' | 'none' | 'darken' | 'darkenLess' | 'lighten' | 'lightenLess';
+
+/** 自定义几何中携带独立 fill/stroke 属性的单条 <a:path> 投影；与 types.ts 的 ShapeSubPath 同构。 */
+export interface ResolvedCustomSubPath {
+  readonly d: string;
+  readonly fill?: CustomPathFillMode;
+  readonly stroke?: boolean;
+}
+
+export interface RawSubPathEntry {
+  readonly d: string;
+  readonly fill: CustomPathFillMode;
+  readonly stroke: boolean;
+}
+
 export interface ResolvedCustomGeometry {
   readonly d: string;
   readonly open: boolean;
+  readonly subPaths?: readonly ResolvedCustomSubPath[];
+}
+
+const PATH_FILL_MODES: ReadonlySet<string> = new Set<CustomPathFillMode>([
+  'norm',
+  'none',
+  'darken',
+  'darkenLess',
+  'lighten',
+  'lightenLess',
+]);
+
+export function normalizePathFillMode(raw: string | null | undefined): CustomPathFillMode {
+  return raw && PATH_FILL_MODES.has(raw) ? (raw as CustomPathFillMode) : 'norm';
+}
+
+/**
+ * 仅当多条 <a:path> 存在异构 fill/stroke 或明暗调制（darken/lighten 系列）时输出 subPaths；
+ * 单 path 或全同构默认（fill='norm', stroke=true）保持 undefined，确保既有快照零漂移。
+ */
+export function buildCustomSubPaths(entries: readonly RawSubPathEntry[]): readonly ResolvedCustomSubPath[] | undefined {
+  const nonEmpty = entries.filter((entry) => entry.d.length > 0);
+  if (nonEmpty.length < 2) return undefined;
+  const first = nonEmpty[0];
+  const hasHeterogeneous = nonEmpty.some((entry) => entry.fill !== first.fill || entry.stroke !== first.stroke);
+  const hasShade = nonEmpty.some((entry) => entry.fill !== 'norm' && entry.fill !== 'none');
+  if (!hasHeterogeneous && !hasShade) return undefined;
+  return nonEmpty.map((entry) => ({
+    d: entry.d,
+    ...(entry.fill !== 'norm' ? { fill: entry.fill } : {}),
+    ...(entry.stroke === false ? { stroke: false } : {}),
+  }));
 }
 
 const format = (value: number): string => (Number.isFinite(value) ? String(Math.round(value * 1000) / 1000) : '0');
@@ -459,15 +507,18 @@ export function materializeCustomGeometryArcs(geometry: CustomGeometry): CustomG
 /** 编辑模型已持有公式求值结果；投影只负责从路径坐标空间缩放到当前 frame。 */
 export function resolveCustomGeometry(geometry: CustomGeometry, width: number, height: number): ResolvedCustomGeometry {
   const out: string[] = [];
+  const entries: RawSubPathEntry[] = [];
   let anyFill = false;
   let anyStroke = false;
   for (const path of geometry.paths) {
     const sx = path.width ? Math.max(width, 0) / path.width : 1;
     const sy = path.height ? Math.max(height, 0) / path.height : 1;
     const point = (value: CustomGeometryPoint): readonly [number, number] => [value.x.value * sx, value.y.value * sy];
-    if (path.fill !== 'none') anyFill = true;
+    const fillMode = normalizePathFillMode(path.fill);
+    if (fillMode !== 'none') anyFill = true;
     if (path.stroke) anyStroke = true;
 
+    const pathOut: string[] = [];
     type MutableSubpath = {
       start: readonly [number, number];
       segments: ScaledPathSegment[];
@@ -495,7 +546,7 @@ export function resolveCustomGeometry(geometry: CustomGeometry, width: number, h
     for (const command of path.commands) {
       if (command.type === 'close') {
         if (current) current.closed = true;
-        else out.push('Z');
+        else pathOut.push('Z');
         cx = startX;
         cy = startY;
         continue;
@@ -534,9 +585,12 @@ export function resolveCustomGeometry(geometry: CustomGeometry, width: number, h
     }
     if (path.closed) {
       if (current) current.closed = true;
-      else out.push('Z');
+      else pathOut.push('Z');
     }
-    out.push(...serializeNormalizedSubpaths(subpaths, path.fill !== 'none'));
+    pathOut.push(...serializeNormalizedSubpaths(subpaths, fillMode !== 'none'));
+    out.push(...pathOut);
+    entries.push({ d: pathOut.join(' '), fill: fillMode, stroke: path.stroke });
   }
-  return { d: out.join(' '), open: !anyFill && anyStroke };
+  const subPaths = buildCustomSubPaths(entries);
+  return { d: out.join(' '), open: !anyFill && anyStroke, ...(subPaths ? { subPaths } : {}) };
 }

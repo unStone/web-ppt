@@ -86,7 +86,7 @@ export function encodePng(rgba: Uint8Array, w: number, h: number): Uint8Array {
 
 const MAX_PIXELS = 8192 * 8192;
 
-interface Dib {
+export interface Dib {
   w: number;
   h: number;
   rgba: Uint8Array;
@@ -181,7 +181,7 @@ function decodeRle(buf: Uint8Array, start: number, avail: number, w: number, h: 
  * 解码 DIB（BITMAPINFOHEADER / BITMAPCOREHEADER + 可选调色板 + 像素）。
  * bmi 与 bits 在 EMF 里是分离的两段；WMF 里是连续的一段（bits 传 null 表示紧跟 bmi）。
  */
-function decodeDib(buf: Uint8Array, bmiOff: number, bmiLen: number, bitsOff: number, bitsLen: number): Dib | null {
+export function decodeDib(buf: Uint8Array, bmiOff: number, bmiLen: number, bitsOff: number, bitsLen: number): Dib | null {
   if (bmiOff < 0 || bmiLen < 12 || bmiOff + 12 > buf.length) return null;
   const r = new Reader(buf, bmiOff, Math.min(buf.length, bmiOff + Math.max(bmiLen, 12)));
   const hdrSize = r.u32();

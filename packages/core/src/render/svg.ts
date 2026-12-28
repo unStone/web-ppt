@@ -6,6 +6,7 @@ import type {
   ImageElement,
   LineEnd,
   MediaInfo,
+  PathFillMode,
   Presentation,
   ShapeElement,
   Slide,
@@ -14,6 +15,7 @@ import type {
   Stroke,
   TableElement,
   TextBody,
+  TextRect,
   UnsupportedElement,
 } from '../types';
 import { renderTextBodyToHtml } from './text-html';
@@ -23,7 +25,7 @@ import { resolveTextScale } from './text-layout';
 import { renderTextSvg } from './text-svg';
 import { withHyperlink } from './hyperlink';
 import { warpSupported } from './text-warp-presets';
-import { paint } from './fill';
+import { paint, paintStrokeGradient } from './fill';
 import { effectFilter, reflectionLayer } from './effect-svg';
 import { bevelOverlay, extrusionLayers, mixShapeColor, shape3DRenderer } from './shape-3d';
 import { escapeXml as esc, escapeCssString, round as r } from './serialize';
@@ -235,18 +237,20 @@ function marker(end: LineEnd, color: string, ctx: Ctx, atStart: boolean): string
   return `url(#${id})`;
 }
 
-function strokeAttrs(stroke: Stroke | null | undefined, ctx: Ctx): string {
+function strokeAttrs(stroke: Stroke | null | undefined, ctx: Ctx, w = 0, h = 0, ox = 0, oy = 0): string {
   if (!stroke) return '';
-  let out = ` stroke="${stroke.color}" stroke-width="${r(stroke.width)}"`;
+  const grad = stroke.gradientFill?.stops.length ? stroke.gradientFill : null;
+  const strokePaint = grad ? paintStrokeGradient(grad, ctx, w, h, stroke.width, ox, oy) : stroke.color;
+  let out = ` stroke="${strokePaint}" stroke-width="${r(stroke.width)}"`;
   if (stroke.dash) out += ` stroke-dasharray="${stroke.dash.map(r).join(' ')}"`;
   if (stroke.cap) out += ` stroke-linecap="${stroke.cap}"`;
   if (stroke.join) out += ` stroke-linejoin="${stroke.join}"`;
   if (stroke.head) {
-    const m = marker(stroke.head, stroke.color, ctx, true);
+    const m = marker(stroke.head, grad ? grad.stops[0].color : stroke.color, ctx, true);
     if (m) out += ` marker-start="${m}"`;
   }
   if (stroke.tail) {
-    const m = marker(stroke.tail, stroke.color, ctx, false);
+    const m = marker(stroke.tail, grad ? grad.stops[grad.stops.length - 1].color : stroke.color, ctx, false);
     if (m) out += ` marker-end="${m}"`;
   }
   return out;
@@ -324,6 +328,26 @@ function renderEl(el: SlideElement, ctx: Ctx, parent?: GroupElement): string {
   return withHyperlink(out, ctx.resolveLink(el.link));
 }
 
+/** 按 ECMA-376 ST_PathFillMode 明暗调制纯色，保留原色 alpha（若有）。 */
+function shadeSolidColor(color: string, target: '#000000' | '#ffffff', ratio: number): string {
+  const mixed = mixShapeColor(color, target, ratio);
+  const alphaMatch = color.match(/^rgba\(\s*[^,]+,\s*[^,]+,\s*[^,]+,\s*([^)]+)\)$/);
+  if (!alphaMatch) return mixed;
+  return `rgba(${mixed.slice(4, -1)},${alphaMatch[1].trim()})`;
+}
+
+/** 将几何固有文本框映射到渲染期局部坐标：翻转只镜像定位框，文字本体保持正向。 */
+function resolveRenderTextRect(el: ShapeElement): TextRect | null {
+  const tr = el.textRect;
+  if (!tr) return null;
+  return {
+    x: el.flipH ? el.w - tr.x - tr.w : tr.x,
+    y: el.flipV ? el.h - tr.y - tr.h : tr.y,
+    w: tr.w,
+    h: tr.h,
+  };
+}
+
 function renderShape(el: ShapeElement, ctx: Ctx): string {
   let inner = '',
     pathEl: string | undefined;
@@ -342,15 +366,59 @@ function renderShape(el: ShapeElement, ctx: Ctx): string {
 
     const contour = d3?.contourWidth
       ? ` stroke="${d3.contourColor ?? mixShapeColor(solidBase, '#000', 0.45)}" stroke-width="${r(d3.contourWidth)}"`
-      : strokeAttrs(el.stroke, ctx);
+      : strokeAttrs(el.stroke, ctx, el.w, el.h);
     pathEl = `<path d="${el.path}" fill="${fillVal}" fill-rule="nonzero"${contour}/>`;
     const flip = flipTransform(el);
-    inner += flip ? `<g transform="${flip}">${pathEl}</g>` : pathEl;
+    if (el.subPaths?.length) {
+      // DrawingML a:pathLst 先绘制所有可填充子路径，再统一在顶层描边，避免后置填色盖掉前置描边（如手绘草图框）。
+      const layers: string[] = [];
+      if (!el.openGeom && el.fill && el.fill.type !== 'none') {
+        for (const sp of el.subPaths) {
+          if (sp.fill === 'none') continue;
+          const mode: PathFillMode = sp.fill ?? 'norm';
+          if (mode === 'norm') {
+            layers.push(`<path d="${sp.d}" fill="${fillVal}" fill-rule="nonzero"/>`);
+          } else {
+            const target = mode === 'darken' || mode === 'darkenLess' ? '#000000' : '#ffffff';
+            const ratio = mode === 'darken' || mode === 'lighten' ? 0.4 : 0.2;
+            if (el.fill.type === 'solid') {
+              layers.push(`<path d="${sp.d}" fill="${shadeSolidColor(el.fill.color, target, ratio)}" fill-rule="nonzero"/>`);
+            } else {
+              layers.push(
+                `<path d="${sp.d}" fill="${fillVal}" fill-rule="nonzero"/>`
+                  + `<path d="${sp.d}" fill="${target}" opacity="${ratio}" fill-rule="nonzero"/>`,
+              );
+            }
+          }
+        }
+      }
+      if (contour) {
+        for (const sp of el.subPaths) {
+          if (sp.stroke === false) continue;
+          layers.push(`<path d="${sp.d}" fill="none"${contour}/>`);
+        }
+      }
+      const subMarkup = layers.join('');
+      inner += flip ? `<g transform="${flip}">${subMarkup}</g>` : subMarkup;
+    } else {
+      inner += flip ? `<g transform="${flip}">${pathEl}</g>` : pathEl;
+    }
 
     if (d3 && !shape3DRenderer) inner += bevelOverlay(el, d3, solidBase, ctx);
   }
   // use 的实例树不能可靠承载 foreignObject；三维网格正面必须使用可复用的矢量文字。
-  if (el.text) inner += renderText(el.text, el.w, el.h, d3 && shape3DRenderer ? { ...ctx, textMode: 'svg' } : ctx);
+  if (el.text) {
+    const textCtx = d3 && shape3DRenderer ? { ...ctx, textMode: 'svg' as const } : ctx;
+    const tr = resolveRenderTextRect(el);
+    if (tr) {
+      const textSvg = renderText(el.text, tr.w, tr.h, textCtx);
+      const tx = r(tr.x);
+      const ty = r(tr.y);
+      inner += tx === '0' && ty === '0' ? textSvg : `<g transform="translate(${tx} ${ty})">${textSvg}</g>`;
+    } else {
+      inner += renderText(el.text, el.w, el.h, textCtx);
+    }
+  }
   if (d3 && shape3DRenderer) inner = shape3DRenderer(el, inner, ctx, pathEl);
   return wrapEl(el, inner, ctx);
 }
@@ -458,7 +526,7 @@ function renderImage(el: ImageElement, ctx: Ctx): string {
   if (d3?.contourWidth) {
     img += `<path d="${outlinePath}" fill="none" stroke="${d3.contourColor ?? 'rgb(70,70,70)'}" stroke-width="${r(d3.contourWidth)}"/>`;
   } else if (el.stroke) {
-    img += `<path d="${outlinePath}" fill="none"${strokeAttrs(el.stroke, ctx)}/>`;
+    img += `<path d="${outlinePath}" fill="none"${strokeAttrs(el.stroke, ctx, el.w, el.h)}/>`;
   }
 
   const flip = flipTransform(el);
@@ -528,7 +596,7 @@ const DEFAULT_BORDER: Stroke = { color: 'rgba(0,0,0,0.25)', width: 1, dash: null
 function borderLine(s: Stroke | null | undefined, x1: number, y1: number, x2: number, y2: number, ctx: Ctx): string {
   if (s === null) return '';
   const stroke = s ?? DEFAULT_BORDER;
-  return `<line x1="${r(x1)}" y1="${r(y1)}" x2="${r(x2)}" y2="${r(y2)}"${strokeAttrs(stroke, ctx)}/>`;
+  return `<line x1="${r(x1)}" y1="${r(y1)}" x2="${r(x2)}" y2="${r(y2)}"${strokeAttrs(stroke, ctx, Math.abs(x2 - x1), Math.abs(y2 - y1), Math.min(x1, x2), Math.min(y1, y2))}/>`;
 }
 
 function renderTable(el: TableElement, ctx: Ctx): string {

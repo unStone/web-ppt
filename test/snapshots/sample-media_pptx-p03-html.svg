@@ -16,8 +16,9 @@
 <g data-el="109" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(120 160)">
 <path d="M 0 33.334 A 33.334 33.334 0 0 1 33.334 0 L 486.666 0 A 33.334 33.334 0 0 1 520 33.334 L 520 166.666 A 33.334 33.334 0 0 1 486.666 200 L 33.334 200 A 33.334 33.334 0 0 1 0 166.666 Z" fill="rgb(255,247,230)" fill-rule="nonzero" stroke="rgb(240,198,116)" stroke-width="1.33"/>
-<foreignObject width="520" height="200" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:520px;height:200px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(9.76 9.76)">
+<foreignObject width="500.47" height="180.47" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:500.47px;height:180.47px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:16px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:16px;color:rgb(107,78,18);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">批注 1 锚点在这一块附近</span>
 </div>
@@ -25,16 +26,19 @@
 </foreignObject>
 </g>
 </g>
+</g>
 <g data-el="110" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(700 300)">
 <path d="M 0 30.001 A 30.001 30.001 0 0 1 30.001 0 L 389.999 0 A 30.001 30.001 0 0 1 420 30.001 L 420 149.999 A 30.001 30.001 0 0 1 389.999 180 L 30.001 180 A 30.001 30.001 0 0 1 0 149.999 Z" fill="rgb(232,243,236)" fill-rule="nonzero" stroke="rgb(143,191,163)" stroke-width="1.33"/>
-<foreignObject width="420" height="180" style="overflow:visible">
-<div xmlns="http://www.w3.org/1999/xhtml" style="width:420px;height:180px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
+<g transform="translate(8.79 8.79)">
+<foreignObject width="402.43" height="162.43" style="overflow:visible">
+<div xmlns="http://www.w3.org/1999/xhtml" style="width:402.43px;height:162.43px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
 <div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:16px;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:16px;color:rgb(35,74,52);font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">批注 2 锚点在这一块附近</span>
 </div>
 </div>
 </foreignObject>
+</g>
 </g>
 </g>
 <g data-el="111" style="transform-box:fill-box;transform-origin:center">

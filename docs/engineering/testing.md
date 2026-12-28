@@ -131,7 +131,7 @@ flowchart LR
 
 | 命令 | 覆盖 |
 |---|---|
-| `npm run test:core` | 核心解析 / 渲染，2782 项断言 + 236 个渲染快照 |
+| `npm run test:core` | 核心解析 / 渲染，2824 项断言 + 236 个渲染快照 |
 | `npm run test:zip` | ZIP 安全 59 项断言：中央目录、声明与实际大小、条目数、压缩比、重复名称、路径穿越、过滤元数据、真实 parse 与内存峰值；`test:zip:dist` 复验发布入口 |
 | `npm run test:describe` | Agent 结构化读出：全部固件 Schema 校验、两独立进程字节一致与逐 ID 选择；另验组合变换、当前设计投影、只读及预算错误；发布入口由 `test:describe:dist` 复验 |
 | `npm run test:lint` | 布局七项正反例、真实字体、普通组合去重、裁剪、复杂采样、取消及只读；全固件 Node/Canvas reason 对照与独立进程确定性；发布入口由 `test:lint:dist` 复验 |
@@ -147,11 +147,11 @@ flowchart LR
 | `node tooling/test-agent-node-render-parity.mjs` | Agent Node 双端对照 4 项断言：同一字体字节双端注册（浏览器 FontFace / Node Provider）下全部固件整页 SVG 指纹比对，差异页必须归因（公式测量源 / textPath 字距放大）；缺字固件不满足同一字体前提，跳过并计数；`--dist` 复验 |
 | 桌面编辑专项 | SmartArt 创建 262 项、动画库 1,197 项、公式编辑 134 项、放映工具 58 项、打印布局 370 项、字体嵌入 127 项、合并形状 119 项。媒体导出对照 H.264/AAC 编码器可用性、FFmpeg 同步与确定性，实测断言数按编码器分支记录。缺编码器时在 `out/media-exports/mp4-results.json` 明示未实测；`test-media-exports` 需要 PATH 上有 `ffmpeg` 与 `ffprobe`，缺失时直接失败（CI 渲染组与发布流水线安装） |
 | 桌面外部读取 | 完整 `npm test` 后运行 `node tooling/test-desktop-office.mjs`。放映件先核对编号和活动引用，再用 LibreOffice 转换四份放映与四份字体文稿，PyMuPDF 和 fontTools 核对 PDF 字体和实际字形。所有转换及版本探测由 `tooling/lib/soffice.mjs` 分配全新无头进程配置，禁止借用用户字体替换 |
-| `npm run test:contract:v1` | 1.0 声明的 NodeNext 消费者正反例，源码另由 `npm run check` 覆盖。`check-api-freeze.mjs` 核对 exports、API 及 Schema 摘要、协议版本与命令分发表；`test-frozen-release.mjs` 核对冻结线版本规则的正反例：只接受正式版或 `rc.N` 候选版、九包实际版本完全一致、内部 peer 精确同版，候选版映射到冻结线后清单字节不变 |
+| `npm run test:contract:v1` | 1.x（1.0 基线 + 1.1 增量）声明的 NodeNext 消费者正反例，源码另由 `npm run check` 覆盖。`check-api-freeze.mjs` 核对 exports、API 及 Schema 摘要、协议版本与命令分发表，并强校验对 `frozen-1.0.json` 的向后兼容超集约束；`test-frozen-release.mjs` 核对冻结线版本规则与 1.0→1.1 兼容守卫正反例 |
 | `npm run test:animation` | 动画统一验收 809 项断言：全部动画效果与切换共用同一套 Web Animations 驱动，`currentTime` seek 到 t=0 / 0.5 / 1 断言计算样式端点 == 关键帧声明、中点命中精确中间帧或严格介于两端、painted 包围盒按效果族核对（fly 离场 / 伸展锚边 / 运动路径终点位移）；morph 断言子元素级配对进度；代表性效果中间态截图落盘 `out/animation-acceptance/midpoints/`。新效果进 `sample-animation-effects.pptx` 固件矩阵即自动纳入；`test:animation:dist` 复验发布入口 |
 | `npm run test:ole:libreoffice` | OLE 外部打开 11 项断言：嵌入 DOCX run 改字与 XLSX 样式 / 富文本改写后重组为独立文档，LibreOffice 打开转换（fodt / fods / xlsx）核对文字、颜色与 run 边界；CI 在功能测试后单独执行 |
 | `npm run test:ooxml` | OOXML 合法性 4 项断言：全部保存产物过 ECMA-376 XSD 与 OpenXmlValidator 双通道，结构与语义负例各一例必须被拦截（§7.6）；依赖 xmllint 与 .NET 8，先跑功能测试落盘产物 |
-| `npm run test:edit` | 编辑模型 1154 项 + 保存 606 项 + PowerPoint 证据 9 项 + 187 份固件、1268 对独立进程 SVG 指纹 |
+| `npm run test:edit` | 编辑模型 1154 项 + 保存 606 项 + PowerPoint 证据 9 项 + 188 份固件、1274 对独立进程 SVG 指纹 |
 | `npm run test:templates` | 内置模板 29 项断言：确定性生成、编辑/恢复、保存与双文字路径指纹 |
 | `npm run test:design-journey` | 设计旅程 31 项断言：模板 → 主题 → 母版 → 版式 → 普通页面 → 保存重开，三套模板、权限隔离、恢复、补丁/生成保存与 `.ppt` 另存 |
 | `npm run test:chart-media` | 经典图表数据编辑 258 项断言：类别/散点/气泡/组合图、历史、协同、缓存与工作簿同步；兼容回退 197 项断言 |
@@ -227,6 +227,7 @@ flowchart LR
 | `sample-template-fill.pptx` | 模板填充：六种占位符版式、两页原始示例与包内保留锚点；覆盖生成、替换原始示例、图表和输入保护 |
 | `sample-wps-interop.pptx` | WPS / PowerPoint 默认结构：fontRef 白字与显式颜色对照、仅 svgBlip 图标、两种楔形标注尾巴方向、归一化组合内标注、bgRef 1001 背景、拉丁与阿拉伯文的 cs 字体 |
 | `sample-fidelity-regressions.pptx` | 渲染保真度集中回归：OOXML Strict `%`、alphaMod/alphaOff、custDash、grpFill、custGeom 嵌套绕向、卷轴/波浪/纸带预设几何、LE/BE 基线 TIFF 软解码、图片 scene3d 透视、smGrid/ltUpDiag 图案、径向正圆渐变、SmartArt `dsp:txXfrm`、超链接三态、空段自动编号抑制、母版跨部件 `buBlip`、符号字体守卫、双路径溢出对齐/上下标/弯引号/两端对齐/跨 run 词簇/小字号 strut/放大项目符号行距 |
+| `sample-v11-fidelity.pptx` | 1.1 渲染保真度专项回归：制表符 `\t` 与 `tabLst`/`defTabSz`/空 `tabLst` 覆盖、`a:bodyPr@spcFirstLastPara`、`custGeom` 多 `<a:path>` 独立填充/描边、预设与翻转 `custGeom` 固有 `textRect`、3D `lightRig/rot` 曲面圆弧斜角球体、偏心 `circle`/`rect` 径向渐变、PNG `<a:clrChange>` 命中/未命中/`useA="0"` 色键透明、0 高/0 宽/含透明度的形状渐变描边 `a:ln/a:gradFill`（含矢量 PDF 校验） |
 | `sample-ole.pptx` | OLE 预览图：可解码格式渲染成图片 / 认不出的格式退回占位框 |
 | `sample-embedfont.pptx` | 嵌入字体的四种容器：未压缩 EOT / 未压缩+异或 / 标记 MTX 压缩 / 裸 TTF |
 | `equation-inputs.json` | 成对的 UnicodeMath 和 LaTeX 输入、非法语法与字符位置。`node tooling/test-equation-edit.mjs` 同时读取 OMML 固件并生成保存产物 |

@@ -42,6 +42,8 @@ export function parseTextBodyLayout(sources: readonly (Element | null)[]): TextB
   const numCol = Number(attribute(sources, 'numCol') ?? '1');
   const spcCol = Number(attribute(sources, 'spcCol') ?? '0');
   const vert = VERT[attribute(sources, 'vert') ?? 'horz'];
+  const spcFirstLastRaw = attribute(sources, 'spcFirstLastPara');
+  const spcFirstLastPara = spcFirstLastRaw === '1' || spcFirstLastRaw === 'true';
   return {
     anchor: anchorRaw === 'ctr' ? 'middle' : anchorRaw === 'b' ? 'bottom' : 'top',
     insets: [ins('tIns', 45720), ins('rIns', 91440), ins('bIns', 45720), ins('lIns', 91440)],
@@ -55,6 +57,7 @@ export function parseTextBodyLayout(sources: readonly (Element | null)[]): TextB
     ...(attribute(sources, 'anchorCtr') === '1' ? { anchorCtr: true } : {}),
     ...(numCol > 1 ? { columns: numCol } : {}),
     ...(Number.isFinite(spcCol) && spcCol !== 0 ? { columnGap: emu(spcCol) } : {}),
+    ...(spcFirstLastPara ? { spcFirstLastPara: true } : {}),
   };
 }
 

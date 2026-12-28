@@ -131,9 +131,11 @@ export function parseXmlLite(text: string): LiteElement {
 
     if (lt > i) {
       const raw = text.slice(i, lt);
-      // 元素之间的纯空白不产生文本节点，避免 textContent 混入缩进
+      // 元素之间的纯空白不产生文本节点，避免 textContent 混入缩进；但文本节点（如 <a:t>\t</a:t>）内的纯制表符必须保留，与 DOMParser 一致。
       if (stack.length && raw.trim()) stack[stack.length - 1].childNodes.push(decode(raw));
-      else if (stack.length && raw.includes(' ')) stack[stack.length - 1].childNodes.push(raw);
+      else if (stack.length && (raw.includes(' ') || (stack[stack.length - 1].localName === 't' && raw.includes('\t')))) {
+        stack[stack.length - 1].childNodes.push(raw);
+      }
     }
 
     if (text.startsWith('<!--', lt)) {

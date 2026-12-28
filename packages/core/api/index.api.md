@@ -351,6 +351,9 @@ export type Fill = {
     angle: number;
     stops: GradientStop[];
     radial?: boolean;
+    radialPath?: 'circle' | 'rect' | 'shape';
+    fillToRect?: GradientRect;
+    tileRect?: GradientRect;
 } | {
     type: 'image';
     src: string;
@@ -430,6 +433,23 @@ export interface GeomSpec {
     adj: Adj;
     // (undocumented)
     preset: string;
+}
+
+// @public
+export type GradientFill = Extract<Fill, {
+    type: 'gradient';
+}>;
+
+// @public
+export interface GradientRect {
+    // (undocumented)
+    b: number;
+    // (undocumented)
+    l: number;
+    // (undocumented)
+    r: number;
+    // (undocumented)
+    t: number;
 }
 
 // @public (undocumented)
@@ -700,6 +720,7 @@ export interface Paragraph {
     bulletFont?: string | null;
     bulletImage?: string | null;
     bulletSize?: number | null;
+    defTabSz?: number;
     editInfo?: {
         inheritedParagraphProps: {
             level: number;
@@ -734,6 +755,7 @@ export interface Paragraph {
     spaceAfter: number;
     // (undocumented)
     spaceBefore: number;
+    tabs?: ParagraphTabStop[];
 }
 
 // @public (undocumented)
@@ -783,6 +805,12 @@ export type ParagraphLayoutDirectFlags = number & {
 export function paragraphLayoutDirectFlags(value: number): ParagraphLayoutDirectFlags;
 
 // @public
+export interface ParagraphTabStop {
+    align: 'l' | 'ctr' | 'r' | 'dec';
+    pos: number;
+}
+
+// @public
 export function parse(input: File | Blob | ArrayBuffer | Uint8Array, opts?: ParseOptions): Promise<Presentation>;
 
 // @public
@@ -805,6 +833,9 @@ export function parseSafeExternalUrl(href: string): URL | null;
 export class PasswordRequiredError extends Error {
     constructor();
 }
+
+// @public
+export type PathFillMode = 'norm' | 'none' | 'darken' | 'darkenLess' | 'lighten' | 'lightenLess';
 
 // @public
 export function placeGroupChild(group: GroupElement, child: SlideElement): SlideElement;
@@ -1036,8 +1067,11 @@ export function sha256(msg: Uint8Array): Uint8Array;
 export interface Shape3D {
     bevelBottom?: number;
     // (undocumented)
+    bevelBottomPreset?: string;
+    // (undocumented)
     bevelBottomWidth?: number;
     bevelTop?: number;
+    bevelTopPreset?: string;
     // (undocumented)
     bevelTopWidth?: number;
     camera?: string;
@@ -1051,6 +1085,11 @@ export interface Shape3D {
     lightDirection?: string;
     // (undocumented)
     lightRig?: string;
+    lightRotX?: number;
+    // (undocumented)
+    lightRotY?: number;
+    // (undocumented)
+    lightRotZ?: number;
     material?: string;
     rotX?: number;
     // (undocumented)
@@ -1098,8 +1137,18 @@ export interface ShapeElement extends ElementBase {
     path: string | null;
     // (undocumented)
     stroke: Stroke | null;
+    subPaths?: ShapeSubPath[];
     // (undocumented)
     text: TextBody | null;
+    textRect?: TextRect;
+}
+
+// @public
+export interface ShapeSubPath {
+    // (undocumented)
+    d: string;
+    fill?: PathFillMode;
+    stroke?: boolean;
 }
 
 // @public (undocumented)
@@ -1259,6 +1308,7 @@ export interface Stroke {
     compound?: string;
     // (undocumented)
     dash: number[] | null;
+    gradientFill?: GradientFill | null;
     // (undocumented)
     head?: LineEnd;
     // (undocumented)
@@ -1457,6 +1507,7 @@ export interface TextBodyLayoutProperties {
     fontScale: number;
     insets: [number, number, number, number];
     lnSpcReduction?: number;
+    spcFirstLastPara?: boolean;
     vert?: TextVert;
     // (undocumented)
     wrap: boolean;
@@ -1583,6 +1634,18 @@ export interface TextOutline {
     color: string;
     gradientFill?: TextGradientFill | null;
     width: number;
+}
+
+// @public
+export interface TextRect {
+    // (undocumented)
+    h: number;
+    // (undocumented)
+    w: number;
+    // (undocumented)
+    x: number;
+    // (undocumented)
+    y: number;
 }
 
 // @public (undocumented)

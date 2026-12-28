@@ -1,6 +1,6 @@
-# WebPPT 1.0 API 契约与迁移
+# WebPPT 1.x API 契约与迁移
 
-`1.0` 稳定线使用同版的九个包并通过包名导入。1.x 保持下列稳定路径、签名、命令语义与已声明的错误码兼容。删除、收窄输入、改变已有字段语义或不兼容的协议调整需要主版本决策与迁移说明。
+`1.x` 稳定线（当前冻结线 `1.1.0`，向后兼容 `1.0.0` 基线）使用同版的九个包并通过包名导入。1.x 保持下列稳定路径、签名、命令语义与已声明的错误码兼容。删除、收窄输入、改变已有字段语义或不兼容的协议调整需要主版本决策与迁移说明。
 
 核心包按魔数识别格式，Worker 无 DOM，基础运行时只依赖 fflate。预览和 PNG 使用 HTML 排版，独立 SVG 和打印使用原生文本。Editor 借用来源包，保存不自动关闭会话。等待导出结束后再释放字体、文稿和 Worker。
 
@@ -64,11 +64,26 @@
 | 浏览器 WebMCP 注册、双屏定位和本机字幕 | 排除 | 仅为站点集成，依赖浏览器实验 API、设备或权限；stdio 服务、文件语义与放映状态接口仍稳定 |
 | 二进制分块名、私有路径和像素逐平台一致 | 排除 | 受构建器、字体、解码器及浏览器影响。只承诺公开路径、声明与文档明确规定的输出行为 |
 
+## 1.1 增量能力（向后兼容 1.0）
+
+`1.1.0` 严格遵循 SemVer Minor 约定：既有 `1.0.0` 的全部 100 个导出路径、66 条基础命令、4 份 Schema 根类型与 4 个协议版本（`1`）均零删除、零收窄，并由 `tooling/check-api-freeze.mjs` 自动对照历史基线 [frozen-1.0.json](frozen-1.0.json) 强校验。以下全部为增量新增类型、可选字段与函数导出：
+
+| 入口 | 增量新增符号 / 可选字段 | 用途 |
+|---|---|---|
+| `@web-ppt/core` | `ParagraphTabStop`；`Paragraph.tabs?`、`Paragraph.defTabSz?` | 文本制表符 `\t` 与段落 `tabLst` / `defTabSz`（含左/中/右/小数点对齐） |
+| `@web-ppt/core` | `PathFillMode`、`ShapeSubPath`；`ShapeElement.subPaths?` | `custGeom` 多 `<a:path>` 子路径独立 `fill` / `stroke` 与明暗调制 |
+| `@web-ppt/core` | `Shape3D.lightRotX?` / `lightRotY?` / `lightRotZ?` / `bevelTopPreset?` / `bevelBottomPreset?` | 3D 场景 `lightRig/rot` 光源旋转与曲面圆弧斜角高光着色 |
+| `@web-ppt/core` | `GradientRect`、`GradientFill`；`Fill`（gradient 分支）`radialPath?` / `fillToRect?` / `tileRect?` | 偏心径向 / 矩形渐变（`a:path` + `a:fillToRect` + `a:tileRect`） |
+| `@web-ppt/core` | `TextRect`；`ShapeElement.textRect?` | 预设与自定义几何固有 `<a:rect>` 文本排布框（解耦于 `TextBody.insets`） |
+| `@web-ppt/core` | `TextBodyLayoutProperties.spcFirstLastPara?` | `a:bodyPr@spcFirstLastPara` 控制首段段前与末段段后间距 |
+| `@web-ppt/core` | `Stroke.gradientFill?` | 形状渐变描边 `a:ln/a:gradFill`（支持 SVG、矢量 PDF 与保存写回） |
+| `@web-ppt/core/geometry` | `resolvePresetTextRect`、`TextRect`、`CustomPathFillMode`、`ResolvedCustomGeometry`、`ResolvedCustomSubPath` | ECMA-376 187 个预设几何的公式化文本框求值与自定义几何子路径解析结果 |
+
 ## 逐入口冻结清单
 
-[机器可读清单](frozen-1.0.json)记录导出目标、声明报告摘要、Schema 摘要、命令与协议版本。`npm run verify` 先用 API Extractor 比对实际产物，再核对本页和清单。类型正反例位于 [v1.ts](../../tooling/type-contracts/v1.ts)，会在源码和已构建包上执行。报告、Schema 或公开签名变化必须先完成兼容性评审，不能只更新版本号。
+[机器可读清单（1.1.0）](frozen-1.1.json)记录当前冻结线的导出目标、声明报告摘要、Schema 摘要、命令与协议版本；历史 1.0 基线保留在 [frozen-1.0.json](frozen-1.0.json) 中用于自动验证 1.0 → 1.1 向后兼容。`npm run verify` 先用 API Extractor 比对实际产物，再核对本页和清单。类型正反例位于 [v1.ts](../../tooling/type-contracts/v1.ts)，会在源码和已构建包上执行。报告、Schema 或公开签名变化必须先完成兼容性评审，不能只更新版本号。
 
-同 `major.minor` 且 `patch >= 0` 的补丁正式版（如 `1.0.0`、`1.0.1`、`1.0.2`）及其规范的 `rc.N` 候选版（如 `1.0.0-rc.N`、`1.0.1-rc.N`）共用同一份 `1.0.0` 冻结清单：`check-api-freeze.mjs` 要求九包实际版本完全一致，且仅放行上述补丁正式版与 `rc.N` 候选版（拒绝 `1.1.0`、`2.0.0`、`0.9.0` 以及 `beta`、构建元数据等其他后缀），内部 peer 精确等于实际版本；核对时统一映射到冻结线 `1.0.0`，清单字节不变。规则的正反例见 `tooling/test-frozen-release.mjs`。
+同 `major.minor` 且 `patch >= 0` 的补丁正式版（如 `1.1.0`、`1.1.1`、`1.1.2`）及其规范的 `rc.N` 候选版（如 `1.1.0-rc.N`、`1.1.1-rc.N`）共用同一份 `1.1.0` 冻结清单：`check-api-freeze.mjs` 要求九包实际版本完全一致，且仅放行上述补丁正式版与 `rc.N` 候选版（拒绝 `1.0.x`、`1.2.0`、`2.0.0`、`0.9.0` 以及 `beta`、构建元数据等其他后缀），内部 peer 精确等于实际版本；核对时统一映射到冻结线 `1.1.0`，清单字节不变。规则的正反例见 `tooling/test-frozen-release.mjs`。
 
 | 公开路径 | 结论 | 冻结内容 |
 |---|---|---|

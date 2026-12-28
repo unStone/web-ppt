@@ -2,6 +2,19 @@
 
 本文件记录对使用者可见的变化。版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。发布过程的验证证据（npm 发布、安装验收、体积口径、真机验收状态）记录在 [docs/releases/](docs/releases/)。
 
+## 1.1.0 - 2026-12-28
+
+次版本更新：九包统一升级至 `1.1.0`（内部 peer 精确锁定），冻结线升级至 `1.1.0`（[docs/api/frozen-1.1.json](docs/api/frozen-1.1.json)），同时保留并由自动化门禁校验对 `1.0.0` 基线（[docs/api/frozen-1.0.json](docs/api/frozen-1.0.json)）的严格向后兼容（全部 100 个导出、66 条基础命令、4 份 Schema 根类型与 4 个协议版本零破坏）。发版校验与实测体积口径见[1.1.0 发布说明](docs/releases/1.1.0.md)。
+
+本版补齐 8 项渲染保真度与增量 Schema 能力：
+
+- **文本制表符与首末段间距**：支持文本 `\t`（含 `<a:tab/>` 与 `a:t` 内原生制表符）与段落 `<a:tabLst>`（左 / 中 / 右 / 小数点对齐）、`defTabSz` 及空 `<a:tabLst/>` 显式清空继承制表位，HTML 与原生 SVG 双路径一致排版；支持 `<a:bodyPr spcFirstLastPara="1">` 精确控制首段段前与末段段后间距；`Paragraph` 增量新增 `tabs?` / `defTabSz?`（与 `ParagraphTabStop`），`TextBodyLayoutProperties` 新增 `spcFirstLastPara?`。
+- **多路径自定义几何与固有文本框 `textRect`**：支持 `custGeom` 多 `<a:path>` 子路径独立 `fill`（含 `norm` / `none` / `darken` / `darkenLess` / `lighten` / `lightenLess` 明暗调制）与 `stroke` 开关；依据 ECMA-376 公式为全部 187 个预设形状及 `custGeom` 的 `<a:rect>` 计算固有 `textRect`（与 `TextBody.insets` 解耦，翻转时正确映射并同步编辑器文本覆盖层）；`@web-ppt/core` 增量新增 `PathFillMode` / `ShapeSubPath` / `TextRect` 与 `ShapeElement.subPaths?` / `textRect?`，`@web-ppt/core/geometry` 新增 `resolvePresetTextRect` / `ResolvedCustomGeometry` / `ResolvedCustomSubPath` / `CustomPathFillMode` / `TextRect`。
+- **偏心径向渐变与形状渐变描边**：完整支持 `<a:path path="circle|rect|shape"><a:fillToRect>` 与 `<a:tileRect>` 偏心径向 / 矩形渐变映射；支持形状渐变描边 `<a:ln><a:gradFill>`（兼容水平/垂直 0 高 0 宽线，使用 `userSpaceOnUse` 避免零包围盒失效），覆盖 SVG 渲染、矢量 PDF 输出（含透明度回退诊断）与 `@web-ppt/edit-core` 保存写回；`Fill`（gradient 分支）增量新增 `radialPath?` / `fillToRect?` / `tileRect?`（与 `GradientRect` / `GradientFill`），`Stroke` 新增 `gradientFill?`。
+- **图片色键透明 `<a:clrChange>`**：新增纯 JS、Worker 安全（零 DOM 依赖）的 PNG（含 `iCCP` 色彩空间兼容）、BMP/DIB 与基线 TIFF 色键抠图与变体缓存，支持 `useA="0"` 与容差匹配，自动对 `<a:blip><a:clrChange>` 像素透明化。
+- **3D `lightRig/rot` 与曲面斜角高光**：解析 `<a:lightRig><a:rot>` 光源三维旋转角与顶/底斜角预设（`Shape3D` 增量新增 `lightRotX?` / `lightRotY?` / `lightRotZ?` / `bevelTopPreset?` / `bevelBottomPreset?`），引入 Blinn-Phong 柔和漫反射/高光着色、三环圆弧曲面斜角与正面球面光泽叠加。
+- **回归基线与类型契约**：新增确定性回归固件 `fixtures/sample-v11-fidelity.pptx`（覆盖全部 8 项 1.1 能力与双路径/矢量 PDF 断言），审阅并更新受 `textRect` 精度提升影响的 62 份快照，并在 `tooling/type-contracts/v1.ts` 追加 1.1 增量类型正反例。
+
 ## 1.0.1 - 2026-12-28
 
 补丁版本：九包统一升级至 `1.0.1`，严格保持 `1.0.0` 公开 API 零变动（100 个导出、66 条基础命令、4 份 Schema 与 4 个协议版本均未变化），与 `1.0.0` 共用同一份冻结清单。发版校验与实测体积口径见[1.0.1 发布说明](docs/releases/1.0.1.md)。

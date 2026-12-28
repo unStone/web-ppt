@@ -1,4 +1,4 @@
-import { resolveCustomGeometry, resolveGeomPath } from '@web-ppt/core/geometry';
+import { resolveCustomGeometry, resolveGeomPath, resolvePresetTextRect } from '@web-ppt/core/geometry';
 import type { GroupElement, ImageElement, ShapeElement, Slide, SlideElement, TableElement } from '@web-ppt/core';
 import type { EditDoc, ElementId, ProjectionInvalidation, SlideId } from './types';
 import { hydrateElementInsertionAssets, hydrateInsertionResourceSource } from './session-assets';
@@ -50,6 +50,41 @@ function cacheOf(doc: EditDoc): ProjectionCache {
     caches.set(doc, cache);
   }
   return cache;
+}
+
+function withShapeGeometry(
+  shape: ShapeElement,
+  patch: {
+    path: string | null;
+    openGeom: boolean | undefined;
+    subPaths: ShapeElement['subPaths'];
+    textRect: ShapeElement['textRect'];
+  },
+): ShapeElement {
+  const next: ShapeElement = { ...shape, path: patch.path, openGeom: patch.openGeom };
+  if (patch.subPaths) next.subPaths = patch.subPaths;
+  else delete next.subPaths;
+  if (patch.textRect) next.textRect = patch.textRect;
+  else delete next.textRect;
+  return next;
+}
+
+function scaledCustomTextRect(src: ShapeElement, width: number, height: number): ShapeElement['textRect'] {
+  const tr = src.textRect;
+  if (!tr) return undefined;
+  if (width === src.w && height === src.h) return tr;
+  if (src.w <= 0 || src.h <= 0 || width <= 0 || height <= 0) return undefined;
+  const sx = width / src.w;
+  const sy = height / src.h;
+  const x = tr.x * sx;
+  const y = tr.y * sy;
+  const w = tr.w * sx;
+  const h = tr.h * sy;
+  if (w <= 0 || h <= 0) return undefined;
+  if (Math.abs(x) <= 0.5 && Math.abs(y) <= 0.5 && Math.abs(width - (x + w)) <= 0.5 && Math.abs(height - (y + h)) <= 0.5) {
+    return undefined;
+  }
+  return { x, y, w, h };
 }
 
 function elementRecord(doc: EditDoc, id: ElementId) {
@@ -254,13 +289,26 @@ export function effectiveElement(doc: EditDoc, id: ElementId): SlideElement {
     } as GroupElement;
   } else if (out.kind === 'shape' && presetGeometryOverride) {
     const geom = resolveGeomPath(presetGeometryOverride, out.w, out.h);
-    out = { ...out, path: geom.d, openGeom: geom.open || undefined } as ShapeElement;
+    const textRect = out.text ? (resolvePresetTextRect(presetGeometryOverride, out.w, out.h) ?? undefined) : undefined;
+    out = withShapeGeometry(out, { path: geom.d, openGeom: geom.open || undefined, subPaths: undefined, textRect });
   } else if (out.kind === 'shape' && (geometryOverride || record.meta.customGeometry)) {
     const geometry = resolveCustomGeometry(geometryOverride ?? record.meta.customGeometry!, out.w, out.h);
-    out = { ...out, path: geometry.d, openGeom: geometry.open || undefined } as ShapeElement;
+    const subPaths = geometry.subPaths ? geometry.subPaths.map((sp) => ({ ...sp })) : undefined;
+    const textRect =
+      out.text && !(geometryOverride && !record.meta.customGeometry)
+        ? record.src.kind === 'shape' && record.src.textRect
+          ? scaledCustomTextRect(record.src, out.w, out.h)
+          : out.textRect
+        : undefined;
+    out = withShapeGeometry(out, { path: geometry.d, openGeom: geometry.open || undefined, subPaths, textRect });
   } else if (out.kind === 'shape' && layoutBase.geom) {
     const geom = resolveGeomPath(layoutBase.geom, out.w, out.h);
-    out = { ...out, path: geom.d, openGeom: geom.open || undefined } as ShapeElement;
+    const textRect = out.text ? (resolvePresetTextRect(layoutBase.geom, out.w, out.h) ?? undefined) : undefined;
+    out = withShapeGeometry(out, { path: geom.d, openGeom: geom.open || undefined, subPaths: undefined, textRect });
+  } else if (out.kind === 'shape' && !out.text && out.textRect) {
+    const next: ShapeElement = { ...out };
+    delete next.textRect;
+    out = next;
   } else if (out.kind === 'image' && layoutBase.geom) {
     const geom = resolveGeomPath(layoutBase.geom, out.w, out.h);
     out = {

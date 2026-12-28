@@ -46,9 +46,11 @@
 <g data-el="108" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(80 300)">
 <path d="M 0 13.334 A 13.334 13.334 0 0 1 13.334 0 L 40 0 L 39.427 -25.67 L 100 0 L 226.666 0 A 13.334 13.334 0 0 1 240 13.334 L 240 13.333 L 240 13.333 L 240 33.333 L 240 66.666 A 13.334 13.334 0 0 1 226.666 80 L 100 80 L 40 80 L 40 80 L 13.334 80 A 13.334 13.334 0 0 1 0 66.666 L 0 33.333 L 0 13.333 L 0 13.333 Z" fill="rgb(62,112,174)" fill-rule="nonzero"/>
-<text x="120" y="50.75" text-anchor="middle" xml:space="preserve">
+<g transform="translate(3.91 3.91)">
+<text x="116.09" y="46.85" text-anchor="middle" xml:space="preserve">
 <tspan font-size="32" font-family="'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(26,26,26)">上</tspan>
 </text>
+</g>
 </g>
 </g>
 <g data-el="109" style="transform-box:fill-box;transform-origin:center">
