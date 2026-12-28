@@ -6,7 +6,7 @@
  */
 
 import type { TextBody, TextRun, TextVert } from '../types';
-import { isOpening, squeezeEm } from './cjk-punct';
+import { hasFullWidth, isOpening, squeezeEm } from './cjk-punct';
 import {
   BULLET_IMAGE_GAP,
   bulletImageSize,
@@ -107,7 +107,7 @@ function runStyle(run: TextRun, scale: number): string {
  * 相邻侧——它是字符级性质，与浏览器怎么断行无关。行首行尾的收半格
  * 在这条路径上做不了：断行归浏览器，输出时不知道首尾落在哪。
  */
-function squeezedHtml(text: string, forceAll: boolean): string {
+function squeezedHtml(text: string, forceAll: boolean, allowQuotes = true): string {
   const chars = [...text];
   let out = '';
   for (let i = 0; i < chars.length; i++) {
@@ -116,8 +116,8 @@ function squeezedHtml(text: string, forceAll: boolean): string {
       out += '<br/>';
       continue;
     }
-    const em = squeezeEm(ch);
-    if (!em || !(forceAll || (i > 0 && squeezeEm(chars[i - 1]) > 0))) {
+    const em = squeezeEm(ch, allowQuotes);
+    if (!em || !(forceAll || (i > 0 && squeezeEm(chars[i - 1], allowQuotes) > 0))) {
       out += esc(ch);
       continue;
     }
@@ -126,7 +126,7 @@ function squeezedHtml(text: string, forceAll: boolean): string {
   return out;
 }
 
-function renderRun(run: TextRun, scale: number, squeeze: boolean, marker: string): string {
+function renderRun(run: TextRun, scale: number, squeeze: boolean, marker: string, allowQuotes = true): string {
   // 公式在编辑模型里是一个原子；data-r 放在 SVG 根上不会引入额外 inline 盒，
   // 因而带标记与不带标记的排版完全相同。
   if (run.math?.length) {
@@ -140,7 +140,7 @@ function renderRun(run: TextRun, scale: number, squeeze: boolean, marker: string
     }
   }
   const empty = !run.text;
-  const content = run.text ? squeezedHtml(run.text, squeeze) : '&#160;';
+  const content = run.text ? squeezedHtml(run.text, squeeze, allowQuotes) : '&#160;';
   const emptyMarker = marker && empty ? ' data-empty="true"' : '';
   const span = `<span${marker}${emptyMarker} style="${esc(runStyle(run, scale))}">${decorateText(content, run, 'span')}</span>`;
   return withHyperlink(span, run.link);
@@ -178,8 +178,9 @@ function positionedEngineRun(
   left: number,
   lineHeight: number,
   semanticOnly = false,
+  allowQuotes = true,
 ): string {
-  const body = renderRun({ ...run, text }, scale, squeeze, marker);
+  const body = renderRun({ ...run, text }, scale, squeeze, marker, allowQuotes);
   const style =
     `position:absolute;left:${r(left)}px;top:0;height:${r(lineHeight)}px;`
     + `line-height:${r(lineHeight)}px;white-space:pre;`
@@ -189,6 +190,7 @@ function positionedEngineRun(
 
 function renderEngineParagraph(text: TextBody, paragraphIndex: number, lines: readonly TextLayoutLine[], scale: number): string {
   const paragraph = text.paragraphs[paragraphIndex];
+  const allowQuotes = paragraph.runs.some((run) => hasFullWidth(run.text));
   const states: EngineLineState[] = lines.map((line) => ({ line, pieces: [] }));
   if (!states.length) return `<div data-p="${paragraphIndex}"></div>`;
   const cursors = paragraph.runs.map(() => 0);
@@ -211,6 +213,7 @@ function renderEngineParagraph(text: TextBody, paragraphIndex: number, lines: re
         x - state.line.x,
         state.line.height,
         true,
+        allowQuotes,
       ),
     );
   };
@@ -280,6 +283,8 @@ function renderEngineParagraph(text: TextBody, paragraphIndex: number, lines: re
           engineRunMarker(paragraphIndex, segment.runIndex, from, to),
           segment.x - state.line.x,
           state.line.height,
+          false,
+          allowQuotes,
         ),
       );
       cursors[segment.runIndex] = segment.to;
@@ -352,8 +357,9 @@ export function renderTextBodyToHtml(source: TextBody, w: number, h: number, opt
     .map((p, pi) => {
       const first = p.runs[0];
       const baseSize = (first?.size ?? 18) * scale;
+      const allowQuotes = p.runs.some((run) => hasFullWidth(run.text));
       const squeeze = t.wrap && paraNeedsSqueeze(p, w - pl - pr - Math.max(0, p.marL), scale, true, opts.measureText);
-      const runs = p.runs.map((run, ri) => renderRun(run, scale, squeeze, markers ? ` data-r="${pi}.${ri}"` : '')).join('');
+      const runs = p.runs.map((run, ri) => renderRun(run, scale, squeeze, markers ? ` data-r="${pi}.${ri}"` : '', allowQuotes)).join('');
 
       let bullet = '';
       // 项目符号由段落属性控制，不是正文字符；编辑层里禁止直接把光标落进去。

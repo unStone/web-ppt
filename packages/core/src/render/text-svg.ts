@@ -1,6 +1,7 @@
 import type { Paragraph, TextBody, TextGradientFill, TextRun } from '../types';
-import { squeezePlan, type SqueezePlan } from './cjk-punct';
+import { hasFullWidth, squeezePlan, type SqueezePlan } from './cjk-punct';
 import { bulletImageSize, bulletImageTop, layoutText, safeBulletImageUrl } from './text-layout';
+import type { TextLayoutLine } from './text-layout-types';
 import { fontFamily, fontSize, mathOf, measureTextWidth } from './text-measure';
 import type { TextMeasure } from './text-measure';
 import { warpSupported } from './text-warp-presets';
@@ -24,6 +25,67 @@ const ANCHOR: Record<Paragraph['align'], string> = {
 const flipAnchor = (anchor: string): string => (anchor === 'start' ? 'end' : anchor === 'end' ? 'start' : anchor);
 
 const applyCaps = (text: string, run: TextRun): string => (run.caps === 'all' ? text.toUpperCase() : text);
+
+/** 判定当前行是否由软折行产生（非段落末行且非显式硬换行结束），仅此类行参与 justify 两端对齐。 */
+function isSoftWrappedLine(para: Paragraph, line: TextLayoutLine, nextLine: TextLayoutLine | undefined): boolean {
+  if (!nextLine || nextLine.paragraphIndex !== line.paragraphIndex) return false;
+  const lastContent = [...line.segments].reverse().find((segment) => segment.runIndex >= 0);
+  const nextContent = nextLine.segments.find((segment) => segment.runIndex >= 0);
+  if (!lastContent || !nextContent) return false;
+  if (lastContent.runIndex === nextContent.runIndex) {
+    const run = para.runs[lastContent.runIndex];
+    return !run?.text.slice(lastContent.to, nextContent.from).includes('\n');
+  }
+  const tail = para.runs[lastContent.runIndex]?.text.slice(lastContent.to) ?? '';
+  if (tail.includes('\n')) return false;
+  for (let i = lastContent.runIndex + 1; i < nextContent.runIndex; i++) {
+    if (para.runs[i]?.text.includes('\n')) return false;
+  }
+  const head = para.runs[nextContent.runIndex]?.text.slice(0, nextContent.from) ?? '';
+  return !head.includes('\n');
+}
+
+/** 计算非末行 justify 的 SVG 扩展属性（word-spacing / letter-spacing）；不压缩溢出文本。 */
+function justifyAttr(
+  segs: readonly Seg[],
+  segSqueeze: readonly number[],
+  targetWidth: number,
+  scale: number,
+  measureText?: TextMeasure,
+): string {
+  if (!segs.length || targetWidth <= 0) return '';
+  let contentWidth = 0;
+  let fullText = '';
+  for (let i = 0; i < segs.length; i++) {
+    contentWidth += segs[i].width - segSqueeze[i];
+    fullText += segs[i].text;
+  }
+  // 软折行留在行尾的空格不可见；扣除它的宽度才能让最后一个可见字符贴齐右边界。
+  const lastSeg = segs[segs.length - 1];
+  const trailingSpace = lastSeg.text.match(/[^\S\n]+$/)?.[0] ?? '';
+  const trailingWidth = trailingSpace ? measureTextWidth(trailingSpace, lastSeg.run, scale, measureText) : 0;
+  const visibleWidth = contentWidth - trailingWidth;
+  const extra = targetWidth - visibleWidth;
+  if (extra <= 0.5) return '';
+
+  const trimmed = trailingSpace ? fullText.slice(0, fullText.length - trailingSpace.length) : fullText;
+  const chars = [...trimmed];
+  if (chars.length <= 1) return '';
+  const spaces = (trimmed.match(/ /g) ?? []).length;
+  const cjkLine = hasFullWidth(trimmed);
+  const baseSize = Math.max(...segs.map((seg) => fontSize(seg.run, scale)), 1);
+
+  // 西文行及空格丰富的混排行按空格均分 word-spacing；纯 CJK 或极少空格的中文满行改用温和的 letter-spacing。
+  if (spaces > 0 && (!cjkLine || spaces >= chars.length / 4)) {
+    return ` word-spacing="${r(extra / spaces)}"`;
+  }
+  if (cjkLine) {
+    const ls = extra / (chars.length - 1);
+    if (ls > 0 && ls <= baseSize * 0.5) return ` letter-spacing="${r(ls)}"`;
+  }
+  if (spaces > 0) return ` word-spacing="${r(extra / spaces)}"`;
+  return '';
+}
 
 interface Seg {
   text: string;
@@ -74,9 +136,15 @@ export function renderTextSvg(
     includeCarets: false,
     measureText,
   });
+  const boxW = Math.max(1, w - pl - pr);
+  const columns = Math.max(1, Math.min(Math.floor(t.columns ?? 1), 16));
+  const columnGap = t.columnGap ?? 0;
+  const colW = columns === 1 ? boxW : Math.max(1, (boxW - columnGap * (columns - 1)) / columns);
   const out: string[] = [];
 
-  for (const line of positioned.lines) {
+  for (let lineIdx = 0; lineIdx < positioned.lines.length; lineIdx++) {
+    const line = positioned.lines[lineIdx];
+    const nextLine = positioned.lines[lineIdx + 1];
     const para = t.paragraphs[line.paragraphIndex];
     const first = para.runs[0];
     const bulletImg = safeBulletImageUrl(para.bulletImage);
@@ -187,6 +255,9 @@ export function renderTextSvg(
     };
 
     const textAnchor = ANCHOR[line.align];
+    const colOriginX = pl + line.columnIndex * (colW + columnGap);
+    const colRight = colOriginX + colW;
+    const canJustify = line.align === 'justify' && isSoftWrappedLine(para, line, nextLine);
     if (segs.some((segment) => segment.run.math?.length)) {
       // 公式是 <g>，塞不进 <text>。含公式的行按绝对 x 逐段输出。
       let x = line.x;
@@ -201,7 +272,7 @@ export function renderTextSvg(
             out.push(
               `<text x="${r(x)}" y="${r(line.baseline)}" text-anchor="start"`
                 + (line.rtl ? ' direction="rtl" unicode-bidi="embed"' : '')
-                + ` xml:space="preserve">${spanSvg(seg, scale, addDef, undefined, includeEditMarkers)}</text>`,
+                + ` xml:space="preserve">${spanSvg(seg, scale, addDef, undefined, includeEditMarkers, baselineOffset(seg.run, scale))}</text>`,
             );
           }
         }
@@ -218,35 +289,36 @@ export function renderTextSvg(
         out.push(
           `<text x="${r(bulletAnchorX)}" y="${r(line.baseline)}" text-anchor="start"`
             + (line.rtl ? ' direction="rtl" unicode-bidi="embed"' : '')
-            + ` xml:space="preserve">${spanSvg(bulletSeg, scale, addDef, undefined, includeEditMarkers)}</text>`,
+            + ` xml:space="preserve">${spanSvg(bulletSeg, scale, addDef, undefined, includeEditMarkers, 0)}</text>`,
         );
       }
       const contentSegs = segs.slice(1);
       if (contentSegs.length) {
         const contentRanges = segRanges.slice(1);
+        const contentSqueeze = segSqueeze.slice(1);
         const firstContent = contentSegs[0];
         const contentAnchorX = line.rtl
           ? (firstContent.x ?? line.x) + (firstContent.layoutWidth ?? firstContent.width)
           : (firstContent.x ?? line.x);
-        const tspans =
-          plan.total > 0
-            ? planSpans(contentSegs, contentRanges, plan, scale, addDef, includeEditMarkers)
-            : contentSegs.map((segment) => spanSvg(segment, scale, addDef, undefined, includeEditMarkers)).join('');
+        const targetWidth = line.rtl ? contentAnchorX - colOriginX : colRight - contentAnchorX;
+        const justify = canJustify ? justifyAttr(contentSegs, contentSqueeze, targetWidth, scale, measureText) : '';
+        const tspans = renderLineSpans(contentSegs, contentRanges, plan, scale, addDef, includeEditMarkers);
         out.push(
           `<text x="${r(contentAnchorX)}" y="${r(line.baseline)}" text-anchor="start"`
             + (line.rtl ? ' direction="rtl" unicode-bidi="embed"' : '')
+            + justify
             + ` xml:space="preserve">${tspans}</text>`,
         );
       }
     } else {
-      const tspans =
-        plan.total > 0
-          ? planSpans(segs, segRanges, plan, scale, addDef, includeEditMarkers)
-          : segs.map((segment) => spanSvg(segment, scale, addDef, undefined, includeEditMarkers)).join('');
+      const targetWidth = line.rtl ? line.anchorX - colOriginX : colRight - line.x;
+      const justify = canJustify ? justifyAttr(segs, segSqueeze, targetWidth, scale, measureText) : '';
+      const tspans = renderLineSpans(segs, segRanges, plan, scale, addDef, includeEditMarkers);
       out.push(
         `<text x="${r(line.anchorX)}" y="${r(line.baseline)}" `
           + `text-anchor="${line.rtl ? flipAnchor(textAnchor) : textAnchor}"`
           + (line.rtl ? ' direction="rtl" unicode-bidi="embed"' : '')
+          + justify
           + ` xml:space="preserve">${tspans}</text>`,
       );
     }
@@ -296,38 +368,52 @@ function linearGradientPaint(deg: number, stops: Array<{ color: string; pos: num
   return `url(#${id})`;
 }
 
+/** 上下标相对正常基线的目标垂直偏移（px，按序列化精度对齐避免跨段舍入累积）。 */
+function baselineOffset(run: TextRun, scale: number): number {
+  if (!run.baseline) return 0;
+  const size = fontSize(run, scale);
+  const offset = run.baseline > 0 ? -size * 0.45 : size * 0.25;
+  return Math.round(offset * 100) / 100;
+}
+
 /**
- * 有挤压量的行：用 `<tspan dx>` 把标点的空半格收掉。
- *
- * `dx` 是**逐字符**的位移列表，所以只要在该收的下标处放一个负值即可，
- * 后面的字符会跟着整体左移。这样做与字体无关——不依赖字体是否提供
- * `halt` 半角替换字形，量多少就是多少。
- *
- * 位移计划按整行字符算好，这里只做段切分：落到段与段交界上的位移
- * 天然属于下一段的首字符（整行下标本来就是连续的），无需跨界补丁。
+ * 序列化单个 <text> 内的全部 <tspan>：
+ * 1. 按整行挤压计划为需要移动的段附带逐字符 dx；
+ * 2. 整行跟踪当前累积基线偏移，把上下标切换与复位的相对差值 dy 落在真实非空 <tspan> 上——
+ *    按 SVG 规范，空 <tspan dy="..."> 无字形会被所有渲染器忽略，绝不可用于基线复位。
  */
-function planSpans(
-  segs: Seg[],
-  segRanges: Array<[number, number]>,
-  plan: SqueezePlan,
+function renderLineSpans(
+  segs: readonly Seg[],
+  segRanges: ReadonlyArray<readonly [number, number]>,
+  plan: SqueezePlan | null,
   scale: number,
   addDef: (m: string) => string,
   includeEditMarkers = false,
 ): string {
+  let curBaseline = 0;
   return segs
     .map((seg, i) => {
-      const [from, to] = segRanges[i];
-      // plan 的位移是 em，tspan dx 的无单位值是用户坐标（px），要按本段字号换算
-      const em = fontSize(seg.run, scale);
-      const dx = plan.dx.slice(from, to).map((v) => v * em);
-      const moved = dx.some((v) => v !== 0);
-      return spanSvg(seg, scale, addDef, moved ? dx : undefined, includeEditMarkers);
+      let dx: number[] | undefined;
+      if (plan && plan.total > 0) {
+        const [from, to] = segRanges[i];
+        // plan 的位移是 em，tspan dx 的无单位值是用户坐标（px），要按本段字号换算
+        const em = fontSize(seg.run, scale);
+        const list = plan.dx.slice(from, to).map((v) => v * em);
+        if (list.some((v) => v !== 0)) dx = list;
+      }
+      let dy = 0;
+      if (seg.text.length > 0) {
+        const target = baselineOffset(seg.run, scale);
+        dy = Math.round((target - curBaseline) * 100) / 100;
+        curBaseline = target;
+      }
+      return spanSvg(seg, scale, addDef, dx, includeEditMarkers, dy);
     })
     .join('');
 }
 
-/** `dx` 非空时按逐字符位移输出（标点挤压用，见 squeezedSpans） */
-function spanSvg(seg: Seg, scale: number, addDef: (m: string) => string, dx?: number[], includeEditMarkers = false): string {
+/** `dx` 非空时按逐字符位移输出（标点挤压用）；`dy` 非零时调整相对基线位置（上下标切换与复位）。 */
+function spanSvg(seg: Seg, scale: number, addDef: (m: string) => string, dx?: number[], includeEditMarkers = false, dy = 0): string {
   const run = seg.run;
   const size = fontSize(run, scale);
   const grad = run.gradient ? gradientFill(run.gradient, addDef) : null;
@@ -336,7 +422,7 @@ function spanSvg(seg: Seg, scale: number, addDef: (m: string) => string, dx?: nu
   if (run.i) attrs.push('font-style="italic"');
   if (run.spacing) attrs.push(`letter-spacing="${r(run.spacing)}"`);
   if (run.caps === 'small') attrs.push('font-variant="small-caps"');
-  if (run.baseline) attrs.push(`dy="${r(run.baseline > 0 ? -size * 0.45 : size * 0.25)}"`);
+  if (dy !== 0) attrs.push(`dy="${r(dy)}"`);
   if (run.outline) {
     const stroke = (run.outline.gradientFill && outlineGradientPaint(run.outline.gradientFill, addDef)) ?? run.outline.color;
     attrs.push(`stroke="${esc(stroke)}" stroke-width="${r(run.outline.width)}" paint-order="stroke"`);
@@ -347,9 +433,7 @@ function spanSvg(seg: Seg, scale: number, addDef: (m: string) => string, dx?: nu
       ? ` data-r="${seg.paragraphIndex}.${seg.runIndex}" data-from="${seg.from}" data-to="${seg.to}"`
       : '';
   const span = `<tspan${marker} ${attrs.join(' ')}>${decorateText(esc(seg.text), run, 'tspan', grad ?? run.color)}</tspan>`;
-  // 上下标用 dy 偏移后需要复位，避免影响后续 tspan
-  const restored = run.baseline ? `${span}<tspan dy="${r(run.baseline > 0 ? size * 0.45 : -size * 0.25)}"></tspan>` : span;
-  return withHyperlink(restored, run.link);
+  return withHyperlink(span, run.link);
 }
 
 // ---------------- 艺术字变形（prstTxWarp） ----------------
@@ -513,7 +597,7 @@ function renderWarp(
     const base = ANCHOR[p.align];
     const rtl = p.rtl === true;
     const offset = base === 'end' ? '100%' : base === 'middle' ? '50%' : '0%';
-    const spans = segs.map((s) => spanSvg(s, scale * fit, addDef)).join('');
+    const spans = renderLineSpans(segs, [], null, scale * fit, addDef);
     out.push(
       `<g transform="translate(${r(pl)} ${r(pt + segH * i)})">`
         + `<text text-anchor="${rtl ? flipAnchor(base) : base}"`

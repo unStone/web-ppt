@@ -25,22 +25,33 @@
 
 /** 墨在左半格，可挤掉右半格：句读与各类收尾符号 */
 // U+2018/2019 也用于英语引号和缩写；无上下文时不能按全角收掉半个 em。
-const CLOSING = /[、。，．：；！？」』】〕）》〉｝］”]/;
+// U+201C/201D 与西文弯引号共用码位，仅在含全角 CJK 字符的上下文中参与挤压。
+const CLOSING = /[、。，．：；！？」』】〕）》〉｝］]/;
 /** 墨在右半格，可挤掉左半格：各类起始符号 */
-const OPENING = /[「『【〔（《〈｛［“]/;
+const OPENING = /[「『【〔（《〈｛［]/;
+const QUOTE_CLOSING = '”';
+const QUOTE_OPENING = '“';
 
 /** 起始符号（墨在右半格），挤压时它自己左移；其余可挤符号是后面的字左移 */
-export const isOpening = (ch: string): boolean => OPENING.test(ch);
+export const isOpening = (ch: string): boolean => OPENING.test(ch) || ch === QUOTE_OPENING;
+
+/** 是否包含占满一整格的全角 CJK 字符。 */
+export function hasFullWidth(text: string): boolean {
+  for (const ch of text) if (isFullWidth(ch)) return true;
+  return false;
+}
 
 /** 可挤压的宽度，单位是 em；不可挤压返回 0 */
-export function squeezeEm(ch: string): number {
-  return CLOSING.test(ch) || OPENING.test(ch) ? 0.5 : 0;
+export function squeezeEm(ch: string, allowQuotes = true): number {
+  if (CLOSING.test(ch) || OPENING.test(ch)) return 0.5;
+  if (allowQuotes && (ch === QUOTE_CLOSING || ch === QUOTE_OPENING)) return 0.5;
+  return 0;
 }
 
 /** 一段文字全部挤压后能省下多少 em */
-export function squeezeTotal(text: string): number {
+export function squeezeTotal(text: string, allowQuotes = true): number {
   let n = 0;
-  for (const ch of text) n += squeezeEm(ch);
+  for (const ch of text) n += squeezeEm(ch, allowQuotes);
   return n;
 }
 
@@ -65,12 +76,17 @@ export function squeezePlan(chars: readonly string[], forceAll: boolean): Squeez
   const n = chars.length;
   const dx = new Array<number>(n).fill(0);
   const amount = new Array<number>(n).fill(0);
+  // U+201C/201D 与西文共享码位；纯西文行不可按全角标点收掉半个 em。
+  const allowQuotes = chars.some(isFullWidth);
   let total = 0;
   for (let i = 0; i < n; i++) {
-    const em = squeezeEm(chars[i]);
+    const em = squeezeEm(chars[i], allowQuotes);
     if (!em) continue;
     const forced =
-      forceAll || (i === 0 && isOpening(chars[i])) || (i === n - 1 && !isOpening(chars[i])) || (i > 0 && squeezeEm(chars[i - 1]) > 0);
+      forceAll
+      || (i === 0 && isOpening(chars[i]))
+      || (i === n - 1 && !isOpening(chars[i]))
+      || (i > 0 && squeezeEm(chars[i - 1], allowQuotes) > 0);
     if (!forced) continue;
     amount[i] = em;
     total += em;

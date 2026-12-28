@@ -1,6 +1,6 @@
 import { parseSafeExternalUrl } from '../types';
 import type { Paragraph, TextBody, TextRun } from '../types';
-import { squeezePlan, squeezeTotal } from './cjk-punct';
+import { hasFullWidth, squeezePlan, squeezeTotal } from './cjk-punct';
 import { fontSize, mathOf, measureTextWidth } from './text-measure';
 import type { TextMeasure } from './text-measure';
 import type { TextLayout, TextLayoutLine, TextLayoutOptions } from './text-layout-types';
@@ -139,6 +139,8 @@ export interface Token {
   space: boolean;
   /** 全角标点的空半格，放不下时可以挤掉（见 cjk-punct.ts） */
   squeeze: number;
+  /** 仅含双语弯引号（“/”）的可挤量，须本行含全角 CJK 字符时才启用 */
+  quoteSqueeze?: number;
 }
 
 interface IndexedRun {
@@ -202,6 +204,9 @@ function tokenize(runs: IndexedRun[], scale: number, measurer?: TextMeasure): To
       const piece = match[0];
       const start = match.index;
       const end = start + piece.length;
+      const em = fontSize(run, scale);
+      const strictSqueeze = squeezeTotal(piece, false) * em;
+      const fullSqueeze = squeezeTotal(piece, true) * em;
       out.push({
         text: piece,
         run,
@@ -213,7 +218,8 @@ function tokenize(runs: IndexedRun[], scale: number, measurer?: TextMeasure): To
         width: piece === '\n' ? 0 : measureTextWidth(piece, run, scale, measurer),
         br: piece === '\n',
         space: /^[^\S\n]+$/.test(piece),
-        squeeze: squeezeTotal(piece) * fontSize(run, scale),
+        squeeze: strictSqueeze,
+        quoteSqueeze: fullSqueeze - strictSqueeze,
       });
     }
   }
@@ -238,6 +244,10 @@ export interface Line {
   size: number;
   /** 本行全角标点合计能挤掉多少 */
   squeeze: number;
+  /** 本行双语弯引号合计可挤量（行内含全角字符时并入 squeeze） */
+  quoteSqueeze: number;
+  /** 本行是否含全角 CJK 字符 */
+  hasCjk: boolean;
   /** 本行确实挤了标点才放得下；渲染时要把位移做出来 */
   squeezed: boolean;
   /** 无条件挤压量（行首起始标点、行尾句读、连续标点对），成行即生效、与 squeezed 无关 */
@@ -289,6 +299,8 @@ function pushSeg(line: Line, token: Token): void {
   }
   line.width += token.width;
   line.squeeze += token.squeeze;
+  line.quoteSqueeze += token.quoteSqueeze ?? 0;
+  if (!line.hasCjk && hasFullWidth(token.text)) line.hasCjk = true;
   // 公式比正文高，行高得按它的实际高度算，否则上下行会咬在一起
   const mh = token.run.math?.length ? mathOf(token.run, 1) : null;
   line.size = Math.max(line.size, mh ? (mh.h + mh.d) / 1.2 : token.run.size);
@@ -296,12 +308,22 @@ function pushSeg(line: Line, token: Token): void {
 
 function wrap(tokens: Token[], maxWidth: number, wrapOn: boolean, firstIndent: number): Line[] {
   const lines: Line[] = [];
-  const blank = (): Line => ({ segs: [], width: 0, size: 0, squeeze: 0, squeezed: false, baseSqueeze: 0 });
+  const blank = (): Line => ({
+    segs: [],
+    width: 0,
+    size: 0,
+    squeeze: 0,
+    quoteSqueeze: 0,
+    hasCjk: false,
+    squeezed: false,
+    baseSqueeze: 0,
+  });
   let line: Line = blank();
   // 悬挂缩进（firstIndent < 0）把首行起点向左拉出 marL，右边界不变，故首行可用宽为 maxWidth - firstIndent。
   let limit = Math.max(1, maxWidth - firstIndent);
 
   const flush = (): void => {
+    if (line.hasCjk) line.squeeze += line.quoteSqueeze;
     // 自然宽度放不下、挤掉标点的空半格才放得下 —— 那就挤
     line.squeezed = line.width > limit && line.width - line.squeeze <= limit;
     // 断行判定按全角，成行的无条件挤压只影响有效宽度，不反过来影响断行
@@ -317,7 +339,9 @@ function wrap(tokens: Token[], maxWidth: number, wrapOn: boolean, firstIndent: n
       continue;
     }
     // 挤压优先于断行：先看挤掉标点空半格后放不放得下，放不下才断；项目符号不得单独留在一行。
-    const fits = line.width + token.width - (line.squeeze + token.squeeze) <= limit;
+    const nextHasCjk = line.hasCjk || hasFullWidth(token.text);
+    const availSqueeze = line.squeeze + token.squeeze + (nextHasCjk ? line.quoteSqueeze + (token.quoteSqueeze ?? 0) : 0);
+    const fits = line.width + token.width - availSqueeze <= limit;
     if (wrapOn && line.width > 0 && !fits && line.segs.some((seg) => !seg.bullet)) {
       if (token.space) continue; // 行尾空格丢弃
       flush();
@@ -335,7 +359,8 @@ function wrap(tokens: Token[], maxWidth: number, wrapOn: boolean, firstIndent: n
  * 输出挤压标记。判断复用这里的分词与断行，两条路径的结论因此一致。
  */
 export function paraNeedsSqueeze(p: Paragraph, maxWidth: number, scale: number, wrapOn: boolean, measurer?: TextMeasure): boolean {
-  if (maxWidth <= 0 || !p.runs.some((run) => squeezeTotal(run.text) > 0)) return false;
+  const allowQuotes = p.runs.some((run) => hasFullWidth(run.text));
+  if (maxWidth <= 0 || !p.runs.some((run) => squeezeTotal(run.text, allowQuotes) > 0)) return false;
   const bullet = bulletToken(p, scale, measurer);
   const runs = p.runs.map((run, runIndex) => ({ run, runIndex, bullet: false }));
   const tokens = [...(bullet ? [bullet] : []), ...tokenize(runs, scale, measurer)];
@@ -525,8 +550,9 @@ export function layoutText(t: TextBody, w: number, h: number, opts: TextLayoutOp
   buckets.forEach((bucket, columnIndex) => {
     let y = pt;
     const contentHeight = itemsHeight(bucket);
-    if (anchor === 'middle') y = pt + Math.max(0, (h - pt - pb - contentHeight) / 2);
-    else if (anchor === 'bottom') y = Math.max(pt, h - pb - contentHeight);
+    // 溢出时允许向框外对称/向上延伸，与 HTML（flex justify-content:center/flex-end）及 PowerPoint 一致。
+    if (anchor === 'middle') y = pt + (h - pt - pb - contentHeight) / 2;
+    else if (anchor === 'bottom') y = h - pb - contentHeight;
     const originX = pl + columnIndex * (colW + gap);
 
     for (const { lp, line, paragraphIndex, li, padTop } of bucket) {
