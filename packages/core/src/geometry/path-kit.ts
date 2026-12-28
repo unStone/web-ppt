@@ -296,11 +296,25 @@ export function tabs(kind: 'q' | 'c' | 's'): PathFn {
   };
 }
 
-export function waveEdge(y: number, w: number, amp: number, reverse: boolean): string {
-  const q = w / 4;
+/** 取调节值并按 ECMA-376 pin 边界限幅（100000 制，返回原始标度值） */
+export const pinAdj = (a: Adj, key: string, dflt: number, lo: number, hi: number): number => {
+  const raw = a[key];
+  const v = typeof raw === 'number' && Number.isFinite(raw) ? raw : dflt;
+  return Math.min(hi, Math.max(lo, v));
+};
+
+/**
+ * ECMA-376 单周期波浪边（用于 wave / doubleWave）：
+ * 控制点落在三等分点处（使 x(t) 严格线性）且纵向偏移 dy = y1 * 10/3，
+ * 正向从 x0→x1 先凹后凸（左谷右峰），反向从 x1→x0 与顶边平行。
+ */
+export function waveEdge(x0: number, x1: number, y: number, dy: number, reverse: boolean): string {
+  const span = x1 - x0;
+  const xa = x0 + span / 3;
+  const xb = x0 + (span * 2) / 3;
   return reverse
-    ? `C ${n(w - q)} ${n(y + amp)} ${n(q)} ${n(y - amp)} 0 ${n(y)}`
-    : `C ${n(q)} ${n(y - amp)} ${n(q * 3)} ${n(y + amp)} ${n(w)} ${n(y)}`;
+    ? `C ${n(xb)} ${n(y - dy)} ${n(xa)} ${n(y + dy)} ${n(x0)} ${n(y)}`
+    : `C ${n(xa)} ${n(y + dy)} ${n(xb)} ${n(y - dy)} ${n(x1)} ${n(y)}`;
 }
 
 /**
