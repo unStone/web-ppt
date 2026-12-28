@@ -114,8 +114,28 @@ export function parse3D(spPr: Element | null, ctx: ColorCtx): Shape3D | undefine
     direction = attr(rig, 'dir');
   if (light) out.lightRig = light;
   if (direction) out.lightDirection = direction;
-  if (bevelT) out.bevelTopWidth = emu(numAttr(bevelT, 'w') ?? 76200);
-  if (bevelB) out.bevelBottomWidth = emu(numAttr(bevelB, 'w') ?? 76200);
+  const lightRot = kid(rig, 'rot');
+  if (lightRot) {
+    const lx = (numAttr(lightRot, 'lat') ?? 0) / 60000;
+    const ly = (numAttr(lightRot, 'lon') ?? 0) / 60000;
+    const lz = (numAttr(lightRot, 'rev') ?? 0) / 60000;
+    if (lx || ly || lz) {
+      out.lightRotX = lx;
+      out.lightRotY = ly;
+      out.lightRotZ = lz;
+    }
+  }
+  if (bevelT) {
+    out.bevelTopWidth = emu(numAttr(bevelT, 'w') ?? 76200);
+    const prst = attr(bevelT, 'prst');
+    // 'circle' 是 ECMA-376 §20.1.5.1 的缺省斜角剖面；省略缺省值避免与 edit-core 默认写回产生额外键差异。
+    if (prst && prst !== 'circle') out.bevelTopPreset = prst;
+  }
+  if (bevelB) {
+    out.bevelBottomWidth = emu(numAttr(bevelB, 'w') ?? 76200);
+    const prst = attr(bevelB, 'prst');
+    if (prst && prst !== 'circle') out.bevelBottomPreset = prst;
+  }
   const rot = kid(camera, 'rot');
   if (rot) {
     out.rotX = (numAttr(rot, 'lat') ?? 0) / 60000;
