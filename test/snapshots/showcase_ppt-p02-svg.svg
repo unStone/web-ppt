@@ -28,7 +28,7 @@
 <g data-el="4097" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(24 14)">
 <path d="M 0 0 L 600 0 L 600 34 L 0 34 Z" fill="none" fill-rule="nonzero"/>
-<text x="7.2" y="26.06" text-anchor="start" xml:space="preserve">
+<text x="7.2" y="25.06" text-anchor="start" xml:space="preserve">
 <tspan font-size="24" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(31,56,100)" font-weight="700">效果 </tspan>
 <tspan font-size="24" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(31,56,100)" font-weight="700">· </tspan>
 <tspan font-size="24" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(31,56,100)" font-weight="700">填充</tspan>
@@ -77,7 +77,7 @@
 <g data-el="4103" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(40 374)">
 <path d="M 0 0 L 240 0 L 240 20 L 0 20 Z" fill="none" fill-rule="nonzero"/>
-<text x="120" y="14.83" text-anchor="middle" xml:space="preserve">
+<text x="120" y="14.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">线性渐变 </tspan>
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">45°</tspan>
 </text>
@@ -91,7 +91,7 @@
 <g data-el="4105" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(340 374)">
 <path d="M 0 0 L 240 0 L 240 20 L 0 20 Z" fill="none" fill-rule="nonzero"/>
-<text x="120" y="14.83" text-anchor="middle" xml:space="preserve">
+<text x="120" y="14.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">三色渐变 </tspan>
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">0°</tspan>
 </text>
@@ -105,7 +105,7 @@
 <g data-el="4107" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(640 374)">
 <path d="M 0 0 L 240 0 L 240 20 L 0 20 Z" fill="none" fill-rule="nonzero"/>
-<text x="120" y="14.83" text-anchor="middle" xml:space="preserve">
+<text x="120" y="14.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">径向渐变</tspan>
 </text>
 </g>
@@ -118,7 +118,7 @@
 <g data-el="4109" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(940 374)">
 <path d="M 0 0 L 240 0 L 240 20 L 0 20 Z" fill="none" fill-rule="nonzero"/>
-<text x="120" y="14.83" text-anchor="middle" xml:space="preserve">
+<text x="120" y="14.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">图案 </tspan>
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">diagCross</tspan>
 </text>
@@ -132,7 +132,7 @@
 <g data-el="4111" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(40 564)">
 <path d="M 0 0 L 240 0 L 240 20 L 0 20 Z" fill="none" fill-rule="nonzero"/>
-<text x="120" y="14.83" text-anchor="middle" xml:space="preserve">
+<text x="120" y="14.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">图案 </tspan>
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">horz</tspan>
 </text>
@@ -146,7 +146,7 @@
 <g data-el="4113" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(340 564)">
 <path d="M 0 0 L 240 0 L 240 20 L 0 20 Z" fill="none" fill-rule="nonzero"/>
-<text x="120" y="14.83" text-anchor="middle" xml:space="preserve">
+<text x="120" y="14.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">半透明 </tspan>
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">40%</tspan>
 </text>
@@ -160,7 +160,7 @@
 <g data-el="4115" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(640 564)">
 <path d="M 0 0 L 240 0 L 240 20 L 0 20 Z" fill="none" fill-rule="nonzero"/>
-<text x="120" y="14.83" text-anchor="middle" xml:space="preserve">
+<text x="120" y="14.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">lumMod 75%</tspan>
 </text>
 </g>
@@ -173,7 +173,7 @@
 <g data-el="4117" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(940 564)">
 <path d="M 0 0 L 240 0 L 240 20 L 0 20 Z" fill="none" fill-rule="nonzero"/>
-<text x="120" y="14.83" text-anchor="middle" xml:space="preserve">
+<text x="120" y="14.03" text-anchor="middle" xml:space="preserve">
 <tspan font-size="12" font-family="'Arial','Arial Unicode MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(64,64,64)">tint 40%</tspan>
 </text>
 </g>

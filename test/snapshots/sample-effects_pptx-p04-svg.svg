@@ -34,7 +34,7 @@
 <g data-el="168" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(40 176)">
 <path d="M 0 0 L 260 0 L 260 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="130" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="130" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">textStop（未实现 → 普通排版）</tspan>
 </text>
 </g>
@@ -50,7 +50,7 @@
 <g data-el="170" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(330 176)">
 <path d="M 0 0 L 260 0 L 260 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="130" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="130" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">textNoShape（无变形）</tspan>
 </text>
 </g>
@@ -75,7 +75,7 @@
 <g data-el="172" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(640 200)">
 <path d="M 0 0 L 300 0 L 300 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="150" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="150" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">变形 + 倒影</tspan>
 </text>
 </g>
@@ -95,7 +95,7 @@
 <g data-el="174" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(970 200)">
 <path d="M 0 0 L 280 0 L 280 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="140" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="140" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">变形 + 外阴影</tspan>
 </text>
 </g>
@@ -120,7 +120,7 @@
 <g data-el="176" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(40 456)">
 <path d="M 0 0 L 560 0 L 560 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="280" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="280" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">RTL：direction=rtl，前两段物理左对齐、第三段右对齐</tspan>
 </text>
 </g>
@@ -145,7 +145,7 @@
 <g data-el="178" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(640 456)">
 <path d="M 0 0 L 560 0 L 560 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="280" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="280" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">LTR 对照</tspan>
 </text>
 </g>

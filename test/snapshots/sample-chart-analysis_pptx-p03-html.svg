@@ -6,7 +6,7 @@
 <g transform="translate(64 24)">
 <foreignObject width="1152" height="78" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:1152px;height:78px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:4.8px 9.6px 4.8px 9.6px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;font-size:37.33px;line-height:1.2;white-space:pre-wrap;word-break:break-word;">
 <span style="font-size:37.33px;color:rgb(31,56,100);font-weight:700;font-family:'Trebuchet MS','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">折线图 · 标记 / 平滑 / 缺口 / 负值</span>
 </div>
 </div>
@@ -19,7 +19,7 @@
 <g transform="translate(7.33 7.33)">
 <foreignObject width="1105.33" height="32.8" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:1105.33px;height:32.8px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:18.67px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:18.67px;color:rgb(31,56,100);font-weight:700;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">月度净增（折线 + 标记）</span>
 </div>
 </div>
@@ -61,7 +61,7 @@
 <g transform="translate(98.97 514)">
 <foreignObject width="27.07" height="18.67" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:27.07px;height:18.67px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">1月</span>
 </div>
 </div>
@@ -70,7 +70,7 @@
 <g transform="translate(230.9 514)">
 <foreignObject width="27.07" height="18.67" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:27.07px;height:18.67px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">2月</span>
 </div>
 </div>
@@ -79,7 +79,7 @@
 <g transform="translate(362.83 514)">
 <foreignObject width="27.07" height="18.67" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:27.07px;height:18.67px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">3月</span>
 </div>
 </div>
@@ -88,7 +88,7 @@
 <g transform="translate(494.77 514)">
 <foreignObject width="27.07" height="18.67" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:27.07px;height:18.67px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">4月</span>
 </div>
 </div>
@@ -97,7 +97,7 @@
 <g transform="translate(626.7 514)">
 <foreignObject width="27.07" height="18.67" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:27.07px;height:18.67px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">5月</span>
 </div>
 </div>
@@ -106,7 +106,7 @@
 <g transform="translate(758.63 514)">
 <foreignObject width="27.07" height="18.67" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:27.07px;height:18.67px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">6月</span>
 </div>
 </div>
@@ -115,7 +115,7 @@
 <g transform="translate(890.57 514)">
 <foreignObject width="27.07" height="18.67" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:27.07px;height:18.67px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">7月</span>
 </div>
 </div>
@@ -124,7 +124,7 @@
 <g transform="translate(1022.5 514)">
 <foreignObject width="27.07" height="18.67" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:27.07px;height:18.67px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:flex-start;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">8月</span>
 </div>
 </div>
@@ -133,7 +133,7 @@
 <g transform="translate(12.67 498.67)">
 <foreignObject width="27.87" height="18.67" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:27.87px;height:18.67px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">-50</span>
 </div>
 </div>
@@ -142,7 +142,7 @@
 <g transform="translate(26.8 444.43)">
 <foreignObject width="13.73" height="18.67" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:13.73px;height:18.67px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">0</span>
 </div>
 </div>
@@ -151,7 +151,7 @@
 <g transform="translate(19.73 390.2)">
 <foreignObject width="20.8" height="18.67" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:20.8px;height:18.67px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">50</span>
 </div>
 </div>
@@ -160,7 +160,7 @@
 <g transform="translate(12.67 335.97)">
 <foreignObject width="27.87" height="18.67" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:27.87px;height:18.67px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">100</span>
 </div>
 </div>
@@ -169,7 +169,7 @@
 <g transform="translate(12.67 281.73)">
 <foreignObject width="27.87" height="18.67" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:27.87px;height:18.67px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">150</span>
 </div>
 </div>
@@ -178,7 +178,7 @@
 <g transform="translate(12.67 227.5)">
 <foreignObject width="27.87" height="18.67" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:27.87px;height:18.67px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">200</span>
 </div>
 </div>
@@ -187,7 +187,7 @@
 <g transform="translate(12.67 173.27)">
 <foreignObject width="27.87" height="18.67" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:27.87px;height:18.67px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">250</span>
 </div>
 </div>
@@ -196,7 +196,7 @@
 <g transform="translate(12.67 119.03)">
 <foreignObject width="27.87" height="18.67" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:27.87px;height:18.67px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">300</span>
 </div>
 </div>
@@ -205,7 +205,7 @@
 <g transform="translate(12.67 64.8)">
 <foreignObject width="27.87" height="18.67" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:27.87px;height:18.67px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:right;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">350</span>
 </div>
 </div>
@@ -268,7 +268,7 @@
 <g transform="translate(576.17 201.3)">
 <foreignObject width="84.15" height="17.17" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:84.15px;height:17.17px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:12.27px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:12.27px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">y = 24x + 98</span>
 </div>
 </div>
@@ -277,7 +277,7 @@
 <g transform="translate(594.88 182.12)">
 <foreignObject width="46.74" height="17.17" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:46.74px;height:17.17px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:center;padding-left:0px;text-indent:0px;font-size:12.27px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:12.27px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">R² = 1</span>
 </div>
 </div>
@@ -367,7 +367,7 @@
 <g transform="translate(333.6 40.13)">
 <foreignObject width="59.33" height="23.33" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:59.33px;height:23.33px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">新增用户</span>
 </div>
 </div>
@@ -379,7 +379,7 @@
 <g transform="translate(419.6 40.13)">
 <foreignObject width="101.07" height="23.33" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:101.07px;height:23.33px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">线性 (新增用户)</span>
 </div>
 </div>
@@ -391,7 +391,7 @@
 <g transform="translate(547.33 40.13)">
 <foreignObject width="127.73" height="23.33" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:127.73px;height:23.33px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">移动平均 (新增用户)</span>
 </div>
 </div>
@@ -406,7 +406,7 @@
 <g transform="translate(701.73 40.13)">
 <foreignObject width="99.33" height="23.33" style="overflow:visible">
 <div xmlns="http://www.w3.org/1999/xhtml" style="width:99.33px;height:23.33px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:0px 0px 0px 0px;overflow:visible;">
-<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;line-height:1.15;white-space:pre;word-break:break-word;">
+<div style="margin:0px 0 0px 0;text-align:left;padding-left:0px;text-indent:0px;font-size:13.33px;line-height:1.15;white-space:pre;word-break:break-word;">
 <span style="font-size:13.33px;color:#20242B;font-family:'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;">净增（含流失）</span>
 </div>
 </div>

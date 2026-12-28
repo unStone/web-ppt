@@ -65,7 +65,7 @@
 <g data-el="103" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(76.53 64)">
 <path d="M 0 6.35 A 6.35 6.35 0 0 1 6.35 0 L 26.67 0 L 26.67 -12.7 L 67.31 0 L 154.94 0 A 6.35 6.35 0 0 1 161.29 6.35 L 161.29 6.35 L 161.29 6.35 L 161.29 16.51 L 161.29 33.02 A 6.35 6.35 0 0 1 154.94 39.37 L 67.31 39.37 L 26.67 39.37 L 26.67 39.37 L 6.35 39.37 A 6.35 6.35 0 0 1 0 33.02 L 0 16.51 L 0 6.35 L 0 6.35 Z" fill="rgb(62,112,174)" fill-rule="nonzero"/>
-<text x="80.77" y="34.75" text-anchor="middle" xml:space="preserve">
+<text x="80.77" y="30.39" text-anchor="middle" xml:space="preserve">
 <tspan font-size="32" font-family="'Calibri','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(255,255,255)" font-weight="700">Speaking</tspan>
 </text>
 </g>

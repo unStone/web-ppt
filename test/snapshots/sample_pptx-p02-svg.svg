@@ -47,10 +47,14 @@
 <path d="M 0 0 L 566.929 0 L 566.929 356.955 L 0 356.955 Z" fill="none" fill-rule="nonzero"/>
 <text x="9.6" y="27.26" text-anchor="start" xml:space="preserve">
 <tspan font-size="24" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">• </tspan>
+</text>
+<text x="39.6" y="27.26" text-anchor="start" xml:space="preserve">
 <tspan font-size="24" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">字符项目符号第一条</tspan>
 </text>
 <text x="9.6" y="56.06" text-anchor="start" xml:space="preserve">
 <tspan font-size="24" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">• </tspan>
+</text>
+<text x="39.6" y="56.06" text-anchor="start" xml:space="preserve">
 <tspan font-size="24" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">第二条，带换行</tspan>
 </text>
 <text x="39.6" y="79.87" text-anchor="start" xml:space="preserve">
@@ -58,10 +62,14 @@
 </text>
 <text x="9.6" y="107.26" text-anchor="start" xml:space="preserve">
 <tspan font-size="24" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">1. </tspan>
+</text>
+<text x="45.6" y="107.26" text-anchor="start" xml:space="preserve">
 <tspan font-size="24" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">自动编号一</tspan>
 </text>
 <text x="9.6" y="136.06" text-anchor="start" xml:space="preserve">
 <tspan font-size="24" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">2. </tspan>
+</text>
+<text x="45.6" y="136.06" text-anchor="start" xml:space="preserve">
 <tspan font-size="24" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(0,0,0)">自动编号二</tspan>
 </text>
 <text x="557.33" y="162.37" text-anchor="end" xml:space="preserve">

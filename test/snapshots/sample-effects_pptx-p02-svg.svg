@@ -69,7 +69,7 @@
 <g data-el="124" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(60 335)">
 <path d="M 0 0 L 260 0 L 260 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="130" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="130" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">alpha 90% / size 60%</tspan>
 </text>
 </g>
@@ -87,7 +87,7 @@
 <g data-el="126" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(460 335)">
 <path d="M 0 0 L 260 0 L 260 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="130" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="130" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">alpha 50% / size 35%</tspan>
 </text>
 </g>
@@ -105,7 +105,7 @@
 <g data-el="128" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(860 335)">
 <path d="M 0 0 L 260 0 L 260 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="130" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="130" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">alpha 30% / size 100%</tspan>
 </text>
 </g>
@@ -123,7 +123,7 @@
 <g data-el="130" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(60 635)">
 <path d="M 0 0 L 260 0 L 260 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="130" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="130" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">alpha 70% / 间距 12px</tspan>
 </text>
 </g>
@@ -144,7 +144,7 @@
 <g data-el="132" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(460 635)">
 <path d="M 0 0 L 260 0 L 260 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="130" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="130" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">倒影 + 文字</tspan>
 </text>
 </g>
@@ -164,7 +164,7 @@
 <g data-el="134" style="transform-box:fill-box;transform-origin:center">
 <g transform="translate(860 635)">
 <path d="M 0 0 L 260 0 L 260 18 L 0 18 Z" fill="none" fill-rule="nonzero"/>
-<text x="130" y="14.78" text-anchor="middle" xml:space="preserve">
+<text x="130" y="12.58" text-anchor="middle" xml:space="preserve">
 <tspan font-size="10.67" font-family="'Helvetica','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" fill="rgb(85,85,85)">倒影 + 外阴影</tspan>
 </text>
 </g>
