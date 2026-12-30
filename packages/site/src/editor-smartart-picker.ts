@@ -2,7 +2,6 @@ import type { Editor } from '@web-ppt/edit-core';
 import { SMART_ART_LAYOUTS, createSmartArtEditor } from '@web-ppt/edit-core/smartart';
 import { layoutNames } from './editor-smartart-data';
 import { setText, t } from './i18n/runtime';
-import { moveLanguageControl } from './i18n/controls';
 
 export function chooseSmartArt(editor: Editor, slideId: string, signal: AbortSignal, valid: () => boolean, openInspector: () => void) {
   if (document.querySelector('#smartArtPicker')) return;
@@ -44,7 +43,6 @@ export function chooseSmartArt(editor: Editor, slideId: string, signal: AbortSig
   const close = () => {
     if (!dialog.isConnected) return;
     signal.removeEventListener('abort', close);
-    restore();
     dialog.close();
     dialog.remove();
   };
@@ -80,7 +78,6 @@ export function chooseSmartArt(editor: Editor, slideId: string, signal: AbortSig
     dialog.querySelector('section')!.append(button);
   }
   document.body.append(dialog);
-  const restore = moveLanguageControl(dialog.querySelector('header')!);
   cancel.addEventListener('click', close);
   signal.addEventListener('abort', close, { once: true });
   dialog.addEventListener('close', close, { once: true });

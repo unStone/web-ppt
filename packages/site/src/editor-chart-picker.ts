@@ -1,6 +1,5 @@
 import type { Editor, ElementId, SlideId } from '@web-ppt/edit-core';
 import type { AddChartData, ChartKind } from '@web-ppt/edit-core/chart-authoring';
-import { moveLanguageControl } from './i18n/controls';
 
 type AddChartSeries = AddChartData['series'][number];
 
@@ -370,8 +369,7 @@ const pickerCss = `
 #chartPicker::backdrop{background:#0e1c3452;backdrop-filter:blur(2px)}
 #chartPicker [hidden]{display:none!important}
 #chartPicker header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px 20px 14px;border-bottom:1px solid #e6ecf4;flex:0 0 auto}
-#chartPicker .chart-head-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
-#chartPicker button[data-close]{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:#64748b;font-size:20px;line-height:1;cursor:pointer}
+#chartPicker button[data-close]{display:grid;place-items:center;flex:0 0 auto;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:#64748b;font-size:20px;line-height:1;cursor:pointer}
 #chartPicker button[data-close]:hover,#chartPicker button[data-close]:focus-visible{background:#f1f5f9;color:#0f172a}
 #chartPicker h2{margin:0;font-size:17px}
 #chartPicker header small{display:block;color:#5a6b84;font-size:12px;margin-top:3px}
@@ -418,7 +416,7 @@ export async function openChartPickerDialog(options: ChartPickerDialogOptions): 
   dialog.innerHTML = `<style>${pickerCss}</style>
     <header>
       <div><h2 id="chartPickerTitle"></h2><small data-subtitle></small></div>
-      <div class="chart-head-actions"><span data-lang-slot></span><button type="button" data-close aria-label="">×</button></div>
+      <button type="button" data-close aria-label="">×</button>
     </header>
     <form>
       <div class="chart-picker-body">
@@ -743,8 +741,6 @@ export async function openChartPickerDialog(options: ChartPickerDialogOptions): 
 
   resetDraft(currentKind);
   document.body.append(dialog);
-  // 借入到独立插槽以保持「语言切换 + 关闭」紧贴右上角，避免三子项 space-between 把关闭按钮挤到中间。
-  const restoreLanguage = moveLanguageControl(dialog.querySelector('[data-lang-slot]')!);
 
   return new Promise<ElementId | null>((resolve) => {
     let settled = false;
@@ -753,7 +749,6 @@ export async function openChartPickerDialog(options: ChartPickerDialogOptions): 
       if (settled) return;
       settled = true;
       options.signal?.removeEventListener('abort', onAbort);
-      restoreLanguage();
       if (dialog.open && typeof dialog.close === 'function') dialog.close();
       dialog.remove();
       resolve(id);

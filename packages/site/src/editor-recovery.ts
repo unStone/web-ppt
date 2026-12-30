@@ -8,7 +8,6 @@ import {
 } from '@web-ppt/editor';
 import { message, type SiteNotice } from './i18n/message';
 import { setText } from './i18n/runtime';
-import { moveLanguageControl } from './i18n/controls';
 
 export interface SiteRecovery {
   openOptions(signal: AbortSignal): Pick<OpenEditorOptions, 'recovery'>;
@@ -63,12 +62,9 @@ export function createSiteRecovery(notice: SiteNotice): SiteRecovery {
   let decide: ((decision: RecoveryDecision) => void) | null = null;
   let syncedSession: EditorSession | null = null;
   let flushGeneration = 0;
-  let restoreLanguageControl: (() => void) | undefined;
 
   const choose = (decision: RecoveryDecision): void => {
     prompt.hidden = true;
-    restoreLanguageControl?.();
-    restoreLanguageControl = undefined;
     const resolve = decide;
     decide = null;
     resolve?.(decision);
@@ -90,7 +86,6 @@ export function createSiteRecovery(notice: SiteNotice): SiteRecovery {
     // 新打开已取代旧打开时，必须释放旧 Promise；否则过期解析会永远占着一条任务链。
     if (decide) choose('cancel');
     prompt.hidden = false;
-    restoreLanguageControl = moveLanguageControl(prompt.querySelector('span')!);
     setText(summary, '记录于 {updated} 更新，共 {count} 步；最近操作：{label}。', {
       updated: new Date(candidate.updatedAt),
       count: candidate.frameCount,

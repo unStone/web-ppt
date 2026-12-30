@@ -4,11 +4,17 @@ export async function runSiteResizeBrowserContract(context) {
   const { evaluate, click, waitFor } = context;
   const viewBox = "document.querySelector('#canvasMount [data-ppt-layer=static] svg')?.getAttribute('viewBox')";
   await openFixture(context, '/fixtures/sample-editor-resize.pptx', 'resize.pptx');
+  await click('[data-site-locale="en"]');
+  await waitFor("document.documentElement.lang === 'en'", '页头切英文验证页面尺寸');
   await click('#slideSizeTools');
   await waitFor("document.querySelector('#slideSizeDialog')?.open", '页面尺寸弹窗就绪');
-  await waitFor("document.querySelector('#slideSizeDialog')?.open", '页面尺寸弹窗');
-  await click('[data-site-locale="en"]');
   await waitFor("document.querySelector('#slideSizeTitle')?.textContent === 'Slide size'", '页面尺寸切英文');
+  if (
+    !(await evaluate(
+      "!document.querySelector('#slideSizeDialog').contains(document.querySelector('#siteLanguage')) && !!document.querySelector('.app-header #siteLanguage')",
+    ))
+  )
+    throw new Error('页面尺寸弹窗不应借走顶栏语言入口');
   await changeValue(context, '#slideSizeDialog [name=width]', '640');
   await changeValue(context, '#slideSizeDialog [name=height]', '400');
   await click('#slideSizeDialog [data-apply]');
@@ -32,9 +38,10 @@ export async function runSiteResizeBrowserContract(context) {
   await click('#slideSizeDialog [data-cancel]');
   await captureSaveAndReopen(context, 'resize-saved.pptx');
   await waitFor(`${viewBox} === '0 0 640 400'`, '保存重开保持画布');
+  await click('[data-site-locale="zh-CN"]');
+  await waitFor("document.documentElement.lang === 'zh-CN'", '页头切回中文');
   await click('#slideSizeTools');
   await waitFor("document.querySelector('#slideSizeDialog')?.open", '页面尺寸弹窗就绪');
-  await click('[data-site-locale="zh-CN"]');
   await waitFor("document.querySelector('#slideSizeTitle')?.textContent === '页面尺寸'", '页面尺寸切中文');
   await openFixture(context, '/fixtures/sample-editor-resize.pptx', 'resize-replacement.pptx');
   if (await evaluate("!!document.querySelector('#slideSizeDialog')")) throw new Error('换文稿未释放页面尺寸弹窗');

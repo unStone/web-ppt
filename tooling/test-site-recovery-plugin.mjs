@@ -48,11 +48,12 @@ try {
   const options = recovery.openOptions(signal).recovery;
   const pending = options.decide(candidate);
   assert.equal(prompt.hidden, false);
-  assert.equal(prompt.contains(control), true);
+  assert.equal(prompt.contains(control), false, '恢复提示不借走语言入口');
+  assert.equal(control.parentElement.id, 'localeHome', '语言入口保持在页头原位');
   await first.dispose();
   assert.equal(await pending, 'cancel', '卸载不能悬挂恢复决策');
   assert.equal(prompt.hidden, true);
-  assert.equal(control.parentElement.id, 'localeHome', '同一语言入口回到原位');
+  assert.equal(control.parentElement.id, 'localeHome', '同一语言入口留在原位');
   assert.equal(context.get('editorRecovery'), undefined, 'Cordis 撤销服务注册');
   const before = notices.length;
   options.onError(new Error('迟到的存储错误'));

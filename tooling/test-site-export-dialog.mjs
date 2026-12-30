@@ -64,6 +64,8 @@ try {
   const closed = showDocumentExport({ width: 100, height: 100, slides: [] }, 'demo', false, async () => new Uint8Array());
   const dialog = document.querySelector('#documentExportDialog'),
     format = dialog.querySelector('[name=format]');
+  assert.equal(dialog.contains(document.querySelector('#siteLanguage')), false);
+  assert.equal(document.querySelector('#siteLanguage').parentElement, document.body);
   format.value = 'vector';
   format.dispatchEvent(new window.Event('change'));
   const submit = dialog.querySelector('[type=submit]'),

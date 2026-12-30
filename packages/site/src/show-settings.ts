@@ -2,7 +2,6 @@ import type { Editor } from '@web-ppt/edit-core';
 import type { ShowSettings } from '@web-ppt/core';
 import { createShowEditor } from '@web-ppt/edit-core/show';
 import { setText, t } from './i18n/runtime';
-import { moveLanguageControl } from './i18n/controls';
 import type { SiteNotice } from './i18n/message';
 import { runPresentation } from './show-stage';
 import type { EditorSession } from '@web-ppt/editor';
@@ -122,7 +121,6 @@ export function showSettings(session: EditorSession, current: string, signal: Ab
   const close = () => {
     if (!dialog.isConnected) return;
     signal.removeEventListener('abort', close);
-    restore();
     dialog.close();
     dialog.remove();
   };
@@ -219,7 +217,6 @@ export function showSettings(session: EditorSession, current: string, signal: Ab
     });
   }
   document.body.append(dialog);
-  const restore = moveLanguageControl(dialog.querySelector('header')!);
   signal.addEventListener('abort', close, { once: true });
   dialog.addEventListener('close', close, { once: true });
   dialog.showModal();

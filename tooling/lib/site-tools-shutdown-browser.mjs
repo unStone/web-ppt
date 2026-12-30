@@ -144,8 +144,9 @@ export async function runToolsShutdownContract(source) {
         home = language.parentElement;
       document.querySelector('#shapeInspector [data-appearance-tools]').click();
       await until(() => document.querySelector('#appearanceDialog[open]'));
+      require(!document.querySelector('#appearanceDialog').contains(language) && language.parentElement === home, '外观窗口不借走语言入口');
       app.tools.reset();
-      require(!document.querySelector('#appearanceDialog') && language.parentElement === home, '切换文稿关闭外观窗口并归还语言入口');
+      require(!document.querySelector('#appearanceDialog') && language.parentElement === home, '切换文稿关闭外观窗口且语言入口仍在原位');
       document.querySelector('#commentsTools').click();
       await until(() => document.querySelector('#commentsPanel'));
       app.tools.reset();
@@ -153,6 +154,7 @@ export async function runToolsShutdownContract(source) {
       document.querySelector('#slideSizeTools').disabled = false;
       document.querySelector('#slideSizeTools').click();
       await until(() => document.querySelector('#slideSizeDialog[open]'));
+      require(!document.querySelector('#slideSizeDialog').contains(language) && language.parentElement === home, '尺寸窗口不借走语言入口');
       const savedTools = app.tools;
       document.querySelector('#mediaTools').disabled = false;
       document.querySelector('#mediaTools').click();
@@ -163,7 +165,7 @@ export async function runToolsShutdownContract(source) {
       await app.dispose();
       await new Promise((resolve) => setTimeout(resolve, 30));
       require(!document.querySelector('#mediaDialog'), '已卸载的异步媒体加载不能重新打开弹窗');
-      require(!document.querySelector('#slideSizeDialog') && language.parentElement === home, '卸载关闭尺寸窗口并立即归还语言入口');
+      require(!document.querySelector('#slideSizeDialog') && language.parentElement === home, '卸载关闭尺寸窗口且语言入口仍在原位');
       require(!document.querySelectorAll('[data-appearance-tools]').length, '卸载移除工具生成的外观入口');
       current = null;
       savedTools.sync();

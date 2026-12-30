@@ -1,7 +1,6 @@
 import type { Presentation } from '@web-ppt/core';
 import { download } from './download';
 import { setText, setMessage } from './i18n/runtime';
-import { moveLanguageControl } from './i18n/controls';
 import type { SiteMessage } from './i18n/message';
 import type { DocumentFontService } from './editor-document-fonts';
 
@@ -232,7 +231,6 @@ export function showDocumentExport(
     })();
   };
   document.body.append(dialog);
-  const restoreLanguage = moveLanguageControl(dialog.querySelector('header')!);
   dialog.showModal();
   const cancel = () => {
     if (!controller) dialog.close();
@@ -243,7 +241,6 @@ export function showDocumentExport(
       'close',
       () => {
         lifetime?.removeEventListener('abort', cancel);
-        restoreLanguage();
         dialog.remove();
         resolve();
       },

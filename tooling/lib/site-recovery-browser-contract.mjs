@@ -35,7 +35,8 @@ export async function runSiteRecoveryBrowserContract(context) {
   try {
     await requestOpen('recovery-native-restored.pptx');
     await waitFor("!document.querySelector('#recoveryPrompt').hidden", '实际存储中的未保存记录触发恢复选择');
-    assert.equal(await evaluate("document.querySelector('#recoveryPrompt').contains(document.querySelector('#siteLanguage'))"), true);
+    assert.equal(await evaluate("document.querySelector('#recoveryPrompt').contains(document.querySelector('#siteLanguage'))"), false);
+    assert.equal(await evaluate("document.querySelector('#siteLanguage').parentElement === globalThis.__recoveryLanguageHome"), true);
     await click('#restoreRecovery');
     await ready('recovery-native-restored.pptx');
     assert.equal(await count(), original + 1, '更换文稿后仍恢复未保存的新增页');

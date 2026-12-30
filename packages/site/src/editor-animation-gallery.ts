@@ -2,7 +2,6 @@ import type { Editor } from '@web-ppt/edit-core';
 import { createAnimationEditor, animationPresets, type GalleryStep, type GalleryEffect } from '@web-ppt/edit-core/animations';
 import type { Message } from './i18n/messages';
 import { setText, t } from './i18n/runtime';
-import { moveLanguageControl } from './i18n/controls';
 import { effects, optionLabels } from './gallery-labels';
 import { motionEditor } from './editor-motion-path';
 import { message, type SiteNotice } from './i18n/message';
@@ -94,8 +93,7 @@ export function showGallery(editor: Editor, slide: string, signal: AbortSignal, 
  #animationGallery li button:first-child{flex:1;text-align:left;overflow-wrap:anywhere}
  #animationGallery output{color:#a9350c;font-size:12px}
  </style><header><h2 id="galleryTitle"></h2></header><div class="gallery-columns"><section><div class="gallery-fields"></div></section><section><strong></strong><ol></ol><aside hidden></aside><output role="status"></output></section></div><footer></footer>`;
-  const header = dialog.querySelector('header')!,
-    fields = dialog.querySelector('.gallery-fields')!,
+  const fields = dialog.querySelector('.gallery-fields')!,
     timeline = dialog.querySelector('ol')!,
     status = dialog.querySelector('output')!,
     footer = dialog.querySelector('footer')!,
@@ -178,7 +176,6 @@ export function showGallery(editor: Editor, slide: string, signal: AbortSignal, 
   const close = () => {
     if (!dialog.isConnected) return;
     signal.removeEventListener('abort', close);
-    restore();
     dialog.close();
     dialog.remove();
   };
@@ -304,7 +301,6 @@ export function showGallery(editor: Editor, slide: string, signal: AbortSignal, 
   }
   render();
   document.body.append(dialog);
-  const restore = moveLanguageControl(header);
   signal.addEventListener('abort', close, { once: true });
   dialog.addEventListener('close', close, { once: true });
   dialog.showModal();

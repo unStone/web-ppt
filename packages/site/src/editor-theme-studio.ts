@@ -14,7 +14,6 @@ import {
 } from '@web-ppt/edit-core/xml';
 import { zipSync } from 'fflate';
 import { download } from './download';
-import { moveLanguageControl } from './i18n/controls';
 
 const CONTENT_TYPES_PART = '[Content_Types].xml';
 const CONTENT_TYPES_NS = 'http://schemas.openxmlformats.org/package/2006/content-types';
@@ -817,8 +816,7 @@ const studioCss = `
 .theme-studio-dialog [hidden]{display:none!important}
 .theme-studio-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 22px 14px;border-bottom:1px solid var(--soft-line,#e5e7eb)}
 .theme-studio-head strong,.theme-studio-head small{display:block}.theme-studio-head strong{font-size:18px}.theme-studio-head small{margin-top:4px;color:var(--muted,#6b7280)}
-.theme-studio-head-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
-.theme-studio-close{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted,#6b7280);font-size:22px;line-height:1;cursor:pointer}
+.theme-studio-close{display:grid;place-items:center;flex:0 0 auto;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:var(--muted,#6b7280);font-size:22px;line-height:1;cursor:pointer}
 .theme-studio-close:hover,.theme-studio-close:focus-visible{background:#f1f5f9;color:var(--ink,#111827)}
 .theme-studio-body{padding:16px 22px 22px;overflow:auto;max-height:calc(100vh - 130px);display:flex;flex-direction:column;gap:16px}
 .theme-studio-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border:1px solid var(--line,#e5e7eb);border-radius:12px;background:#f8fafc}
@@ -911,16 +909,12 @@ export function openThemeStudioDialog(options: ThemeStudioDialogOptions): Promis
   subEl.textContent = labels.subtitle;
   heading.append(titleEl, subEl);
 
-  const headActions = document.createElement('div');
-  headActions.className = 'theme-studio-head-actions';
-  const langSlot = document.createElement('span');
   const closeBtn = document.createElement('button');
   closeBtn.type = 'button';
   closeBtn.className = 'theme-studio-close';
   closeBtn.setAttribute('aria-label', labels.close);
   closeBtn.textContent = '×';
-  headActions.append(langSlot, closeBtn);
-  head.append(heading, headActions);
+  head.append(heading, closeBtn);
 
   const body = document.createElement('div');
   body.className = 'theme-studio-body';
@@ -1065,11 +1059,9 @@ export function openThemeStudioDialog(options: ThemeStudioDialogOptions): Promis
 
   return new Promise<void>((resolve) => {
     let closed = false;
-    const restoreLanguage = moveLanguageControl(langSlot);
     const finish = () => {
       if (closed) return;
       closed = true;
-      restoreLanguage();
       grid.removeEventListener('click', onPresetClick);
       importBtn.removeEventListener('click', onImportClick);
       exportBtn.removeEventListener('click', onExportClick);

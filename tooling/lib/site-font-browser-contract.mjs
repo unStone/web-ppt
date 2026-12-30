@@ -27,12 +27,27 @@ export async function runSiteFontBrowserContract(context) {
     `生产缺字检查必须加载实际独占 Worker：${JSON.stringify(active.result.targetInfos)}；诊断：${await evaluate("document.querySelector('#fontIssues').textContent")}`,
   );
   assert.equal(
+    await evaluate(
+      "!document.querySelector('#fontDialog').contains(document.querySelector('#siteLanguage')) && !!document.querySelector('.app-header #siteLanguage')",
+    ),
+    true,
+    '字体弹窗不应借走顶栏语言入口',
+  );
+  assert.equal(
     await evaluate("document.querySelectorAll('#fontIssues > li').length"),
     7,
     '合法 Latin / Han / 连字与组合音标不应被报告为整形失败',
   );
-  await click('#fontDialog [data-site-locale="en"]');
-  await waitFor("document.querySelector('#fontDialogTitle').textContent==='Fonts and missing glyphs'", '生产字体英文目录');
+  await click('#closeFontDialog');
+  await waitFor("!document.querySelector('#fontDialog')", '关闭中文缺字工具');
+  await click('[data-site-locale="en"]');
+  await waitFor("document.documentElement.lang === 'en'", '页头切换英文');
+  await click('#fontTools');
+  await waitFor(
+    "document.querySelector('#fontDialogTitle')?.textContent==='Fonts and missing glyphs' && !document.querySelector('#checkFonts').disabled",
+    '生产字体英文目录',
+    400,
+  );
   assert.equal(await evaluate("document.querySelector('#embeddedFontStatus').textContent.includes('preview and printing')"), true);
   await evaluate(
     `(async()=>{
@@ -47,8 +62,16 @@ export async function runSiteFontBrowserContract(context) {
   await waitFor("!document.querySelector('#applyFontFile').disabled", '生产本机字体替换');
   assert.equal(await evaluate("document.querySelector('#fontError').textContent"), '');
   assert.equal(await evaluate("document.querySelector('#fontScopeHint').textContent.includes('not written to the PPTX')"), true);
-  await click('#fontDialog [data-site-locale="zh-CN"]');
-  await waitFor("document.querySelector('#fontDialogTitle').textContent==='字体与缺字'", '生产字体切回中文');
+  await click('#closeFontDialog');
+  await waitFor("!document.querySelector('#fontDialog')", '关闭英文缺字工具');
+  await click('[data-site-locale="zh-CN"]');
+  await waitFor("document.documentElement.lang === 'zh-CN'", '页头切回中文');
+  await click('#fontTools');
+  await waitFor(
+    "document.querySelector('#fontDialogTitle')?.textContent==='字体与缺字' && !document.querySelector('#checkFonts').disabled",
+    '生产字体切回中文',
+    400,
+  );
   await click('#closeFontDialog');
   await openFixture(context, '/fixtures/sample-editor-text.pptx', 'sample-editor-text.pptx');
   assert.equal(

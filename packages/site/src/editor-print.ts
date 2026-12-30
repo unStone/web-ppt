@@ -5,7 +5,6 @@ import type { DocumentFontService } from './editor-document-fonts';
 import { exportVectorPdf, vectorPdfFailure, vectorPdfNotices } from './editor-vector-pdf';
 import { setText, setMessage, setAttributeText } from './i18n/runtime';
 import { download } from './download';
-import { moveLanguageControl } from './i18n/controls';
 
 export function printPanel(
   pres: Presentation,
@@ -167,7 +166,6 @@ export function printPanel(
   };
   form.onchange = sync;
   document.body.append(dialog);
-  const restore = moveLanguageControl(dialog.querySelector('header')!);
   return new Promise<void>((resolve) => {
     const close = () => {
       if (task) {
@@ -176,7 +174,6 @@ export function printPanel(
       }
       if (!dialog.isConnected) return;
       lifetime?.removeEventListener('abort', close);
-      restore();
       dialog.close();
       dialog.remove();
       resolve();

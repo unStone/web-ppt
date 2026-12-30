@@ -2,7 +2,6 @@ import type { EditorSession, SlideEditor } from '@web-ppt/editor';
 import { createMediaEditor, MAX_MEDIA_BYTES, type AddMediaCommand, type MediaPoster } from '@web-ppt/editor/media';
 import { createMediaPreview } from './editor-media-preview';
 import { setText, setMessage } from './i18n/runtime';
-import { moveLanguageControl } from './i18n/controls';
 import { message, type SiteMessage, type SiteNotice } from './i18n/message';
 
 interface MediaContext {
@@ -152,7 +151,6 @@ export function showMediaTools(context: () => MediaContext, notice: SiteNotice, 
   const close = (): void => {
     if (!dialog.isConnected) return;
     preview?.destroy();
-    restoreLanguage();
     dialog.close();
     dialog.remove();
     onClose();
@@ -236,7 +234,6 @@ export function showMediaTools(context: () => MediaContext, notice: SiteNotice, 
   };
   sync();
   document.body.append(dialog);
-  const restoreLanguage = moveLanguageControl(dialog.querySelector('.media-head')!);
   dialog.showModal();
   return close;
 }
