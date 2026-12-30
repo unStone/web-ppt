@@ -136,8 +136,8 @@
     "test:animation:dist": "node tooling/test-animation-gallery.mjs --dist && node tooling/test-animation-acceptance.mjs --dist"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
-    "@microsoft/api-extractor": "7.61.1",
+    "@biomejs/biome": "2.6.12",
+    "@microsoft/api-extractor": "7.61.2",
     "@modelcontextprotocol/sdk": "1.32.3",
     "@npmcli/arborist": "9.9.1",
     "@npmcli/map-workspaces": "5.0.3",
