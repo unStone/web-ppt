@@ -4,7 +4,6 @@ import type { DocumentFontService, EmbeddedFontStatus } from './editor-document-
 import { inspectDocumentFonts } from './editor-font-diagnostics';
 import { fontProblemMessage } from './editor-font-labels';
 import { setText, setMessage } from './i18n/runtime';
-import { moveLanguageControl } from './i18n/controls';
 import { message, type SiteMessage } from './i18n/message';
 
 interface FontToolsContext {
@@ -187,7 +186,6 @@ export function showFontTools(context: () => FontToolsContext, onClose: () => vo
     if (signal.aborted) return;
     lifetime.abort();
     unsubscribe();
-    restoreLanguage();
     dialog.close();
     dialog.remove();
     onClose();
@@ -231,7 +229,6 @@ export function showFontTools(context: () => FontToolsContext, onClose: () => vo
     { signal },
   );
   document.body.append(dialog);
-  const restoreLanguage = moveLanguageControl(dialog.querySelector('.font-head')!);
   dialog.showModal();
   void run(check);
   return close;

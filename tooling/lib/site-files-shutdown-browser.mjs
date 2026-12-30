@@ -121,7 +121,7 @@ export async function runFilesShutdownContract(sourceUrl) {
       }
     }
 
-    // 未提交的模态导出没有文件交付，退出应取消选择并归还同一语言入口。
+    // 未提交的模态导出没有文件交付，打开时不借走语言入口，退出应取消选择并关闭窗口。
     const app = await createEditorApplication(host, notice, fileHost);
     try {
       session = await openEditor(bytes);
@@ -130,10 +130,12 @@ export async function runFilesShutdownContract(sourceUrl) {
         home = language.parentElement;
       const exporting = app.files.exportDocument(session, 'pending-export.pptx');
       for (let i = 0; i < 100 && !document.querySelector('#documentExportDialog[open]'); i++) await delay();
-      require(document.querySelector('#documentExportDialog[open]')?.contains(language), '真实导出窗口已经打开');
+      require(document.querySelector('#documentExportDialog[open]')
+        && !document.querySelector('#documentExportDialog').contains(language)
+        && language.parentElement === home, '真实导出窗口已经打开且不借走语言入口');
       await app.dispose();
       await exporting;
-      require(!document.querySelector('#documentExportDialog') && language.parentElement === home, '退出取消导出选择并归还语言入口');
+      require(!document.querySelector('#documentExportDialog') && language.parentElement === home, '退出取消导出选择且语言入口仍在原位');
     } finally {
       await app.dispose();
     }

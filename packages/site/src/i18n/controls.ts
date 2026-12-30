@@ -1,4 +1,4 @@
-/** 原生模态框会让页头 inert；把同一个语言入口暂借给对话框，不复制状态或 id。 */
+/** 仅用于全屏、放映舞台和全视口预览浮层这类遮住页头的场景；编辑器工具弹窗保持页头原位不借入。 */
 export function moveLanguageControl(host: Element): () => void {
   const control = document.querySelector('#siteLanguage');
   if (!control || host.contains(control)) return () => {};

@@ -23,12 +23,12 @@
 |---|---|
 | 打开 / 保存 / 图片 ZIP、任务中切语言、失败与旧格式转换 | [文件](../../tooling/lib/site-i18n-files-contract.mjs)、[错误与转换](../../tooling/lib/site-i18n-errors-contract.mjs)：真实下载字节、原文件名、取消保持会话、文件任务锁与完成后恢复 |
 | 模板按需新建与取消 | [模板](../../tooling/lib/site-i18n-template-contract.mjs)：四个入口、三套设计名称、弹层身份、Esc 与重新打开；未选择前不替换当前文件 |
-| 本机恢复 / 放弃、写入 / 失败、冷恢复后续编 | [恢复](../../tooling/lib/site-i18n-recovery-contract.mjs)：真实 IndexedDB 事务中止、失败不损伤文稿和历史、保存副本重开后正常落盘；恢复决策中切语言不代替决策 |
+| 本机恢复 / 放弃、写入 / 失败、冷恢复后续编 | [恢复](../../tooling/lib/site-i18n-recovery-contract.mjs)：真实 IndexedDB 事务中止、失败不损伤文稿和历史、保存副本重开后正常落盘；中英文冷启动提示与恢复/放弃不借走顶栏语言入口 |
 | 默认示例 HTTP / 网络失败、异步竞态 | [示例启动](../../tooling/lib/site-i18n-bootstrap-contract.mjs)：无文稿不误报可编辑；切语言、打开/新建、编辑与保存重开；迟到响应不能覆盖本地文件 |
 | 首页动态信息、查看器导航与全屏 | [查看器](../../tooling/lib/site-i18n-viewer-contract.mjs)、[控件](../../tooling/lib/site-viewer-controls-contract.mjs)：下载/解析、页码、查看器身份与复制成功/失败/恢复 |
 | 样本卡片与预览、失败重开、迟到请求 | [样本](../../tooling/lib/site-i18n-gallery-contract.mjs)：动态导航保留语言，样本标题/署名/出处不翻译，关闭与重开隔离请求 |
 | 首页架构图、疑难案例与更多样本 | [首页](../../tooling/lib/site-i18n-home-contract.mjs)：产品展示与源样本分离，案例下载失败提示与实际文稿超链接反馈 |
-| 媒体插入 / 海报 / 外链与原生播放 | [媒体](../../tooling/lib/site-i18n-media-contract.mjs)：真实媒体文件、校验、等待中切语言、撤销/重做、错误降级与播放器状态保持 |
+| 媒体插入 / 海报 / 外链与原生播放 | [媒体](../../tooling/lib/site-i18n-media-contract.mjs)：真实媒体文件、校验、读取锁定、撤销/重做、中英文错误降级与播放器状态保持 |
 | 图表数据编辑与只读分支 | [图表](../../tooling/lib/site-i18n-chart-contract.mjs)：类别/散点/气泡/组合图、输入与光标、加载失败、原始数据与保存重开 |
 | 查找替换 / 格式刷 | [产品工具](../../tooling/lib/site-i18n-product-tools-contract.mjs)：跨页命中、非法输入与恢复、原生键盘不能绕过禁用、历史与格式应用 |
 | 页面备注 / 切换 / 动画时间线 | [页面工具](../../tooling/lib/site-i18n-slide-tools-contract.mjs)：枚举值不变、原文备注/动画目标、未提交输入、排序与保存重开 |
@@ -36,7 +36,7 @@
 | 动画预览 / 长按与通用反馈 | [反馈](../../tooling/lib/site-i18n-feedback-contract.mjs)：真实 WAAPI 和触点、预览取消不误报成功、过期任务不覆盖新状态 |
 | 选择窗格及画布编辑上下文名称 | [对象树](../../tooling/lib/site-i18n-accessibility-contract.mjs)、[搜索/文字/单元格/文件输入](../../tooling/lib/site-i18n-view-labels-contract.mjs)：真实无障碍树、焦点/选区/草稿与继承状态 |
 | 空占位符编辑提示 | [占位符](../../tooling/lib/site-i18n-placeholder-contract.mjs)：语言原地切换、模式/缩放、真实双击、撤销重做、保存重开不写入产品提示 |
-| 三页与模板/恢复/媒体/预览浮层的语言入口 | [共用输入矩阵](../../tooling/lib/site-language-input-contract.mjs)：320px 触点可达，原生 Tab / Shift+Tab / Enter；单一入口暂借后归还 |
+| 三页顶栏与全屏/放映/样本预览浮层的语言入口 | [共用输入矩阵](../../tooling/lib/site-language-input-contract.mjs)：320px 触点可达，原生 Tab / Shift+Tab / Enter；编辑器工具弹窗不借走入口，仅全屏/放映/样本预览浮层暂借后归还 |
 
 ## 完成门禁
 

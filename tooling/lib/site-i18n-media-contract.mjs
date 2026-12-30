@@ -16,29 +16,35 @@ export async function runSiteI18nMediaContract(context) {
   ) {
     throw new Error('媒体字段及选项的可访问名称未翻译');
   }
+  if (
+    !(await evaluate(
+      "!document.querySelector('#mediaDialog').contains(document.querySelector('#siteLanguage')) && !!document.querySelector('.app-header #siteLanguage')",
+    ))
+  ) {
+    throw new Error('媒体对话框不应借走页头语言入口');
+  }
   await changeValue(context, '#mediaSource', 'external');
   const address = await evaluate("location.origin + '/missing-media.wav?原文=复制&lang=zh-CN'");
   await changeValue(context, '#mediaUrl', address);
-  await evaluate(`(() => {
-    globalThis.__mediaLanguageDialog = document.querySelector('#mediaDialog');
-    globalThis.__mediaLanguageCanvas = document.querySelector('#canvasMount').firstElementChild;
-  })()`);
-  await click('#mediaDialog [data-site-locale="zh-CN"]');
-  await waitFor("document.querySelector('#mediaDialogTitle').textContent === '音视频与海报'", '媒体对话框内切中文');
   if (
-    !(await evaluate(`globalThis.__mediaLanguageDialog === document.querySelector('#mediaDialog')
-    && globalThis.__mediaLanguageCanvas === document.querySelector('#canvasMount').firstElementChild
-    && document.querySelector('#mediaSource').value === 'external'
+    !(await evaluate(`document.querySelector('#mediaSource').value === 'external'
     && document.querySelector('#mediaUrl').value === ${JSON.stringify(address)}`))
   )
-    throw new Error('语言切换重建媒体工具或改写了用户地址');
-  await runSiteLanguageInputContract(context, '媒体对话框');
+    throw new Error('外链地址输入被改写');
   await request('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await request('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
   await waitFor(
     "!document.querySelector('#mediaDialog') && !!document.querySelector('.app-header #siteLanguage')",
-    '取消媒体工具归还语言入口',
+    '取消媒体工具且语言入口留在页头',
   );
+  await click('[data-site-locale="zh-CN"]');
+  await waitFor("document.documentElement.lang === 'zh-CN'", '页头切中文验证媒体对话框');
+  await click('#mediaTools');
+  await waitFor("document.querySelector('#mediaDialogTitle')?.textContent === '音视频与海报'", '中文媒体工具标题');
+  await request('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await request('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+  await waitFor("!document.querySelector('#mediaDialog')", '取消中文媒体工具');
+  await runSiteLanguageInputContract(context, '媒体流程页头');
   await runMediaValidationContract(context);
   await runMediaPlaybackContract(context);
 }
@@ -57,22 +63,10 @@ async function runMediaPlaybackContract(context) {
   await click('#playSelectedMedia');
   await waitFor("document.querySelector('#mediaPreviewPlayer').ended", '真实 WAV 播放结束');
   await waitFor("document.querySelector('#mediaPlaybackStatus').textContent === 'Playback ended'", '播放结束英文状态');
-  await evaluate(
-    "globalThis.__languageMediaPlayer = document.querySelector('#mediaPreviewPlayer'); globalThis.__languageMediaTime = globalThis.__languageMediaPlayer.currentTime",
-  );
-  await click('#mediaDialog [data-site-locale="zh-CN"]');
-  await waitFor("document.querySelector('#mediaPlaybackStatus').textContent === '播放结束'", '结束状态原地切中文');
-  if (
-    !(await evaluate(`globalThis.__languageMediaPlayer === document.querySelector('#mediaPreviewPlayer')
-    && globalThis.__languageMediaPlayer.currentTime === globalThis.__languageMediaTime`))
-  )
-    throw new Error('切语言重建了播放器或重置了播放位置');
   await changeValue(context, '#mediaAction', 'poster');
   await uploadMedia(context, '#mediaPoster', '/assets/replacement.png', 'image/png', '原始海报.png');
-  await click('#mediaDialog [data-site-locale="en"]');
   await waitFor("document.querySelector('#insertMedia').textContent === 'Replace poster'", '替换动作英文名称');
-  if (!(await evaluate("document.querySelector('#mediaPoster').files[0].name === '原始海报.png'")))
-    throw new Error('语言切换清除了海报选择');
+  if (!(await evaluate("document.querySelector('#mediaPoster').files[0].name === '原始海报.png'"))) throw new Error('海报选择文件名丢失');
   await click('#insertMedia');
   await waitFor("document.querySelector('#statusText').textContent === 'Poster replaced'", '替换成功英文状态');
   await click('#mediaTools');
@@ -95,18 +89,24 @@ async function runMediaPlaybackContract(context) {
     "document.querySelector('#mediaPlaybackStatus').dataset.state === 'error' && document.querySelector('#playSelectedMedia').textContent === 'Retry playback'",
     '外链失败英文提示',
   );
-  await click('#mediaDialog [data-site-locale="zh-CN"]');
+  await click('#closeMediaDialog');
+  await waitFor("!document.querySelector('#mediaDialog')", '关闭英文外链试听');
+  await click('[data-site-locale="zh-CN"]');
+  await waitFor("document.documentElement.lang === 'zh-CN'", '页头切中文验证外链失败提示');
+  await click('#mediaTools');
+  await waitFor("document.querySelector('#mediaPreview h3')?.textContent === '选中媒体试听 / 播放'", '试听标题中文');
+  await click('#playSelectedMedia');
   await waitFor(
     "document.querySelector('#mediaPlaybackStatus').textContent.startsWith('外链不可用或浏览器无法解码此媒体；')",
-    '失败嵌套消息切中文',
+    '中文外链失败提示',
   );
   if (
     !(await evaluate(`document.querySelector('#mediaPreviewPlayer').getAttribute('src') === ${JSON.stringify(address)}
     && !document.querySelector('#mediaPreviewPoster').hidden`))
   )
-    throw new Error('切语言丢失了失效外链或海报');
+    throw new Error('重开丢失了失效外链或海报');
   await click('#closeMediaDialog');
-  await waitFor("!!document.querySelector('.app-header #siteLanguage')", '播放工具关闭归还语言入口');
+  await waitFor("!!document.querySelector('.app-header #siteLanguage')", '播放工具关闭后语言入口仍在页头');
 }
 
 async function runMediaValidationContract(context) {
@@ -115,13 +115,9 @@ async function runMediaValidationContract(context) {
   await waitFor("document.querySelector('#mediaDialog')?.open", '媒体校验工具');
   await click('#insertMedia');
   await waitFor("document.querySelector('#mediaError').textContent === 'Choose a media file'", '英文未选择文件错误');
-  await click('#mediaDialog [data-site-locale="zh-CN"]');
-  await waitFor("document.querySelector('#mediaError').textContent === '请选择媒体文件'", '错误消息原地切中文');
   await changeValue(context, '#mediaKind', 'video');
   await click('#insertMedia');
-  await waitFor("document.querySelector('#mediaError').textContent === '视频必须提供海报'", '视频缺海报校验');
-  await click('#mediaDialog [data-site-locale="en"]');
-  await waitFor("document.querySelector('#mediaError').textContent === 'Video requires a poster'", '视频校验切英文');
+  await waitFor("document.querySelector('#mediaError').textContent === 'Video requires a poster'", '英文视频缺海报校验');
   await changeValue(context, '#mediaKind', 'audio');
   await uploadMedia(context, '#mediaFile', null, 'audio/wav', '<无效>.wav');
   await click('#insertMedia');
@@ -129,6 +125,18 @@ async function runMediaValidationContract(context) {
     "document.querySelector('#mediaError').textContent.startsWith('Could not complete the media action: ')",
     '引擎诊断带英文产品摘要',
   );
+  await click('#closeMediaDialog');
+  await waitFor("!document.querySelector('#mediaDialog')", '关闭英文媒体校验');
+  await click('[data-site-locale="zh-CN"]');
+  await waitFor("document.documentElement.lang === 'zh-CN'", '页头切中文验证中文校验');
+  await click('#mediaTools');
+  await waitFor("document.querySelector('#mediaDialog')?.open", '中文媒体校验工具');
+  await click('#insertMedia');
+  await waitFor("document.querySelector('#mediaError').textContent === '请选择媒体文件'", '中文未选择文件错误');
+  await changeValue(context, '#mediaKind', 'video');
+  await click('#insertMedia');
+  await waitFor("document.querySelector('#mediaError').textContent === '视频必须提供海报'", '中文视频缺海报校验');
+  await changeValue(context, '#mediaKind', 'audio');
   await uploadMedia(context, '#mediaFile', '/fixtures/sample-editor-media.wav', 'audio/wav', '<录音 & 原文>.wav');
   await evaluate(`(() => {
     const original = File.prototype.arrayBuffer;
@@ -142,16 +150,15 @@ async function runMediaValidationContract(context) {
   try {
     await click('#insertMedia');
     await waitFor("!!globalThis.__finishMediaRead && document.querySelector('#insertMedia').disabled", '原生文件读取边界等待');
-    await click('#mediaDialog [data-site-locale="zh-CN"]');
     if (
       !(await evaluate(`document.querySelector('#mediaFile').files[0].name === '<录音 & 原文>.wav'
       && document.querySelector('#mediaError').textContent === '' && document.querySelector('#insertMedia').disabled`))
     )
-      throw new Error('读取中切语言丢失文件、复活旧错误或提前解锁提交');
+      throw new Error('读取中丢失文件、复活旧错误或提前解锁提交');
     await evaluate('globalThis.__finishMediaRead()', true);
     await waitFor(
       "document.querySelector('#statusText').textContent === '已插入音频' && !document.querySelector('#mediaDialog')",
-      '读取期间切语言后完成真实插入',
+      '读取完成后真实插入音频',
     );
   } finally {
     await evaluate('File.prototype.arrayBuffer = globalThis.__mediaFileRead');

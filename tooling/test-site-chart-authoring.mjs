@@ -146,12 +146,12 @@ export * as fileSave from ${JSON.stringify(join(root, 'packages/site/src/editor-
     const d1 = document.querySelector('#chartPicker');
     assert.ok(d1, 'Abort 前弹窗已打开');
     assert.equal(document.querySelector('#chartPickerTitle').textContent, 'Insert Chart', '英文模式标题正确');
-    // 头部必须保持左右两个直接子项，语言入口借入右侧动作组插槽且位于关闭按钮前
+    // 头部仅含标题块与关闭按钮两项，语言入口留在顶栏不借入弹窗
     const head = d1.querySelector('header');
-    assert.equal(head.children.length, 2, '头部应仅含标题块与右侧动作组两项');
-    const actions = head.querySelector('.chart-head-actions');
-    assert.ok(actions?.querySelector('[data-lang-slot]')?.contains(langControl), '语言入口应借入独立插槽');
-    assert.equal(actions?.lastElementChild?.hasAttribute('data-close'), true, '关闭按钮应紧靠最右侧');
+    assert.equal(head.children.length, 2, '头部应仅含标题块与关闭按钮两项');
+    assert.equal(d1.contains(langControl), false, '弹窗不应借入顶栏语言入口');
+    assert.equal(langControl.parentElement, langHome, '弹窗打开期间语言入口应留在原位');
+    assert.equal(head.lastElementChild?.hasAttribute('data-close'), true, '关闭按钮应紧靠最右侧');
     assert.ok(
       d1.querySelector('style')?.textContent?.includes('#chartPicker [hidden]{display:none!important}'),
       '样式必须保护 [hidden] 显隐',

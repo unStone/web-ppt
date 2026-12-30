@@ -53,6 +53,13 @@ export async function runSiteVectorPdfBrowserContract(context) {
   await click('#exportDocument');
   await waitFor("document.querySelector('#documentExportDialog')?.open", '矢量 PDF 选择');
   assert.equal(
+    await evaluate(
+      "!document.querySelector('#documentExportDialog').contains(document.querySelector('#siteLanguage')) && !!document.querySelector('.app-header #siteLanguage')",
+    ),
+    true,
+    '导出弹窗不应借走顶栏语言入口',
+  );
+  assert.equal(
     await evaluate("!!document.querySelector('#documentExportDialog option[value=vector]')"),
     true,
     'Cordis 文件服务应提供矢量 PDF',
@@ -65,7 +72,14 @@ export async function runSiteVectorPdfBrowserContract(context) {
   const missing = await evaluate("document.querySelector('#documentExportDialog [role=status]').textContent");
   assert(missing.includes('第 1 页') && missing.includes('WebPPT Glyph Latin'), missing);
   assert.equal(await evaluate('globalThis.__pdfDownload'), null);
-  await click('#documentExportDialog [data-site-locale="en"]');
+  await click('#documentExportDialog [data-close]');
+  await waitFor("!document.querySelector('#documentExportDialog')", '关闭中文缺字体导出窗口');
+  await click('[data-site-locale="en"]');
+  await waitFor("document.documentElement.lang === 'en'", '页头切英文验证导出错误');
+  await click('#exportDocument');
+  await waitFor("document.querySelector('#documentExportDialog')?.open", '英文缺字体导出窗口');
+  await changeValue(context, '#documentExportDialog [name=format]', 'vector');
+  await click('#documentExportDialog [type=submit]');
   await waitFor("document.querySelector('#documentExportDialog [role=status]').textContent.includes('Slide 1')", '导出错误切换英文');
   assert.equal(
     await evaluate("document.querySelector('#documentExportDialog [role=status]').textContent.includes('face-unavailable')"),
@@ -79,8 +93,14 @@ export async function runSiteVectorPdfBrowserContract(context) {
   const result = await captureVectorPdf(context, 'site-vector-text', 'text');
   assert.equal(result.name, 'vector-text-edited.pdf');
   assert.equal(await evaluate("document.querySelector('#documentExportDialog [role=status]').textContent"), 'PDF exported');
-  await click('#documentExportDialog [data-site-locale="zh-CN"]');
-  await waitFor("document.querySelector('#documentExportDialog [role=status]').textContent==='PDF 已导出'", '矢量结果切回中文');
+  await click('#documentExportDialog [data-close]');
+  await click('[data-site-locale="zh-CN"]');
+  await waitFor("document.documentElement.lang === 'zh-CN'", '页头切回中文');
+  await click('#exportDocument');
+  await waitFor("document.querySelector('#documentExportDialog')?.open", '中文重试导出窗口');
+  await changeValue(context, '#documentExportDialog [name=format]', 'vector');
+  await captureVectorPdf(context, 'site-vector-text');
+  assert.equal(await evaluate("document.querySelector('#documentExportDialog [role=status]').textContent"), 'PDF 已导出');
   await click('#documentExportDialog [data-close]');
 
   await openFixture(context, '/fixtures/sample-vector-pdf-jobs.pptx', 'vector-jobs.pptx');
@@ -91,13 +111,17 @@ export async function runSiteVectorPdfBrowserContract(context) {
   assert.equal(await evaluate("document.querySelector('#documentExportDialog [name=skipHidden]').checked"), true);
   assert.equal(await evaluate("document.querySelector('#documentExportDialog [name=animationSteps]').checked"), false);
   assert.equal(await evaluate("document.querySelector('#documentExportDialog [name=showComments]').checked"), false);
+  assert.equal(await evaluate("document.querySelector('#documentExportDialog [data-hidden]').textContent.includes('跳过隐藏页')"), true);
   await click('#documentExportDialog [name=animationSteps]');
   await click('#documentExportDialog [name=showComments]');
   const expanded = await captureVectorPdf(context, 'site-vector-jobs-expanded', 'site-jobs-expanded');
   assert.equal(expanded.name, 'vector-jobs-edited.pdf');
-  await click('#documentExportDialog [data-site-locale="en"]');
+  await click('#documentExportDialog [data-close]');
+  await click('[data-site-locale="en"]');
+  await waitFor("document.documentElement.lang === 'en'", '页头切英文检查导出选项');
+  await click('#exportDocument');
   await waitFor(
-    "document.querySelector('#documentExportDialog [data-hidden]').textContent.includes('Skip hidden slides')",
+    "document.querySelector('#documentExportDialog [data-hidden]')?.textContent.includes('Skip hidden slides')",
     '矢量选项切换英文',
   );
   assert.equal(
@@ -108,9 +132,9 @@ export async function runSiteVectorPdfBrowserContract(context) {
     await evaluate("document.querySelector('#documentExportDialog [data-comments]').textContent"),
     'Include comments in exports',
   );
-  await click('#documentExportDialog [data-site-locale="zh-CN"]');
-  await waitFor("document.querySelector('#documentExportDialog [data-hidden]').textContent.includes('跳过隐藏页')", '矢量选项切回中文');
   await click('#documentExportDialog [data-close]');
+  await click('[data-site-locale="zh-CN"]');
+  await waitFor("document.documentElement.lang === 'zh-CN'", '矢量选项切回中文');
 
   await click('#exportDocument');
   await waitFor("document.querySelector('#documentExportDialog')?.open", '矢量 PDF 反向选项');
@@ -129,12 +153,19 @@ export async function runSiteVectorPdfBrowserContract(context) {
   await waitFor("!document.querySelector('#documentExportDialog [data-export-issues]').hidden", '矢量 PDF 回退列表');
   const chineseNotice = await evaluate("document.querySelector('#documentExportDialog [data-export-issues]').textContent");
   assert(chineseNotice.includes('滤镜效果无法直接写入 PDF，已用局部图片保留外观'), chineseNotice);
-  await click('#documentExportDialog [data-site-locale="en"]');
+  await click('#documentExportDialog [data-close]');
+  await click('[data-site-locale="en"]');
+  await waitFor("document.documentElement.lang === 'en'", '页头切英文检查回退说明');
+  await click('#exportDocument');
+  await waitFor("document.querySelector('#documentExportDialog')?.open", '英文回退说明导出窗口');
+  await changeValue(context, '#documentExportDialog [name=format]', 'vector');
+  await captureVectorPdf(context, 'site-vector-effects');
   await waitFor(
     "document.querySelector('#documentExportDialog [data-export-issues]').textContent.includes('Filter effects cannot be written directly to PDF')",
     '回退说明切换英文',
   );
-  await click('#documentExportDialog [data-site-locale="zh-CN"]');
   await click('#documentExportDialog [data-close]');
+  await click('[data-site-locale="zh-CN"]');
+  await waitFor("document.documentElement.lang === 'zh-CN'", '回退说明切回中文');
   console.log('  Cordis 矢量 PDF：缺字体、本机字体、隐藏页、动画、批注、回退说明、中英文与独立读取通过');
 }

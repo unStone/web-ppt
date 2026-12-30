@@ -17,7 +17,6 @@ import {
   type A11yIssueCode,
   type A11yLang,
 } from './editor-a11y-audit';
-import { moveLanguageControl } from './i18n/controls';
 import { normalizeLanguage } from './i18n/locale';
 
 export interface A11yPanelOptions {
@@ -138,8 +137,7 @@ const PANEL_CSS = `
 #a11yAuditDialog [hidden]{display:none!important}
 #a11yAuditDialog .a11y-shell{display:flex;flex-direction:column;max-height:90vh}
 #a11yAuditDialog header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 22px 14px;border-bottom:1px solid #e3eaf3}
-#a11yAuditDialog .a11y-head-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
-#a11yAuditDialog header button[data-close]{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:#64748b;font-size:20px;line-height:1}
+#a11yAuditDialog header button[data-close]{display:grid;place-items:center;flex:0 0 auto;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:#64748b;font-size:20px;line-height:1}
 #a11yAuditDialog header button[data-close]:hover,#a11yAuditDialog header button[data-close]:focus-visible{background:#f1f5f9;color:#0f172a;border:0}
 #a11yAuditDialog header h2{margin:0;font-size:18px}
 #a11yAuditDialog header small{display:block;margin-top:4px;color:#52637a;font-size:12px}
@@ -205,16 +203,12 @@ export function openA11yPanel(options: A11yPanelOptions): A11yPanelHandle {
   const sub = document.createElement('small');
   sub.textContent = text.subtitle;
   headText.append(heading, sub);
-  const headActions = document.createElement('div');
-  headActions.className = 'a11y-head-actions';
-  const langSlot = document.createElement('span');
   const closeTop = document.createElement('button');
   closeTop.type = 'button';
   closeTop.dataset.close = '';
   closeTop.setAttribute('aria-label', text.close);
   closeTop.textContent = '×';
-  headActions.append(langSlot, closeTop);
-  header.append(headText, headActions);
+  header.append(headText, closeTop);
 
   const bar = document.createElement('div');
   bar.className = 'a11y-bar';
@@ -389,11 +383,9 @@ export function openA11yPanel(options: A11yPanelOptions): A11yPanelHandle {
     renderList();
   };
 
-  let restoreLanguage = () => {};
   const close = () => {
     if (closed) return;
     closed = true;
-    restoreLanguage();
     options.signal?.removeEventListener('abort', close);
     dialog.close();
     dialog.remove();
@@ -416,7 +408,6 @@ export function openA11yPanel(options: A11yPanelOptions): A11yPanelHandle {
 
   renderList();
   document.body.append(dialog);
-  restoreLanguage = moveLanguageControl(langSlot);
   dialog.showModal();
   return { close, refresh };
 }

@@ -2,7 +2,6 @@ import { createSlideSizeEditor } from '@web-ppt/edit-core/resize';
 import { MAX_SLIDE_SIZE, MIN_SLIDE_SIZE } from '@web-ppt/edit-core';
 import type { EditorSession } from '@web-ppt/editor';
 import { setText } from './i18n/runtime';
-import { moveLanguageControl } from './i18n/controls';
 
 export function showSlideSizeTools(session: EditorSession, current: () => EditorSession | null): () => void {
   const dialog = document.createElement('dialog');
@@ -55,17 +54,15 @@ export function showSlideSizeTools(session: EditorSession, current: () => Editor
     }
   };
   document.body.append(dialog);
-  const restoreLanguage = moveLanguageControl(dialog.querySelector('header')!);
   let disposed = false;
   const dispose = () => {
     if (disposed) return;
     disposed = true;
-    restoreLanguage();
     if (dialog.open) dialog.close();
     dialog.remove();
   };
   dialog.addEventListener('close', dispose, { once: true });
   dialog.showModal();
-  // close 事件由浏览器排入任务队列；换文稿时必须同步释放节点与挪入弹窗的语言控件。
+  // close 事件由浏览器排入任务队列；换文稿时必须同步释放节点。
   return dispose;
 }

@@ -56,9 +56,10 @@ export async function checkOpeningShutdown(bytes, host, notice) {
     app = await createEditorApplication(host, notice, undefined, openHost);
     const choosing = app.opening.create();
     await until(() => document.querySelector('#templateDialog[open]'));
+    require(!document.querySelector('#templateDialog').contains(language) && language.parentElement === home, '打开模板不借走语言入口');
     await app.dispose();
     await choosing;
-    require(!document.querySelector('#templateDialog[open]') && language.parentElement === home, '应用卸载取消待选模板，归还语言入口');
+    require(!document.querySelector('#templateDialog[open]') && language.parentElement === home, '应用卸载取消待选模板且语言入口留在原位');
     newFile.click();
     await app.opening.open(bytes, 'disposed.pptx');
     const drag = new DragEvent('dragenter', { dataTransfer: new DataTransfer(), cancelable: true });

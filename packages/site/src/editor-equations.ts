@@ -8,7 +8,6 @@ import {
   type EquationFormat,
 } from '@web-ppt/edit-core/equations';
 import { setText, t } from './i18n/runtime';
-import { moveLanguageControl } from './i18n/controls';
 
 async function png(svg: string) {
   const image = new Image();
@@ -67,7 +66,6 @@ export function equationPanel(editor: Editor, slideId: string, signal: AbortSign
     if (closed) return;
     closed = true;
     signal.removeEventListener('abort', close);
-    restore();
     dialog.close();
     dialog.remove();
   };
@@ -172,7 +170,6 @@ export function equationPanel(editor: Editor, slideId: string, signal: AbortSign
     }
   };
   document.body.append(dialog);
-  const restore = moveLanguageControl(dialog.querySelector('header')!);
   signal.addEventListener('abort', close, { once: true });
   dialog.addEventListener('close', close, { once: true });
   dialog.showModal();

@@ -20,7 +20,6 @@ import {
   type SlideDiffItem,
   type TextDiffSegment,
 } from './editor-compare-engine';
-import { moveLanguageControl } from './i18n/controls';
 import { normalizeLanguage } from './i18n/locale';
 
 export type CompareLang = 'zh' | 'en';
@@ -159,8 +158,7 @@ const COMPARE_CSS = `
 #comparePresentationsDialog [hidden]{display:none!important}
 #comparePresentationsDialog .cmp-shell{display:flex;flex-direction:column;max-height:92vh}
 #comparePresentationsDialog header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:18px 22px 14px;border-bottom:1px solid #e3eaf3}
-#comparePresentationsDialog .cmp-head-actions{display:flex;align-items:center;gap:10px;flex:0 0 auto}
-#comparePresentationsDialog header button[data-close]{display:grid;place-items:center;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:#64748b;font-size:20px;line-height:1}
+#comparePresentationsDialog header button[data-close]{display:grid;place-items:center;flex:0 0 auto;width:30px;height:30px;padding:0;border:0;border-radius:8px;background:transparent;color:#64748b;font-size:20px;line-height:1}
 #comparePresentationsDialog header button[data-close]:hover,#comparePresentationsDialog header button[data-close]:focus-visible{background:#f1f5f9;color:#0f172a;border:0}
 #comparePresentationsDialog header h2{margin:0;font-size:18px}
 #comparePresentationsDialog header small{display:block;margin-top:4px;color:#52637a;font-size:12px}
@@ -253,16 +251,12 @@ export function openComparePanel(options: ComparePanelOptions): ComparePanelHand
   const sub = document.createElement('small');
   sub.textContent = text.subtitle;
   headText.append(heading, sub);
-  const headActions = document.createElement('div');
-  headActions.className = 'cmp-head-actions';
-  const langSlot = document.createElement('span');
   const closeTop = document.createElement('button');
   closeTop.type = 'button';
   closeTop.dataset.close = '';
   closeTop.setAttribute('aria-label', text.close);
   closeTop.textContent = '×';
-  headActions.append(langSlot, closeTop);
-  header.append(headText, headActions);
+  header.append(headText, closeTop);
 
   const controls = document.createElement('div');
   controls.className = 'cmp-controls';
@@ -580,12 +574,10 @@ export function openComparePanel(options: ComparePanelOptions): ComparePanelHand
     options.onNotice?.(text.exported, 'success');
   });
 
-  let restoreLanguage = () => {};
   const close = () => {
     if (closed) return;
     closed = true;
     loadGeneration++;
-    restoreLanguage();
     options.signal?.removeEventListener('abort', close);
     dialog.close();
     dialog.remove();
@@ -598,7 +590,6 @@ export function openComparePanel(options: ComparePanelOptions): ComparePanelHand
 
   render();
   document.body.append(dialog);
-  restoreLanguage = moveLanguageControl(langSlot);
   dialog.showModal();
   return { close };
 }

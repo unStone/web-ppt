@@ -147,12 +147,15 @@ export async function runSiteEditorLifecycleBrowserContract(context) {
   }
   await click('#newFile');
   await waitFor("!!document.querySelector('#templateDialog[open]')", '新建模板选择已打开');
+  assert.equal(
+    await evaluate(
+      "!document.querySelector('#templateDialog').contains(document.querySelector('#siteLanguage')) && !!document.querySelector('.app-header #siteLanguage')",
+    ),
+    true,
+    '打开模板选择不借走顶栏语言入口',
+  );
   await openFixture(context, source, 'lifecycle-replaces-template.pptx');
   assert.equal(await evaluate("!!document.querySelector('#templateDialog[open]')"), false, '新的文件意图取消旧模板选择');
-  assert.equal(
-    await evaluate("!!document.querySelector('#templateDialog')?.contains(document.querySelector('#siteLanguage'))"),
-    false,
-    '取消模板选择归还同一语言入口',
-  );
+  assert.equal(await evaluate("!!document.querySelector('.app-header #siteLanguage')"), true, '取消模板选择后语言入口仍在顶栏');
   console.log('编辑器产品生命周期：挂载失败清理、重试、反复替换、挂载中取消、工具先卸载、模板取消及单次命令通过');
 }

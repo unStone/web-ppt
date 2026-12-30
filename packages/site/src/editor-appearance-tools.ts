@@ -3,7 +3,6 @@ import type { EditorSession } from '@web-ppt/editor';
 import { enableThreeD, cameraAngles } from '@web-ppt/core/three-d';
 import { colorInputValue } from './editor-color-input';
 import { setText } from './i18n/runtime';
-import { moveLanguageControl } from './i18n/controls';
 import type { Message } from './i18n/messages';
 
 type Label = Exclude<Message, `${string}{${string}`>;
@@ -208,9 +207,7 @@ export function showAppearanceTools(session: EditorSession, id: string, current:
     apply('set');
   };
   document.body.append(dialog);
-  const restoreLanguage = moveLanguageControl(dialog.querySelector('header')!);
   const close = () => {
-    restoreLanguage();
     dialog.close();
     dialog.remove();
   };
