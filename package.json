@@ -154,7 +154,7 @@
     "esbuild": "^0.28.2",
     "fflate": "0.8.4",
     "harfbuzzjs": "1.6.4",
-    "jsdom": "28.1.0",
+    "jsdom": "31.3.0",
     "npm-packlist": "10.0.4",
     "peggy": "5.1.1",
     "pngjs": "^7.0.0",
