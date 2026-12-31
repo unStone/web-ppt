@@ -288,6 +288,76 @@ export function safeQueryGallerySteps(
   }
 }
 
+const PRESET_KIND_MAP: ReadonlyMap<GalleryEffect, AnimStep['kind']> = new Map(
+  animationPresets.map((preset) => [
+    preset.name,
+    preset.presetClass === 'entr' ? 'entrance' : preset.presetClass === 'emph' ? 'emphasis' : 'exit',
+  ]),
+);
+
+function galleryStepKind(step: GalleryStep): AnimStep['kind'] {
+  return step.preset === 'motion' ? 'motion' : (PRESET_KIND_MAP.get(step.preset) ?? 'entrance');
+}
+
+/**
+ * 将 GalleryStep 提示与投影展开后的 AnimStep 精确对齐：
+ * - paragraphLevel 展开会使同一 GalleryStep 对应多个共享 buildGroup 的 AnimStep；
+ * - 匹配时必须同时核对 target spid、kind 以及原生反查出的 preset，避免同元素多步（如 fadeIn + fadeOut）串位。
+ */
+function resolveGalleryHints(
+  doc: EditDoc,
+  groups: readonly (readonly AnimStep[])[],
+  hints: readonly GalleryStep[],
+): (GalleryStep | undefined)[] {
+  const flatSteps = groups.flat();
+  if (!hints.length) return flatSteps.map(() => undefined);
+
+  const hintMeta = hints.map((step) => ({
+    step,
+    spid: elementSpid(doc, step.target),
+    kind: galleryStepKind(step),
+  }));
+  const used = new Set<number>();
+  const byBuildGroup = new Map<number, GalleryStep>();
+
+  return flatSteps.map((step) => {
+    if (step.buildGroup !== undefined && step.paragraphLevel !== undefined) {
+      const shared = byBuildGroup.get(step.buildGroup);
+      if (shared && elementSpid(doc, shared.target) === step.target && galleryStepKind(shared) === step.kind) {
+        return shared;
+      }
+    }
+    const native = matchGalleryPreset(step);
+    const pick = (allowUsed: boolean): number => {
+      // 优先严格匹配 spid + kind + preset
+      const exact = hintMeta.findIndex(
+        (candidate, idx) =>
+          (allowUsed || !used.has(idx))
+          && candidate.spid === step.target
+          && candidate.kind === step.kind
+          && (native.preset === null || candidate.step.preset === native.preset),
+      );
+      if (exact >= 0) return exact;
+      // 原生无法反查 preset 时退化为匹配 spid + kind
+      if (native.preset === null) {
+        return hintMeta.findIndex(
+          (candidate, idx) => (allowUsed || !used.has(idx)) && candidate.spid === step.target && candidate.kind === step.kind,
+        );
+      }
+      return -1;
+    };
+    const index = pick(false);
+    const resolvedIndex = index >= 0 ? index : pick(true);
+    if (resolvedIndex < 0) return undefined;
+    used.add(resolvedIndex);
+    const matchedHint = hintMeta[resolvedIndex].step;
+    if (step.buildGroup !== undefined && step.paragraphLevel !== undefined) {
+      byBuildGroup.set(step.buildGroup, matchedHint);
+    }
+    return matchedHint;
+  });
+}
+
 function summarizeStep(
   step: AnimStep,
   index: number,
@@ -296,12 +366,21 @@ function summarizeStep(
   galleryHint?: GalleryStep,
 ): AnimationStepSummary {
   const item = bySpid.get(step.target);
-  const matched = galleryHint
+  const native = matchGalleryPreset(step);
+  const hintCompatible =
+    galleryHint !== undefined
+    && galleryStepKind(galleryHint) === step.kind
+    && (native.preset === null || galleryHint.preset === native.preset);
+  const matched = hintCompatible
     ? {
         preset: galleryHint.preset,
-        ...(galleryHint.preset !== 'motion' && galleryHint.option !== undefined ? { option: galleryHint.option } : {}),
+        ...(galleryHint.preset !== 'motion' && galleryHint.option !== undefined
+          ? { option: galleryHint.option }
+          : native.option !== undefined
+            ? { option: native.option }
+            : {}),
       }
-    : matchGalleryPreset(step);
+    : native;
   return {
     index,
     clickGroup,
@@ -354,17 +433,13 @@ export function readSlideAnimations(doc: EditDoc, slideRef: number | string): Sl
   const mainSteps = slide.animations ?? [];
   const mainGroups = groupSteps(mainSteps);
   const autoStart = autoStartGroups(mainGroups);
+  const resolvedMainHints = resolveGalleryHints(doc, mainGroups, mainGalleryHints);
 
-  // 按 clickGroup 编号重建每一步的确定性摘要；段级展开后步数可能大于 GalleryStep 数，优先按同 target 对齐提示
   const mainSequence: AnimationStepSummary[] = [];
   let mainFlatIndex = 0;
   for (let groupIndex = 0; groupIndex < mainGroups.length; groupIndex++) {
     for (const step of mainGroups[groupIndex]) {
-      const hint =
-        mainGalleryHints.length === mainSteps.length
-          ? mainGalleryHints[mainFlatIndex]
-          : mainGalleryHints.find((candidate) => elementSpid(doc, candidate.target) === step.target);
-      mainSequence.push(summarizeStep(step, mainFlatIndex, groupIndex, bySpid, hint));
+      mainSequence.push(summarizeStep(step, mainFlatIndex, groupIndex, bySpid, resolvedMainHints[mainFlatIndex]));
       mainFlatIndex++;
     }
   }
@@ -375,15 +450,12 @@ export function readSlideAnimations(doc: EditDoc, slideRef: number | string): Sl
     const seqHints = galleryQuery.ok
       ? galleryQuery.steps.filter((step) => step.triggerTarget && elementSpid(doc, step.triggerTarget) === sequence.trigger)
       : [];
+    const resolvedSeqHints = resolveGalleryHints(doc, seqGroups, seqHints);
     const summarized: AnimationStepSummary[] = [];
     let flatIndex = 0;
     for (let groupIndex = 0; groupIndex < seqGroups.length; groupIndex++) {
       for (const step of seqGroups[groupIndex]) {
-        const hint =
-          seqHints.length === sequence.steps.length
-            ? seqHints[flatIndex]
-            : seqHints.find((candidate) => elementSpid(doc, candidate.target) === step.target);
-        summarized.push(summarizeStep(step, flatIndex, groupIndex, bySpid, hint));
+        summarized.push(summarizeStep(step, flatIndex, groupIndex, bySpid, resolvedSeqHints[flatIndex]));
         flatIndex++;
       }
     }

@@ -11,11 +11,10 @@ import { NodeRenderError, renderSlideSvgInNode } from '@web-ppt/core/node';
 import type { NodeRasterizer } from '@web-ppt/core/node';
 import { createDoc, disposeDoc, Editor, effectiveElement, toSlide } from '@web-ppt/edit-core';
 import type { EditDoc, ElementId, SlideId } from '@web-ppt/edit-core';
-import { createAnimationEditor } from '@web-ppt/edit-core/animations';
 import { disposeOpcPackage } from '@web-ppt/edit-core/opc';
 import { serializeEditDoc } from '@web-ppt/edit-core/save';
-import { indexSlideElements, rawExtensionTimeline, resolveSlideRef } from './read';
-import { removeElementCompletely } from './recipes';
+import { indexSlideElements, resolveSlideRef } from './read';
+import { clearSlideAnimations, removeElementCompletely } from './recipes';
 
 export class StepRenderError extends Error {
   constructor(
@@ -80,6 +79,17 @@ function getOrCreateSettled(map: Map<number, MutableSettled>, spid: number): Mut
 function applySettledStep(map: Map<number, MutableSettled>, step: AnimStep): void {
   if (step.mediaCommand) return;
   const state = getOrCreateSettled(map, step.target);
+  if (step.after === 'dim') {
+    // 与 viewer-core/src/settled.ts 对齐：after:'dim' 短路结算为 0.4 半透明，不叠加额外的强调缩放/旋转
+    if (step.kind === 'motion' && step.motionPath && step.motionPath.length > 0) {
+      const [dx, dy] = step.motionPath[step.motionPath.length - 1];
+      state.dx += dx;
+      state.dy += dy;
+    }
+    state.opacity = 0.4;
+    state.dimmed = true;
+    return;
+  }
   if (step.kind === 'entrance') {
     // 重新入场时恢复满不透明度，避免前序 dim 状态残留
     state.opacity = undefined;
@@ -106,10 +116,7 @@ function applySettledStep(map: Map<number, MutableSettled>, step: AnimStep): voi
       state.opacity = 0.5;
     }
   }
-  if (step.after === 'dim') {
-    state.opacity = 0.4;
-    state.dimmed = true;
-  } else if (step.after === 'hide') {
+  if (step.after === 'hide') {
     state.dimmed = false;
   }
 }
@@ -557,7 +564,6 @@ export async function expandSlideAnimationSteps(
   const tempEditor = new Editor(tempDoc);
 
   try {
-    const animEditor = createAnimationEditor(tempEditor);
     const initialSlideIds = [...tempDoc.slideOrder];
     const expandedSlides: ExpandedSlideEntry[] = [];
 
@@ -614,17 +620,8 @@ export async function expandSlideAnimationSteps(
         const frameSlideId = frameSlideIds[i];
         const plan = stepPlans[i];
 
-        // 1) 立即清掉所有动画（含 DuplicateSlide 复制过来的 extension timeline），把该页变成纯静帧
-        if (
-          rawExtensionTimeline(tempDoc, frameSlideId) !== undefined
-          || tempDoc.slides[frameSlideId].src.animations?.length
-          || tempDoc.slides[frameSlideId].src.interactiveSequences?.length
-        ) {
-          animEditor.set(frameSlideId, []);
-        }
-        if (tempDoc.slides[frameSlideId].ovr.animations?.length) {
-          tempEditor.exec({ type: 'SetAnimations', slideId: frameSlideId, steps: [] });
-        }
+        // 1) 立即清掉所有动画（兼容扩展时间线与只读复杂源时间树），把该页变成纯静帧
+        clearSlideAnimations(tempEditor, frameSlideId);
 
         // 2) 删除本步隐藏的元素（按父优先剪枝，避免重复删已随祖先移除的后代）
         const { items, byId } = indexSlideElements(tempDoc, frameSlideId);

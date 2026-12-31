@@ -982,4 +982,176 @@ ${children.join('\n')}
   }
 }
 
+// ---------------------------------------------------------------------------
+// 9. Verifier 专项回归：只读源页展开/克隆、paragraphLevel 读出串位、morph 移除清理、highlight-existing 零缩放叠加
+// ---------------------------------------------------------------------------
+{
+  // 9.1 只读复杂时间树固件（sample-animation-effects.pptx 与 sample-editor-animations.pptx）展开与 morph-evolve 不崩溃
+  for (const fixtureName of ['fixtures/sample-animation-effects.pptx', 'fixtures/sample-editor-animations.pptx']) {
+    const fixtureBytes = readFileSync(join(root, fixtureName));
+    const openedRo = await openEditor(fixtureBytes, 'ro-');
+    try {
+      const expandedRo = await anim.expandSlideAnimationSteps(openedRo.doc);
+      check(expandedRo.outputSlideCount >= expandedRo.sourceSlideCount, `${fixtureName} 展开应成功输出静帧页`);
+      const reopenedRo = await openEditor(expandedRo.bytes, 'ro-re-');
+      try {
+        for (let p = 1; p <= reopenedRo.doc.slideOrder.length; p++) {
+          checkEqual(anim.readSlideAnimations(reopenedRo.doc, p).totalSteps, 0, `${fixtureName} 展开第 ${p} 页重开后 totalSteps 必须为 0`);
+        }
+      } finally {
+        reopenedRo.dispose();
+      }
+
+      // 同时验证对只读源页执行 morph-evolve(clearClonedAnimations: true) 不崩溃且演进页清空动画
+      const animatedSlide = anim.readPresentationAnimations(openedRo.doc).slides.find((s) => s.totalSteps > 0);
+      if (animatedSlide) {
+        const morphRo = anim.applyFlowRecipe(openedRo.editor, animatedSlide.slideNumber, {
+          kind: 'morph-evolve',
+          changes: [],
+          clearClonedAnimations: true,
+        });
+        checkEqual(morphRo.summary.totalSteps, 0, `${fixtureName} 只读页 morph-evolve 后演进页应清空动画`);
+        const savedRo = await openedRo.editor.save();
+        const reopenedMorph = await openEditor(savedRo, 'ro-morph-');
+        try {
+          checkEqual(
+            anim.readSlideAnimations(reopenedMorph.doc, morphRo.slideNumber).totalSteps,
+            0,
+            `${fixtureName} 只读页 morph-evolve 保存重开后演进页 totalSteps 必须为 0`,
+          );
+        } finally {
+          reopenedMorph.dispose();
+        }
+      }
+    } finally {
+      openedRo.dispose();
+    }
+  }
+
+  // 9.2 含 paragraphLevel 展开时同元素多步（fadeIn + fadeOut）preset 不得串位（主序列与交互序列均测）
+  const paraDeck = deck({
+    name: 'ParaHintAlign',
+    width: 1280,
+    height: 720,
+    slides: [
+      slideXml(
+        [
+          sp({
+            x: 80,
+            y: 80,
+            w: 400,
+            h: 200,
+            name: 'para-box',
+            fill: solid('EFF6FF'),
+            text: '<a:p><a:r><a:t>段落一</a:t></a:r></a:p><a:p><a:pPr lvl="1"/><a:r><a:t>段落二</a:t></a:r></a:p>',
+          }),
+          sp({ x: 560, y: 80, w: 220, h: 120, name: 'mover', fill: solid('2563EB'), text: label('测试对象', 1600, 'FFFFFF') }),
+          sp({ x: 560, y: 260, w: 220, h: 80, name: 'trig-btn', fill: solid('059669'), text: label('触发按钮', 1600, 'FFFFFF') }),
+          sp({ x: 860, y: 80, w: 220, h: 120, name: 'trig-card', fill: solid('D97706'), text: label('解析卡片', 1600, 'FFFFFF') }),
+        ].join(''),
+      ),
+    ],
+  });
+  const openedPara = await openEditor(paraDeck, 'para-');
+  try {
+    anim.applyFlowRecipe(openedPara.editor, 1, {
+      kind: 'timeline-patch',
+      operations: [
+        { op: 'insert', step: { target: 'para-box', preset: 'fadeIn', trigger: 'click', paragraphLevel: 1 } },
+        { op: 'insert', step: { target: 'mover', preset: 'fadeIn', trigger: 'click' } },
+        { op: 'insert', step: { target: 'mover', preset: 'fadeOut', trigger: 'click' } },
+        { op: 'insert', step: { target: 'para-box', preset: 'fadeIn', trigger: 'click', paragraphLevel: 1, triggerTarget: 'trig-btn' } },
+        { op: 'insert', step: { target: 'trig-card', preset: 'zoomIn', trigger: 'click', triggerTarget: 'trig-btn' } },
+        { op: 'insert', step: { target: 'trig-card', preset: 'fadeOut', trigger: 'click', triggerTarget: 'trig-btn' } },
+      ],
+    });
+    const summary = anim.readSlideAnimations(openedPara.doc, 1);
+    const moverSteps = summary.mainSequence.filter((s) => s.targetName === 'mover');
+    checkEqual(moverSteps.length, 2, '主序列 mover 应有 2 步');
+    checkEqual(moverSteps[0].kind, 'entrance', 'mover 第 1 步应为 entrance');
+    checkEqual(moverSteps[0].preset, 'fadeIn', 'mover 第 1 步 preset 应为 fadeIn');
+    checkEqual(moverSteps[1].kind, 'exit', 'mover 第 2 步应为 exit');
+    checkEqual(moverSteps[1].preset, 'fadeOut', 'mover 第 2 步 preset 必须为 fadeOut，不得串位成 fadeIn');
+
+    const seqSteps = summary.interactiveSequences[0].steps.filter((s) => s.targetName === 'trig-card');
+    checkEqual(seqSteps.length, 2, '交互序列 trig-card 应有 2 步');
+    checkEqual(seqSteps[0].preset, 'zoomIn', '交互序列 trig-card 第 1 步应为 zoomIn');
+    checkEqual(seqSteps[1].kind, 'exit', '交互序列 trig-card 第 2 步应为 exit');
+    checkEqual(seqSteps[1].preset, 'fadeOut', '交互序列 trig-card 第 2 步 preset 必须为 fadeOut');
+  } finally {
+    openedPara.dispose();
+  }
+
+  // 9.3 morph-evolve(clearClonedAnimations: false) 同时 remove 元素时自动清理悬空 target 与 triggerTarget
+  const openedMorph = await openEditor(paraDeck, 'mrem-');
+  try {
+    anim.applyFlowRecipe(openedMorph.editor, 1, {
+      kind: 'timeline-patch',
+      operations: [
+        { op: 'insert', step: { target: 'mover', preset: 'fadeIn', trigger: 'click' } },
+        { op: 'insert', step: { target: 'trig-card', preset: 'fadeIn', trigger: 'click' } },
+        { op: 'insert', step: { target: 'para-box', preset: 'fadeIn', trigger: 'click', triggerTarget: 'trig-btn' } },
+      ],
+    });
+    const morphRes = anim.applyFlowRecipe(openedMorph.editor, 1, {
+      kind: 'morph-evolve',
+      clearClonedAnimations: false,
+      changes: [
+        { target: 'mover', remove: true },
+        { target: 'trig-btn', remove: true },
+      ],
+    });
+    const morphLint = anim.lintAnimations(openedMorph.doc, { slideNumbers: [morphRes.slideNumber] });
+    checkEqual(morphLint.ok, true, `morph-evolve 保留动画并移除元素后新页不应有 error，实际：${JSON.stringify(morphLint.issues)}`);
+    checkEqual(morphLint.countsByReason['missing-target'] ?? 0, 0, '新页不得残留 missing-target');
+    checkEqual(morphLint.countsByReason['missing-trigger'] ?? 0, 0, '新页不得残留 missing-trigger');
+    checkEqual(morphRes.summary.totalSteps, 1, '移除 mover 与 trig-btn 后新页仅保留 trig-card 1 条有效动画');
+    const savedMorph = await openedMorph.editor.save();
+    const reopenedMorph = await openEditor(savedMorph, 'mrem-re-');
+    try {
+      checkEqual(anim.readSlideAnimations(reopenedMorph.doc, morphRes.slideNumber).totalSteps, 1, '保存重开后仍保留 1 条有效动画');
+    } finally {
+      reopenedMorph.dispose();
+    }
+  } finally {
+    openedMorph.dispose();
+  }
+
+  // 9.4 highlight-existing 的 dimPrevious 不叠加二次缩放，终态保持单次 scale 且零位移
+  const hlDeck = deck({
+    name: 'HighlightNoScaleDrift',
+    width: 1280,
+    height: 720,
+    slides: [
+      slideXml(
+        [
+          sp({ x: 100, y: 200, w: 200, h: 200, name: 'hl-1', fill: solid('0000FF') }),
+          sp({ x: 500, y: 200, w: 200, h: 200, name: 'hl-2', fill: solid('00AA00') }),
+        ].join(''),
+      ),
+    ],
+  });
+  const openedHl = await openEditor(hlDeck, 'hl-');
+  try {
+    anim.applyFlowRecipe(openedHl.editor, 1, {
+      kind: 'sequence-focus',
+      mode: 'highlight-existing',
+      steps: [{ targets: ['hl-1'] }, { targets: ['hl-2'] }],
+    });
+    const hl1Id = anim.resolveElementRef(openedHl.doc, openedHl.doc.slideOrder[0], 'hl-1');
+    const state1 = anim.computeSlideStepState(openedHl.doc, 1, 1);
+    const state2 = anim.computeSlideStepState(openedHl.doc, 1, 2);
+    const t1 = state1.settledByElementId[hl1Id];
+    const t2 = state2.settledByElementId[hl1Id];
+    checkEqual(t1.scaleX, t2.scaleX, 'highlight-existing 的 dimPrevious 不得叠加二次 X 缩放');
+    checkEqual(t1.scaleY, t2.scaleY, 'highlight-existing 的 dimPrevious 不得叠加二次 Y 缩放');
+    check(Math.abs(t2.dx) < 1e-6 && Math.abs(t2.dy) < 1e-6, 'dimPrevious 折返路径终态位移必须严格为 0');
+    checkEqual(t2.dimmed, true, '步 2 时 hl-1 必须处于 dimmed 状态');
+    checkEqual(t2.opacity, 0.4, '步 2 时 hl-1 透明度必须为 0.4');
+    checkEqual(anim.lintAnimations(openedHl.doc).issueCount, 0, 'highlight-existing 零 lint 问题（无回退预设警告）');
+  } finally {
+    openedHl.dispose();
+  }
+}
+
 console.log(`✓ Agent 多流程动画全链路测试通过（${passedCount} 项断言，产物见 out/agent-animation-flow/）`);

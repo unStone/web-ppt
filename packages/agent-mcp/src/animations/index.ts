@@ -28,6 +28,7 @@ export type {
 export {
   applyAnimationPlan,
   applyFlowRecipe,
+  clearSlideAnimations,
   compileFlowRecipe,
   getAnimationPreset,
   inferConnectorWipeOption,

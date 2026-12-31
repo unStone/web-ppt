@@ -572,18 +572,24 @@ function compileSequenceFocus(
       }
     });
 
-    // 上一步主焦点在本步点击时自动变暗(dim)：使用无 fallbackReason 的瞬时/原生预设配合 after:'dim'
+    // 上一步主焦点在本步点击时自动变暗(dim)：使用无 fallbackReason 且零几何副作用的原生载体配合 after:'dim'
     if (shouldDimPrev) {
       for (const prevId of prevTargets) {
         if (targetIds.includes(prevId)) continue;
         if (mode === 'highlight-existing') {
-          compiled.push(
-            buildPresetStep(prevId, 'growShrink', {
-              trigger: 'withPrev',
-              durationMs: 200,
-              after: 'dim',
-            }),
-          );
+          // 零终态位移折返路径：通过 nonzero 校验、不进 hiddenBefore、不产生缩放副作用、不触发回退警告
+          compiled.push({
+            target: prevId,
+            preset: 'motion',
+            path: [
+              { kind: 'line', x: 0.01, y: 0 },
+              { kind: 'line', x: 0, y: 0 },
+            ],
+            trigger: 'withPrev',
+            durationMs: 1,
+            delayMs: 0,
+            after: 'dim',
+          });
         } else {
           compiled.push(
             buildPresetStep(prevId, 'appear', {
@@ -1121,6 +1127,41 @@ export function removeElementCompletely(editor: Pick<Editor, 'doc' | 'exec'>, id
   return !editor.doc.elements[id];
 }
 
+/**
+ * 安全清空页面上的全部动画：
+ * - 若页面已走扩展时间线或来源可被动画库完整回读，走 createAnimationEditor.set(slideId, []) 并同步清空 legacy ovr.animations；
+ * - 若来源含只读复杂时间树（如未知预设 / 媒体命令），改走原生 SetAnimations(steps: []) 直接清空 <p:timing>，避免 readSource() 抛错。
+ */
+export function clearSlideAnimations(editor: Pick<Editor, 'doc' | 'exec'>, slideId: SlideId): void {
+  const record = editor.doc.slides[slideId];
+  if (!record) return;
+  const hasExt = rawExtensionTimeline(editor.doc, slideId) !== undefined;
+  const hasAnySource =
+    hasExt
+    || Boolean(record.src.animations?.length)
+    || Boolean(record.src.interactiveSequences?.length)
+    || Boolean(record.ovr.animations?.length)
+    || record.sourceAnimationsReadonly === true;
+  if (!hasAnySource) return;
+
+  if (hasExt || safeQueryGallerySteps(editor.doc, slideId).ok) {
+    createAnimationEditor(editor).set(slideId, []);
+    if (record.ovr.animations?.length) {
+      editor.exec({ type: 'SetAnimations', slideId, steps: [] });
+    }
+  } else {
+    editor.exec({ type: 'SetAnimations', slideId, steps: [] });
+  }
+}
+
+function collectSubtreeIds(doc: EditDoc, rootId: ElementId, out: Set<ElementId>): void {
+  if (out.has(rootId)) return;
+  out.add(rootId);
+  for (const childId of doc.elements[rootId]?.children ?? []) {
+    collectSubtreeIds(doc, childId, out);
+  }
+}
+
 function applyMorphEvolve(
   editor: Pick<Editor, 'doc' | 'exec'>,
   slideRef: number | string,
@@ -1132,6 +1173,10 @@ function applyMorphEvolve(
     ...change,
     sourceElementId: resolveElementRef(editor.doc, sourceSlideId, change.target),
   }));
+  const removedSourceIds = new Set<ElementId>();
+  for (const change of resolvedChanges) {
+    if (change.remove) collectSubtreeIds(editor.doc, change.sourceElementId, removedSourceIds);
+  }
   const sourceOrder = dfsSlideElements(editor.doc, sourceSlideId);
   const sourceExtTimeline = rawExtensionTimeline(editor.doc, sourceSlideId);
 
@@ -1148,28 +1193,23 @@ function applyMorphEvolve(
   }
 
   // DuplicateSlide 会原样复制 ovr.extensions.animations（target 仍指源页）；必须在投影前立即清理或重映射
-  const animEditor = createAnimationEditor(editor);
   if (recipe.clearClonedAnimations !== false) {
-    if (
-      rawExtensionTimeline(editor.doc, newSlideId) !== undefined
-      || editor.doc.slides[newSlideId].src.animations?.length
-      || editor.doc.slides[newSlideId].src.interactiveSequences?.length
-    ) {
-      animEditor.set(newSlideId, []);
-    }
-    if (editor.doc.slides[newSlideId].ovr.animations?.length) {
-      editor.exec({ type: 'SetAnimations', slideId: newSlideId, steps: [] });
-    }
+    clearSlideAnimations(editor, newSlideId);
   } else if (sourceExtTimeline !== undefined) {
     const parsed = JSON.parse(sourceExtTimeline) as GalleryStep[];
     const remapped = parsed
-      .filter((step) => elementMap[step.target] && (!step.triggerTarget || elementMap[step.triggerTarget]))
+      .filter(
+        (step) =>
+          !removedSourceIds.has(step.target)
+          && Boolean(elementMap[step.target])
+          && (!step.triggerTarget || (!removedSourceIds.has(step.triggerTarget) && Boolean(elementMap[step.triggerTarget]))),
+      )
       .map((step) => ({
         ...step,
         target: elementMap[step.target],
         ...(step.triggerTarget ? { triggerTarget: elementMap[step.triggerTarget] } : {}),
       }));
-    animEditor.set(newSlideId, remapped);
+    createAnimationEditor(editor).set(newSlideId, remapped);
   }
 
   const commands: Command[] = [];
