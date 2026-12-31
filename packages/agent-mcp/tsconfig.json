@@ -60,11 +60,17 @@
       "@web-ppt/core/chart-edit": [
         "../core/src/chart-edit.ts"
       ],
+      "@web-ppt/core/animation-timing": [
+        "../core/src/animation-timing.ts"
+      ],
       "@web-ppt/edit-core": [
         "../edit-core/src/index.ts"
       ],
       "@web-ppt/edit-core/agent": [
         "../edit-core/src/agent/index.ts"
+      ],
+      "@web-ppt/edit-core/animations": [
+        "../edit-core/src/animations/index.ts"
       ],
       "@web-ppt/edit-core/describe": [
         "../edit-core/src/describe/index.ts"
