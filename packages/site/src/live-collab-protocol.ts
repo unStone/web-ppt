@@ -32,7 +32,7 @@ export type LiveServerMessage =
       readonly type: 'collab';
       readonly version: 1;
       readonly roomId: string;
-      readonly from: string;
+      readonly from: PeerInfo;
       readonly message: CollabMessage;
       readonly revision: number;
     }
@@ -46,7 +46,7 @@ export type LiveServerMessage =
       readonly type: 'ai-activity';
       readonly version: 1;
       readonly roomId: string;
-      readonly from: string;
+      readonly from: PeerInfo;
       readonly summary: string;
       readonly affectedSlides: readonly string[];
       readonly affectedElements: readonly string[];
@@ -57,7 +57,7 @@ export type LiveServerMessage =
       readonly type: 'snapshot-replaced';
       readonly version: 1;
       readonly roomId: string;
-      readonly from: string;
+      readonly from: PeerInfo;
       readonly snapshotBase64: string;
       readonly revision: number;
       readonly summary?: string;
@@ -142,7 +142,7 @@ export interface LiveRoomWelcomePayload {
 
 export interface LiveRoomSnapshotReplacedPayload {
   readonly roomId: string;
-  readonly from: string;
+  readonly from: PeerInfo;
   readonly snapshotBytes: Uint8Array;
   readonly revision: number;
   readonly summary?: string;
@@ -151,7 +151,7 @@ export interface LiveRoomSnapshotReplacedPayload {
 
 export interface LiveRoomAiActivityPayload {
   readonly roomId: string;
-  readonly from: string;
+  readonly from: PeerInfo;
   readonly summary: string;
   readonly affectedSlides: readonly string[];
   readonly affectedElements: readonly string[];
@@ -184,8 +184,21 @@ export interface WebSocketLiveRoomClientOptions {
 }
 
 const WS_OPEN_STATE = 1;
-const FATAL_ERROR_CODES = new Set(['AUTH_FAILED', 'UNAUTHORIZED', 'FORBIDDEN', 'ROOM_NOT_FOUND', 'INVALID_ROOM', 'INVALID_PEER']);
+const FATAL_ERROR_CODES = new Set([
+  'AUTH_FAILED',
+  'UNAUTHORIZED',
+  'FORBIDDEN',
+  'ROOM_NOT_FOUND',
+  'INVALID_ROOM',
+  'INVALID_PEER',
+  'UNSUPPORTED_VERSION',
+]);
 const PIN_HEADER_PATTERN = /^\[web-ppt-pin\s+v=1\s+el=([^\s\]]+)\s+step=(none|\d+)\s+status=(open|resolved)\](?:\r?\n([\s\S]*))?$/;
+const utf8Encoder = new TextEncoder();
+
+function isFatalErrorCode(code: string): boolean {
+  return FATAL_ERROR_CODES.has(code.trim().toUpperCase().replace(/-/g, '_'));
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
@@ -222,11 +235,12 @@ function isValidCollabEnvelope(value: unknown): value is CollabMessage {
   );
 }
 
-/** 32 位 FNV-1a 哈希，与 live-room 保持同算法，保证副本槽位回退确定性。 */
+/** 32 位 FNV-1a 哈希（按 UTF-8 字节计算），与 live-room 保持同算法，保证中英文 peerId 副本槽位回退一致。 */
 export function fnv1a32(input: string): number {
+  const bytes = utf8Encoder.encode(input);
   let hash = 0x811c9dc5;
-  for (let i = 0; i < input.length; i++) {
-    hash ^= input.charCodeAt(i);
+  for (let i = 0; i < bytes.length; i++) {
+    hash ^= bytes[i];
     hash = Math.imul(hash, 0x01000193);
   }
   return hash >>> 0;
@@ -373,8 +387,7 @@ export function parseServerMessage(raw: string): ParseServerMessageResult {
       if (
         typeof parsed.roomId !== 'string'
         || !parsed.roomId
-        || typeof parsed.from !== 'string'
-        || !parsed.from
+        || !isValidPeerInfo(parsed.from)
         || !isValidCollabEnvelope(parsed.message)
         || typeof parsed.revision !== 'number'
         || !Number.isFinite(parsed.revision)
@@ -411,8 +424,7 @@ export function parseServerMessage(raw: string): ParseServerMessageResult {
       if (
         typeof parsed.roomId !== 'string'
         || !parsed.roomId
-        || typeof parsed.from !== 'string'
-        || !parsed.from
+        || !isValidPeerInfo(parsed.from)
         || typeof parsed.summary !== 'string'
         || !isStringArray(parsed.affectedSlides)
         || !isStringArray(parsed.affectedElements)
@@ -443,8 +455,7 @@ export function parseServerMessage(raw: string): ParseServerMessageResult {
       if (
         typeof parsed.roomId !== 'string'
         || !parsed.roomId
-        || typeof parsed.from !== 'string'
-        || !parsed.from
+        || !isValidPeerInfo(parsed.from)
         || typeof parsed.snapshotBase64 !== 'string'
         || typeof parsed.revision !== 'number'
         || !Number.isFinite(parsed.revision)
@@ -800,7 +811,7 @@ export class WebSocketLiveRoomClient implements CollabProvider {
         break;
       }
       case 'error': {
-        if (FATAL_ERROR_CODES.has(frame.code)) {
+        if (isFatalErrorCode(frame.code)) {
           this.fatalError = true;
           this.clearReconnectTimer();
           this.setState('error');

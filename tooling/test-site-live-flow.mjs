@@ -211,7 +211,8 @@ try {
     assert.equal(inferred?.peerId, 'human-auto');
   });
 
-  check('FNV-1a replicaSlot 与 docIdPrefix 约定与 live-room 完全对齐', () => {
+  check('FNV-1a replicaSlot 与 docIdPrefix 约定与 live-room 完全对齐（含中文 UTF-8 字节哈希）', () => {
+    assert.equal(mod.fnv1a32('王老师'), 4137453151, '中文 peerId 必须按 UTF-8 字节与 live-room 哈希完全一致');
     const slotA = mod.fallbackReplicaSlot('human-abc');
     const slotB = mod.fallbackReplicaSlot('human-abc');
     assert.equal(slotA, slotB);
@@ -265,12 +266,13 @@ try {
       reason: 'unknown-type',
     });
 
+    const agentPeerInfo = { id: 'agent-1', name: 'AI Agent', role: 'agent', updatedAt: 100 };
     const ai = mod.parseServerMessage(
       JSON.stringify({
         type: 'ai-activity',
         version: 1,
         roomId: 'r1',
-        from: 'agent-1',
+        from: agentPeerInfo,
         summary: '重排第 2 页流程图动画',
         affectedSlides: ['live-r1-s2'],
         affectedElements: ['live-r1-e5'],
@@ -280,7 +282,25 @@ try {
     );
     assert.equal(ai.ok, true);
     assert.equal(ai.frame.type, 'ai-activity');
+    assert.deepEqual(ai.frame.from, agentPeerInfo);
     assert.equal(ai.frame.animationStep, 1);
+
+    // 非 PeerInfo 字符串 from 必须被严格拒绝
+    assert.deepEqual(
+      mod.parseServerMessage(
+        JSON.stringify({
+          type: 'ai-activity',
+          version: 1,
+          roomId: 'r1',
+          from: 'agent-1',
+          summary: 'bad',
+          affectedSlides: [],
+          affectedElements: [],
+          revision: 1,
+        }),
+      ),
+      { ok: false, reason: 'invalid-ai-activity' },
+    );
 
     // Base64 大数据分块编解码 round-trip（70KB）
     const big = new Uint8Array(70_000);
@@ -361,16 +381,16 @@ try {
     ws1.emitOpen();
     assert.equal(client.state, 'connected');
 
+    const agentPeer = { id: 'agent-bot', name: 'AI Agent', role: 'agent', slideId: slide1Id, updatedAt: 100 };
+    const humanPeer = { id: 'human-alice', name: 'Alice', role: 'human', updatedAt: 101 };
+
     // 发送 welcome（包含 docIdPrefix、replicaSlot 与 history）
     ws1.emitMessage({
       type: 'welcome',
       version: 1,
       roomId: 'room-live',
       peerId: 'human-alice',
-      peers: [
-        { id: 'agent-bot', name: 'AI Agent', role: 'agent', slideId: slide1Id, updatedAt: 100 },
-        { id: 'human-alice', name: 'Alice', role: 'human', updatedAt: 101 },
-      ],
+      peers: [agentPeer, humanPeer],
       snapshotBase64: mod.encodeBase64Bytes(new Uint8Array([0x50, 0x4b, 0x05, 0x06])),
       revision: 1,
       history: [historyMsg],
@@ -395,7 +415,7 @@ try {
       type: 'collab',
       version: 1,
       roomId: 'room-live',
-      from: 'agent-bot',
+      from: agentPeer,
       message: liveMsgDuringLoad,
       revision: 2,
     });
@@ -437,7 +457,7 @@ try {
       type: 'collab',
       version: 1,
       roomId: 'room-live',
-      from: 'agent-bot',
+      from: agentPeer,
       message: animMsg,
       revision: 3,
     });
@@ -449,19 +469,20 @@ try {
     const presenceFrame = ws1.sent.map((raw) => JSON.parse(raw)).find((f) => f.type === 'presence-update');
     assert.deepEqual(presenceFrame, { type: 'presence-update', version: 1, slideId: slide1Id, elementIds: [firstElId] });
 
-    // ai-activity
+    // ai-activity（携带 PeerInfo from）
     ws1.emitMessage({
       type: 'ai-activity',
       version: 1,
       roomId: 'room-live',
-      from: 'agent-bot',
+      from: agentPeer,
       summary: '已调整标题排版',
       affectedSlides: [slide1Id],
       affectedElements: [firstElId],
       animationStep: 1,
-      revision: 3,
+      revision: 4,
     });
     assert.equal(activities.length, 1);
+    assert.equal(activities[0].from.id, 'agent-bot');
     assert.equal(activities[0].summary, '已调整标题排版');
 
     // 断线重连 + 离线发送排队并在重连后 flush
@@ -477,26 +498,27 @@ try {
     assert.equal(client.queuedOutgoingCount, 0, '重连成功后必须冲刷待发队列');
     assert.equal(ws2.sent.length, 1);
 
-    // snapshot-replaced 清空队列并通知宿主重载
+    // snapshot-replaced（携带 PeerInfo from）清空队列并通知宿主重载
     ws2.emitMessage({
       type: 'snapshot-replaced',
       version: 1,
       roomId: 'room-live',
-      from: 'agent-bot',
+      from: agentPeer,
       snapshotBase64: mod.encodeBase64Bytes(new Uint8Array([0x50, 0x4b, 0x03, 0x04])),
-      revision: 4,
+      revision: 5,
       summary: '重建教学大纲',
     });
     assert.equal(replaced.length, 1);
-    assert.equal(replaced[0].revision, 4);
+    assert.equal(replaced[0].from.id, 'agent-bot');
+    assert.equal(replaced[0].revision, 5);
     assert.equal(replaced[0].summary, '重建教学大纲');
 
-    // 致命错误应停止重连
-    ws2.emitMessage({ type: 'error', version: 1, code: 'AUTH_FAILED', message: 'token expired' });
+    // 致命错误（兼容 live-room 小写 kebab-case 错误码）应停止重连
+    ws2.emitMessage({ type: 'error', version: 1, code: 'unauthorized', message: 'token expired' });
     assert.equal(serverErrors.length, 1);
     ws2.emitClose();
     await new Promise((r) => setTimeout(r, 40));
-    assert.equal(MockSocket.instances.length, 2, 'AUTH_FAILED 致命错误不能无限重连');
+    assert.equal(MockSocket.instances.length, 2, 'unauthorized 等小写 kebab-case 致命错误不能无限重连');
 
     // dispose 后旧 socket 迟到事件被完全忽略
     humanBinding.dispose();
@@ -507,7 +529,7 @@ try {
       type: 'ai-activity',
       version: 1,
       roomId: 'room-live',
-      from: 'agent-bot',
+      from: agentPeer,
       summary: '迟到消息',
       affectedSlides: [],
       affectedElements: [],

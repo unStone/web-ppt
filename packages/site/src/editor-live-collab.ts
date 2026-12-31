@@ -353,13 +353,14 @@ export function startSiteLiveCollab(
     const doc = getCurrentDoc();
     if (!doc || disposed || token !== snapshotGeneration) return;
 
-    const [{ bindCollaboration }, { registerCommentEditing }] = await Promise.all([
+    const [{ bindCollaboration }, { registerCommentEditing }, { animationPresets }] = await Promise.all([
       import('@web-ppt/collab'),
       import('@web-ppt/edit-core/comments'),
-      // 预注册动画扩展：AI Agent 经协同补丁写入多流程动画时，即使初始快照无动画也能实时投影、播控与导出。
+      // 预注册动画扩展：解构引用 animationPresets，防止 edit-core 声明 sideEffects:false 时被 bundler 裁掉顶层注册。
       import('@web-ppt/edit-core/animations'),
     ]);
     registerCommentEditing();
+    if (!Array.isArray(animationPresets)) return;
     if (disposed || token !== snapshotGeneration || getCurrentDoc() !== doc) return;
 
     if (history.length) {
