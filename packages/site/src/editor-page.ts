@@ -98,6 +98,11 @@ void languageReady
   .then(async () => {
     languageInitialized = true;
     const application = await getApplication();
+    // 仅在显式 ?room=... 时按需动态加载实时协作插件，默认 URL 保持零网络与零包体成本。
+    if (new URLSearchParams(location.search).get('room')?.trim()) {
+      const { startSiteLiveCollab } = await import('./editor-live-collab');
+      if (startSiteLiveCollab(application, location.search, { signal: chrome.signal })) return;
+    }
     return application.opening?.loadExample(new URL('./demo/showcase.pptx', document.baseURI), 'showcase.pptx');
   })
   .catch(startupFailure);

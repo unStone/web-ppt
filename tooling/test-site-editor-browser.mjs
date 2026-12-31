@@ -158,6 +158,7 @@ const aliases = [
   ['@web-ppt/edit-core/save', join(root, 'packages/edit-core/src/save/index.ts')],
   ['@web-ppt/edit-core/xml', join(root, 'packages/edit-core/src/xml/index.ts')],
   ['@web-ppt/edit-core/opc', join(root, 'packages/edit-core/src/opc/index.ts')],
+  ['@web-ppt/collab', join(root, 'packages/collab/src/index.ts')],
   ['@web-ppt/edit-core', join(root, 'packages/edit-core/src/index.ts')],
   ['@web-ppt/viewer-core', join(root, 'packages/viewer-core/src/index.ts')],
   ['@web-ppt/editor', join(root, 'packages/editor/src/index.ts')],
@@ -345,7 +346,10 @@ const applicationAdditional = [...closure([applicationEntry], false)]
 // 187 预设与 custGeom 固有 textRect / 偏心径向与矩形渐变 / 形状渐变描边 / 纯 JS 图片色键透明 clrChange /
 // 3D lightRig/rot 与曲面圆弧斜角着色，以及 Agent 校验器增量字段与编辑器文本覆盖层 textRect，均属同步闭包）：
 // raw 实测 2,679,901B（+71,413B），上调至 +425_500B；gzip 实测 637,452B（+16,117B），上调至 +128_200B
-const activatedBudget = { raw: initialBudget.raw + 425_500, gzip: initialBudget.gzip + 128_200 };
+// 官网实时协作与多流程播控（editor-live-collab 仅在 ?room= 时按需动态导入 @web-ppt/collab，全部新模块 100% 位于动态 chunk；
+// esbuild --splitting 为其保留共享 edit-core chunk 中的 configureCollaborationIdentity / assertEditIdentityWatermark /
+// isExtensionMigrationPatch 三项导出）：raw 实测 2,683,208B（+2,806B），上调至 +428_500B；gzip 实测 638,054B（+5B），上调至 +128_500B
+const activatedBudget = { raw: initialBudget.raw + 428_500, gzip: initialBudget.gzip + 128_500 };
 const activatedSize = { raw: initialSize.raw + applicationAdditional.raw, gzip: initialSize.gzip + applicationAdditional.gzip };
 if (activatedSize.raw > activatedBudget.raw || activatedSize.gzip > activatedBudget.gzip) {
   throw new Error(`官网首次打开的应用依赖闭包体积回归：${JSON.stringify({ activatedBudget, activatedSize })}`);

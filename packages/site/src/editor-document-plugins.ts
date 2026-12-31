@@ -20,6 +20,8 @@ export interface EditorDocument {
   adjustments: PresetAdjustmentEditor | null;
   fonts?: DocumentFontService;
   stopAgentTools?(): void;
+  /** 注册与当前文稿作用域绑定的动态清理回调（如实时协作绑定与批注图钉）。 */
+  onDispose?(cleanup: () => void): void;
 }
 
 export interface EditorHost {
@@ -49,8 +51,13 @@ const documentView = {
   inject: ['editorHost', 'editorFonts', 'editorFiles'],
   apply(ctx: Context, { session, viewOptions }: DocumentConfig) {
     const host = ctx.editorHost;
+    const cleanups = new Set<() => void>();
     ctx.effect(function* () {
       yield ctx.editorFiles.bindDocument(session, ctx.editorFonts);
+      yield () => {
+        for (const cleanup of cleanups) cleanup();
+        cleanups.clear();
+      };
     });
     const view = session.mount(host.canvas, viewOptions);
     const pane = session.mountSelectionPane(host.objects, {
@@ -58,7 +65,16 @@ const documentView = {
       ariaLabel: '当前页对象',
       onError: viewOptions.onError,
     });
-    ctx.provide('editorDocument', { session, view, pane, adjustments: null, fonts: ctx.editorFonts });
+    ctx.provide('editorDocument', {
+      session,
+      view,
+      pane,
+      adjustments: null,
+      fonts: ctx.editorFonts,
+      onDispose(cleanup) {
+        cleanups.add(cleanup);
+      },
+    });
   },
 };
 
