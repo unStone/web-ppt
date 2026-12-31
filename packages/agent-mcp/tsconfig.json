@@ -45,6 +45,9 @@
       "@web-ppt/core/advanced-rendering": [
         "../core/src/advanced-rendering.ts"
       ],
+      "@web-ppt/core/animation-timing": [
+        "../core/src/animation-timing.ts"
+      ],
       "@web-ppt/core/modern-charts": [
         "../core/src/modern-charts.ts"
       ],
@@ -60,9 +63,6 @@
       "@web-ppt/core/chart-edit": [
         "../core/src/chart-edit.ts"
       ],
-      "@web-ppt/core/animation-timing": [
-        "../core/src/animation-timing.ts"
-      ],
       "@web-ppt/edit-core": [
         "../edit-core/src/index.ts"
       ],
@@ -71,6 +71,9 @@
       ],
       "@web-ppt/edit-core/animations": [
         "../edit-core/src/animations/index.ts"
+      ],
+      "@web-ppt/edit-core/comments": [
+        "../edit-core/src/comments/index.ts"
       ],
       "@web-ppt/edit-core/describe": [
         "../edit-core/src/describe/index.ts"
