@@ -7,6 +7,7 @@ import { dirname, extname, join, resolve, sep } from 'node:path';
 import type { Duplex } from 'node:stream';
 import { parse } from '@web-ppt/core';
 import { createDoc, disposeDoc, Editor } from '@web-ppt/edit-core';
+import { animationPresets } from '@web-ppt/edit-core/animations';
 import { registerCommentEditing } from '@web-ppt/edit-core/comments';
 import { disposeOpcPackage } from '@web-ppt/edit-core/opc';
 import { serializeEditDoc } from '@web-ppt/edit-core/save';
@@ -150,7 +151,7 @@ export class LiveRoomServer {
   private peerSerial = 0;
   private _address: LiveRoomServerAddress | null = null;
   private persistTimer: ReturnType<typeof setInterval> | null = null;
-  private persistRunning = false;
+  private persistPromise: Promise<string[]> | null = null;
   private closing = false;
 
   constructor(options: LiveRoomServerOptions = {}) {
@@ -306,6 +307,8 @@ export class LiveRoomServer {
       return new Uint8Array(room.snapshotBytes);
     }
     registerCommentEditing();
+    // 独立服务端进程须显式保留动画扩展注册，避免物化保存时静默丢失 extensions.animations 补丁。
+    if (animationPresets.length < 0) throw new Error('动画扩展未就绪');
     const pres = await parse(room.snapshotBytes, { edit: true, keepPackage: true, lazy: false });
     const doc = createDoc(pres, { idPrefix: room.docIdPrefix });
     const editor = new Editor(doc, { origin: 'room-materializer' });
@@ -345,23 +348,33 @@ export class LiveRoomServer {
   }
 
   async flushDirtyRooms(): Promise<string[]> {
-    if (!this.persistRoot || this.persistRunning) return [];
-    this.persistRunning = true;
-    const written: string[] = [];
-    try {
-      await mkdir(this.persistRoot, { recursive: true });
+    if (!this.persistRoot) return [];
+    // 若已有在途落盘任务，循环等待其结束再检查剩余 dirty 房间，防止 close() 竞态漏刷。
+    while (this.persistPromise) {
+      await this.persistPromise.catch(() => undefined);
+    }
+    if (![...this.rooms.values()].some((room) => room.dirty && room.snapshotBytes.length > 0)) {
+      return [];
+    }
+    const task = (async (): Promise<string[]> => {
+      const written: string[] = [];
+      await mkdir(this.persistRoot!, { recursive: true });
       for (const room of this.rooms.values()) {
         if (!room.dirty || !room.snapshotBytes.length) continue;
         const targetRevision = room.revision;
         const bytes = await this.materializeRoomPptx(room.roomId);
-        const dest = join(this.persistRoot, `${room.roomId}.pptx`);
+        const dest = join(this.persistRoot!, `${room.roomId}.pptx`);
         await atomicWrite(dest, bytes);
         if (room.revision === targetRevision) room.dirty = false;
         written.push(dest);
       }
       return written;
+    })();
+    this.persistPromise = task;
+    try {
+      return await task;
     } finally {
-      this.persistRunning = false;
+      if (this.persistPromise === task) this.persistPromise = null;
     }
   }
 
@@ -372,14 +385,17 @@ export class LiveRoomServer {
       clearInterval(this.persistTimer);
       this.persistTimer = null;
     }
-    if (this.persistRoot && this.flushOnClose) {
-      await this.flushDirtyRooms().catch(() => undefined);
-    }
+    // 先断开客户端防止落盘期间再产生新写入，再等待在途落盘并补刷所有剩余 dirty 房间。
     for (const room of this.rooms.values()) {
       for (const peer of room.peers.values()) {
         peer.ws.close(1001, 'server-shutdown');
       }
       room.peers.clear();
+    }
+    if (this.persistRoot && this.flushOnClose) {
+      await this.flushDirtyRooms().catch(() => undefined);
+    } else if (this.persistPromise) {
+      await this.persistPromise.catch(() => undefined);
     }
     if (this._address) {
       await new Promise<void>((resolveClose) => {
@@ -590,6 +606,7 @@ export class LiveRoomServer {
   }
 
   private handleClientText(room: RoomRecord, peer: ConnectedPeer, rawText: string): void {
+    if (this.closing) return;
     let parsed: ClientMessage;
     try {
       parsed = parseClientMessage(rawText);

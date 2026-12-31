@@ -904,4 +904,203 @@ await test('兼容接收外部“按步骤展开后的 EditDoc”以及内置 ex
   assert.deepEqual([...imgPng.pages[0].bytes.subarray(0, 8)], [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 });
 
+console.log('\n▸ 7. 专项回归（动画扩展物化保真 / standalone-html 批注按页过滤 / close 并发落盘竞态）');
+
+await test('独立进程未手动导入 animations 扩展时，协同动画扩展补丁经物化与多格式导出完整保留', async () => {
+  const sampleBytes = await loadFixture('sample-agent-mcp.pptx');
+  const server = live.createLiveRoomServer({
+    host: '127.0.0.1',
+    port: 0,
+    initialRooms: { 'anim-sync-room': sampleBytes },
+  });
+  const addr = await server.start();
+  const agent = await live.connectLiveAgentPeer({
+    serverUrl: addr.httpUrl,
+    roomId: 'anim-sync-room',
+    peerId: 'agent-anim',
+    name: '动画助手',
+  });
+  try {
+    const doc = agent.requireDoc();
+    const slideId = doc.slideOrder[0];
+    const targetEl = Object.values(doc.elements).find((rec) => rec.parent === slideId && rec.meta.editable === 'full');
+    assert(targetEl, '应存在可编辑目标元素');
+
+    agent.exec(
+      [
+        {
+          type: 'Extension',
+          namespace: 'animations',
+          scope: 'slide',
+          id: slideId,
+          payload: [{ target: targetEl.id, preset: 'fadeIn', trigger: 'click', durationMs: 400, delayMs: 0 }],
+        },
+      ],
+      { summary: '为目标元素添加淡入动画' },
+    );
+    await waitFor(() => server.getRoomState('anim-sync-room', false)?.revision === 1, { label: '服务端收到动画扩展补丁' });
+
+    // 1) 服务端 materializeRoomPptx 与 HTTP 下载必须保留动画（不得为 0）
+    const materializedBytes = await server.materializeRoomPptx('anim-sync-room');
+    const parsedMat = await core.parse(materializedBytes, { lazy: false });
+    assert((parsedMat.slides[0].animations?.length ?? 0) >= 1, 'materializeRoomPptx 必须保留扩展动画');
+    parsedMat.dispose?.();
+
+    const httpPptxRes = await fetch(`${addr.httpUrl}/api/rooms/anim-sync-room/state?format=pptx`);
+    assert.equal(httpPptxRes.status, 200);
+    const parsedHttp = await core.parse(new Uint8Array(await httpPptxRes.arrayBuffer()), { lazy: false });
+    assert((parsedHttp.slides[0].animations?.length ?? 0) >= 1, 'HTTP ?format=pptx 必须保留扩展动画');
+    parsedHttp.dispose?.();
+
+    // 2) exportDeckFormats 导出 pptx 与 expandSteps standalone-html 必须保留并展开动画
+    const exportedPptx = await live.exportDeckFormats(doc, { format: 'pptx' });
+    const parsedExp = await core.parse(exportedPptx.bytes, { lazy: false });
+    assert((parsedExp.slides[0].animations?.length ?? 0) >= 1, 'exportDeckFormats(pptx) 必须保留扩展动画');
+    parsedExp.dispose?.();
+
+    const expandedHtml = await live.exportDeckFormats(doc, {
+      format: 'standalone-html',
+      expandSteps: true,
+      measureText,
+    });
+    assert(expandedHtml.pageCount > expandedHtml.slideCount, 'exportDeckFormats(expandSteps) 必须按同步后的动画步展开');
+  } finally {
+    await agent.close();
+    await server.close();
+  }
+});
+
+await test('standalone-html 导出部分页或跳过隐藏页时，批注附录不泄漏未导出页批注', async () => {
+  const commentBytes = await loadFixture('sample-editor-comments.pptx');
+  const pres = await core.parse(commentBytes, { edit: true, keepPackage: true, lazy: false });
+  const doc = edit.createDoc(pres, { idPrefix: 'filter-cmt-' });
+  const editor = new edit.Editor(doc);
+  try {
+    const slide1 = doc.slideOrder[0];
+    if (doc.slideOrder.length < 2) {
+      editor.exec({ type: 'DuplicateSlide', id: slide1 });
+    }
+    const slide2 = doc.slideOrder[1];
+    live.addPinComment(editor, {
+      slideId: slide1,
+      author: '审阅者A',
+      text: '仅属于第一页的批注',
+      id: 'only-slide-1-comment',
+    });
+    live.addPinComment(editor, {
+      slideId: slide2,
+      author: '审阅者B',
+      text: '仅属于第二页的批注',
+      id: 'only-slide-2-comment',
+    });
+
+    // 仅导出第 2 页：不得包含第 1 页的批注附录
+    const partialHtml = await live.exportDeckFormats(doc, {
+      format: 'standalone-html',
+      slides: [2],
+      showComments: true,
+      measureText,
+    });
+    assert(partialHtml.html.includes('data-comments-slide="2"'), '必须包含已导出第 2 页的批注附录');
+    assert(partialHtml.html.includes('仅属于第二页的批注'));
+    assert(!partialHtml.html.includes('data-comments-slide="1"'), '不得泄漏未导出第 1 页的批注附录');
+    assert(!partialHtml.html.includes('仅属于第一页的批注'));
+
+    // 隐藏第 1 页并开启 skipHidden：同样不得泄漏第 1 页批注
+    editor.exec({ type: 'SetHidden', id: slide1, v: true });
+    const skipHiddenHtml = await live.exportDeckFormats(doc, {
+      format: 'standalone-html',
+      slides: 'all',
+      skipHidden: true,
+      showComments: true,
+      measureText,
+    });
+    assert(skipHiddenHtml.html.includes('data-comments-slide="2"'));
+    assert(!skipHiddenHtml.html.includes('data-comments-slide="1"'));
+    assert(!skipHiddenHtml.html.includes('仅属于第一页的批注'));
+  } finally {
+    editor.dispose();
+    edit.disposeDoc(doc);
+  }
+});
+
+await test('close() 与在途 flushDirtyRooms() 并发时等待完成并补刷期间新产生的 dirty 改动', async () => {
+  const persistDir = join(outDir, 'persisted-race');
+  const sampleBytes = await loadFixture('sample-agent-mcp.pptx');
+  const server = live.createLiveRoomServer({
+    host: '127.0.0.1',
+    port: 0,
+    persistDir,
+    persistIntervalMs: 0,
+    flushOnClose: true,
+    initialRooms: { 'race-room': sampleBytes },
+  });
+  const addr = await server.start();
+  const agent = await live.connectLiveAgentPeer({
+    serverUrl: addr.httpUrl,
+    roomId: 'race-room',
+    peerId: 'agent-race',
+    name: 'RaceAgent',
+  });
+
+  const doc = agent.requireDoc();
+  const slideId = doc.slideOrder[0];
+  const targetEl = Object.values(doc.elements).find((rec) => rec.parent === slideId && rec.meta.editable === 'full');
+  assert(targetEl);
+
+  // 制造第 1 次编辑（revision=1）
+  agent.exec([{ type: 'SetName', id: targetEl.id, name: '阶段一标题' }]);
+  await waitFor(() => server.getRoomState('race-room', false)?.revision === 1, { label: 'revision=1' });
+
+  // 用确定性闸门暂停第 1 次落盘中的 materializeRoomPptx
+  const originalMaterialize = server.materializeRoomPptx.bind(server);
+  let materializeCalls = 0;
+  let notifyFirstEntered;
+  let releaseFirstFlush;
+  const firstEntered = new Promise((res) => {
+    notifyFirstEntered = res;
+  });
+  const allowFirstFinish = new Promise((res) => {
+    releaseFirstFlush = res;
+  });
+  server.materializeRoomPptx = async (roomId) => {
+    const callIndex = ++materializeCalls;
+    const bytes = await originalMaterialize(roomId);
+    if (callIndex === 1) {
+      notifyFirstEntered();
+      await allowFirstFinish;
+    }
+    return bytes;
+  };
+
+  const inFlightFlush = server.flushDirtyRooms();
+  await firstEntered;
+
+  // 在第 1 次落盘尚未完成时写入第 2 次编辑（revision=2），随后立刻调用 close()
+  agent.exec([{ type: 'SetName', id: targetEl.id, name: '阶段二最终标题' }]);
+  await waitFor(() => server.getRoomState('race-room', false)?.revision === 2, { label: 'revision=2' });
+
+  let closeResolved = false;
+  const closePromise = server.close().then(() => {
+    closeResolved = true;
+  });
+  await new Promise((res) => setTimeout(res, 20));
+  assert.equal(closeResolved, false, '在途落盘完成前 close() 不得提前返回');
+
+  releaseFirstFlush();
+  await inFlightFlush;
+  await closePromise;
+  await agent.close();
+
+  assert(materializeCalls >= 2, 'close() 必须在首轮落盘结束后补刷第二轮 dirty 改动');
+  const persistedPath = join(persistDir, 'race-room.pptx');
+  assert(existsSync(persistedPath));
+  const parsed = await core.parse(new Uint8Array(await readFile(persistedPath)), { lazy: false });
+  assert(
+    parsed.slides[0].elements.some((el) => el.name === '阶段二最终标题'),
+    '最终落盘文件必须包含并发期间产生的新改动（阶段二最终标题）',
+  );
+  parsed.dispose?.();
+});
+
 console.log(`\n✓ live-room 全部 ${passed} 项集成测试通过`);

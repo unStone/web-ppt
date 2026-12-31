@@ -26,6 +26,7 @@ import type {
   SlideTreePatch,
   TransactionResult,
 } from '@web-ppt/edit-core';
+import { animationPresets } from '@web-ppt/edit-core/animations';
 import { registerCommentEditing } from '@web-ppt/edit-core/comments';
 import { disposeOpcPackage } from '@web-ppt/edit-core/opc';
 import { serializeEditDoc } from '@web-ppt/edit-core/save';
@@ -313,13 +314,19 @@ function parentExistsInDoc(doc: EditDoc, parent: string, addedElements: Readonly
   );
 }
 
+function ensureLiveEditExtensions(): void {
+  registerCommentEditing();
+  // 引用导出符号避免 bundler 按 sideEffects:false 裁掉 @web-ppt/edit-core/animations 的顶层扩展注册。
+  if (animationPresets.length < 0) throw new Error('动画扩展未就绪');
+}
+
 /**
  * 为 Node 侧 Editor 绑定轻量 LWW 协同同步器：
  * - 发送的 CollabMessage 严格遵守 @web-ppt/collab 契约；
  * - 接收的远端 CollabMessage 按时钟戳裁决冲突、处理因果乱序与页序物化并应用到 Editor。
  */
 export function attachLiveCollabSync(editor: Editor, options: LiveCollabSyncOptions): LiveCollabSyncHandle {
-  registerCommentEditing();
+  ensureLiveEditExtensions();
   configureCollaborationIdentity(editor.doc, options.replicaId, options.replicaSlot);
   const allocation = editor.doc.identity.allocation!;
   let clock = allocation.clock;
@@ -827,7 +834,7 @@ export class LiveAgentPeer {
   }
 
   static async connect(options: LiveAgentPeerOptions): Promise<LiveAgentPeer> {
-    registerCommentEditing();
+    ensureLiveEditExtensions();
     const role: PeerRole = options.role ?? 'agent';
     const wsUrl = buildWsUrl(options);
 

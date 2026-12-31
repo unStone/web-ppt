@@ -6,6 +6,7 @@ import { renderSlidePngInNode, renderSlideSvgInNode } from '@web-ppt/core/node';
 import type { NodeRasterizer } from '@web-ppt/core/node';
 import { createDoc, disposeDoc, sourceAsset, toSlide } from '@web-ppt/edit-core';
 import type { EditDoc, SlideId } from '@web-ppt/edit-core';
+import { animationPresets } from '@web-ppt/edit-core/animations';
 import { registerCommentEditing } from '@web-ppt/edit-core/comments';
 import { disposeOpcPackage } from '@web-ppt/edit-core/opc';
 import { serializeEditDoc } from '@web-ppt/edit-core/save';
@@ -238,10 +239,19 @@ function buildStandaloneHtmlDocument(
     })
     .join('\n');
 
+  const exportedSlideNumbers: number[] = [];
+  const seenSlideNumbers = new Set<number>();
+  for (const page of pages) {
+    if (seenSlideNumbers.has(page.slideNumber)) continue;
+    seenSlideNumbers.add(page.slideNumber);
+    exportedSlideNumbers.push(page.slideNumber);
+  }
+
   const commentsAppendix = options.showComments
-    ? pres.slides
-        .map((slide, index) => {
-          if (!slide.comments?.length) return '';
+    ? exportedSlideNumbers
+        .map((slideNumber) => {
+          const slide = pres.slides[slideNumber - 1];
+          if (!slide?.comments?.length) return '';
           const items = slide.comments
             .map(
               (comment, idx) =>
@@ -250,8 +260,9 @@ function buildStandaloneHtmlDocument(
                 + `<p>${escapeHtml(comment.text)}</p></li>`,
             )
             .join('');
-          return `<section class="comments-appendix" data-comments-slide="${index + 1}"><h2>Slide ${index + 1} Comments</h2><ol>${items}</ol></section>`;
+          return `<section class="comments-appendix" data-comments-slide="${slideNumber}"><h2>Slide ${slideNumber} Comments</h2><ol>${items}</ol></section>`;
         })
+        .filter(Boolean)
         .join('\n')
     : '';
 
@@ -335,8 +346,14 @@ update();
   ].join('\n');
 }
 
-function projectDocToPresentation(doc: EditDoc): Presentation {
+function ensureExportEditExtensions(): void {
   registerCommentEditing();
+  // 引用导出符号确保独立 CLI/导出进程始终注册动画扩展，防止保存或投影丢失扩展时间线。
+  if (animationPresets.length < 0) throw new Error('动画扩展未就绪');
+}
+
+function projectDocToPresentation(doc: EditDoc): Presentation {
+  ensureExportEditExtensions();
   return {
     width: doc.meta.width,
     height: doc.meta.height,
@@ -350,6 +367,7 @@ function projectDocToPresentation(doc: EditDoc): Presentation {
  * 既可接收原始 .pptx 字节，也可直接接收外部构造或按动画步骤展开后的 EditDoc。
  */
 export async function exportDeckFormats(source: ExportSource, options: ExportDeckOptions): Promise<ExportDeckResult> {
+  ensureExportEditExtensions();
   const ownsDoc = source instanceof Uint8Array;
   let doc: EditDoc;
   if (ownsDoc) {
