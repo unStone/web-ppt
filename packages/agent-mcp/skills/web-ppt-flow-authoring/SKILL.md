@@ -39,7 +39,7 @@ Always inspect, compile, lint, and step-render animations instead of editing `<p
   - MCP: `ppt_animate` with `{ sessionId, slideNumber?, recipe?, plan? }`
   - Supported recipes: `sequence-focus`, `flow-build`, `trigger-reveal`, `morph-evolve`, `timeline-patch`. Targets accept stable `ElementId` or `{ "elementName": "step-1-card" }`.
 - **Static animation lint**: `web-ppt-agent animate deck.pptx --lint [--fail-on-issues]` / MCP `ppt_animation_lint`
-  - Catches `orphan-exit`, `overlap-without-exit`, `connector-before-node`, `missing-target`, `missing-trigger`, `excessive-steps`, and `playback-fallback`.
+  - Catches `orphan-exit`, `overlap-without-exit`, `connector-before-node`, `missing-target`, `hidden-target`, `missing-trigger`, `hidden-trigger`, `too-many-steps`, and `unsupported-animation-preset`.
 - **Verify click step `k = 0..N` visually**:
   - CLI: `web-ppt-agent animate deck.pptx --render-step 2 --slide 2 --format svg --out step-2.svg --config runtime.json`
   - MCP: `ppt_render_step` with `{ sessionId, slideNumber, stepIndex, format, path? }`
