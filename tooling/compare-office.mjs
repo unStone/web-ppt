@@ -15,6 +15,7 @@
  * 离线备选：npm run compare:libreoffice -- <file>
  * 真机验收：Windows PowerPoint 门禁（npm run test:edit:powerpoint）保持原样不变。
  */
+import { resolveObjectURL } from 'node:buffer';
 import { execFileSync, spawn } from 'node:child_process';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -192,9 +193,21 @@ export { settledDeclaration } from ${JSON.stringify(settledEntry)};
  * 进程生命周期由 finally + SIGINT/SIGTERM 守卫双保险托管：异常退出会立刻拒绝所有在途 CDP 请求，
  * 并在退出前先 SIGTERM 再 SIGKILL，彻底清理临时 profile，避免僵尸 Chrome 进程残留。
  */
-async function captureOfficeOnlineScreenshot({ embedUrl, viewportWidth, viewportHeight, slideStageHeight, step, waitMs }) {
-  const executable = findChromeExecutable();
-  const profile = mkdtempSync(join(tmpdir(), 'web-ppt-office-compare-'));
+export async function captureOfficeOnlineScreenshot({
+  embedUrl,
+  viewportWidth,
+  viewportHeight,
+  slideStageHeight,
+  step,
+  waitMs,
+  chromeExecutable = null,
+  profileBaseDir = tmpdir(),
+  spawnProcess = spawn,
+  connectCdp = null,
+  shutdownTimeoutMs = 2000,
+}) {
+  const executable = chromeExecutable ?? (spawnProcess === spawn ? findChromeExecutable() : 'mock-chrome');
+  const profile = mkdtempSync(join(profileBaseDir, 'web-ppt-office-compare-'));
   let child;
   let socket;
   let serial = 0;
@@ -219,6 +232,26 @@ async function captureOfficeOnlineScreenshot({ embedUrl, viewportWidth, viewport
     pending.clear();
   };
 
+  const createLoadWaiter = () => {
+    let resolveFn;
+    let rejectFn;
+    const promise = new Promise((resolvePromise, rejectPromise) => {
+      resolveFn = resolvePromise;
+      rejectFn = rejectPromise;
+    });
+    // 预先挂空 catch，避免 Page.navigate 先因 Chrome 崩溃 reject 进入 finally 时触发 UnhandledPromiseRejection
+    promise.catch(() => undefined);
+    const timer = setTimeout(() => {
+      if (loadWaiter?.resolve === resolveFn) {
+        loadWaiter = null;
+        resolveFn();
+      }
+    }, 15_000);
+    timer.unref?.();
+    loadWaiter = { resolve: resolveFn, reject: rejectFn, timer };
+    return promise;
+  };
+
   const forceKillChild = () => {
     if (child && child.exitCode === null && child.signalCode === null) {
       try {
@@ -241,7 +274,7 @@ async function captureOfficeOnlineScreenshot({ embedUrl, viewportWidth, viewport
   process.once('SIGTERM', onSignal);
 
   try {
-    child = spawn(
+    child = spawnProcess(
       executable,
       [
         '--headless=new',
@@ -265,34 +298,82 @@ async function captureOfficeOnlineScreenshot({ embedUrl, viewportWidth, viewport
       spawnError = error;
       rejectAll(new Error(`Chrome 启动失败：${error.message}`));
     });
-    child.stderr.on('data', (chunk) => {
+    child.stderr?.on('data', (chunk) => {
       stderr += chunk.toString();
     });
     child.once('exit', (code, signal) => {
       rejectAll(new Error(`Chrome 进程异常退出（code=${code}, signal=${signal}）：${stderr.trim() || '无诊断输出'}`));
     });
 
-    const port = await waitForDevToolsPort({
-      profile,
-      isRunning: () => !spawnError && child.exitCode === null && child.signalCode === null,
-      diagnostics: () => (spawnError ? `${spawnError.message}\n${stderr}` : stderr),
-    });
+    if (connectCdp) {
+      socket = await connectCdp({ child, profile });
+    } else {
+      const port = await waitForDevToolsPort({
+        profile,
+        isRunning: () => !spawnError && child.exitCode === null && child.signalCode === null,
+        diagnostics: () => (spawnError ? `${spawnError.message}\n${stderr}` : stderr),
+      });
 
-    let target;
-    for (let attempt = 0; attempt < 80 && !target; attempt++) {
-      const list = await fetch(`http://127.0.0.1:${port}/json/list`).then((r) => r.json());
-      target = list.find((item) => item.type === 'page');
-      if (!target) await delay(50);
-    }
-    if (!target?.webSocketDebuggerUrl) {
-      throw new Error('无法定位 Chrome DevTools 页面目标');
-    }
+      let target;
+      for (let attempt = 0; attempt < 80 && !target; attempt++) {
+        if (spawnError || child.exitCode !== null || child.signalCode !== null) {
+          throw new Error(`Chrome 在目标列表就绪前退出：${stderr.trim() || spawnError?.message || '无诊断输出'}`);
+        }
+        try {
+          const res = await fetch(`http://127.0.0.1:${port}/json/list`, { signal: AbortSignal.timeout(2000) });
+          if (res.ok) {
+            const list = await res.json();
+            target = list.find((item) => item.type === 'page');
+          }
+        } catch {
+          /* 端口刚写入文件时连接偶发拒绝，短间隔重试 */
+        }
+        if (!target) await delay(50);
+      }
+      if (!target?.webSocketDebuggerUrl) {
+        throw new Error('无法定位 Chrome DevTools 页面目标');
+      }
 
-    socket = new WebSocket(target.webSocketDebuggerUrl);
-    await new Promise((resolvePromise, rejectPromise) => {
-      socket.once('open', resolvePromise);
-      socket.once('error', rejectPromise);
-    });
+      socket = new WebSocket(target.webSocketDebuggerUrl);
+      await new Promise((resolvePromise, rejectPromise) => {
+        if (child.exitCode !== null || child.signalCode !== null) {
+          rejectPromise(new Error(`Chrome 在 DevTools WebSocket 握手前退出：${stderr.trim() || '无诊断输出'}`));
+          return;
+        }
+        const cleanup = () => {
+          clearTimeout(timer);
+          socket.off('open', onOpen);
+          socket.off('error', onError);
+          socket.off('close', onClose);
+          child.off('exit', onExit);
+        };
+        const onOpen = () => {
+          cleanup();
+          resolvePromise();
+        };
+        const onError = (error) => {
+          cleanup();
+          rejectPromise(error);
+        };
+        const onClose = (code) => {
+          cleanup();
+          rejectPromise(new Error(`DevTools WebSocket 握手期间关闭（code=${code}）`));
+        };
+        const onExit = (code, signal) => {
+          cleanup();
+          rejectPromise(new Error(`Chrome 在 DevTools 握手期间退出（code=${code}, signal=${signal}）`));
+        };
+        const timer = setTimeout(() => {
+          cleanup();
+          rejectPromise(new Error('DevTools WebSocket 握手超时（10000ms）'));
+        }, 10_000);
+        timer.unref?.();
+        socket.once('open', onOpen);
+        socket.once('error', onError);
+        socket.once('close', onClose);
+        child.once('exit', onExit);
+      });
+    }
 
     socket.on('error', rejectAll);
     socket.on('close', () => rejectAll(new Error('Chrome DevTools 连接已关闭')));
@@ -343,17 +424,13 @@ async function captureOfficeOnlineScreenshot({ embedUrl, viewportWidth, viewport
     const maxAttempts = 2;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
       console.log(`打开 ${OFFICE_ENGINE_NAME}（第 ${attempt}/${maxAttempts} 次尝试）：${embedUrl}`);
-      const loadDone = new Promise((resolvePromise, rejectPromise) => {
-        const timer = setTimeout(() => {
-          if (loadWaiter?.resolve === resolvePromise) {
-            loadWaiter = null;
-            resolvePromise();
-          }
-        }, 15_000);
-        loadWaiter = { resolve: resolvePromise, reject: rejectPromise, timer };
-      });
-      await request('Page.navigate', { url: embedUrl });
-      await loadDone;
+      const loadDone = createLoadWaiter();
+      try {
+        await request('Page.navigate', { url: embedUrl });
+        await loadDone;
+      } finally {
+        settleLoadWaiter();
+      }
 
       // 等待幻灯片内容区非单色空白且连续两帧稳定，避开加载转圈与淡入中间帧
       const pollDeadline = Date.now() + Math.max(waitMs, 4000) + 18_000;
@@ -453,7 +530,6 @@ async function captureOfficeOnlineScreenshot({ embedUrl, viewportWidth, viewport
           child.off('close', onClose);
           resolvePromise();
         }, ms);
-        timer.unref?.();
         child.once('close', onClose);
       });
     if (running()) {
@@ -462,11 +538,11 @@ async function captureOfficeOnlineScreenshot({ embedUrl, viewportWidth, viewport
       } catch {
         /* 进程已退出 */
       }
-      await waitExit(2000);
+      await waitExit(shutdownTimeoutMs);
     }
     if (running()) {
       forceKillChild();
-      await waitExit(2000);
+      await waitExit(shutdownTimeoutMs);
     }
     child?.stderr?.destroy();
     child?.unref();
@@ -480,8 +556,27 @@ async function captureOfficeOnlineScreenshot({ embedUrl, viewportWidth, viewport
   }
 }
 
+/** 把 SVG 中所有 `blob:` 会话地址（含 `.ppt` 解析期由 `URL.createObjectURL` 生成的 `blob:nodedata:`）替换为 data URI。 */
+async function inlineNodeBlobAssets(svg) {
+  const urls = new Set();
+  for (const m of svg.matchAll(/href="(blob:[^"]+)"/g)) urls.add(m[1]);
+  for (const m of svg.matchAll(/src:url\((?:'(blob:[^']+)'|"(blob:[^"]+)"|(blob:[^)\s]+))\)/g)) {
+    urls.add(m[1] || m[2] || m[3]);
+  }
+  if (!urls.size) return svg;
+  let out = svg;
+  for (const url of urls) {
+    const blob = resolveObjectURL(url);
+    if (!blob) continue;
+    const bytes = Buffer.from(await blob.arrayBuffer());
+    const mime = blob.type || 'application/octet-stream';
+    out = out.split(url).join(`data:${mime};base64,${bytes.toString('base64')}`);
+  }
+  return out;
+}
+
 /** 用 Node 侧确定性测字 + Resvg 光栅化生成 `actual.png` 与 CLI 侧量化指标。 */
-function renderWebPptSlideInNode(nodeLib, pres, slide, { targetW, targetH, stepState }) {
+async function renderWebPptSlideInNode(nodeLib, pres, slide, { targetW, targetH, stepState }) {
   const measureText = (text, run, scale) => {
     let width = 0;
     const size = run.size * scale * (run.baseline ? 0.65 : 1);
@@ -500,12 +595,13 @@ function renderWebPptSlideInNode(nodeLib, pres, slide, { targetW, targetH, stepS
     measureText,
   });
 
-  // 将解析期生成的会话资源地址替换为内联 data URI，保证 Resvg 能完整绘制内嵌位图
+  // 先替换 .pptx 的 package.assets，再通过 resolveObjectURL 兜底内联 .ppt 产出的 blob:nodedata: 资源
   const assets = pres.package?.assets ?? {};
   for (const [url, asset] of Object.entries(assets)) {
     svg = svg.replaceAll(url, `data:${asset.mime};base64,${Buffer.from(asset.bytes).toString('base64')}`);
   }
-  svg = applySettledStylesToSvg(svg, stepState.settledStyles);
+  svg = await inlineNodeBlobAssets(svg);
+  svg = applySettledStylesToSvg(svg, stepState.settledStyles, stepState.elementCenters);
 
   const rendered = new Resvg(svg, {
     background: 'white',
@@ -625,7 +721,7 @@ async function main() {
     writeFileSync(refOutPath, refPngBytes);
 
     const refAlignedRgba = resizeRgbaBilinear(croppedRef.data, croppedRef.width, croppedRef.height, targetW, targetH);
-    const actual = renderWebPptSlideInNode(nodeLib, pres, slide, { targetW, targetH, stepState });
+    const actual = await renderWebPptSlideInNode(nodeLib, pres, slide, { targetW, targetH, stepState });
     const actualOutPath = join(outDir, 'actual.png');
     writeFileSync(actualOutPath, actual.pngBytes);
 
@@ -689,7 +785,9 @@ async function main() {
   }
 }
 
-main().catch((error) => {
-  console.error(`对比失败：${error instanceof Error ? error.message : String(error)}`);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().catch((error) => {
+    console.error(`对比失败：${error instanceof Error ? error.message : String(error)}`);
+    process.exit(1);
+  });
+}

@@ -84,6 +84,10 @@ function isPrivateIpv6(host) {
   if ((allZeroPrefix5 && groups[5] === 0xffff) || allZeroPrefix6) {
     return isPrivateIpv4Tuple(groups[6] >> 8, groups[6] & 0xff, groups[7] >> 8, groups[7] & 0xff);
   }
+  // RFC 2765 IPv4-translated ::ffff:0:0:0/96（非公网可达）
+  if (groups[0] === 0 && groups[1] === 0 && groups[2] === 0 && groups[3] === 0 && groups[4] === 0xffff && groups[5] === 0) {
+    return true;
+  }
   // NAT64 64:ff9b::/96 与 64:ff9b:1::/48
   if (groups[0] === 0x0064 && groups[1] === 0xff9b && groups[2] <= 1) {
     if (groups[2] === 1) return true;
@@ -91,13 +95,21 @@ function isPrivateIpv6(host) {
       return isPrivateIpv4Tuple(groups[6] >> 8, groups[6] & 0xff, groups[7] >> 8, groups[7] & 0xff);
     }
   }
+  // RFC 6666 Discard-Only 100::/64
+  if (groups[0] === 0x0100 && groups[1] === 0 && groups[2] === 0 && groups[3] === 0) return true;
+  // RFC 4380 Teredo 2001::/32、RFC 5180 基准段 2001:2::/48、ORCHID 2001:10::/28 & 2001:20::/28、文档段 2001:db8::/32
+  if (groups[0] === 0x2001) {
+    if (groups[1] === 0x0000 || groups[1] === 0x0db8) return true;
+    if (groups[1] === 0x0002 && groups[2] === 0x0000) return true;
+    if ((groups[1] & 0xfff0) === 0x0010 || (groups[1] & 0xfff0) === 0x0020) return true;
+  }
+  // RFC 3056 / RFC 7526 6to4 2002::/16（已弃用隧道且可嵌入任意私网 IPv4）
+  if (groups[0] === 0x2002) return true;
   // ULA fc00::/7、链路本地 fe80::/10、已弃用站点本地 fec0::/10、多播 ff00::/8
   if ((groups[0] & 0xfe00) === 0xfc00) return true;
   if ((groups[0] & 0xffc0) === 0xfe80) return true;
   if ((groups[0] & 0xffc0) === 0xfec0) return true;
   if ((groups[0] & 0xff00) === 0xff00) return true;
-  // 文档保留段 2001:db8::/32
-  if (groups[0] === 0x2001 && groups[1] === 0x0db8) return true;
   return false;
 }
 
@@ -462,8 +474,8 @@ function fitCenteredAspectRect(x0, y0, w, h, aspectRatio) {
   return { x: x0, y: y0 + Math.floor((h - fitH) / 2), width: fitW, height: fitH };
 }
 
-/** 扫描矩形内部相对中性背景的幻灯片边界，并过四道守卫防误裁深色/纯白/内嵌卡片幻灯片。 */
-function detectSlideBoxInStage(rgba, width, stageTop, stageBottom, aspectRatio) {
+/** 扫描矩形内部相对中性背景的幻灯片边界，并过五道守卫防误裁深色/纯白/已对齐页内大卡片。 */
+function detectSlideBoxInStage(rgba, width, stageTop, stageBottom, aspectRatio, { allowFourSidedInset = true } = {}) {
   const stageH = stageBottom - stageTop;
   if (stageH < 16 || width < 16) return null;
 
@@ -540,6 +552,14 @@ function detectSlideBoxInStage(rgba, width, stageTop, stageBottom, aspectRatio) 
   // 守卫 2：紧轴填充率（查看器里的幻灯片至少在一轴上充满舞台 80% 以上，防止误裁居中卡片）
   const fillRatio = Math.max(boxW / width, boxH / stageH);
   if (fillRatio < 0.8) return null;
+
+  // 守卫 2.5：舞台本身已对齐目标比例（或原图已对齐且未剥工具栏）时，禁止把四边同时内缩的页内大卡片误裁为舞台留白
+  const mLeft = minX;
+  const mRight = width - 1 - maxX;
+  const mTop = minY - stageTop;
+  const mBottom = stageBottom - 1 - maxY;
+  const fourSidedInset = mLeft > 4 && mRight > 4 && mTop > 4 && mBottom > 4;
+  if (!allowFourSidedInset && fourSidedInset) return null;
 
   // 守卫 3：宽高比贴合目标幻灯片比例（允许 6% 误差，覆盖抗锯齿与细阴影）
   const boxRatio = boxW / boxH;
@@ -740,19 +760,23 @@ function detectChromeBars(rgba, width, height) {
         if (runs[i].end - runs[i].start > runs[mainIdx].end - runs[mainIdx].start) mainIdx = i;
       }
       const mainRun = runs[mainIdx];
+      const edgeBandTol = Math.max(24, Math.floor(height * 0.04));
       if (mainRun.end - mainRun.start >= height * 0.45) {
         if (mainIdx < runs.length - 1) {
           const tailStart = runs[mainIdx + 1].start;
+          const tailEnd = runs[runs.length - 1].end;
           const gap = tailStart - mainRun.end;
           const tailHeight = height - tailStart;
-          if (gap >= 4 && tailHeight <= Math.floor(height * 0.14)) {
+          // 真正的底部工具栏紧贴视口底缘（不能把悬在幻灯片中下部的图表图例误判为底栏）
+          if (gap >= 4 && tailHeight <= Math.floor(height * 0.14) && height - tailEnd <= edgeBandTol) {
             bottomGap = { y: tailStart, kind: 'gap' };
           }
         }
         if (mainIdx > 0) {
+          const headStart = runs[0].start;
           const headEnd = runs[mainIdx - 1].end;
           const gap = mainRun.start - headEnd;
-          if (gap >= 4 && headEnd <= Math.floor(height * 0.14)) {
+          if (gap >= 4 && headEnd <= Math.floor(height * 0.14) && headStart <= edgeBandTol) {
             topGap = { y: headEnd, kind: 'gap' };
           }
         }
@@ -786,26 +810,31 @@ export function detectSlideViewportCrop(rgba, width, height, aspectRatio = 16 / 
   const fullRatioErr = Math.abs(width / height - aspectRatio) / aspectRatio;
   const { topCandidates, bottomCandidates } = detectChromeBars(rgba, width, height);
 
-  // 评估剥离上下工具栏的候选组合，严防把幻灯片自带页眉/页脚误判为浏览器工具栏
+  // 评估剥离上下工具栏的候选组合，严防把幻灯片自带页眉/页脚或内部图例误判为浏览器工具栏
   const evaluateStage = (topBar, bottomBar) => {
     const stageTop = topBar ? topBar.y : 0;
     const stageBottom = bottomBar ? bottomBar.y : height;
     const stageH = stageBottom - stageTop;
     if (stageH < Math.max(32, Math.floor(height * 0.6))) return null;
     const stripped = stageTop > 0 || stageBottom < height;
-    const box = detectSlideBoxInStage(rgba, width, stageTop, stageBottom, aspectRatio);
+    const stageRatioErr = Math.abs(width / stageH - aspectRatio) / aspectRatio;
+    // 原图已对齐且未去栏时，不再向内裁切任何边距（避免误裁带留白边框的真实幻灯片）
+    if (!stripped && fullRatioErr <= 0.02) {
+      return { stageTop, stageBottom, box: null, justified: true, score: 0 };
+    }
+    const allowFourSidedInset = stageRatioErr > 0.02;
+    const box = detectSlideBoxInStage(rgba, width, stageTop, stageBottom, aspectRatio, { allowFourSidedInset });
     if (!stripped) return { stageTop, stageBottom, box, justified: true, score: box ? 2 : 0 };
 
-    const stageRatioErr = Math.abs(width / stageH - aspectRatio) / aspectRatio;
-    const hasGapBar = (topBar && topBar.kind === 'gap') || (bottomBar && bottomBar.kind === 'gap');
     const improvesAspect = fullRatioErr > 0.02 && (stageRatioErr <= 0.025 || stageRatioErr < fullRatioErr * 0.75);
     const revealsSideMargins = Boolean(box && box.sideMargins >= 6);
-    if (!hasGapBar && !improvesAspect && !revealsSideMargins) return null;
+    // 无论是异色接缝还是同色缝隙工具栏，都必须带来明确的宽高比改善，或揭露出真实的居中留白舞台盒；
+    // 绝不在原图已对齐且未检出舞台盒时反向恶化裁切。
+    if (!improvesAspect && !revealsSideMargins) return null;
 
     let score = 1;
     if (box) score += 4;
     if (improvesAspect) score += 3 - Math.min(2, stageRatioErr * 20);
-    if (hasGapBar) score += 3;
     if (revealsSideMargins) score += 2;
     return { stageTop, stageBottom, box, justified: true, score };
   };
@@ -1029,13 +1058,60 @@ function collectSlideElementIds(elements, out = []) {
   return out;
 }
 
-/** 与 `@web-ppt/viewer-core` 的 `settledDeclaration` 保持一致的默认纯函数结算器。 */
+/** 收集各元素在所属 `<g data-el="...">` 局部坐标系内的几何中心，供 SVG transform 属性绕中心旋转/缩放。 */
+function collectSlideElementCenters(elements, parentGroup = null, out = {}) {
+  for (const el of elements ?? []) {
+    let placed = el;
+    if (parentGroup && Number.isFinite(el.x) && Number.isFinite(el.y) && Number.isFinite(el.w) && Number.isFinite(el.h)) {
+      const sx = parentGroup.scaleX || 1;
+      const sy = parentGroup.scaleY || 1;
+      const angle = (((el.rot ?? 0) % 360) + 360) % 360;
+      const swap = (angle >= 45 && angle < 135) || (angle >= 225 && angle < 315);
+      const kx = swap ? sy : sx;
+      const ky = swap ? sx : sy;
+      const w = el.w * kx;
+      const h = el.h * ky;
+      placed = {
+        ...el,
+        x: (el.x + el.w / 2 - (parentGroup.childX ?? 0)) * sx - w / 2,
+        y: (el.y + el.h / 2 - (parentGroup.childY ?? 0)) * sy - h / 2,
+        w,
+        h,
+        ...(el.kind === 'group' ? { scaleX: (el.scaleX || 1) * kx, scaleY: (el.scaleY || 1) * ky } : {}),
+      };
+    }
+    if (
+      placed.id !== undefined
+      && Number.isFinite(placed.x)
+      && Number.isFinite(placed.y)
+      && Number.isFinite(placed.w)
+      && Number.isFinite(placed.h)
+    ) {
+      out[placed.id] = {
+        cx: +(placed.x + placed.w / 2).toFixed(2),
+        cy: +(placed.y + placed.h / 2).toFixed(2),
+      };
+    }
+    if (placed.kind === 'group') {
+      collectSlideElementCenters(placed.children, placed, out);
+    }
+  }
+  return out;
+}
+
+function formatScaleTransform(x, y) {
+  return x === y ? `scale(${x})` : `scale(${x}, ${y})`;
+}
+
+/** 与 `@web-ppt/viewer-core` 的 `settledDeclaration` + `framesFor` 保持逐字段一致的纯函数结算器。 */
 function defaultSettledDeclaration(step) {
   if (step.mediaCommand) return null;
   if (step.after === 'dim') return { opacity: '0.4' };
   if (step.kind === 'entrance') {
     if (step.effect === 'grow' && step.rotation) {
-      return { transform: `rotate(${step.rotation}deg)` };
+      const scaleTo = formatScaleTransform(step.scale?.toX ?? 1, step.scale?.toY ?? 1);
+      const rotTo = typeof step.rotation === 'object' ? (step.rotation.to ?? 90) : step.rotation;
+      return { transform: `${scaleTo} rotate(${rotTo}deg)` };
     }
     return null;
   }
@@ -1047,9 +1123,12 @@ function defaultSettledDeclaration(step) {
     return { transform: `translate(${x}px, ${y}px)` };
   }
   if (step.kind === 'emphasis') {
-    if (step.effect === 'spin') return { transform: `rotate(${step.rotation ?? 360}deg)` };
-    if (step.effect === 'grow') return { transform: `scale(${step.scale ?? 1.25})` };
-    if (step.effect === 'transparency') return { opacity: '0.5' };
+    if (step.fallbackReason) return { opacity: '1' };
+    if (step.effect === 'spin') return { transform: 'rotate(360deg)' };
+    if (step.effect === 'grow') {
+      return { transform: formatScaleTransform(step.scale?.toX ?? 1.25, step.scale?.toY ?? 1.25) };
+    }
+    return { opacity: '0.5' };
   }
   return null;
 }
@@ -1064,6 +1143,8 @@ export function resolveSlideStepState(slide, step, options = {}) {
   const resolveSettled = options.settledDeclaration ?? defaultSettledDeclaration;
   const groups = groupAnimSteps(slide?.animations);
   const interactive = (slide?.interactiveSequences ?? []).map((seq) => groupAnimSteps(seq.steps));
+
+  const elementCenters = collectSlideElementCenters(slide?.elements);
 
   if (step === null || step === undefined) {
     const allGroups = [...groups, ...interactive.flat()];
@@ -1080,6 +1161,7 @@ export function resolveSlideStepState(slide, step, options = {}) {
       totalGroups: groups.length,
       hiddenElementIds: [...hidden].sort((a, b) => a - b),
       settledStyles: {},
+      elementCenters,
     };
   }
 
@@ -1117,6 +1199,7 @@ export function resolveSlideStepState(slide, step, options = {}) {
     totalGroups: groups.length,
     hiddenElementIds: [...hidden].sort((a, b) => a - b),
     settledStyles,
+    elementCenters,
   };
 }
 
@@ -1125,13 +1208,51 @@ function escapeXmlAttr(value) {
 }
 
 /**
- * 将动画步结算样式（`after: 'dim'` 透明度、路径终点位移、强调终态等）注入 SVG 的 `<g data-el="...">` 节点。
+ * 将 CSS transform（translate / rotate / scale / scale+rotate）转为原生 SVG transform 属性。
+ * Resvg 不识别带 px/deg 的 CSS `style="transform:..."`，写成 SVG 属性后浏览器与 Resvg 渲染一致。
+ */
+function cssTransformToSvgAttr(val, center) {
+  const translate = /^translate\(\s*(-?[\d.]+)(?:px)?\s*,\s*(-?[\d.]+)(?:px)?\s*\)$/i.exec(val);
+  if (translate) {
+    return `translate(${translate[1]} ${translate[2]})`;
+  }
+  const tokens = val.match(/(?:scale|rotate)\([^)]*\)/gi);
+  if (!tokens || tokens.join(' ').replace(/\s+/g, '') !== val.replace(/\s+/g, '')) return null;
+  const parts = [];
+  for (const token of tokens) {
+    const rot = /^rotate\(\s*(-?[\d.]+)(?:deg)?\s*\)$/i.exec(token);
+    if (rot) {
+      parts.push(`rotate(${rot[1]})`);
+      continue;
+    }
+    const sc = /^scale\(\s*(-?[\d.]+)(?:\s*,\s*(-?[\d.]+))?\s*\)$/i.exec(token);
+    if (sc) {
+      const sx = sc[1];
+      const sy = sc[2] ?? sc[1];
+      parts.push(sx === sy ? `scale(${sx})` : `scale(${sx} ${sy})`);
+      continue;
+    }
+    return null;
+  }
+  if (!parts.length) return null;
+  if (center && Number.isFinite(center.cx) && Number.isFinite(center.cy)) {
+    if (parts.length === 1 && parts[0].startsWith('rotate(')) {
+      const deg = parts[0].slice(7, -1);
+      return `rotate(${deg} ${center.cx} ${center.cy})`;
+    }
+    return `translate(${center.cx} ${center.cy}) ${parts.join(' ')} translate(${-center.cx} ${-center.cy})`;
+  }
+  return null;
+}
+
+/**
+ * 将动画步结算样式（`after: 'dim'` 透明度、路径终点位移、强调旋转/缩放等）注入 SVG 的 `<g data-el="...">` 节点。
  *
  * - 已带 `visibility:hidden` 的隐藏元素直接跳过；
  * - 绝不向任何元素写入 `visibility:visible`；
- * - 纯平移 `translate(xpx, ypx)` 写成 SVG `transform="translate(x y)"` 属性，同时兼容浏览器与 Resvg 光栅化。
+ * - `translate` / `rotate` / `scale` 优先写成 SVG `transform="..."` 属性，同时兼容浏览器与 Resvg 光栅化。
  */
-export function applySettledStylesToSvg(svg, settledStyles) {
+export function applySettledStylesToSvg(svg, settledStyles, elementCenters = null) {
   if (!settledStyles || typeof settledStyles !== 'object') return svg;
   const keys = Object.keys(settledStyles);
   if (!keys.length) return svg;
@@ -1149,9 +1270,9 @@ export function applySettledStylesToSvg(svg, settledStyles) {
       if (prop === 'visibility') continue;
       const val = String(rawVal).trim();
       if (prop === 'transform') {
-        const translate = /^translate\(\s*(-?[\d.]+)(?:px)?\s*,\s*(-?[\d.]+)(?:px)?\s*\)$/i.exec(val);
-        if (translate) {
-          svgTransformAttr = ` transform="translate(${translate[1]} ${translate[2]})"`;
+        const svgTransform = cssTransformToSvgAttr(val, elementCenters?.[id] ?? null);
+        if (svgTransform) {
+          svgTransformAttr = ` transform="${svgTransform}"`;
           continue;
         }
       }

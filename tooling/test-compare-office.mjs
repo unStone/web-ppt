@@ -7,9 +7,12 @@
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { EventEmitter } from 'node:events';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { Resvg } from '@resvg/resvg-js';
 import { PNG } from 'pngjs';
+import { captureOfficeOnlineScreenshot } from './compare-office.mjs';
 import {
   OFFICE_EMBED_ENDPOINT,
   OFFICE_ENGINE_NAME,
@@ -144,6 +147,13 @@ function assertCropNear(got, want, tolerance, label) {
     'https://[::ffff:10.0.0.5]/a.pptx',
     'https://[::ffff:192.168.1.1]/a.pptx',
     'https://[::ffff:169.254.169.254]/a.pptx',
+    'https://[::ffff:0:127.0.0.1]/a.pptx',
+    'https://[2002:7f00:1::]/a.pptx',
+    'https://[2002:a00:1::]/a.pptx',
+    'https://[100::1]/a.pptx',
+    'https://[2001:0:4136:e378:8000:63bf:3fff:fdd2]/a.pptx',
+    'https://[2001:2::1]/a.pptx',
+    'https://[2001:20::1]/a.pptx',
     'https://[64:ff9b::10.0.0.1]/a.pptx',
   ];
   for (const bad of badUrls) {
@@ -258,36 +268,35 @@ function assertCropNear(got, want, tolerance, label) {
     assertCropNear(crop, { x: 0, y: 0, width: 1280, height: 720 }, 2, '16:9 白底 + 底部深灰工具栏');
   }
 
-  // 场景 B：同色深灰舞台（#262626）+ 同色底部工具栏图标（带留白缝隙）+ 居中 16:9 页（1152×648）
+  // 场景 B：1280×720 视口中同色深灰舞台（#262626）+ 同色底部 36px 工具栏图标（带留白缝隙）+ 1152×648 居中 16:9 页
   {
     const W = 1280;
-    const H = 760;
+    const H = 720;
     const rgba = createCanvas(W, H, [38, 38, 38]);
-    // 幻灯片画布 (64, 36, 1152, 648)
-    fillRect(rgba, W, H, 64, 36, 1152, 648, [250, 250, 250]);
-    fillRect(rgba, W, H, 160, 140, 420, 180, [46, 117, 182]);
-    // 同色底部工具栏区域（距画布底边留有 36px 纯背景缝隙）
-    fillRect(rgba, W, H, 20, 728, 70, 18, [210, 210, 210]);
-    fillRect(rgba, W, H, 1180, 728, 76, 18, [210, 210, 210]);
+    // 幻灯片画布 (64, 18, 1152, 648)，下方留 26px 纯背景缝隙后再出现底栏图标
+    fillRect(rgba, W, H, 64, 18, 1152, 648, [250, 250, 250]);
+    fillRect(rgba, W, H, 160, 120, 420, 180, [46, 117, 182]);
+    fillRect(rgba, W, H, 20, 694, 70, 16, [210, 210, 210]);
+    fillRect(rgba, W, H, 1180, 694, 76, 16, [210, 210, 210]);
     const crop = detectSlideViewportCrop(rgba, W, H, 16 / 9);
     assert.equal(crop.cropped, true);
-    assertCropNear(crop, { x: 64, y: 36, width: 1152, height: 648 }, 2, '同色舞台与工具栏 + 居中 16:9');
+    assertCropNear(crop, { x: 64, y: 18, width: 1152, height: 648 }, 2, '同色舞台与工具栏 + 居中 16:9');
   }
 
-  // 场景 C：1440×900 浅色 Office Web（44px 顶栏 + 36px 底栏 + #e6e6e6 舞台 + 1280×720 白底页）
+  // 场景 C：1440×900 浅色 Office Web（88px 顶部功能区 + 32px 底栏 + #e6e6e6 舞台 + 1280×720 白底页）
   {
     const W = 1440;
     const H = 900;
     const rgba = createCanvas(W, H, [230, 230, 230]);
-    fillRect(rgba, W, H, 0, 0, W, 44, [243, 242, 241]);
-    fillRect(rgba, W, H, 20, 12, 160, 20, [80, 80, 80]);
-    fillRect(rgba, W, H, 0, 864, W, 36, [243, 242, 241]);
-    fillRect(rgba, W, H, 1300, 874, 110, 16, [90, 90, 90]);
-    fillRect(rgba, W, H, 80, 94, 1280, 720, [255, 255, 255]);
-    fillRect(rgba, W, H, 200, 200, 500, 220, [112, 173, 71]);
+    fillRect(rgba, W, H, 0, 0, W, 88, [243, 242, 241]);
+    fillRect(rgba, W, H, 20, 24, 220, 24, [80, 80, 80]);
+    fillRect(rgba, W, H, 0, 868, W, 32, [243, 242, 241]);
+    fillRect(rgba, W, H, 1300, 876, 110, 16, [90, 90, 90]);
+    fillRect(rgba, W, H, 80, 118, 1280, 720, [255, 255, 255]);
+    fillRect(rgba, W, H, 200, 220, 500, 220, [112, 173, 71]);
     const crop = detectSlideViewportCrop(rgba, W, H, 16 / 9);
     assert.equal(crop.cropped, true);
-    assertCropNear(crop, { x: 80, y: 94, width: 1280, height: 720 }, 2, '浅色顶栏 + 底栏 + 灰舞台 16:9');
+    assertCropNear(crop, { x: 80, y: 118, width: 1280, height: 720 }, 2, '浅色顶栏 + 底栏 + 灰舞台 16:9');
   }
 
   // 场景 D：4:3 幻灯片（960×720）置于 1280×760 视口，左右纯黑边 + 底部 40px 工具栏
@@ -318,18 +327,53 @@ function assertCropNear(got, want, tolerance, label) {
     assertCropNear(crop, { x: 28, y: 0, width: 1224, height: 688 }, 3, '白舞台细框 + 浅灰底栏');
   }
 
-  // 场景 F：深色主题幻灯片（#1e2430）置于黑舞台 + 深灰底栏，不得吃掉深色底边
+  // 场景 F：深色主题幻灯片（#1e2430）置于 1280×800 黑舞台 + 40px 深灰底栏，不得吃掉深色底边
   {
     const W = 1280;
-    const H = 760;
+    const H = 800;
     const rgba = createCanvas(W, H, [0, 0, 0]);
-    fillRect(rgba, W, H, 16, 8, 1248, 702, [30, 36, 48]);
+    fillRect(rgba, W, H, 16, 29, 1248, 702, [30, 36, 48]);
     fillRect(rgba, W, H, 320, 240, 640, 200, [245, 245, 245]);
-    fillRect(rgba, W, H, 0, 720, W, 40, [43, 43, 43]);
-    fillRect(rgba, W, H, 1180, 732, 80, 16, [220, 220, 220]);
+    fillRect(rgba, W, H, 0, 760, W, 40, [43, 43, 43]);
+    fillRect(rgba, W, H, 1180, 772, 80, 16, [220, 220, 220]);
     const crop = detectSlideViewportCrop(rgba, W, H, 16 / 9);
     assert.equal(crop.cropped, true);
-    assertCropNear(crop, { x: 16, y: 8, width: 1248, height: 702 }, 2, '深色幻灯片 + 黑舞台底栏');
+    assertCropNear(crop, { x: 16, y: 29, width: 1248, height: 702 }, 2, '深色幻灯片 + 黑舞台底栏');
+  }
+
+  // 对抗守卫 6：已对齐 16:9 浅灰图表页（图表 + 8px 缝隙 + 底部图例），不得把图例误判为底栏
+  {
+    const W = 1280;
+    const H = 720;
+    const rgba = createCanvas(W, H, [245, 247, 251]);
+    fillRect(rgba, W, H, 140, 179, 1000, 436, [46, 117, 182]);
+    fillRect(rgba, W, H, 340, 623, 600, 28, [80, 90, 105]);
+    const crop = detectSlideViewportCrop(rgba, W, H, 16 / 9);
+    assert.equal(crop.cropped, false, '图表与图例间的 8px 缝隙不得误触发底栏裁切');
+    assert.deepEqual({ x: crop.x, y: crop.y, width: crop.width, height: crop.height }, { x: 0, y: 0, width: 1280, height: 720 });
+  }
+
+  // 对抗守卫 7：已对齐 1280×840 页内 86% 居中地图卡片，及剥完 40px 底栏后的 1280×720 白底/深灰底 88% 居中卡片，严禁四边内缩误裁
+  {
+    const mapRgba = createCanvas(1280, 840, [248, 249, 252]);
+    fillRect(mapRgba, 1280, 840, 91, 60, 1097, 720, [220, 232, 245]);
+    const mapCrop = detectSlideViewportCrop(mapRgba, 1280, 840, 1280 / 840);
+    assert.equal(mapCrop.cropped, false, '已对齐 1280×840 页内 86% 卡片不得误裁');
+
+    for (const [label, bgRgb, cardRgb] of [
+      ['白底 88% 卡片', [255, 255, 255], [235, 242, 250]],
+      ['深灰底 88% 卡片', [30, 30, 30], [245, 245, 245]],
+    ]) {
+      const W = 1280;
+      const H = 760;
+      const rgba = createCanvas(W, H, bgRgb);
+      fillRect(rgba, W, H, 76, 43, 1128, 634, cardRgb);
+      fillRect(rgba, W, H, 0, 720, W, 40, [43, 43, 43]);
+      fillRect(rgba, W, H, 24, 732, 80, 16, [220, 220, 220]);
+      const crop = detectSlideViewportCrop(rgba, W, H, 16 / 9);
+      assert.equal(crop.cropped, true);
+      assertCropNear(crop, { x: 0, y: 0, width: 1280, height: 720 }, 1, `去底栏后 ${label} 不得继续内缩裁切`);
+    }
   }
 
   // 对抗守卫 1：已对齐 16:9 白底页，中央只有小块文字，严禁裁进内容区
@@ -473,22 +517,156 @@ function assertCropNear(got, want, tolerance, label) {
 
   // SVG 注入：已隐藏组合保持 hidden、绝不出现 visibility:visible，路径用 SVG transform 属性
   const rawSvg =
-    '<svg xmlns="http://www.w3.org/2000/svg">'
+    '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="200" viewBox="0 0 400 200">'
     + '<g data-el="10" style="visibility:hidden;transform-box:fill-box;transform-origin:center">'
-    + '<g data-el="11" style="transform-box:fill-box;transform-origin:center"><rect/></g></g>'
-    + '<g data-el="20" style="transform-box:fill-box;transform-origin:center"><rect/></g>'
-    + '<g data-el="30" style="transform-box:fill-box;transform-origin:center"><rect/></g>'
+    + '<g data-el="11" style="transform-box:fill-box;transform-origin:center"><rect x="10" y="10" width="30" height="30" fill="#2e75b6"/></g></g>'
+    + '<g data-el="20" style="transform-box:fill-box;transform-origin:center"><rect x="50" y="50" width="60" height="40" fill="#70ad47"/></g>'
+    + '<g data-el="30" style="transform-box:fill-box;transform-origin:center"><rect x="160" y="60" width="80" height="40" fill="#c55a11"/></g>'
     + '</svg>';
-  const styled = applySettledStylesToSvg(rawSvg, {
-    10: { opacity: '0.4', visibility: 'visible' },
-    11: { visibility: 'visible', opacity: '0.4' },
-    20: { opacity: '0.4', visibility: 'visible' },
-    30: { transform: 'translate(120px, -40px)' },
-  });
+  const styled = applySettledStylesToSvg(
+    rawSvg,
+    {
+      10: { opacity: '0.4', visibility: 'visible' },
+      11: { visibility: 'visible', opacity: '0.4' },
+      20: { opacity: '0.4', visibility: 'visible' },
+      30: { transform: 'translate(120px, -40px)' },
+    },
+    { 30: { cx: 200, cy: 80 } },
+  );
   assert.doesNotMatch(styled, /visibility\s*:\s*visible/i, '严禁向任何元素写入 visibility:visible');
   assert.match(styled, /<g data-el="10" style="visibility:hidden;transform-box:fill-box;transform-origin:center">/);
   assert.match(styled, /<g data-el="20" style="transform-box:fill-box;transform-origin:center;opacity:0\.4;">/);
   assert.match(styled, /<g data-el="30" transform="translate\(120 -40\)" style="transform-box:fill-box;transform-origin:center">/);
+
+  // 对象型 scale / rotation / emphasis（含 fallbackReason）与 Resvg 真实像素渲染校验
+  const objectSlide = {
+    elements: [
+      { kind: 'shape', id: 40, x: 40, y: 40, w: 80, h: 40 },
+      { kind: 'shape', id: 41, x: 160, y: 40, w: 80, h: 40 },
+      { kind: 'shape', id: 42, x: 280, y: 40, w: 80, h: 40 },
+      { kind: 'shape', id: 43, x: 40, y: 120, w: 80, h: 40 },
+      { kind: 'shape', id: 44, x: 160, y: 120, w: 80, h: 40 },
+    ],
+    animations: [
+      {
+        target: 40,
+        kind: 'entrance',
+        effect: 'grow',
+        trigger: 'click',
+        clickGroup: 0,
+        scale: { fromX: 0, fromY: 0, toX: 1, toY: 1 },
+        rotation: { from: 0, to: 90 },
+      },
+      {
+        target: 41,
+        kind: 'emphasis',
+        effect: 'grow',
+        trigger: 'withPrev',
+        clickGroup: 0,
+        scale: { fromX: 1, fromY: 1, toX: 1.5, toY: 1.2 },
+      },
+      { target: 42, kind: 'emphasis', effect: 'fade', trigger: 'withPrev', clickGroup: 0 },
+      {
+        target: 43,
+        kind: 'emphasis',
+        effect: 'fade',
+        trigger: 'withPrev',
+        clickGroup: 0,
+        fallbackReason: 'unsupported-animation-preset',
+      },
+      { target: 44, kind: 'emphasis', effect: 'spin', trigger: 'withPrev', clickGroup: 0 },
+    ],
+  };
+  const objState = resolveSlideStepState(objectSlide, 1);
+  assert.deepEqual(objState.settledStyles[40], { transform: 'scale(1) rotate(90deg)' });
+  assert.deepEqual(objState.settledStyles[41], { transform: 'scale(1.5, 1.2)' });
+  assert.deepEqual(objState.settledStyles[42], { opacity: '0.5' });
+  assert.deepEqual(objState.settledStyles[43], { opacity: '1' });
+  assert.deepEqual(objState.settledStyles[44], { transform: 'rotate(360deg)' });
+  assert.doesNotMatch(JSON.stringify(objState.settledStyles), /\[object Object\]/, '不得把对象型 scale/rotation 拼成 [object Object]');
+
+  // 验证 rotate(45deg) 与 scale(1.5) 转为 SVG transform 属性后，Resvg 确实产出像素变化
+  const rotateBaseSvg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="160" height="120" viewBox="0 0 160 120">'
+    + '<g data-el="41" style="transform-box:fill-box;transform-origin:center"><g transform="translate(40 40)"><rect width="80" height="40" fill="#2e75b6"/></g></g>'
+    + '</svg>';
+  const rotateStyledSvg = applySettledStylesToSvg(rotateBaseSvg, { 41: { transform: 'rotate(45deg)' } }, { 41: { cx: 80, cy: 60 } });
+  assert.match(rotateStyledSvg, /transform="rotate\(45 80 60\)"/);
+  const basePng = PNG.sync.read(Buffer.from(new Resvg(rotateBaseSvg, { background: 'white' }).render().asPng()));
+  const rotPng = PNG.sync.read(Buffer.from(new Resvg(rotateStyledSvg, { background: 'white' }).render().asPng()));
+  assert.ok(frameDiffRatio(basePng.data, rotPng.data, basePng.width, basePng.height) > 0.02, 'Resvg 必须正确渲染 rotate 终态变换');
+}
+
+/* ── 5.5 Chrome CDP Page.navigate 期间崩溃清理守卫 ─── */
+
+{
+  const crashProfileRoot = join(outRoot, 'chrome-crash-profiles');
+  mkdirSync(crashProfileRoot, { recursive: true });
+  const unhandled = [];
+  const onUnhandled = (reason) => unhandled.push(reason);
+  process.on('unhandledRejection', onUnhandled);
+  const signals = [];
+  let createdProfile = null;
+  try {
+    await assert.rejects(
+      captureOfficeOnlineScreenshot({
+        embedUrl: 'https://view.officeapps.live.com/op/embed.aspx?src=https%3A%2F%2Fexample.com%2Fa.pptx',
+        viewportWidth: 1280,
+        viewportHeight: 776,
+        slideStageHeight: 720,
+        step: null,
+        waitMs: 1000,
+        profileBaseDir: crashProfileRoot,
+        shutdownTimeoutMs: 60,
+        spawnProcess: () => {
+          const fakeChild = new EventEmitter();
+          fakeChild.exitCode = null;
+          fakeChild.signalCode = null;
+          fakeChild.stderr = Object.assign(new EventEmitter(), { destroy() {} });
+          fakeChild.unref = () => {};
+          fakeChild.kill = (sig) => {
+            signals.push(sig);
+            // 故意忽略首次 SIGTERM，验证 finally 升级到 SIGKILL 并在退出后彻底删掉临时 profile
+            if (sig === 'SIGKILL') {
+              fakeChild.signalCode = 'SIGKILL';
+              setTimeout(() => fakeChild.emit('close', null, 'SIGKILL'), 10);
+            }
+          };
+          return fakeChild;
+        },
+        connectCdp: async ({ child, profile }) => {
+          createdProfile = profile;
+          const fakeSocket = new EventEmitter();
+          fakeSocket.readyState = 1;
+          fakeSocket.close = () => {
+            fakeSocket.readyState = 3;
+          };
+          fakeSocket.send = (raw) => {
+            const msg = JSON.parse(raw);
+            if (msg.method === 'Page.navigate') {
+              // 模拟 Chrome 在 Page.navigate 返回前异常触发 exit（但进程句柄尚未关闭，等待清理）
+              setImmediate(() => {
+                child.emit('exit', 139, null);
+              });
+              return;
+            }
+            setImmediate(() => {
+              fakeSocket.emit('message', Buffer.from(JSON.stringify({ id: msg.id, result: {} })));
+            });
+          };
+          return fakeSocket;
+        },
+      }),
+      /Chrome 进程异常退出（code=139/,
+    );
+    await new Promise((r) => setTimeout(r, 40));
+  } finally {
+    process.off('unhandledRejection', onUnhandled);
+  }
+  assert.equal(unhandled.length, 0, `Page.navigate 期间崩溃不得产生 UnhandledPromiseRejection：${unhandled[0]}`);
+  assert.deepEqual(signals, ['SIGTERM', 'SIGKILL'], 'finally 必须先 SIGTERM 再升级 SIGKILL 清理未退出子进程');
+  assert.ok(createdProfile && !existsSync(createdProfile), 'finally 必须彻底删除临时 Chrome profile 目录');
+  assert.equal(readdirSync(crashProfileRoot).length, 0, '不得残留任何临时 profile 目录');
 }
 
 /* ── 6. CLI 端到端离线验证（真实固件 + --reference） ── */
@@ -667,6 +845,54 @@ const cliEntry = join(root, 'tooling/compare-office.mjs');
   assert.deepEqual(am0.animation.hiddenElementIds, [4]);
   assert.deepEqual(am1.animation.hiddenElementIds, []);
   assert.deepEqual(am2.animation.hiddenElementIds, [3]);
+}
+
+// 6.5 真实固件自比对防误裁回归（sample-chart 第 4 页、sample-region-map 第 1 页）与 .ppt 位图内联回归（showcase.ppt 第 5 页）
+{
+  const dummyWhite = join(outRoot, 'dummy-1280x720.png');
+  writeTestPng(dummyWhite, createCanvas(1280, 720, [255, 255, 255]), 1280, 720);
+
+  for (const [label, fixture, slide] of [
+    ['sample-chart-p4', 'fixtures/sample-chart.pptx', 4],
+    ['sample-region-map-p1', 'fixtures/sample-region-map.pptx', 1],
+  ]) {
+    const seedOut = join(outRoot, `${label}-seed`);
+    const selfOut = join(outRoot, `${label}-self`);
+    const rSeed = spawnSync(process.execPath, [cliEntry, fixture, '--reference', dummyWhite, '--slide', String(slide), '--out', seedOut], {
+      cwd: root,
+      encoding: 'utf8',
+    });
+    assert.equal(rSeed.status, 0, `${label} 初始渲染失败：\n${rSeed.stderr}`);
+    const rSelf = spawnSync(
+      process.execPath,
+      [cliEntry, fixture, '--reference', join(seedOut, 'actual.png'), '--slide', String(slide), '--out', selfOut],
+      { cwd: root, encoding: 'utf8' },
+    );
+    assert.equal(rSelf.status, 0, `${label} 自比对失败：\n${rSelf.stderr}`);
+    const selfDoc = JSON.parse(readFileSync(join(selfOut, 'metrics.json'), 'utf8'));
+    assert.equal(selfDoc.crop.cropped, false, `${label} 已对齐页面自比对不得误裁（got ${JSON.stringify(selfDoc.crop)}）`);
+    assert.ok(selfDoc.metrics.ssim >= 0.999, `${label} 自比对 SSIM 应 >= 0.999，实际 ${selfDoc.metrics.ssim}`);
+    assert.ok(selfDoc.metrics.mae <= 0.1, `${label} 自比对 MAE 应 <= 0.1，实际 ${selfDoc.metrics.mae}`);
+  }
+
+  // .ppt 二进制文件第 5 页含 6 张内嵌图片（parsePpt 走 URL.createObjectURL → blob:nodedata:），Node Resvg 渲染不得丢图
+  const pptOut = join(outRoot, 'showcase-ppt-p5');
+  const rPpt = spawnSync(
+    process.execPath,
+    [cliEntry, 'fixtures/showcase.ppt', '--reference', dummyWhite, '--slide', '5', '--out', pptOut],
+    { cwd: root, encoding: 'utf8' },
+  );
+  assert.equal(rPpt.status, 0, `showcase.ppt 第 5 页渲染失败：\n${rPpt.stderr}`);
+  const pptActual = PNG.sync.read(readFileSync(join(pptOut, 'actual.png')));
+  let nonWhitePixels = 0;
+  for (let i = 0; i < pptActual.data.length; i += 4) {
+    if (pptActual.data[i] < 245 || pptActual.data[i + 1] < 245 || pptActual.data[i + 2] < 245) nonWhitePixels++;
+  }
+  const nonWhiteRatio = nonWhitePixels / (pptActual.width * pptActual.height);
+  assert.ok(
+    nonWhiteRatio > 0.12,
+    `showcase.ppt 第 5 页内嵌图片应完整渲染（非白像素占比 ${(nonWhiteRatio * 100).toFixed(2)}% 过低，疑似 blob:nodedata: 丢图）`,
+  );
 }
 
 /* ── 7. 保留红线核对 ─────────────────────────────────── */
