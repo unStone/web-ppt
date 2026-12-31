@@ -32,7 +32,8 @@
 | `npm run eval:agent` | 自动构建 SDK 后，离线重判已保存的完整证据，不调用模型；默认使用评测记录索引 |
 | `npm run eval:agent:run -- --output out/agent-eval/<新目录> --export tooling/agent-eval/records/<新目录>` | 显式调用已登录 Codex 的真实配对评测；参数与边界见[运行指南](agent-evaluation.md) |
 | `npm run ppt-samples` | 用 LibreOffice 把 pptx 测试文件转成 `.ppt` 样本（pptx 固件变更后需重跑） |
-| `npm run compare public/showcase.pptx` | 用 LibreOffice 生成参考图做并排 / 叠加对比，产出 SSIM / MAE / 热力图 |
+| `npm run compare -- <file-or-https-url>` | 优先用微软在线 PPT（Office Online，显式别名 `compare:office`）生成参考图做并排 / 叠加 / 卷帘对比，支持 `--public-url` / `--public-base` / `--reference` / `--slide` / `--step`，产出 `metrics.json` 与自包含 `compare.html`（SSIM / MAE / Δmax / 热力图） |
+| `npm run compare:libreoffice -- fixtures/showcase.pptx` | 离线备选：用本机 LibreOffice 生成参考图做并排 / 叠加对比，产出 SSIM / MAE / 热力图 |
 | `npm run diff:pptx -- before.pptx after.pptx` | 报告两个 PPTX 新增、删除与变化的 part |
 | `npm run bench` | 大文件只读性能基准；追加 `-- --edit` 测编辑投影 |
 | `npm run bench:edit` | 210 页独立进程对照，强制检查只读零状态、编辑内存与提交重渲预算 |

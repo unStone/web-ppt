@@ -91,7 +91,7 @@ flowchart LR
 
 - 基线在 `test/snapshots/`（`fixture × 页 × 两条文本路径`），比对前归一化 blob URL、data URI（转摘要）与 defs id，跨机器稳定。
 - 有意的渲染改动：`UPDATE_SNAPSHOTS=1 npm run test:core` 更新基线，然后 `git diff test/snapshots/` 逐行确认符合预期再提交——自动更新不是免审。
-- 快照只证明「没变」。判断保真度用 LibreOffice ground truth：`npm run compare <file>` 产出 SSIM / MAE / 热力图，用途是横向比较改动前后与定位整片偏色，不是及格线。
+- 快照只证明「没变」。判断 Web 端渲染保真度优先用微软在线 PPT（PowerPoint for the Web / Office Online）ground truth：`npm run compare -- <file-or-https-url>`（支持 `--public-url` / `--public-base` / `--reference` / `--slide` / `--step`）产出 `metrics.json` 与单文件 `compare.html`（SSIM / MAE / Δmax / 热力图），用途是横向比较改动前后与定位整片偏色，不是及格线；`npm run compare:libreoffice` 保留为离线备选，Windows PowerPoint 真机验收（[powerpoint-runner.md](powerpoint-runner.md)）保持不变。
 - 渲染结果同进程不可重复（defs id 来自跨解析累加的全局计数器），比对渲染指纹必须独立进程，见 `tooling/lib/ppt-fingerprint.mjs`。
 
 ## 6. 边界审计与门禁契约
@@ -162,6 +162,7 @@ flowchart LR
 | `npm run test:editor` | 451 项会话 / adapter / 三层 DOM / 选择变换 / 文字、触屏与 engine 行盒断言 + 官网实时协作/图钉批注/多流程播控 11 项 + 真实 Chrome 框架生命周期、可信输入、系统剪贴板、pointer capture 与性能门禁 |
 | `node tooling/test-open-kind.mjs` | 打开前认文件 19 项断言：魔数识别、扩展名不能盖过魔数、word/excel/odp 识别、错误映射与拒绝 |
 | `node tooling/test-open-page.mjs` | 页码参数解析与回写 32 项断言：非法值钳制、`?p=` 迁移、hash 保留与清空 |
+| `node tooling/test-compare-office.mjs` | 微软在线 PPT 渲染对照离线契约：公网 HTTPS 安全校验、`--public-base` 映射、像素级工具栏与留白裁切精度及防误裁守卫、动画步可见性与 `after: dim` 结算、真实固件 `--reference` 自包含 `compare.html` 与 `metrics.json` |
 | `npm run test:collab` | 字段级协同 134 项断言：双副本收敛、离线回放、协议与原子提交、保存、BroadcastChannel 契约与排除 peer 的测试薄包体积 |
 | `npm run test:adapters` | React / Vue 的 12 项 SSR、依赖边界、公开入口与排除 peer 后 5KB 体积门禁 |
 | `npm run test:metafile` | EMF / WMF / PICT 解码器，130 项断言 + 模糊测试 |
@@ -200,7 +201,7 @@ flowchart LR
 | `shade` 退回 sRGB 空间 | 3 项 |
 | `cs` 字体不进字体栈 | 1 项 |
 
-单元格边框那个 bug 是被**外部 ground truth 对照**抓出来的，而非测试套件：快照与 LibreOffice 对照互补，缺一不可。
+单元格边框那个 bug 是被**外部 ground truth 对照**抓出来的，而非测试套件：快照与微软在线 PPT / 离线外部对照互补，缺一不可。
 
 ## 10. 代表性固件
 

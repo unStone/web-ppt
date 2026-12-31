@@ -18,7 +18,7 @@
 | `packages/viewer/` | 开箱即用查看器（private） |
 | `packages/site/` | 官网（private），含浏览器内实时 Demo |
 | `fixtures/` | 测试样本，**全部由 `tooling/make-*.mjs` 确定性生成** |
-| `tooling/` | 测试框架 / fixture 生成 / LibreOffice 对照 / 性能基准 |
+| `tooling/` | 测试框架 / fixture 生成 / Office Online 与 LibreOffice 对照 / 性能基准 |
 | `test/snapshots/` | 渲染快照基线（fixture × 页 × 两条文本路径） |
 | `packages/*/api/` | 每个 `exports` 类型入口的公开 API 报告（API Extractor 生成），改公开导出时随代码提交，verify 核对 |
 | `docs/` | 工程规范、API、规划与设计记录；分层与阅读顺序见 [docs/README.md](docs/README.md) |
@@ -38,7 +38,7 @@
 | `npm run dev` | 启动 viewer |
 | `npm run verify` | 跨产物一致性：许可证 / 版本与精确 peer / 链接 / 文档数字与实测比对、发布包公开面约束、声明文件导入解析与公开 API 报告（`npm run verify -- --net` 另查外链可达） |
 | `npm run release:version -- X.Y.Z` | 九个发布包改到同一版本，包之间的 peer 精确锁定，同步 lock 文件 |
-| `npm run compare <file>` | 用 LibreOffice 做 ground truth 对比，产出 SSIM / MAE / Δmax / 差异像素占比 + 热力图 |
+| `npm run compare -- <file-or-https-url>` | 优先用微软在线 PPT（PowerPoint for the Web / `view.officeapps.live.com`，显式别名 `compare:office`）做 Web 端渲染真值对比，支持 `--public-url` / `--public-base` / `--reference` / `--slide` / `--step`，产出 `metrics.json` 与自包含 `compare.html`（SSIM / MAE / Δmax / 差异像素占比 + 热力图）；离线备选 `npm run compare:libreoffice`，Windows PowerPoint 真机验收（`npm run test:edit:powerpoint`）保持独立不变 |
 | `npm run test:ooxml` | OOXML 合法性门禁：全部保存产物过 ECMA-376 XSD + Open XML SDK 双通道（结构 / 语义负例各一例必须拦截）。依赖 xmllint 与 .NET 8，且要先跑功能测试落盘产物；CI 在构建后执行，例外逐条登记在 `tooling/lib/ooxml-validation.mjs` |
 
 **改完代码必须跑**：`npm run check && npm test && npm run build && npm run verify`。四条都绿才算完成
@@ -60,7 +60,7 @@
 | 陷阱 | 说明 |
 |---|---|
 | **渲染结果同进程不可重复** | defs id 来自跨解析累加的全局计数器（同页多个 SVG 不能撞 id，是有意设计）。同一份文件连渲两次，产物不同。要比对渲染结果**必须在独立进程里算**，见 `tooling/lib/ppt-fingerprint.mjs` |
-| **快照挡不住「一开始就错」** | 快照只能发现「变了」。判断保真度要拿 **LibreOffice 实际渲染做 ground truth**（`npm run compare`，产出单文件页面，直接 open，不需要 dev server）。历史教训：`shade`/`tint` 曾在 sRGB 里直乘，最大偏差 Δ69，快照一路绿着。注意 LibreOffice 自己也只是另一种近似（字体、抗锯齿、图表画法都不同），SSIM 不会到 1，它的用途是**横向比较改动前后**和定位整片偏色，不是及格线 |
+| **快照挡不住「一开始就错」** | 快照只能发现「变了」。判断 Web 端渲染保真度**优先并默认使用微软在线 PPT（PowerPoint for the Web / Office Online）做 ground truth**（`npm run compare -- <file-or-https-url>`，支持 `--public-url` / `--public-base` 或 OneDrive 截图 `--reference`，产出单文件 `compare.html`，直接 open，不需要 dev server）；`npm run compare:libreoffice` 保留为离线备选，Windows PowerPoint 真机验收（`npm run test:edit:powerpoint`）保持不动。历史教训：`shade`/`tint` 曾在 sRGB 里直乘，最大偏差 Δ69，快照一路绿着。注意在线与离线参考引擎在字体、抗锯齿上仍有实现差异，SSIM 不会到 1，用途是**横向比较改动前后**和定位整片偏色，不是及格线 |
 | **固件覆盖盲区** | 加能力时**必须同时加固件**。隐藏页曾经零固件覆盖，让一个 `skipHidden` 的真 bug 在 986 项断言下活了很久 |
 | **LibreOffice 转换非确定性** | `.ppt` 样本由 LibreOffice 转出，字节不可重复。`make-ppt-samples.mjs` 因此按**渲染结果**而非字节比对，内容没变就保留原文件 |
 | **固件必须确定性** | `npm run fixtures` 重跑两次字节必须一致，CI 会验。写生成脚本时不要引入时间戳 / 随机数 |
