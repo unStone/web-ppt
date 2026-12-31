@@ -516,6 +516,10 @@ export async function replaceAssetInPlace(editor: Editor, input: ReplaceAssetInP
   moveElementToBeforeSibling(editor, newId, input.elementId);
   const animationsRemapped = remapCapturedAnimations(editor, slideId, captured, input.elementId, newId);
   editor.exec({ type: 'RemoveElement', id: input.elementId });
+  // 带原文本的占位符形状首次 RemoveElement 只清空文字不删结构，需要二次删除才能彻底移除占位符
+  if (doc.elements[input.elementId]) {
+    editor.exec({ type: 'RemoveElement', id: input.elementId });
+  }
 
   const updated = effectiveElement(doc, newId);
   const finalZIndex = writableLayerSiblingIds(doc, doc.elements[newId]).indexOf(newId);

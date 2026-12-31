@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { PNG } from 'pngjs';
 import { bundleNode } from './lib/bundle-node.mjs';
@@ -459,6 +459,43 @@ await writeFile(join(assetDir, 'readme.txt'), 'not an asset', 'utf8');
   const legacyAfter = edit.querySlideAnimations(doc, [slideId]).value;
   eq(legacyAfter.length, 1);
   eq(legacyAfter[0].target, toVec.elementId, '旧版 animations 必须自动重映射到新矢量元素');
+  editor.dispose();
+  edit.disposeDoc(doc);
+}
+
+// 3e-2) 真实固件带文本占位符跨类型替换为图片（必须彻底移除旧占位符，保 z-order 与动画重映射）
+{
+  const fixtureBytes = await readFile(join(root, 'fixtures/sample-agent-mcp.pptx'));
+  const pres = await core.parse(fixtureBytes, { edit: true, keepPackage: true, lazy: false });
+  const doc = edit.createDoc(pres, { idPrefix: 'phreal-' });
+  const editor = new edit.Editor(doc);
+  const slideId = doc.slideOrder[0];
+  const phId = doc.slides[slideId].children.find((id) => {
+    const rec = doc.elements[id];
+    return rec?.meta.ph && rec.src.kind === 'shape' && rec.src.text;
+  });
+  ok(phId, 'sample-agent-mcp.pptx 首页应包含带文本的占位符形状');
+  const origZ = edit.writableLayerSiblingIds(doc, doc.elements[phId]).indexOf(phId);
+  const animEd = animations.createAnimationEditor(editor);
+  animEd.set(slideId, [{ target: phId, preset: 'fadeIn', trigger: 'click', durationMs: 400, delayMs: 0 }]);
+
+  const replaced = await assets.replaceAssetInPlace(editor, {
+    elementId: phId,
+    source: { kind: 'file', path: widePngPath },
+    fit: 'contain',
+  });
+  eq(replaced.mode, 'vector-to-image');
+  eq(replaced.preservedId, false);
+  ok(!doc.elements[phId], '带文本占位符跨类型替换为图片后，旧占位符结构必须被彻底移除');
+  ok(!!doc.elements[replaced.elementId], '替换后的新图片元素必须存在');
+  eq(replaced.zIndex, origZ, '彻底移除旧占位符后新图片必须精确落位到原 z-order');
+  eq(replaced.animationsRemapped, 1, '占位符上的动画绑定必须重映射到新图片');
+  eq(animEd.query(slideId)[0].target, replaced.elementId);
+
+  const saved = await save.serializeEditDoc(doc);
+  const reopened = await core.parse(saved.bytes, { lazy: false });
+  eq(reopened.slides[0].animations?.length, 1, '保存重开后重映射动画完整保留');
+  reopened.dispose();
   editor.dispose();
   edit.disposeDoc(doc);
 }
