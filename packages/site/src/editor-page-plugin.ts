@@ -233,7 +233,10 @@ function createPage(lifetime: AbortController): EditorPage & { release(): void }
     syncControls();
     notice(message('正在打开 {name}', { name }));
     try {
-      const prepared = await prepareEditorDocument(source, owner.recovery, requestSignal);
+      const prepared = await prepareEditorDocument(source, owner.recovery, requestSignal, {
+        idPrefix: options.idPrefix,
+        disableRecovery: options.disableRecovery,
+      });
       const next = prepared.session;
       if (stale()) {
         next.dispose();

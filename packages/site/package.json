@@ -11,6 +11,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@web-ppt/collab": "*",
     "@web-ppt/core": "*",
     "@web-ppt/edit-core": "*",
     "@web-ppt/editor": "*",

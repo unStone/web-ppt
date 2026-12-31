@@ -13,6 +13,7 @@ import { fontMessages } from './en-fonts';
 import { pdfMessages } from './en-pdf';
 import { galleryMessages } from './en-gallery';
 import { presentMessages } from './en-present';
+import { liveMessages } from './en-live';
 
 /** 合并和构建校验必须消费同一注册表，新增目录不能绕过参数与重复译文检查。 */
 export const messageCatalogs = [
@@ -31,6 +32,7 @@ export const messageCatalogs = [
   pdfMessages,
   galleryMessages,
   presentMessages,
+  liveMessages,
 ] as const;
 type CatalogKeys<Catalog> = Catalog extends unknown ? keyof Catalog : never;
 export type Message = CatalogKeys<(typeof messageCatalogs)[number]>;

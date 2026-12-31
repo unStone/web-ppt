@@ -1,6 +1,7 @@
 import type { Viewer } from '@web-ppt/viewer-core';
 import { ownsViewerKey } from './i18n/controls';
 import { setAttributeText, setMessage, setText } from './i18n/runtime';
+import { jumpAnimationStep, renderStepNotesView } from './present-flow-controls';
 
 /** 与 PresentationState.next() 同一条可见页规则，预览一张放映到不了的页会骗人。 */
 export function nextVisibleIndex(viewer: Viewer): number | null {
@@ -87,8 +88,23 @@ export function bindSpeakerAids(options: {
     const current = viewer();
     if (!open || !current) return;
     const notes = current.slide.notes;
-    // 空状态用 CSS :empty，避免往共享词库加键把编辑器首包撑破
-    setMessage(notesBody, notes ?? '');
+    // 备注含 [step:k] 段落时按当前动画步骤高亮讲稿并支持点击跳步；否则保持原纯文本渲染。
+    if (
+      !renderStepNotesView(
+        notesBody,
+        notes,
+        current.animationDone,
+        presenting()
+          ? (step) => {
+              jumpAnimationStep(current, step);
+              paintContent();
+            }
+          : undefined,
+      )
+    ) {
+      // 空状态用 CSS :empty，避免往共享词库加键把编辑器首包撑破
+      setMessage(notesBody, notes ?? '');
+    }
     const next = nextVisibleIndex(current);
     if (next === null) {
       setMessage(nextBox, '');

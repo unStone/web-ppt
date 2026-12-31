@@ -9,7 +9,19 @@ function assertOpenActive(signal: AbortSignal): void {
   if (signal.aborted) throw signal.reason ?? new DOMException('打开已取消', 'AbortError');
 }
 
-export async function prepareEditorDocument(source: File | Blob | ArrayBuffer | Uint8Array, recovery: SiteRecovery, signal: AbortSignal) {
+export interface PrepareEditorDocumentOptions {
+  /** 协同房间要求多端统一 EditDoc idPrefix，避免元素与页面身份错位。 */
+  readonly idPrefix?: string;
+  /** 房间快照以服务端为准，禁用本机恢复记录注入。 */
+  readonly disableRecovery?: boolean;
+}
+
+export async function prepareEditorDocument(
+  source: File | Blob | ArrayBuffer | Uint8Array,
+  recovery: SiteRecovery,
+  signal: AbortSignal,
+  options?: PrepareEditorDocumentOptions,
+) {
   await languageReady;
   const bytes = source instanceof Blob ? await source.arrayBuffer() : source;
   assertOpenActive(signal);
@@ -24,7 +36,11 @@ export async function prepareEditorDocument(source: File | Blob | ArrayBuffer | 
     'EditContext' in window ? import('@web-ppt/editor/edit-context').catch(() => undefined) : undefined,
   ]);
   assertOpenActive(signal);
-  const session = await openEditor(source, { ...recovery.openOptions(signal), embeddedFonts: 'source' });
+  const session = await openEditor(source, {
+    ...(options?.disableRecovery ? {} : recovery.openOptions(signal)),
+    ...(options?.idPrefix ? { idPrefix: options.idPrefix } : {}),
+    embeddedFonts: 'source',
+  });
   try {
     assertOpenActive(signal);
     const doc = session.editor.doc;

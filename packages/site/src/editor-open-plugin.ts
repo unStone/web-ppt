@@ -3,19 +3,24 @@ import { whyFailed } from './fetch-bytes';
 import { message, type SiteMessage, type SiteNotice } from './i18n/message';
 
 type Source = File | Blob | ArrayBuffer | Uint8Array;
+export interface EditorOpenOptions {
+  readonly newDocument?: boolean;
+  readonly idPrefix?: string;
+  readonly disableRecovery?: boolean;
+}
 export interface EditorOpenHost {
   readonly input: HTMLInputElement;
   readonly dropLayer: HTMLElement;
   readonly newFile: HTMLButtonElement;
   confirmReplacement(): boolean;
-  open(source: Source, name: string, options: { newDocument?: boolean }, signal: AbortSignal): Promise<void>;
+  open(source: Source, name: string, options: EditorOpenOptions, signal: AbortSignal): Promise<void>;
   failed(error: SiteMessage): void;
   cancelled(): void;
 }
 
 export interface EditorOpening {
   readonly generation: number;
-  open(source: Source, name: string): Promise<void>;
+  open(source: Source, name: string, options?: EditorOpenOptions): Promise<void>;
   create(): Promise<void>;
   loadExample(url: URL, name: string): Promise<void>;
   dispose(): Promise<void>;
@@ -153,8 +158,8 @@ export const editorOpenPlugin = {
         get generation() {
           return generation;
         },
-        open(source, name) {
-          return track(() => host.open(source, name, {}, begin()));
+        open(source, name, options = {}) {
+          return track(() => host.open(source, name, options, begin()));
         },
         create() {
           if (!allowed(true)) return Promise.resolve();

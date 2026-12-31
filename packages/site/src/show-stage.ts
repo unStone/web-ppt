@@ -8,6 +8,7 @@ import { setText, t } from './i18n/runtime';
 import { message, type SiteNotice } from './i18n/message';
 import type { Message } from './i18n/messages';
 import { enableCaptions } from './show-captions';
+import { bindPresentFlowControls, jumpAnimationStep, renderStepNotesView } from './present-flow-controls';
 
 const ns = 'http://www.w3.org/2000/svg';
 const css = `
@@ -347,6 +348,7 @@ export function runPresentation(
     signal.removeEventListener('abort', close);
     own.abort();
     show.dispose();
+    flowControls?.dispose();
     detach();
     local.dispose();
     clearTimeout(auto);
@@ -393,9 +395,15 @@ export function runPresentation(
     }, t('保留记录'));
     close();
   });
+  let flowControls: ReturnType<typeof bindPresentFlowControls> | undefined;
   if (!draw) {
     button(footer, 'prev', '上一页', () => show.prev());
     button(footer, 'next', '下一页', () => show.next());
+    flowControls = bindPresentFlowControls({
+      bar: footer,
+      target: () => show,
+      active: () => !ended,
+    });
     button(footer, 'audience', '观众窗口', () => {
       aside.hidden = false;
       openAudience();
@@ -465,7 +473,12 @@ export function runPresentation(
     active = null;
     laser = undefined;
     header.querySelector('b')!.textContent = s.index + 1 + ' / ' + session.editor.doc.slideOrder.length + ' · ' + s.done + ' / ' + s.total;
-    aside.querySelector('p')!.textContent = pres.slides[s.index].notes || t('本页无备注');
+    flowControls?.sync();
+    const notesContainer = aside.querySelector('p')!;
+    const rawNotes = pres.slides[s.index].notes;
+    if (!renderStepNotesView(notesContainer, rawNotes, s.done, (step) => void jumpAnimationStep(show, step))) {
+      notesContainer.textContent = rawNotes || t('本页无备注');
+    }
     aside.querySelector('strong')!.textContent = s.nextAnimation
       ? t('下一步动画') + ' · ' + s.nextAnimation.map((a) => a.effect).join(' · ')
       : t(s.nextIndex === undefined ? '放映末页' : '下一页');

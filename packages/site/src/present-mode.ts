@@ -1,5 +1,6 @@
 import type { Viewer } from '@web-ppt/viewer-core';
 import { moveLanguageControl } from './i18n/controls';
+import { bindPresentFlowControls } from './present-flow-controls';
 
 export const PRESENTING_CLASS = 'is-presenting';
 
@@ -27,7 +28,7 @@ export function isPresentAdvanceTarget(target: EventTarget | null): boolean {
   const el = target instanceof Element ? target : null;
   if (!el) return false;
   return !el.closest(
-    'a[href],button,input,select,textarea,audio,video,[data-media-toggle],[data-slide],[data-ppt-trigger],.present-bar,.fullscreen-language,.link-toast,.preview-bar,.demo-foot,.pv-side,.speaker-aids,.present-blank,.slide-grid',
+    'a[href],button,input,select,textarea,audio,video,[data-media-toggle],[data-slide],[data-ppt-trigger],.present-bar,.present-flow-controls,.flow-step-notes,.fullscreen-language,.link-toast,.preview-bar,.demo-foot,.pv-side,.speaker-aids,.present-blank,.slide-grid',
   );
 }
 
@@ -63,6 +64,7 @@ export function bindPresentMode(options: {
   const { host, bar, viewer, afterChange, onEnter, consumeEscape } = options;
   let generation = 0;
   let restoreLanguage: (() => void) | undefined;
+  let unsubscribeState: (() => void) | undefined;
   let barTimer = 0;
   let slot = host.querySelector<HTMLElement>('.fullscreen-language');
   if (!slot) {
@@ -72,6 +74,13 @@ export function bindPresentMode(options: {
   }
 
   const presenting = (): boolean => host.classList.contains(PRESENTING_CLASS);
+  const flowControls = bindPresentFlowControls({
+    bar,
+    target: viewer,
+    active: presenting,
+    insertBefore: bar.querySelector('#pGrid'),
+    onStepChange: () => afterChange?.(),
+  });
   const hoverQuery = window.matchMedia(HOVER_FINE);
   const canAutoHide = (): boolean => hoverQuery.matches;
 
@@ -100,6 +109,8 @@ export function bindPresentMode(options: {
 
   const exit = (): void => {
     generation++;
+    unsubscribeState?.();
+    unsubscribeState = undefined;
     const ours = document.fullscreenElement === host;
     if (!presenting() && !ours) return;
     host.classList.remove(PRESENTING_CLASS);
@@ -110,6 +121,7 @@ export function bindPresentMode(options: {
     restoreLanguage?.();
     restoreLanguage = undefined;
     viewer()?.setAnimate(false);
+    flowControls.sync();
     if (ours) void document.exitFullscreen();
     afterChange?.();
   };
@@ -120,10 +132,17 @@ export function bindPresentMode(options: {
     const token = ++generation;
     // 先切放映外观，再请求全屏：全屏失败时用户已经在放映里，不会觉得按钮没反应。
     current.setAnimate(true);
+    unsubscribeState?.();
+    unsubscribeState = current.state.subscribe(() => {
+      if (!presenting()) return;
+      flowControls.sync();
+      afterChange?.();
+    });
     host.classList.add(PRESENTING_CLASS);
     document.documentElement.classList.add(PRESENTING_CLASS);
     restoreLanguage ??= moveLanguageControl(slot);
     onEnter?.();
+    flowControls.sync();
     afterChange?.();
     revealBar();
     await nextPaint();
@@ -191,6 +210,7 @@ export function bindPresentMode(options: {
     exit,
     dispose(): void {
       exit();
+      flowControls.dispose();
       hoverQuery.removeEventListener('change', onHoverChange);
       host.removeEventListener('click', onClick);
       host.removeEventListener('mousemove', revealBar);
