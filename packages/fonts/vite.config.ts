@@ -11,6 +11,7 @@ export default defineConfig({
         'glyphs-worker': 'src/glyphs/worker.ts',
         'glyphs-browser': 'src/glyphs/browser.ts',
         subset: 'src/subset/index.ts',
+        woff2: 'src/woff2/index.ts',
       },
       fileName: (_, name) => `${name}.js`,
       formats: ['es'],

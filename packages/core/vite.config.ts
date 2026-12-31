@@ -9,7 +9,13 @@ export default defineConfig({
     copyPublicDir: false,
     lib: {
       // worker 单独出一个入口，调用方用 new Worker(new URL('.../worker.js', import.meta.url))
-      entry: { core: 'src/index.ts', worker: 'src/worker.ts', geometry: 'src/geometry/index.ts', zip: 'src/zip.ts' },
+      entry: {
+        core: 'src/index.ts',
+        worker: 'src/worker.ts',
+        geometry: 'src/geometry/index.ts',
+        zip: 'src/zip.ts',
+        'wasm-adapters': 'src/wasm-adapters/index.ts',
+      },
       name: 'WebPPT',
       formats: ['es'],
     },

@@ -79,6 +79,26 @@ export interface AnimStep {
 }
 
 // @public
+export interface AsyncImageDecoder {
+    // (undocumented)
+    decode(input: {
+        bytes: Uint8Array;
+        mimeType: string;
+        signal?: AbortSignal;
+    }): Promise<{
+        ok: true;
+        width: number;
+        height: number;
+        rgba: Uint8Array;
+    } | {
+        ok: false;
+        reason: string;
+        detail?: string;
+    }>;
+    dispose(): void;
+}
+
+// @public
 export function autoStartGroups(groups: readonly (readonly AnimStep[])[]): 0 | 1;
 
 // @public (undocumented)
@@ -120,6 +140,9 @@ export function collectFonts(slides: Iterable<Slide>): FontUsage[];
 export interface CommentExportOptions {
     showComments?: boolean;
 }
+
+// @public
+export function createLazyWasmPort<T>(loader: () => T | Promise<T>, options?: LazyWasmPortOptions<T>): WasmPort<T>;
 
 // @public
 export interface CustomGeometry {
@@ -337,6 +360,7 @@ export interface EotContainerOptions {
 
 // @public
 export interface ExportFontOptions {
+    compressor?: FontCompressor;
     extraFontFaces?: EmbeddedFont[];
     onFontFallback?: (family: string, reason: string) => void;
     subsetter?: FontSubsetter;
@@ -379,6 +403,27 @@ export function findPlaceholderByIdentity<T>(candidates: readonly T[], identityO
 
 // @public
 export function fitTextShapeHeight(text: TextBody, width: number, options?: TextLayoutOptions): number;
+
+// @public
+export interface FontCompressor {
+    // (undocumented)
+    compress(input: {
+        bytes: Uint8Array;
+        mime: string;
+        family?: string;
+        bold?: boolean;
+        italic?: boolean;
+        signal?: AbortSignal;
+    }): Promise<{
+        ok: true;
+        bytes: Uint8Array;
+        mime: string;
+    } | {
+        ok: false;
+        reason: string;
+    }>;
+    dispose(): void;
+}
 
 // @public
 export type FontDecoder = (eot: Uint8Array) => Uint8Array | null;
@@ -535,6 +580,31 @@ export interface ImageMetadata {
     readonly width: number;
 }
 
+// @public
+export interface ImageOptimizer {
+    dispose(): void;
+    // (undocumented)
+    optimize(input: {
+        bytes: Uint8Array;
+        mimeType: string;
+        maxWidth?: number;
+        maxHeight?: number;
+        quality?: number;
+        targetMime?: string;
+        signal?: AbortSignal;
+    }): Promise<{
+        ok: true;
+        bytes: Uint8Array;
+        mimeType: string;
+        width?: number;
+        height?: number;
+    } | {
+        ok: false;
+        reason: string;
+        detail?: string;
+    }>;
+}
+
 // @public (undocumented)
 export interface ImageTile {
     algn?: ImageTileAlignment;
@@ -579,6 +649,12 @@ export function isKnownPreset(name: string): boolean;
 
 // @public
 export function layoutText(t: TextBody, w: number, h: number, opts?: TextLayoutOptions): TextLayout;
+
+// @public (undocumented)
+export interface LazyWasmPortOptions<T> {
+    readonly name?: string;
+    readonly onDispose?: (instance: T) => void;
+}
 
 // @public (undocumented)
 export interface LineEnd {
@@ -880,6 +956,8 @@ export interface PngExportOptions extends CommentExportOptions {
     fonts?: ExportFontOptions;
     // (undocumented)
     hiddenElements?: readonly number[];
+    rasterize?: SlideRasterizer;
+    signal?: AbortSignal;
     // (undocumented)
     strictResources?: boolean;
 }
@@ -1009,6 +1087,9 @@ export function reparsePptxSlideWithLayout(source: OpcPackage, slidePath: string
 
 // @public
 export function resolveGeomPath(geom: GeomSpec, w: number, h: number): Geom;
+
+// @public
+export function resolveWasmBytes(source: WasmBytesLoader | WasmBytesSource, signal?: AbortSignal): Promise<Uint8Array>;
 
 // @public (undocumented)
 export interface SafeUnzipOptions {
@@ -1283,6 +1364,17 @@ export interface SlideMasterTemplate {
     textStyles: MasterTextStyles;
     // (undocumented)
     themeId?: string;
+}
+
+// @public
+export interface SlideRasterizer {
+    // (undocumented)
+    (input: {
+        svg: string;
+        width: number;
+        height: number;
+        signal?: AbortSignal;
+    }): Promise<Uint8Array | Blob>;
 }
 
 // @public (undocumented)
@@ -1825,6 +1917,48 @@ export interface UnsupportedElement extends ElementBase {
 
 // @public (undocumented)
 export function validateZipArchive(source: Uint8Array, limits?: ZipLimitOptions): void;
+
+// @public (undocumented)
+export type WasmBytesLoader = (signal?: AbortSignal) => WasmBytesSource | Promise<WasmBytesSource>;
+
+// @public (undocumented)
+export type WasmBytesSource = BufferSource | Uint8Array;
+
+// @public (undocumented)
+export interface WasmPort<T> {
+    acquire(signal?: AbortSignal): Promise<WasmResult<T, WasmPortReason>>;
+    dispose(): void;
+    readonly disposed: boolean;
+    load(signal?: AbortSignal): Promise<T>;
+    readonly ready: boolean;
+}
+
+// @public (undocumented)
+export class WasmPortError extends Error {
+    constructor(reason: WasmPortReason, message: string, options?: {
+        cause?: unknown;
+        detail?: string;
+    });
+    // (undocumented)
+    readonly cause?: unknown;
+    // (undocumented)
+    readonly detail?: string;
+    // (undocumented)
+    readonly reason: WasmPortReason;
+}
+
+// @public (undocumented)
+export type WasmPortReason = 'wasm-aborted' | 'wasm-disposed' | 'wasm-init-failed';
+
+// @public
+export type WasmResult<T, R extends string = string> = {
+    ok: true;
+    value: T;
+} | {
+    ok: false;
+    reason: R;
+    detail?: string;
+};
 
 // @public
 export function wrapEotContainer(fontData: Uint8Array, options: EotContainerOptions): Uint8Array;

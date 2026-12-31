@@ -7,10 +7,11 @@ import { assertBackwardCompatibleBaseline, consistentReleaseVersion, frozenSnaps
 
 const read = (file) => readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
 const digest = (file) => createHash('sha256').update(read(file)).digest('hex');
-const release = '1.1.0';
+const release = '1.2.0';
 const contract = read('docs/api/api-stability.md');
-const inventory = 'docs/api/frozen-1.1.json';
+const inventory = 'docs/api/frozen-1.2.json';
 const baseline10 = JSON.parse(read('docs/api/frozen-1.0.json'));
+const baseline11 = JSON.parse(read('docs/api/frozen-1.1.json'));
 const paths = {};
 const reports = new Set();
 const schemas = {};
@@ -55,7 +56,7 @@ for (const dir of readdirSync('packages').sort()) {
     if (file.endsWith('.api.md')) assert.ok(reports.has(join(root, 'api', file)), file + ' 不再对应导出');
 }
 // 九包实际版本必须完全一致，且只能是同冻结线的补丁正式版或其 rc.N 候选版（规则与正反例见 lib/frozen-release.mjs）；
-// 内部依赖与 peer 精确等于实际版本。通过后统一映射到冻结线，整条 1.1.x 补丁线共用同一份清单。
+// 内部依赖与 peer 精确等于实际版本。通过后统一映射到冻结线，整条 1.2.x 补丁线共用同一份清单。
 const actual = consistentReleaseVersion(actualVersions, release);
 const ownNames = new Set(Object.keys(actualVersions));
 for (const pkg of manifests) {
@@ -99,7 +100,9 @@ for (const [name, file] of [
 }
 const snapshot = { release, versions, paths, commands, schemas, protocols };
 assert.equal(baseline10.release, '1.0.0', '1.0 历史基线文件冻结线必须保持 1.0.0');
+assert.equal(baseline11.release, '1.1.0', '1.1 历史基线文件冻结线必须保持 1.1.0');
 assertBackwardCompatibleBaseline(snapshot, baseline10);
+assertBackwardCompatibleBaseline(snapshot, baseline11);
 if (process.argv.includes('--write')) writeFileSync(inventory, JSON.stringify(snapshot, null, 2) + '\n');
 frozenSnapshotMatches(snapshot, JSON.parse(read(inventory)));
 console.log(
@@ -109,5 +112,5 @@ console.log(
   Object.keys(paths).length,
   '个导出，',
   commands.length,
-  `条命令，4 份 Schema，4 个版本契约（实际版本 ${actual}，冻结线 ${release}，已核对向后兼容 ${baseline10.release} 基线）`,
+  `条命令，4 份 Schema，4 个版本契约（实际版本 ${actual}，冻结线 ${release}，已核对向后兼容 ${baseline11.release} / ${baseline10.release} 基线）`,
 );
