@@ -27,20 +27,28 @@ import WebSocket from 'ws';
 import { waitForDevToolsPort } from './lib/chrome-devtools-launch.mjs';
 import {
   OFFICE_ENGINE_NAME,
+  OFFICE_SLIDE_MISMATCH_REASON,
+  OFFICE_STEP_ADVANCED_REASON,
+  OFFICE_STEP_UNSUPPORTED_REASON,
   analyzeFrameReadiness,
   applySettledStylesToSvg,
   buildCompareHtml,
   buildCompareMetricsJson,
   computeCompareMetrics,
   cropRgba,
+  detectOfficeEndOfSlideShow,
+  detectOfficeOnlineError,
   detectSlideViewportCrop,
   formatMissingPublicUrlHelp,
+  formatOfficeStepUnsupportedMessage,
   frameDiffRatio,
   isPublicHttpsUrl,
   looksLikeUrl,
   parseCompareOfficeArgs,
+  parseOfficeSlideIndicator,
   resizeRgbaBilinear,
   resolveCompareSource,
+  resolveDomSlideCropRect,
   resolveSlideStepState,
 } from './lib/office-compare-core.mjs';
 
@@ -187,6 +195,111 @@ export { settledDeclaration } from ${JSON.stringify(settledEntry)};
   return { nodeLib, browserEngineScript };
 }
 
+/** 在主文档与跨域 PowerPointFrame iframe 中采集只读 DOM 状态（报错弹窗、页码指示、真实画布矩形）。 */
+const OFFICE_DOM_INSPECT_EXPRESSION = `(() => {
+  const isVisible = (el) => {
+    if (!el) return false;
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) return false;
+    const style = getComputedStyle(el);
+    return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity || '1') > 0;
+  };
+  const rectOf = (el, inset = 0) => {
+    const r = el.getBoundingClientRect();
+    return {
+      x: r.x + inset,
+      y: r.y + inset,
+      width: Math.max(0, r.width - inset * 2),
+      height: Math.max(0, r.height - inset * 2),
+    };
+  };
+  const collectTexts = (selector) =>
+    [...document.querySelectorAll(selector)]
+      .filter(isVisible)
+      .map((el) => (el.innerText || el.textContent || '').trim())
+      .filter(Boolean)
+      .slice(0, 8);
+
+  let slideRect = null;
+  const layerEl = document.getElementById('browserLayerViewId');
+  const inkEl = document.getElementById('InkCanvas');
+  const borderEl = document.getElementById('SlideBorder');
+  if (isVisible(layerEl)) {
+    slideRect = rectOf(layerEl);
+  } else if (isVisible(inkEl)) {
+    slideRect = rectOf(inkEl);
+  } else if (isVisible(borderEl)) {
+    const inset = String(borderEl.className || '').includes('FancySlideBorder') ? 1 : 0;
+    slideRect = rectOf(borderEl, inset);
+  } else {
+    let bestArea = 0;
+    for (const svg of document.querySelectorAll('svg')) {
+      if (String(svg.id || '').endsWith('_svg') || !isVisible(svg)) continue;
+      const r = rectOf(svg);
+      const area = r.width * r.height;
+      if (r.width >= 200 && r.height >= 120 && area > bestArea) {
+        bestArea = area;
+        slideRect = r;
+      }
+    }
+  }
+
+  const frameOffsetOf = (frame) => {
+    const r = frame.getBoundingClientRect();
+    const cs = getComputedStyle(frame);
+    return {
+      x: r.x + (frame.clientLeft || 0) + (Number.parseFloat(cs.paddingLeft) || 0),
+      y: r.y + (frame.clientTop || 0) + (Number.parseFloat(cs.paddingTop) || 0),
+    };
+  };
+  let iframeOffset = null;
+  const wacFrame = document.getElementById('wacframe');
+  if (wacFrame && isVisible(wacFrame)) {
+    iframeOffset = frameOffsetOf(wacFrame);
+  } else {
+    let bestFrameArea = 0;
+    for (const frame of document.querySelectorAll('iframe')) {
+      if (!isVisible(frame)) continue;
+      const r = frame.getBoundingClientRect();
+      const area = r.width * r.height;
+      if (r.width >= 200 && r.height >= 120 && area > bestFrameArea) {
+        bestFrameArea = area;
+        iframeOffset = frameOffsetOf(frame);
+      }
+    }
+  }
+
+  const statusEl =
+    document.getElementById('WACStatusBarContainer')
+    || document.getElementById('ChromelessStatusBar')
+    || document.getElementById('PptReadingStatusBar');
+  const loadingEl = document.getElementById('loadingLabel');
+  const ssNavEl = document.getElementById('SlideshowNavigationPanel');
+  const shapeSvgs = [...document.querySelectorAll('svg[id$="_svg"]')];
+  let visibleShapes = 0;
+  let hiddenShapes = 0;
+  for (const el of shapeSvgs) {
+    const st = getComputedStyle(el);
+    if (st.visibility === 'hidden' || st.display === 'none' || Number(st.opacity || '1') === 0) hiddenShapes++;
+    else visibleShapes++;
+  }
+
+  return {
+    url: String(location.href || ''),
+    title: String(document.title || ''),
+    dialogTexts: collectTexts('#WACDialogPanel, #WACDialogText, [role="dialog"], [role="alertdialog"]'),
+    alertTexts: collectTexts('[role="alert"], [id*="error" i], [class*="errordialog" i]'),
+    bodyText: String(document.body?.innerText || '').trim().slice(0, 800),
+    statusText: statusEl ? String(statusEl.innerText || statusEl.textContent || '').trim() : '',
+    loadingVisible: isVisible(loadingEl),
+    inSlideShow: Boolean(document.fullscreenElement) || isVisible(ssNavEl) || /PowerPointView=SlideShowView/i.test(location.href),
+    slideRect,
+    iframeOffset,
+    hasEmbeddedIframe: Boolean(iframeOffset),
+    shapeVisibility: { visible: visibleShapes, hidden: hiddenShapes },
+  };
+})()`;
+
 /**
  * 在隔离的无头 Chrome 进程中打开 Office Online `embed.aspx` 并截取参考帧。
  *
@@ -200,6 +313,9 @@ export async function captureOfficeOnlineScreenshot({
   slideStageHeight,
   step,
   waitMs,
+  expectedSlide = 1,
+  aspectRatio = 16 / 9,
+  stepState = null,
   chromeExecutable = null,
   profileBaseDir = tmpdir(),
   spawnProcess = spawn,
@@ -213,6 +329,8 @@ export async function captureOfficeOnlineScreenshot({
   let serial = 0;
   let loadWaiter = null;
   const pending = new Map();
+  const childSessions = new Map();
+  const enabledRuntimeSessions = new Set();
 
   const settleLoadWaiter = (error = null) => {
     if (!loadWaiter) return;
@@ -379,8 +497,18 @@ export async function captureOfficeOnlineScreenshot({
     socket.on('close', () => rejectAll(new Error('Chrome DevTools 连接已关闭')));
     socket.on('message', (bytes) => {
       const msg = JSON.parse(bytes.toString());
-      if (msg.method === 'Page.loadEventFired') {
+      if (msg.method === 'Page.loadEventFired' && !msg.sessionId) {
         settleLoadWaiter();
+      }
+      if (msg.method === 'Target.attachedToTarget' && msg.params?.sessionId) {
+        const targetType = msg.params.targetInfo?.type;
+        if (targetType === 'iframe' || targetType === 'page') {
+          childSessions.set(msg.params.sessionId, msg.params.targetInfo);
+        }
+      }
+      if (msg.method === 'Target.detachedFromTarget' && msg.params?.sessionId) {
+        childSessions.delete(msg.params.sessionId);
+        enabledRuntimeSessions.delete(msg.params.sessionId);
       }
       const item = pending.get(msg.id);
       if (!item) return;
@@ -390,7 +518,7 @@ export async function captureOfficeOnlineScreenshot({
       else item.resolve(msg.result);
     });
 
-    const request = (method, params = {}, timeoutMs = 30_000) =>
+    const request = (method, params = {}, timeoutMs = 30_000, sessionId = undefined) =>
       new Promise((resolvePromise, rejectPromise) => {
         if (child.exitCode !== null || child.signalCode !== null) {
           rejectPromise(new Error(`Chrome 已退出，无法执行 ${method}`));
@@ -402,11 +530,23 @@ export async function captureOfficeOnlineScreenshot({
           rejectPromise(new Error(`CDP 调用超时（${method}，${timeoutMs}ms）`));
         }, timeoutMs);
         pending.set(id, { resolve: resolvePromise, reject: rejectPromise, timer });
-        socket.send(JSON.stringify({ id, method, params }));
+        const payload = sessionId ? { id, method, params, sessionId } : { id, method, params };
+        socket.send(JSON.stringify(payload));
       });
 
     await request('Page.enable');
     await request('Runtime.enable');
+    // 自动挂载跨域 PowerPointFrame iframe，便于读取报错弹窗、页码状态与精确画布矩形
+    let autoAttachOk = true;
+    try {
+      await request('Target.setAutoAttach', {
+        autoAttach: true,
+        waitForDebuggerOnStart: false,
+        flatten: true,
+      });
+    } catch {
+      autoAttachOk = false;
+    }
     await request('Emulation.setDeviceMetricsOverride', {
       width: viewportWidth,
       height: viewportHeight,
@@ -420,9 +560,127 @@ export async function captureOfficeOnlineScreenshot({
       return { buf, png: PNG.sync.read(buf) };
     };
 
+    const inspectOfficeDom = async () => {
+      const evalContext = async (sessionId = undefined) => {
+        try {
+          if (sessionId && !enabledRuntimeSessions.has(sessionId)) {
+            await request('Runtime.enable', {}, 4000, sessionId).catch(() => undefined);
+            enabledRuntimeSessions.add(sessionId);
+          }
+          const res = await request(
+            'Runtime.evaluate',
+            { expression: OFFICE_DOM_INSPECT_EXPRESSION, returnByValue: true },
+            4000,
+            sessionId,
+          );
+          const value = res?.result?.value;
+          return value && typeof value === 'object' ? value : null;
+        } catch {
+          return null;
+        }
+      };
+
+      const mainCtx = await evalContext(undefined);
+      const iframeOffset = mainCtx?.iframeOffset ?? { x: 0, y: 0 };
+      const rawEntries = [];
+      let hasSubframeDom = false;
+      if (mainCtx) rawEntries.push({ ctx: mainCtx, offset: { x: 0, y: 0 } });
+      for (const sid of [...childSessions.keys()]) {
+        const subCtx = await evalContext(sid);
+        if (subCtx) {
+          hasSubframeDom = true;
+          rawEntries.push({ ctx: subCtx, offset: iframeOffset });
+        }
+      }
+
+      let domCrop = null;
+      let slideIndicator = null;
+      let loading = false;
+      let inSlideShow = false;
+      let visibleShapes = 0;
+      let hiddenShapes = 0;
+      const contexts = [];
+
+      for (const { ctx, offset } of rawEntries) {
+        const candidateCrop = ctx.slideRect
+          ? resolveDomSlideCropRect(
+              {
+                x: ctx.slideRect.x + offset.x,
+                y: ctx.slideRect.y + offset.y,
+                width: ctx.slideRect.width,
+                height: ctx.slideRect.height,
+              },
+              viewportWidth,
+              viewportHeight,
+              aspectRatio,
+            )
+          : null;
+        if (!domCrop && candidateCrop) domCrop = candidateCrop;
+
+        const parsedIndicator = parseOfficeSlideIndicator(ctx.statusText);
+        if (parsedIndicator) {
+          if (!slideIndicator || (slideIndicator.loading && !parsedIndicator.loading)) {
+            slideIndicator = parsedIndicator;
+          }
+        }
+        if (ctx.loadingVisible) loading = true;
+        if (ctx.inSlideShow) inSlideShow = true;
+        if (ctx.shapeVisibility) {
+          visibleShapes += Number(ctx.shapeVisibility.visible || 0);
+          hiddenShapes += Number(ctx.shapeVisibility.hidden || 0);
+        }
+        contexts.push({ ...ctx, hasSlideNode: Boolean(candidateCrop) });
+      }
+
+      if (slideIndicator?.loading) loading = true;
+      const error = detectOfficeOnlineError(contexts);
+      const endOfSlideShow = detectOfficeEndOfSlideShow(contexts);
+
+      return {
+        hasDomSignal: contexts.length > 0,
+        hasSubframeDom,
+        hasEmbeddedIframe: Boolean(mainCtx?.hasEmbeddedIframe || mainCtx?.iframeOffset),
+        error,
+        endOfSlideShow,
+        slideIndicator,
+        domCrop,
+        loading,
+        inSlideShow,
+        shapeVisibility: { visible: visibleShapes, hidden: hiddenShapes },
+      };
+    };
+
+    const isFrameReady = (dom, readiness) => {
+      if (!dom?.hasDomSignal) return Boolean(readiness?.ready);
+      if (dom.loading) return false;
+      if (dom.domCrop) return true;
+      const canFallbackPixel =
+        !autoAttachOk || Boolean(dom.slideIndicator && !dom.slideIndicator.loading) || (!dom.hasEmbeddedIframe && !dom.hasSubframeDom);
+      return canFallbackPixel && Boolean(readiness?.ready);
+    };
+
+    const stageDiffRatio = (pngA, pngB, cropRect) => {
+      if (!pngA || !pngB) return 1;
+      if (!cropRect) return frameDiffRatio(pngA.data, pngB.data, pngA.width, pngA.height);
+      const a = cropRgba(pngA.data, pngA.width, pngA.height, cropRect);
+      const b = cropRgba(pngB.data, pngB.width, pngB.height, cropRect);
+      return frameDiffRatio(a.data, b.data, a.width, a.height);
+    };
+
+    const throwIfOfficeError = (dom) => {
+      if (dom?.error?.isError) {
+        throw new Error(`[${dom.error.reason}] ${OFFICE_ENGINE_NAME} 无法打开该演示文稿：${dom.error.message}`);
+      }
+    };
+
     let lastShot = null;
+    let initialDom = null;
+    let activeDomCrop = null;
     const maxAttempts = 2;
     for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      lastShot = null;
+      initialDom = null;
+      activeDomCrop = null;
       console.log(`打开 ${OFFICE_ENGINE_NAME}（第 ${attempt}/${maxAttempts} 次尝试）：${embedUrl}`);
       const loadDone = createLoadWaiter();
       try {
@@ -432,7 +690,7 @@ export async function captureOfficeOnlineScreenshot({
         settleLoadWaiter();
       }
 
-      // 等待幻灯片内容区非单色空白且连续两帧稳定，避开加载转圈与淡入中间帧
+      // 等待幻灯片节点挂载且画面收敛；命中报错弹窗立即失败，避开启动 Logo 屏与淡入中间帧
       const pollDeadline = Date.now() + Math.max(waitMs, 4000) + 18_000;
       const minSettle = Math.min(waitMs, 2000);
       let readyAt = 0;
@@ -441,15 +699,19 @@ export async function captureOfficeOnlineScreenshot({
 
       while (Date.now() < pollDeadline) {
         await delay(600);
-        const current = await snap();
+        const [current, dom] = await Promise.all([snap(), inspectOfficeDom()]);
         lastShot = current;
+        initialDom = dom;
+        throwIfOfficeError(dom);
+
         const readiness = analyzeFrameReadiness(current.png.data, current.png.width, current.png.height);
-        if (!readiness.ready) {
+        if (!isFrameReady(dom, readiness)) {
           readyAt = 0;
           stableStreak = 0;
           prevPng = current.png;
           continue;
         }
+        if (dom.domCrop) activeDomCrop = dom.domCrop;
         if (!readyAt) readyAt = Date.now();
         const diff = prevPng ? frameDiffRatio(prevPng.data, current.png.data, current.png.width, current.png.height) : 1;
         prevPng = current.png;
@@ -462,7 +724,9 @@ export async function captureOfficeOnlineScreenshot({
         }
       }
 
-      if (lastShot && analyzeFrameReadiness(lastShot.png.data, lastShot.png.width, lastShot.png.height).ready) {
+      throwIfOfficeError(initialDom);
+      const settledReadiness = lastShot ? analyzeFrameReadiness(lastShot.png.data, lastShot.png.width, lastShot.png.height) : null;
+      if (isFrameReady(initialDom, settledReadiness)) {
         break;
       }
       if (attempt === maxAttempts) {
@@ -470,33 +734,133 @@ export async function captureOfficeOnlineScreenshot({
       }
     }
 
-    // 按需发送 --step 次点击推进动画，并等待最后一步画面收敛
-    if (step !== null && step > 0) {
-      const clickX = Math.round(viewportWidth * 0.5);
-      const clickY = Math.round(slideStageHeight * 0.45);
-      console.log(`在幻灯片画布发送 ${step} 次点击以推进动画步…`);
-      for (let clickIdx = 0; clickIdx < step; clickIdx++) {
-        await request('Input.dispatchMouseEvent', { type: 'mousePressed', x: clickX, y: clickY, button: 'left', clickCount: 1 });
-        await request('Input.dispatchMouseEvent', { type: 'mouseReleased', x: clickX, y: clickY, button: 'left', clickCount: 1 });
-        await delay(800);
+    // 静态与动画模式统一校验目标页码，防止 Office Online 停在错页
+    if (initialDom?.slideIndicator?.current != null && initialDom.slideIndicator.current !== expectedSlide) {
+      throw new Error(
+        `[${OFFICE_SLIDE_MISMATCH_REASON}] ${OFFICE_ENGINE_NAME} 实际停留在第 ${initialDom.slideIndicator.current} 页，与请求的 --slide ${expectedSlide} 不符`,
+      );
+    }
+
+    // 动画步进与防误翻页校验
+    if (step !== null) {
+      if (
+        step === 0
+        && stepState?.hiddenElementIds?.length > 0
+        && initialDom?.hasSubframeDom
+        && !initialDom.inSlideShow
+        && initialDom.shapeVisibility.hidden === 0
+      ) {
+        throw new Error(
+          formatOfficeStepUnsupportedMessage(OFFICE_STEP_UNSUPPORTED_REASON, {
+            expectedSlide,
+            step: 0,
+            detail: '匿名查看器按静态终态渲染了页面，未隐藏待入场动画对象',
+          }),
+        );
       }
-      const settleDeadline = Date.now() + Math.max(2000, Math.min(waitMs, 6000));
-      let prevPng = lastShot?.png ?? null;
-      let stableStreak = 0;
-      while (Date.now() < settleDeadline) {
-        await delay(500);
-        const current = await snap();
-        lastShot = current;
-        const diff = prevPng ? frameDiffRatio(prevPng.data, current.png.data, current.png.width, current.png.height) : 1;
-        prevPng = current.png;
-        if (diff < 0.002) stableStreak++;
-        else stableStreak = 0;
-        if (stableStreak >= 2) break;
+      if (step > 0) {
+        const clickX = activeDomCrop ? Math.round(activeDomCrop.x + activeDomCrop.width * 0.5) : Math.round(viewportWidth * 0.5);
+        const clickY = activeDomCrop ? Math.round(activeDomCrop.y + activeDomCrop.height * 0.45) : Math.round(slideStageHeight * 0.45);
+        const beforeClicksPng = lastShot?.png ?? null;
+        console.log(`在幻灯片画布发送 ${step} 次点击以推进动画步…`);
+        for (let clickIdx = 0; clickIdx < step; clickIdx++) {
+          await request('Input.dispatchMouseEvent', { type: 'mousePressed', x: clickX, y: clickY, button: 'left', clickCount: 1 });
+          await request('Input.dispatchMouseEvent', { type: 'mouseReleased', x: clickX, y: clickY, button: 'left', clickCount: 1 });
+          await delay(800);
+          const stepDom = await inspectOfficeDom();
+          throwIfOfficeError(stepDom);
+          if (stepDom.endOfSlideShow) {
+            throw new Error(
+              formatOfficeStepUnsupportedMessage(OFFICE_STEP_ADVANCED_REASON, {
+                expectedSlide,
+                step,
+                detail: `第 ${clickIdx + 1} 次点击后已进入放映结束屏`,
+              }),
+            );
+          }
+          if (stepDom.slideIndicator?.current != null && stepDom.slideIndicator.current !== expectedSlide) {
+            throw new Error(
+              formatOfficeStepUnsupportedMessage(OFFICE_STEP_ADVANCED_REASON, {
+                expectedSlide,
+                observedSlide: stepDom.slideIndicator.current,
+                step,
+              }),
+            );
+          }
+          if (stepDom.domCrop) activeDomCrop = stepDom.domCrop;
+        }
+        const settleDeadline = Date.now() + Math.max(2000, Math.min(waitMs, 6000));
+        let prevPng = lastShot?.png ?? null;
+        let stableStreak = 0;
+        let finalDom = null;
+        while (Date.now() < settleDeadline) {
+          await delay(500);
+          const [current, dom] = await Promise.all([snap(), inspectOfficeDom()]);
+          lastShot = current;
+          finalDom = dom;
+          throwIfOfficeError(dom);
+          if (dom.endOfSlideShow) {
+            throw new Error(
+              formatOfficeStepUnsupportedMessage(OFFICE_STEP_ADVANCED_REASON, {
+                expectedSlide,
+                step,
+                detail: '画面收敛后落入放映结束屏',
+              }),
+            );
+          }
+          if (dom.slideIndicator?.current != null && dom.slideIndicator.current !== expectedSlide) {
+            throw new Error(
+              formatOfficeStepUnsupportedMessage(OFFICE_STEP_ADVANCED_REASON, {
+                expectedSlide,
+                observedSlide: dom.slideIndicator.current,
+                step,
+              }),
+            );
+          }
+          if (dom.domCrop) activeDomCrop = dom.domCrop;
+          const diff = prevPng ? frameDiffRatio(prevPng.data, current.png.data, current.png.width, current.png.height) : 1;
+          prevPng = current.png;
+          if (diff < 0.002) stableStreak++;
+          else stableStreak = 0;
+          if (stableStreak >= 2) break;
+        }
+        if (
+          stepState?.hiddenElementIds?.length > 0
+          && finalDom?.hasSubframeDom
+          && !finalDom.inSlideShow
+          && finalDom.shapeVisibility.hidden === 0
+        ) {
+          throw new Error(
+            formatOfficeStepUnsupportedMessage(OFFICE_STEP_UNSUPPORTED_REASON, {
+              expectedSlide,
+              step,
+              detail: '点击后仍处于匿名静态浏览态且所有待入场元素均未隐藏',
+            }),
+          );
+        }
+        const clickableGroups = Math.max(0, (stepState?.totalGroups ?? 0) - (stepState?.autoStartGroups ?? 0));
+        if (
+          clickableGroups > 0
+          && step <= clickableGroups
+          && beforeClicksPng
+          && lastShot?.png
+          && finalDom?.hasSubframeDom
+          && !finalDom.inSlideShow
+          && stageDiffRatio(beforeClicksPng, lastShot.png, activeDomCrop) < 0.0005
+        ) {
+          throw new Error(
+            formatOfficeStepUnsupportedMessage(OFFICE_STEP_UNSUPPORTED_REASON, {
+              expectedSlide,
+              step,
+              detail: '点击后幻灯片画布像素无任何动画变化且未进入放映态',
+            }),
+          );
+        }
       }
     }
 
     if (!lastShot) throw new Error('未能从无头 Chrome 获取参考截图');
-    return lastShot.png;
+    return Object.assign(lastShot.png, { domCrop: activeDomCrop });
   } finally {
     process.off('SIGINT', onSignal);
     process.off('SIGTERM', onSignal);
@@ -704,15 +1068,18 @@ async function main() {
     } else {
       rawRefPng = await captureOfficeOnlineScreenshot({
         embedUrl: source.embedUrl,
-        viewportWidth: targetW,
+        viewportWidth: targetW + 2,
         viewportHeight: targetH + 56,
         slideStageHeight: targetH,
         step: args.step,
         waitMs: args.waitMs,
+        expectedSlide: args.slide,
+        aspectRatio,
+        stepState,
       });
     }
 
-    const crop = detectSlideViewportCrop(rawRefPng.data, rawRefPng.width, rawRefPng.height, aspectRatio);
+    const crop = rawRefPng.domCrop ?? detectSlideViewportCrop(rawRefPng.data, rawRefPng.width, rawRefPng.height, aspectRatio);
     const croppedRef = crop.cropped
       ? cropRgba(rawRefPng.data, rawRefPng.width, rawRefPng.height, crop)
       : { data: new Uint8Array(rawRefPng.data), width: rawRefPng.width, height: rawRefPng.height };

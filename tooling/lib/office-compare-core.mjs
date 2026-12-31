@@ -13,6 +13,10 @@ import { grayFromRgba, grayMetrics } from './ssim-metrics.mjs';
 export const OFFICE_EMBED_ENDPOINT = 'https://view.officeapps.live.com/op/embed.aspx';
 export const OFFICE_VIEW_ENDPOINT = 'https://view.officeapps.live.com/op/view.aspx';
 export const OFFICE_ENGINE_NAME = 'Microsoft Office Online';
+export const OFFICE_ERROR_REASON = 'office-online-open-failed';
+export const OFFICE_STEP_ADVANCED_REASON = 'office-online-step-advanced-slide';
+export const OFFICE_STEP_UNSUPPORTED_REASON = 'office-online-step-unsupported';
+export const OFFICE_SLIDE_MISMATCH_REASON = 'office-online-slide-mismatch';
 
 const DEFAULT_WIDTH = 1280;
 const MIN_WIDTH = 320;
@@ -474,6 +478,27 @@ function fitCenteredAspectRect(x0, y0, w, h, aspectRatio) {
   return { x: x0, y: y0 + Math.floor((h - fitH) / 2), width: fitW, height: fitH };
 }
 
+/** 检查整行是否横跨全宽（含左右端点）近乎单色，用于识别紧贴视口外缘的 1~2px iframe 外框，不误伤页内局部细线。 */
+function isFullWidthUniformRow(rgba, width, y, step) {
+  const samples = [];
+  for (let x = 0; x < width; x += step) samples.push(pixelAt(rgba, width, x, y));
+  const dom = dominantRgb(samples);
+  if (dom.ratio < 0.95) return false;
+  const edgeSpan = Math.min(4, width);
+  for (let dx = 0; dx < edgeSpan; dx++) {
+    if (rgbDist(pixelAt(rgba, width, dx, y), dom.color) > 10) return false;
+    if (rgbDist(pixelAt(rgba, width, width - 1 - dx, y), dom.color) > 10) return false;
+  }
+  return true;
+}
+
+/** 检查整列在指定垂直区间内是否近乎单色。 */
+function analyzeVerticalColumn(rgba, width, x, yStart, yEnd, step) {
+  const samples = [];
+  for (let y = yStart; y <= yEnd; y += step) samples.push(pixelAt(rgba, width, x, y));
+  return dominantRgb(samples);
+}
+
 /** 扫描矩形内部相对中性背景的幻灯片边界，并过五道守卫防误裁深色/纯白/已对齐页内大卡片。 */
 function detectSlideBoxInStage(rgba, width, stageTop, stageBottom, aspectRatio, { allowFourSidedInset = true } = {}) {
   const stageH = stageBottom - stageTop;
@@ -486,16 +511,21 @@ function detectSlideBoxInStage(rgba, width, stageTop, stageBottom, aspectRatio, 
   const yStep = Math.max(1, Math.floor((yMidEnd - yMidStart) / 120));
   const xStep = Math.max(1, Math.floor((xMidEnd - xMidStart) / 160));
 
+  // 舞台尺寸足够大时避开最外 1px iframe 边框采样（例如 Office Online embed 视图的 1px 灰/橙框）
+  const edgeInsetX = width >= 24 ? 1 : 0;
+  const edgeInsetY = stageH >= 24 ? 1 : 0;
+  const sampleSpan = 4;
+
   const sideSamples = [];
   for (let y = yMidStart; y < yMidEnd; y += yStep) {
-    for (let dx = 0; dx < Math.min(4, width); dx++) {
+    for (let dx = edgeInsetX; dx < Math.min(edgeInsetX + sampleSpan, width); dx++) {
       sideSamples.push(pixelAt(rgba, width, dx, y));
       sideSamples.push(pixelAt(rgba, width, width - 1 - dx, y));
     }
   }
   const topBotSamples = [];
   for (let x = xMidStart; x < xMidEnd; x += xStep) {
-    for (let dy = 0; dy < Math.min(4, stageH); dy++) {
+    for (let dy = edgeInsetY; dy < Math.min(edgeInsetY + sampleSpan, stageH); dy++) {
       topBotSamples.push(pixelAt(rgba, width, x, stageTop + dy));
       topBotSamples.push(pixelAt(rgba, width, x, stageBottom - 1 - dy));
     }
@@ -507,128 +537,256 @@ function detectSlideBoxInStage(rgba, width, stageTop, stageBottom, aspectRatio, 
   const sideOk = sideDom.ratio >= 0.85 && rgbChroma(sideDom.color) <= 22;
   const tbOk = tbDom.ratio >= 0.85 && rgbChroma(tbDom.color) <= 22;
   if (!sideOk && !tbOk) return null;
-  const bg = sideOk ? sideDom.color : tbDom.color;
-  const BG_TOL = 6;
 
-  // 逐行扫描非背景像素范围，过滤孤立 1~2px 噪点
-  const rowThreshold = Math.max(3, Math.floor(width * 0.005));
-  let minY = -1;
-  let maxY = -1;
-  for (let y = stageTop; y < stageBottom; y++) {
-    let count = 0;
-    for (let x = 0; x < width; x++) {
-      if (rgbDist(pixelAt(rgba, width, x, y), bg) > BG_TOL) {
-        count++;
-        if (count >= rowThreshold) break;
-      }
-    }
-    if (count >= rowThreshold) {
-      if (minY < 0) minY = y;
-      maxY = y;
-    }
-  }
-  if (minY < 0 || maxY - minY + 1 < 16) return null;
-
-  const boxH = maxY - minY + 1;
-  const colThreshold = Math.max(3, Math.floor(boxH * 0.005));
-  let minX = -1;
-  let maxX = -1;
-  for (let x = 0; x < width; x++) {
-    let count = 0;
-    for (let y = minY; y <= maxY; y++) {
-      if (rgbDist(pixelAt(rgba, width, x, y), bg) > BG_TOL) {
-        count++;
-        if (count >= colThreshold) break;
-      }
-    }
-    if (count >= colThreshold) {
-      if (minX < 0) minX = x;
-      maxX = x;
-    }
-  }
-  if (minX < 0 || maxX - minX + 1 < 16) return null;
-
-  const boxW = maxX - minX + 1;
-  // 守卫 2：紧轴填充率（查看器里的幻灯片至少在一轴上充满舞台 80% 以上，防止误裁居中卡片）
-  const fillRatio = Math.max(boxW / width, boxH / stageH);
-  if (fillRatio < 0.8) return null;
-
-  // 守卫 2.5：舞台本身已对齐目标比例（或原图已对齐且未剥工具栏）时，禁止把四边同时内缩的页内大卡片误裁为舞台留白
-  const mLeft = minX;
-  const mRight = width - 1 - maxX;
-  const mTop = minY - stageTop;
-  const mBottom = stageBottom - 1 - maxY;
-  const fourSidedInset = mLeft > 4 && mRight > 4 && mTop > 4 && mBottom > 4;
-  if (!allowFourSidedInset && fourSidedInset) return null;
-
-  // 守卫 3：宽高比贴合目标幻灯片比例（允许 6% 误差，覆盖抗锯齿与细阴影）
-  const boxRatio = boxW / boxH;
-  const ratioErr = Math.abs(boxRatio - aspectRatio) / aspectRatio;
-  if (ratioErr > 0.06) return null;
-
-  // 守卫 4：在舞台中大致居中，且每条被裁进 >2px 的边必须有连续直线轮廓（>=65% 像素异于背景）
-  const cxErr = Math.abs(minX + boxW / 2 - width / 2) / width;
-  const cyErr = Math.abs(minY + boxH / 2 - (stageTop + stageH / 2)) / stageH;
-  if (cxErr > 0.12 || cyErr > 0.12) return null;
-
-  const edgeCoverageVertical = (edgeX, inwardDir) => {
-    const innerX = Math.max(0, Math.min(width - 1, edgeX + inwardDir));
-    let hits = 0;
-    const step = Math.max(1, Math.floor(boxH / 200));
-    let total = 0;
-    for (let y = minY; y <= maxY; y += step) {
-      total++;
-      const d = Math.max(rgbDist(pixelAt(rgba, width, edgeX, y), bg), rgbDist(pixelAt(rgba, width, innerX, y), bg));
-      if (d > BG_TOL) hits++;
-    }
-    return total ? hits / total : 0;
-  };
-  const edgeCoverageHorizontal = (edgeY, inwardDir) => {
-    const innerY = Math.max(stageTop, Math.min(stageBottom - 1, edgeY + inwardDir));
-    let hits = 0;
-    const step = Math.max(1, Math.floor(boxW / 200));
-    let total = 0;
-    for (let x = minX; x <= maxX; x += step) {
-      total++;
-      const d = Math.max(rgbDist(pixelAt(rgba, width, x, edgeY), bg), rgbDist(pixelAt(rgba, width, x, innerY), bg));
-      if (d > BG_TOL) hits++;
-    }
-    return total ? hits / total : 0;
-  };
-
-  if (minX > 2 && edgeCoverageVertical(minX, 1) < 0.65) return null;
-  if (maxX < width - 3 && edgeCoverageVertical(maxX, -1) < 0.65) return null;
-  if (minY > stageTop + 2 && edgeCoverageHorizontal(minY, 1) < 0.65) return null;
-  if (maxY < stageBottom - 3 && edgeCoverageHorizontal(maxY, -1) < 0.65) return null;
-
-  // 轻微校正几像素的抗锯齿或 1~2px 阴影毛边，使其精确对齐目标宽高比
-  let x = minX;
-  let y = minY;
-  let w = boxW;
-  let h = boxH;
-  if (ratioErr > 0.005) {
-    if (w / h > aspectRatio) {
-      const targetW = Math.max(1, Math.round(h * aspectRatio));
-      x += Math.floor((w - targetW) / 2);
-      w = targetW;
+  // 舞台偏高时优先按上下 letterbox 背景色扫描，舞台偏宽时优先按左右 pillarbox 背景色扫描，
+  // 避免白底满宽幻灯片把上下纯黑 letterbox 误判成内容区。
+  const stageRatio = width / stageH;
+  const bgCandidates = [];
+  if (sideOk && tbOk) {
+    if (rgbDist(sideDom.color, tbDom.color) <= 16) {
+      bgCandidates.push(sideDom.color);
+    } else if (stageRatio < aspectRatio - 0.01) {
+      bgCandidates.push(tbDom.color, sideDom.color);
     } else {
-      const targetH = Math.max(1, Math.round(w / aspectRatio));
-      y += Math.floor((h - targetH) / 2);
-      h = targetH;
+      bgCandidates.push(sideDom.color, tbDom.color);
     }
-    x = Math.max(0, Math.min(width - 1, x));
-    y = Math.max(stageTop, Math.min(stageBottom - 1, y));
-    w = Math.max(1, Math.min(width - x, w));
-    h = Math.max(1, Math.min(stageBottom - y, h));
+  } else {
+    bgCandidates.push(sideOk ? sideDom.color : tbDom.color);
   }
 
-  return {
-    x,
-    y,
-    width: w,
-    height: h,
-    sideMargins: Math.min(minX, width - 1 - maxX),
+  const BG_TOL = 6;
+  const rowThreshold = Math.max(3, Math.floor(width * 0.005));
+
+  const scanForBg = (bg) => {
+    const isRowNonBg = (y) => {
+      let count = 0;
+      for (let x = 0; x < width; x++) {
+        if (rgbDist(pixelAt(rgba, width, x, y), bg) > BG_TOL) {
+          count++;
+          if (count >= rowThreshold) return true;
+        }
+      }
+      return false;
+    };
+
+    // 若舞台紧贴顶/底缘存在 1~2px 整宽单色外框且紧邻 >=4 行纯背景留白，先跳过该外框行
+    let scanTop = stageTop;
+    let scanBottom = stageBottom - 1;
+    const frameCheckStep = Math.max(1, Math.floor(width / 160));
+    if (scanBottom - scanTop >= 24) {
+      for (const thickness of [1, 2]) {
+        let allBorder = true;
+        for (let dy = 0; dy < thickness; dy++) {
+          if (!isRowNonBg(stageTop + dy) || !isFullWidthUniformRow(rgba, width, stageTop + dy, frameCheckStep)) {
+            allBorder = false;
+            break;
+          }
+        }
+        if (allBorder) {
+          let bgRun = true;
+          for (let dy = thickness; dy < thickness + 4; dy++) {
+            if (isRowNonBg(stageTop + dy)) {
+              bgRun = false;
+              break;
+            }
+          }
+          if (bgRun) {
+            scanTop = stageTop + thickness;
+            break;
+          }
+        }
+      }
+      for (const thickness of [1, 2]) {
+        let allBorder = true;
+        for (let dy = 0; dy < thickness; dy++) {
+          const y = stageBottom - 1 - dy;
+          if (!isRowNonBg(y) || !isFullWidthUniformRow(rgba, width, y, frameCheckStep)) {
+            allBorder = false;
+            break;
+          }
+        }
+        if (allBorder) {
+          let bgRun = true;
+          for (let dy = thickness; dy < thickness + 4; dy++) {
+            if (isRowNonBg(stageBottom - 1 - dy)) {
+              bgRun = false;
+              break;
+            }
+          }
+          if (bgRun) {
+            scanBottom = stageBottom - 1 - thickness;
+            break;
+          }
+        }
+      }
+    }
+
+    let minY = -1;
+    let maxY = -1;
+    for (let y = scanTop; y <= scanBottom; y++) {
+      if (isRowNonBg(y)) {
+        if (minY < 0) minY = y;
+        maxY = y;
+      }
+    }
+    if (minY < 0 || maxY - minY + 1 < 16) return null;
+
+    const boxH = maxY - minY + 1;
+    const colThreshold = Math.max(3, Math.floor(boxH * 0.005));
+    const isColNonBg = (x) => {
+      let count = 0;
+      for (let y = minY; y <= maxY; y++) {
+        if (rgbDist(pixelAt(rgba, width, x, y), bg) > BG_TOL) {
+          count++;
+          if (count >= colThreshold) return true;
+        }
+      }
+      return false;
+    };
+
+    let scanLeft = 0;
+    let scanRight = width - 1;
+    const colSampleStep = Math.max(1, Math.floor(boxH / 120));
+    if (width >= 24) {
+      if (
+        isColNonBg(0)
+        && analyzeVerticalColumn(rgba, width, 0, minY, maxY, colSampleStep).ratio >= 0.9
+        && !isColNonBg(1)
+        && !isColNonBg(2)
+        && !isColNonBg(3)
+        && !isColNonBg(4)
+      ) {
+        scanLeft = 1;
+      }
+      if (
+        isColNonBg(width - 1)
+        && analyzeVerticalColumn(rgba, width, width - 1, minY, maxY, colSampleStep).ratio >= 0.9
+        && !isColNonBg(width - 2)
+        && !isColNonBg(width - 3)
+        && !isColNonBg(width - 4)
+        && !isColNonBg(width - 5)
+      ) {
+        scanRight = width - 2;
+      }
+    }
+
+    let minX = -1;
+    let maxX = -1;
+    for (let x = scanLeft; x <= scanRight; x++) {
+      if (isColNonBg(x)) {
+        if (minX < 0) minX = x;
+        maxX = x;
+      }
+    }
+    if (minX < 0 || maxX - minX + 1 < 16) return null;
+
+    // 剥离满宽 iframe 左右两侧对称的 1px 单色外框（例如 Office Online embed 的 1px 灰/橙边框）
+    if (minX === 0 && maxX === width - 1 && width >= 24) {
+      const leftBorder = analyzeVerticalColumn(rgba, width, 0, minY, maxY, colSampleStep);
+      const rightBorder = analyzeVerticalColumn(rgba, width, width - 1, minY, maxY, colSampleStep);
+      if (leftBorder.ratio >= 0.9 && rightBorder.ratio >= 0.9 && rgbDist(leftBorder.color, rightBorder.color) <= 10) {
+        let diffSum = 0;
+        let diffCount = 0;
+        for (let y = minY; y <= maxY; y += colSampleStep) {
+          diffSum += rgbDist(pixelAt(rgba, width, 0, y), pixelAt(rgba, width, 1, y));
+          diffSum += rgbDist(pixelAt(rgba, width, width - 1, y), pixelAt(rgba, width, width - 2, y));
+          diffCount += 2;
+        }
+        if (diffCount > 0 && diffSum / diffCount >= 16) {
+          minX = 1;
+          maxX = width - 2;
+        }
+      }
+    }
+
+    const boxW = maxX - minX + 1;
+    // 守卫 2：紧轴填充率（查看器里的幻灯片至少在一轴上充满舞台 80% 以上，防止误裁居中卡片）
+    const fillRatio = Math.max(boxW / width, boxH / stageH);
+    if (fillRatio < 0.8) return null;
+
+    // 守卫 2.5：舞台本身已对齐目标比例（或原图已对齐且未剥工具栏）时，禁止把四边同时内缩的页内大卡片误裁为舞台留白
+    const mLeft = minX;
+    const mRight = width - 1 - maxX;
+    const mTop = minY - stageTop;
+    const mBottom = stageBottom - 1 - maxY;
+    const fourSidedInset = mLeft > 4 && mRight > 4 && mTop > 4 && mBottom > 4;
+    if (!allowFourSidedInset && fourSidedInset) return null;
+
+    // 守卫 3：宽高比贴合目标幻灯片比例（允许 6% 误差，覆盖抗锯齿与细阴影）
+    const boxRatio = boxW / boxH;
+    const ratioErr = Math.abs(boxRatio - aspectRatio) / aspectRatio;
+    if (ratioErr > 0.06) return null;
+
+    // 守卫 4：在舞台中大致居中，且每条被裁进 >2px 的边必须有连续直线轮廓（>=65% 像素异于背景）
+    const cxErr = Math.abs(minX + boxW / 2 - width / 2) / width;
+    const cyErr = Math.abs(minY + boxH / 2 - (stageTop + stageH / 2)) / stageH;
+    if (cxErr > 0.12 || cyErr > 0.12) return null;
+
+    const edgeCoverageVertical = (edgeX, inwardDir) => {
+      const innerX = Math.max(0, Math.min(width - 1, edgeX + inwardDir));
+      let hits = 0;
+      const step = Math.max(1, Math.floor(boxH / 200));
+      let total = 0;
+      for (let y = minY; y <= maxY; y += step) {
+        total++;
+        const d = Math.max(rgbDist(pixelAt(rgba, width, edgeX, y), bg), rgbDist(pixelAt(rgba, width, innerX, y), bg));
+        if (d > BG_TOL) hits++;
+      }
+      return total ? hits / total : 0;
+    };
+    const edgeCoverageHorizontal = (edgeY, inwardDir) => {
+      const innerY = Math.max(stageTop, Math.min(stageBottom - 1, edgeY + inwardDir));
+      let hits = 0;
+      const step = Math.max(1, Math.floor(boxW / 200));
+      let total = 0;
+      for (let x = minX; x <= maxX; x += step) {
+        total++;
+        const d = Math.max(rgbDist(pixelAt(rgba, width, x, edgeY), bg), rgbDist(pixelAt(rgba, width, x, innerY), bg));
+        if (d > BG_TOL) hits++;
+      }
+      return total ? hits / total : 0;
+    };
+
+    if (minX > 2 && edgeCoverageVertical(minX, 1) < 0.65) return null;
+    if (maxX < width - 3 && edgeCoverageVertical(maxX, -1) < 0.65) return null;
+    if (minY > stageTop + 2 && edgeCoverageHorizontal(minY, 1) < 0.65) return null;
+    if (maxY < stageBottom - 3 && edgeCoverageHorizontal(maxY, -1) < 0.65) return null;
+
+    // 轻微校正几像素的抗锯齿或 1~2px 阴影毛边，使其精确对齐目标宽高比
+    let x = minX;
+    let y = minY;
+    let w = boxW;
+    let h = boxH;
+    if (ratioErr > 0.005) {
+      if (w / h > aspectRatio) {
+        const targetW = Math.max(1, Math.round(h * aspectRatio));
+        x += Math.floor((w - targetW) / 2);
+        w = targetW;
+      } else {
+        const targetH = Math.max(1, Math.round(w / aspectRatio));
+        y += Math.floor((h - targetH) / 2);
+        h = targetH;
+      }
+      x = Math.max(0, Math.min(width - 1, x));
+      y = Math.max(stageTop, Math.min(stageBottom - 1, y));
+      w = Math.max(1, Math.min(width - x, w));
+      h = Math.max(1, Math.min(stageBottom - y, h));
+    }
+
+    return {
+      x,
+      y,
+      width: w,
+      height: h,
+      sideMargins: Math.min(minX, width - 1 - maxX),
+    };
   };
+
+  for (const bg of bgCandidates) {
+    const found = scanForBg(bg);
+    if (found) return found;
+  }
+  return null;
 }
 
 /** 探测上下工具栏 / 顶栏条带（支持异色工具栏与同色留白缝隙工具栏两种形态）。 */
@@ -716,6 +874,17 @@ function detectChromeBars(rgba, width, height) {
       && rgbDist(rowEdgeLeft[y], rowEdgeLeft[y + 1]) >= 6
       && rgbDist(rowEdgeRight[y], rowEdgeRight[y + 1]) >= 6;
     if (!edgeShift && !dividerBelow) continue;
+    // 顶部近乎纯单色（无按钮/标题纹理）且与底部对称同色的窄条属于舞台 letterbox，不是顶部工具栏
+    if (band.ratio >= 0.985) {
+      const mirrorEnd = bottomSeam ? bottomSeam.y : height;
+      const mirrorStart = Math.max(y + 1, mirrorEnd - Math.min(Math.max(y, 8), 24));
+      if (mirrorEnd - mirrorStart >= 4) {
+        const mirrorBand = analyzeBand(mirrorStart, mirrorEnd);
+        if (mirrorBand.ratio >= 0.85 && rgbDist(mirrorBand.color, band.color) <= 10) {
+          continue;
+        }
+      }
+    }
     topSeam = { y: dividerBelow ? y + 1 : y, kind: 'seam' };
     break;
   }
@@ -742,6 +911,16 @@ function detectChromeBars(rgba, width, height) {
       }
       return true;
     };
+    const bandMatchesStageEdge = (yStart, yEnd) => {
+      let matched = 0;
+      let total = 0;
+      for (let y = yStart; y < yEnd; y++) {
+        total += 2;
+        if (rgbDist(rowEdgeLeft[y], bg) <= 12) matched++;
+        if (rgbDist(rowEdgeRight[y], bg) <= 12) matched++;
+      }
+      return total > 0 && matched / total >= 0.75;
+    };
     // 找主内容与上下薄条带之间的连续纯背景缝隙
     const runs = [];
     let runStart = -1;
@@ -767,8 +946,13 @@ function detectChromeBars(rgba, width, height) {
           const tailEnd = runs[runs.length - 1].end;
           const gap = tailStart - mainRun.end;
           const tailHeight = height - tailStart;
-          // 真正的底部工具栏紧贴视口底缘（不能把悬在幻灯片中下部的图表图例误判为底栏）
-          if (gap >= 4 && tailHeight <= Math.floor(height * 0.14) && height - tailEnd <= edgeBandTol) {
+          // 真正的同色底部工具栏紧贴视口底缘且左右外缘底色与舞台一致（防把异色底黑边+深灰底栏误判为白底工具栏）
+          if (
+            gap >= 4
+            && tailHeight <= Math.floor(height * 0.14)
+            && height - tailEnd <= edgeBandTol
+            && bandMatchesStageEdge(tailStart, tailEnd)
+          ) {
             bottomGap = { y: tailStart, kind: 'gap' };
           }
         }
@@ -776,7 +960,7 @@ function detectChromeBars(rgba, width, height) {
           const headStart = runs[0].start;
           const headEnd = runs[mainIdx - 1].end;
           const gap = mainRun.start - headEnd;
-          if (gap >= 4 && headEnd <= Math.floor(height * 0.14) && headStart <= edgeBandTol) {
+          if (gap >= 4 && headEnd <= Math.floor(height * 0.14) && headStart <= edgeBandTol && bandMatchesStageEdge(headStart, headEnd)) {
             topGap = { y: headEnd, kind: 'gap' };
           }
         }
@@ -981,6 +1165,156 @@ export function analyzeFrameReadiness(rgba, width, height) {
     dominantColor: dom.color,
     nonDominantRatio: +nonDominantRatio.toFixed(4),
   };
+}
+
+/* ── Office Online DOM 报错拦截、页码指示与真实画布裁切校验 ── */
+
+const OFFICE_ERROR_PATTERNS = [
+  /sorry,\s*we\s*can['’]t\s*open\b/i,
+  /can['’]t\s+open\s+this\b/i,
+  /we\s*can['’]t\s*open\s+this\s+presentation/i,
+  /ran\s+into\s+a\s+problem/i,
+  /we\s*couldn['’]t\s*find\s+(?:the\s+file|this\s+presentation)/i,
+  /file\s+(?:was\s+)?not\s+found/i,
+  /file\s+is\s+too\s+large/i,
+  /an\s+error\s+(?:has\s+)?occurred/i,
+  /cannot\s+be\s+displayed/i,
+  /unable\s+to\s+display/i,
+  /unsupported\s+file/i,
+  /抱歉[，,]\s*无法打开/,
+  /无法打开此演示文稿/,
+  /打开此演示文稿时出现问题|遇到了?问题/,
+  /找不到(?:该|此)?文件|文件未找到/,
+  /文件过大/,
+  /无法显示此演示文稿/,
+];
+
+const OFFICE_DIALOG_FALLBACK_PATTERNS = [
+  /download\s+a\s+copy/i,
+  /open\s+it\s+in\s+microsoft\s+powerpoint/i,
+  /give\s+feedback\s+to\s+microsoft/i,
+  /下载副本/,
+  /在\s*microsoft\s*powerpoint\s*中打开/i,
+];
+
+const OFFICE_END_OF_SHOW_PATTERNS = [/end\s+of\s+slide\s+show/i, /click\s+to\s+exit/i, /幻灯片放映结束/, /单击退出/];
+
+function normalizeDomSnippet(raw, maxLen = 240) {
+  const collapsed = String(raw ?? '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return collapsed.length > maxLen ? `${collapsed.slice(0, maxLen)}…` : collapsed;
+}
+
+/**
+ * 识别微软在线 PPT（主文档及跨域 iframe）中的错误弹窗或打不开错误页。
+ *
+ * 命中时返回稳定 reason code `office-online-open-failed` 与原始文案，严禁拿错误弹窗伪造 SSIM。
+ */
+export function detectOfficeOnlineError(contexts) {
+  const list = Array.isArray(contexts) ? contexts : contexts ? [contexts] : [];
+  for (const ctx of list) {
+    if (!ctx || typeof ctx !== 'object') continue;
+    const dialogs = [...(Array.isArray(ctx.dialogTexts) ? ctx.dialogTexts : []), ...(Array.isArray(ctx.alertTexts) ? ctx.alertTexts : [])]
+      .map((item) => normalizeDomSnippet(item, 320))
+      .filter(Boolean);
+    for (const text of dialogs) {
+      if (OFFICE_ERROR_PATTERNS.some((re) => re.test(text))) {
+        return { isError: true, reason: OFFICE_ERROR_REASON, message: normalizeDomSnippet(text) };
+      }
+      if (!ctx.hasSlideNode && OFFICE_DIALOG_FALLBACK_PATTERNS.some((re) => re.test(text))) {
+        return { isError: true, reason: OFFICE_ERROR_REASON, message: normalizeDomSnippet(text) };
+      }
+    }
+    const body = normalizeDomSnippet(ctx.bodyText, 500);
+    if (body && !ctx.hasSlideNode && OFFICE_ERROR_PATTERNS.some((re) => re.test(body))) {
+      return { isError: true, reason: OFFICE_ERROR_REASON, message: normalizeDomSnippet(body) };
+    }
+  }
+  return { isError: false, reason: null, message: null };
+}
+
+/** 解析 Office Online 状态栏中的页码指示器（如 `SLIDE 1 OF 7`、`SLIDE - OF -`、`第 2 张，共 7 张`）。 */
+export function parseOfficeSlideIndicator(text) {
+  const raw = String(text ?? '').trim();
+  if (!raw) return null;
+  if (/\bSLIDE\s*[-–—]\s*OF\s*[-–—](?=\s|$)/i.test(raw)) {
+    return { current: null, total: null, loading: true };
+  }
+  const en = /\bSLIDE\s+(\d+)\s+OF\s+(\d+)\b/i.exec(raw);
+  if (en) {
+    return { current: Number.parseInt(en[1], 10), total: Number.parseInt(en[2], 10), loading: false };
+  }
+  const zh = /第\s*(\d+)\s*[张頁页]\s*[，,]?\s*共\s*(\d+)\s*[张頁页]/.exec(raw);
+  if (zh) {
+    return { current: Number.parseInt(zh[1], 10), total: Number.parseInt(zh[2], 10), loading: false };
+  }
+  const slash = /(?:幻灯片|SLIDE)\s*(\d+)\s*\/\s*(\d+)/i.exec(raw);
+  if (slash) {
+    return { current: Number.parseInt(slash[1], 10), total: Number.parseInt(slash[2], 10), loading: false };
+  }
+  return null;
+}
+
+/** 检测页面是否落入了“幻灯片放映结束 / End of slide show”黑屏。 */
+export function detectOfficeEndOfSlideShow(contexts) {
+  const list = Array.isArray(contexts) ? contexts : contexts ? [contexts] : [];
+  for (const ctx of list) {
+    if (!ctx || typeof ctx !== 'object') continue;
+    const text = normalizeDomSnippet(ctx.bodyText, 400);
+    if (text && OFFICE_END_OF_SHOW_PATTERNS.some((re) => re.test(text))) {
+      return true;
+    }
+  }
+  return false;
+}
+
+/** 校验并规范化来自 Office Online 跨域 iframe DOM 的幻灯片画布矩形，无效时返回 null 回退像素级裁切。 */
+export function resolveDomSlideCropRect(domRect, imageWidth, imageHeight, aspectRatio = 16 / 9) {
+  if (!domRect || typeof domRect !== 'object') return null;
+  if (!Number.isFinite(imageWidth) || !Number.isFinite(imageHeight) || imageWidth < 1 || imageHeight < 1) return null;
+  if (!Number.isFinite(aspectRatio) || aspectRatio <= 0) return null;
+
+  const rawX = Number(domRect.x);
+  const rawY = Number(domRect.y);
+  const rawW = Number(domRect.width);
+  const rawH = Number(domRect.height);
+  if (![rawX, rawY, rawW, rawH].every(Number.isFinite)) return null;
+
+  const x0 = Math.max(0, Math.min(imageWidth - 1, Math.round(rawX)));
+  const y0 = Math.max(0, Math.min(imageHeight - 1, Math.round(rawY)));
+  const x1 = Math.max(x0 + 1, Math.min(imageWidth, Math.round(rawX + rawW)));
+  const y1 = Math.max(y0 + 1, Math.min(imageHeight, Math.round(rawY + rawH)));
+  const w = x1 - x0;
+  const h = y1 - y0;
+
+  if (w < 160 || h < 90) return null;
+  if (Math.max(w / imageWidth, h / imageHeight) < 0.5) return null;
+  const ratioErr = Math.abs(w / h - aspectRatio) / aspectRatio;
+  if (ratioErr > 0.04) return null;
+
+  return {
+    x: x0,
+    y: y0,
+    width: w,
+    height: h,
+    cropped: !(x0 === 0 && y0 === 0 && w === imageWidth && h === imageHeight),
+    confidence: 'high',
+    reason: 'office-dom-slide-bounds',
+  };
+}
+
+/** 构造在线模式 `--step` 拒绝伪对比的清晰中文报错（带稳定 reason code 与 --reference 指引）。 */
+export function formatOfficeStepUnsupportedMessage(reason, { expectedSlide, observedSlide = null, step, detail = '' } = {}) {
+  const detailSuffix = detail ? `（${detail}）` : '';
+  const slideDesc =
+    observedSlide !== null && observedSlide !== undefined
+      ? `点击推进第 ${step} 步时页面已从第 ${expectedSlide} 页翻至第 ${observedSlide} 页`
+      : `微软公开匿名查看器未能在第 ${expectedSlide} 页进入分步动画放映态`;
+  return (
+    `[${reason}] ${OFFICE_ENGINE_NAME} 拒绝执行动画伪对比：${slideDesc}${detailSuffix}。`
+    + `请改用已登录 OneDrive / PowerPoint for the Web 放映截图并配合 \`--reference <screenshot.png> --slide ${expectedSlide} --step ${step}\` 进行量化对比。`
+  );
 }
 
 /** 计算两帧同尺寸截图的像素变化占比，用于判断 Office Online 渲染或动画是否已稳定。 */
