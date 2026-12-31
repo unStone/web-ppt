@@ -120,7 +120,7 @@ session.dispose();
 | 批注面板与导出开关 | [批注](docs/api/comments.md) |
 | Agent 全命令工具、原子编辑与保存 | [命令工具面](docs/api/agent-command-tools.md) |
 | 图表深度编辑、SmartArt/OLE/墨迹、PDF/WebM 与原生 PPT 保存 | [扩展能力](docs/api/expanded-capabilities.md) |
-| 1.x 稳定版契约与发布说明 | [公开入口、兼容性与迁移](docs/api/api-stability.md) · [1.1.0 发布说明](docs/releases/1.1.0.md) |
+| 1.x 稳定版契约与发布说明 | [公开入口、兼容性与迁移](docs/api/api-stability.md) · [1.1.1 发布说明](docs/releases/1.1.1.md) |
 | 矢量 PDF | [支持范围与待验收项](docs/wayfinder/ppt-portability-fidelity/notes/vector-pdf-implementation.md) |
 
 ## 包

@@ -2,6 +2,18 @@
 
 本文件记录对使用者可见的变化。版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。发布过程的验证证据（npm 发布、安装验收、体积口径、真机验收状态）记录在 [docs/releases/](docs/releases/)。
 
+## 1.1.1 - 2027-01-01
+
+补丁版本：九包统一升级至 `1.1.1`（内部 peer 精确锁定），严格复用 `1.1.0` 公开 API 冻结清单（[docs/api/frozen-1.1.json](docs/api/frozen-1.1.json)，全部 100 个导出、66 条基础命令、4 份 Schema 与 4 个协议版本零变动，并持续验证向后兼容 `1.0.0` 基线）。发版校验与实测体积口径见[1.1.1 发布说明](docs/releases/1.1.1.md)。
+
+本版在不触碰 SDK 冻结公开面的前提下，在 `@web-ppt/agent-mcp`（CLI / MCP / Skill）、官网产品层（`packages/site`）与渲染对照工具链交付 4 条多流程教学创作与实时协作能力线及微软在线 PPT 对照工具：
+
+- **多流程动画编排、分步渲染、动画 Lint 与按步展开**：`@web-ppt/agent-mcp` 新增原生多流程动画引擎，支持结构化读取现有 `<p:timing>`（`animate --read` / `ppt_animations_read`）、编译 5 类声明式动画配方（`sequence-focus` / `flow-build` / `trigger-reveal` / `morph-evolve` / `timeline-patch`）与跨页 `AnimationPlan`（`animate --recipe|--plan` / `ppt_animate`）、9 项静态动画 Lint 诊断（`orphan-exit` / `overlap-without-exit` / `connector-before-node` / `missing-target` / `hidden-target` / `missing-trigger` / `hidden-trigger` / `too-many-steps` / `unsupported-animation-preset`，`animate --lint` / `ppt_animation_lint`）、逐点击步 `k = 0..N` 视觉渲染与终态结算（`animate --render-step` / `ppt_render_step`）以及按点击步展开静态讲义（`animate --expand-steps` / `ppt_expand_steps`）。
+- **SVG 矢量图标写入、36 离线教学图标、原位替换与 6 类教学 Storyboard**：内置 36 个零网络 24×24 教学与流程矢量图标（覆盖 `flow` / `teaching` / `science` / `status` / `data` / `ui` 6 类，`icons` / `ppt_icons`）；支持任意 SVG 矢量几何转为原生可编辑 `custGeom` 形状；新增原位图片/图标/SVG/文案替换（`replace` / `ppt_replace_asset` / `ppt_replace_text`），保持稳定元素 ID、包围盒、层级与动画绑定并在跨类型图片 ↔ 矢量替换时自动重映射动画目标；新增 6 类教学 Storyboard 幻灯片生成器（`process-flow` / `step-solution` / `compare-grid` / `timeline` / `interactive-qa` / `concept-cards`，`storyboard` / `ppt_storyboard`），自动分配语义元素名并编排原生动画计划。
+- **零依赖多人实时房间、锚点批注闭环、CLI / MCP 扩展与专项 Skill**：新增零额外运行时依赖的本机回环 WebSocket 实时协作房间（`serve` / `live` 与 `ppt_live_connect` / `ppt_live_status` / `ppt_live_sync` / `ppt_live_disconnect`）、元素/步号锚点审阅批注（`comments` 与 `ppt_comments_list` / `ppt_comments_add` / `ppt_comments_resolve`）与统一多格式导出（`pptx` / `svg` / `png` / `standalone-html`，`export` / `ppt_export`）；CLI 新增 8 个子命令（`animate` / `replace` / `icons` / `storyboard` / `comments` / `export` / `serve` / `live`），MCP 按需动态加载新增 17 个工具（总计 29 工具，默认入口 `4.49KB` gzip 与 stdio 无网络边界不变），新增经 `skills-ref` 校验的 `web-ppt-flow-authoring` Skill（内置 Skill 增至 6 份，既有 `web-ppt` Skill 逐字节不变）。
+- **官网实时协作预览、画布图钉批注、多流程动画播控与按步展开导出**：官网编辑器新增实时房间协作插件（`editor.html?room=<id>&ws=<wsUrl>`）、画布锚点图钉批注、放映态多流程步骤控制条与按步展开讲义导出（中英文双语同步）；修复编辑器工具弹窗不再错误借入语言切换入口（#116）及无 DOM 环境导入 `present-mode` 的静态引用问题。
+- **优先微软在线 PPT 渲染对照工具与依赖维护**：`npm run compare`（显式别名 `compare:office`）默认优先使用微软在线 PPT（PowerPoint for the Web / `view.officeapps.live.com`）作 Web 端渲染真值对比（支持 `--public-url` / `--public-base` / `--reference` / `--slide` / `--step`，含 DOM 精确裁切与防误裁守卫、错误弹窗拦截、动画步结算与翻页守卫、自包含 `compare.html` 与 `metrics.json`），离线备选保留为 `npm run compare:libreoffice`，Windows 真机门禁保持独立不变；同步升级 `@cfworker/json-schema`、`cordis`、`lucide`、`@biomejs/biome`、`@microsoft/api-extractor` 与 `jsdom`。
+
 ## 1.1.0 - 2026-12-28
 
 次版本更新：九包统一升级至 `1.1.0`（内部 peer 精确锁定），冻结线升级至 `1.1.0`（[docs/api/frozen-1.1.json](docs/api/frozen-1.1.json)），同时保留并由自动化门禁校验对 `1.0.0` 基线（[docs/api/frozen-1.0.json](docs/api/frozen-1.0.json)）的严格向后兼容（全部 100 个导出、66 条基础命令、4 份 Schema 根类型与 4 个协议版本零破坏）。发版校验与实测体积口径见[1.1.0 发布说明](docs/releases/1.1.0.md)。
