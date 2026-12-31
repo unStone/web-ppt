@@ -9,7 +9,7 @@ import {
 // 冻结线版本规则的正反例：同 major.minor 且 patch >= releasePatch 的补丁正式版与 rc.N 候选版通过；
 // 其他预发布、非法后缀、构建元数据、不同版本线、低于冻结线基线的补丁号，
 // 以及混用不同版本或候选号一律拒绝；公开面、声明、命令或协议漂移使快照不再等于冻结清单。
-const release = '1.1.0';
+const release = '1.2.0';
 const names = ['agent-mcp', 'collab', 'core', 'edit-core', 'editor', 'fonts', 'react', 'viewer-core', 'vue'];
 const nine = (version) => Object.fromEntries(names.map((name) => [`@web-ppt/${name}`, version]));
 let passed = 0;
@@ -22,33 +22,34 @@ const reject = (version, pattern, line = release) => {
   passed++;
 };
 
-for (const version of ['1.1.0', '1.1.1', '1.1.2', '1.1.10', '1.1.0-rc.1', '1.1.0-rc.2', '1.1.0-rc.10', '1.1.1-rc.1', '1.1.2-rc.3'])
+for (const version of ['1.2.0', '1.2.1', '1.2.2', '1.2.10', '1.2.0-rc.1', '1.2.0-rc.2', '1.2.0-rc.10', '1.2.1-rc.1', '1.2.2-rc.3'])
   accept(version);
 for (const version of ['1.0.0', '1.0.1', '1.0.0-rc.1', '1.0.1-rc.1']) accept(version, '1.0.0');
-accept('1.1.1', '1.1.1');
-accept('1.1.2-rc.1', '1.1.1');
-reject('1.1.0', /不属于冻结线/, '1.1.1');
-reject('1.1.0-rc.1', /不属于冻结线/, '1.1.1');
+for (const version of ['1.1.0', '1.1.1', '1.1.0-rc.1', '1.1.1-rc.1']) accept(version, '1.1.0');
+accept('1.2.1', '1.2.1');
+accept('1.2.2-rc.1', '1.2.1');
+reject('1.2.0', /不属于冻结线/, '1.2.1');
+reject('1.2.0-rc.1', /不属于冻结线/, '1.2.1');
 for (const [version, pattern] of [
-  ['1.1.0-beta.1', /只接受正式版或 rc\.N 候选版/],
-  ['1.1.1-beta.1', /只接受正式版或 rc\.N 候选版/],
-  ['1.1.0-alpha', /只接受正式版或 rc\.N 候选版/],
-  ['1.1.0-pre', /只接受正式版或 rc\.N 候选版/],
-  ['1.1.0-rc', /只接受正式版或 rc\.N 候选版/],
-  ['1.1.1-rc', /只接受正式版或 rc\.N 候选版/],
-  ['1.1.0-RC.1', /只接受正式版或 rc\.N 候选版/],
-  ['1.1.0-rc.1.2', /只接受正式版或 rc\.N 候选版/],
-  ['1.1.0-rc.x', /只接受正式版或 rc\.N 候选版/],
-  ['1.1.0-rc.01', /规范的 semver/],
-  ['1.1.0-rc.1+build', /规范的 semver/],
-  ['1.1.0+build', /规范的 semver/],
-  ['1.1.1+build', /规范的 semver/],
-  ['1.1.1-rc.1+build', /规范的 semver/],
-  ['v1.1.0', /规范的 semver/],
-  ['v1.1.1', /规范的 semver/],
-  ['=1.1.0', /规范的 semver/],
-  ['1.1.00', /规范的 semver/],
-  ['1.1.0 ', /规范的 semver/],
+  ['1.2.0-beta.1', /只接受正式版或 rc\.N 候选版/],
+  ['1.2.1-beta.1', /只接受正式版或 rc\.N 候选版/],
+  ['1.2.0-alpha', /只接受正式版或 rc\.N 候选版/],
+  ['1.2.0-pre', /只接受正式版或 rc\.N 候选版/],
+  ['1.2.0-rc', /只接受正式版或 rc\.N 候选版/],
+  ['1.2.1-rc', /只接受正式版或 rc\.N 候选版/],
+  ['1.2.0-RC.1', /只接受正式版或 rc\.N 候选版/],
+  ['1.2.0-rc.1.2', /只接受正式版或 rc\.N 候选版/],
+  ['1.2.0-rc.x', /只接受正式版或 rc\.N 候选版/],
+  ['1.2.0-rc.01', /规范的 semver/],
+  ['1.2.0-rc.1+build', /规范的 semver/],
+  ['1.2.0+build', /规范的 semver/],
+  ['1.2.1+build', /规范的 semver/],
+  ['1.2.1-rc.1+build', /规范的 semver/],
+  ['v1.2.0', /规范的 semver/],
+  ['v1.2.1', /规范的 semver/],
+  ['=1.2.0', /规范的 semver/],
+  ['1.2.00', /规范的 semver/],
+  ['1.2.0 ', /规范的 semver/],
   ['', /规范的 semver/],
   ['latest', /规范的 semver/],
   [undefined, /规范的 semver/],
@@ -57,38 +58,41 @@ for (const [version, pattern] of [
   ['1.0.0', /不属于冻结线/],
   ['1.0.1', /不属于冻结线/],
   ['1.0.1-rc.1', /不属于冻结线/],
-  ['1.2.0', /不属于冻结线/],
-  ['1.2.0-rc.1', /不属于冻结线/],
+  ['1.1.0', /不属于冻结线/],
+  ['1.1.1', /不属于冻结线/],
+  ['1.1.0-rc.1', /不属于冻结线/],
+  ['1.3.0', /不属于冻结线/],
+  ['1.3.0-rc.1', /不属于冻结线/],
   ['2.0.0', /不属于冻结线/],
   ['0.9.0', /不属于冻结线/],
   ['0.9.0-rc.1', /不属于冻结线/],
 ])
   reject(version, pattern);
 
-assert.equal(consistentReleaseVersion(nine('1.1.0'), release), '1.1.0');
+assert.equal(consistentReleaseVersion(nine('1.2.0'), release), '1.2.0');
 passed++;
-assert.equal(consistentReleaseVersion(nine('1.1.1'), release), '1.1.1');
+assert.equal(consistentReleaseVersion(nine('1.2.1'), release), '1.2.1');
 passed++;
-assert.equal(consistentReleaseVersion(nine('1.1.0-rc.1'), release), '1.1.0-rc.1');
+assert.equal(consistentReleaseVersion(nine('1.2.0-rc.1'), release), '1.2.0-rc.1');
 passed++;
-assert.equal(consistentReleaseVersion(nine('1.1.1-rc.1'), release), '1.1.1-rc.1');
+assert.equal(consistentReleaseVersion(nine('1.2.1-rc.1'), release), '1.2.1-rc.1');
 passed++;
 const withOne = (versions, name, version) => ({ ...versions, [`@web-ppt/${name}`]: version });
-assert.throws(() => consistentReleaseVersion(withOne(nine('1.1.0'), 'core', '1.1.0-rc.1'), release), /实际版本不一致/);
+assert.throws(() => consistentReleaseVersion(withOne(nine('1.2.0'), 'core', '1.2.0-rc.1'), release), /实际版本不一致/);
 passed++;
-assert.throws(() => consistentReleaseVersion(withOne(nine('1.1.0'), 'core', '1.1.1'), release), /实际版本不一致/);
+assert.throws(() => consistentReleaseVersion(withOne(nine('1.2.0'), 'core', '1.2.1'), release), /实际版本不一致/);
 passed++;
-assert.throws(() => consistentReleaseVersion(withOne(nine('1.1.0-rc.1'), 'editor', '1.1.0'), release), /实际版本不一致/);
+assert.throws(() => consistentReleaseVersion(withOne(nine('1.2.0-rc.1'), 'editor', '1.2.0'), release), /实际版本不一致/);
 passed++;
-assert.throws(() => consistentReleaseVersion(withOne(nine('1.1.0-rc.1'), 'core', '1.1.0-rc.2'), release), /实际版本不一致/);
+assert.throws(() => consistentReleaseVersion(withOne(nine('1.2.0-rc.1'), 'core', '1.2.0-rc.2'), release), /实际版本不一致/);
 passed++;
-assert.throws(() => consistentReleaseVersion(nine('1.1.0-beta.1'), release), /只接受正式版或 rc\.N 候选版/);
+assert.throws(() => consistentReleaseVersion(nine('1.2.0-beta.1'), release), /只接受正式版或 rc\.N 候选版/);
 passed++;
-assert.throws(() => consistentReleaseVersion(nine('1.1.1-beta.1'), release), /只接受正式版或 rc\.N 候选版/);
+assert.throws(() => consistentReleaseVersion(nine('1.2.1-beta.1'), release), /只接受正式版或 rc\.N 候选版/);
 passed++;
-assert.throws(() => consistentReleaseVersion(nine('1.0.1'), release), /不属于冻结线/);
+assert.throws(() => consistentReleaseVersion(nine('1.1.0'), release), /不属于冻结线/);
 passed++;
-assert.throws(() => consistentReleaseVersion(nine('1.2.0-rc.1'), release), /不属于冻结线/);
+assert.throws(() => consistentReleaseVersion(nine('1.3.0-rc.1'), release), /不属于冻结线/);
 passed++;
 assert.throws(() => consistentReleaseVersion({}, release), /没有可核对的发布包/);
 passed++;
@@ -113,8 +117,8 @@ const drifts = [
   ['命令变化', (value) => void value.commands.push('SetEmbeddedFont')],
   ['Schema 摘要变化', (value) => void (value.schemas['@web-ppt/edit-core/fill'].sha256 = 'd'.repeat(64))],
   ['协议版本变化', (value) => void (value.protocols.RecoveryFrame = 2)],
-  ['冻结线变化', (value) => void (value.release = '1.1.1')],
-  ['实际版本混入清单', (value) => void (value.versions['@web-ppt/core'] = '1.1.0-rc.1')],
+  ['冻结线变化', (value) => void (value.release = '1.2.1')],
+  ['实际版本混入清单', (value) => void (value.versions['@web-ppt/core'] = '1.2.0-rc.1')],
 ];
 for (const [label, drift] of drifts) {
   const drifted = structuredClone(snapshot);
@@ -123,20 +127,26 @@ for (const [label, drift] of drifts) {
   passed++;
 }
 
-// 1.0 → 1.1 向后兼容超集守卫：允许增量导出、增量命令与声明/Schema 摘要刷新，拒绝任何删减或破坏
+// 1.0 / 1.1 → 1.2 向后兼容超集守卫：允许增量导出、增量命令与声明/Schema 摘要刷新，拒绝任何删减或破坏
 const baseline10 = {
   ...structuredClone(snapshot),
   release: '1.0.0',
   versions: nine('1.0.0'),
 };
-const additive11 = structuredClone(snapshot);
-additive11.paths['@web-ppt/core'].sha256 = 'e'.repeat(64);
-additive11.paths['@web-ppt/core/extra'] = { target: './dist/extra.js' };
-additive11.commands.push('SetTabStops');
-additive11.schemas['@web-ppt/edit-core/fill'].sha256 = 'f'.repeat(64);
-assertBackwardCompatibleBaseline(additive11, baseline10);
-passed++;
-const breaking11 = [
+const baseline11 = {
+  ...structuredClone(snapshot),
+  release: '1.1.0',
+  versions: nine('1.1.0'),
+};
+const additive12 = structuredClone(snapshot);
+additive12.paths['@web-ppt/core'].sha256 = 'e'.repeat(64);
+additive12.paths['@web-ppt/core/extra'] = { target: './dist/extra.js' };
+additive12.commands.push('SetTabStops');
+additive12.schemas['@web-ppt/edit-core/fill'].sha256 = 'f'.repeat(64);
+assertBackwardCompatibleBaseline(additive12, baseline10);
+assertBackwardCompatibleBaseline(additive12, baseline11);
+passed += 2;
+const breaking12 = [
   ['删除发布包', (value) => void delete value.versions['@web-ppt/collab'], /缺少发布包/],
   ['删除公开导出', (value) => void delete value.paths['@web-ppt/core'], /删除公开导出/],
   ['改变公开导出 target', (value) => void (value.paths['@web-ppt/core'].target.import = './dist/other.js'), /target 发生变化/],
@@ -145,10 +155,11 @@ const breaking11 = [
   ['改变 Schema 根类型', (value) => void (value.schemas['@web-ppt/edit-core/fill'].type = 'OtherRoot'), /根类型变化/],
   ['升级协议版本', (value) => void (value.protocols.RecoveryFrame = 2), /版本不再兼容/],
 ];
-for (const [label, mutate, pattern] of breaking11) {
+for (const [label, mutate, pattern] of breaking12) {
   const broken = structuredClone(snapshot);
   mutate(broken);
   assert.throws(() => assertBackwardCompatibleBaseline(broken, baseline10), pattern, label);
-  passed++;
+  assert.throws(() => assertBackwardCompatibleBaseline(broken, baseline11), pattern, label);
+  passed += 2;
 }
-console.log(`冻结线版本规则：${passed} 项正反例通过（正式版与 rc.N 候选版、九包同版、冻结清单漂移、1.0→1.1 向后兼容守卫）`);
+console.log(`冻结线版本规则：${passed} 项正反例通过（正式版与 rc.N 候选版、九包同版、冻结清单漂移、1.0/1.1→1.2 向后兼容守卫）`);

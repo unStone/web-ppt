@@ -1,6 +1,6 @@
 # WebPPT 1.x API 契约与迁移
 
-`1.x` 稳定线（当前冻结线 `1.1.0`，向后兼容 `1.0.0` 基线）使用同版的九个包并通过包名导入。1.x 保持下列稳定路径、签名、命令语义与已声明的错误码兼容。删除、收窄输入、改变已有字段语义或不兼容的协议调整需要主版本决策与迁移说明。
+`1.x` 稳定线（当前冻结线 `1.2.0`，向后兼容 `1.1.0` 与 `1.0.0` 基线）使用同版的九个包并通过包名导入。1.x 保持下列稳定路径、签名、命令语义与已声明的错误码兼容。删除、收窄输入、改变已有字段语义或不兼容的协议调整需要主版本决策与迁移说明。
 
 核心包按魔数识别格式，Worker 无 DOM，基础运行时只依赖 fflate。预览和 PNG 使用 HTML 排版，独立 SVG 和打印使用原生文本。Editor 借用来源包，保存不自动关闭会话。等待导出结束后再释放字体、文稿和 Worker。
 
@@ -79,11 +79,22 @@
 | `@web-ppt/core` | `Stroke.gradientFill?` | 形状渐变描边 `a:ln/a:gradFill`（支持 SVG、矢量 PDF 与保存写回） |
 | `@web-ppt/core/geometry` | `resolvePresetTextRect`、`TextRect`、`CustomPathFillMode`、`ResolvedCustomGeometry`、`ResolvedCustomSubPath` | ECMA-376 187 个预设几何的公式化文本框求值与自定义几何子路径解析结果 |
 
+## 1.2 增量能力（向后兼容 1.1 / 1.0）
+
+`1.2.0` 严格遵循 SemVer Minor 约定：既有 `1.0.0` 与 `1.1.0` 的全部 100 个导出路径、66 条基础命令、4 份 Schema 根类型与 4 个协议版本（`1`）均零删除、零收窄，并由 `tooling/check-api-freeze.mjs` 自动对照历史基线 [frozen-1.0.json](frozen-1.0.json) 与 [frozen-1.1.json](frozen-1.1.json) 强校验。以下全部为增量新增导出路径、类型、可选字段与函数重载：
+
+| 入口 | 增量新增符号 / 可选字段 | 用途 |
+|---|---|---|
+| `@web-ppt/core` | `WasmResult`、`WasmBytesSource`、`WasmBytesLoader`、`WasmPortReason`、`WasmPortError`、`LazyWasmPortOptions`、`WasmPort`、`createLazyWasmPort`、`resolveWasmBytes`、`FontCompressor`、`SlideRasterizer`、`AsyncImageDecoder`、`ImageOptimizer`；`ExportFontOptions.compressor?`、`PngExportOptions.rasterize?`、`PngExportOptions.signal?` | 异步可选注入 WASM 端口契约、懒加载编排（零 DOM、零新依赖）与导出管线可选压缩/光栅化接口 |
+| `@web-ppt/core/wasm-adapters` | `createResvgRasterizer`、`ResvgAdapterError`、`createAsyncImageDecoder`、`createAsyncImageOptimizer`、`ImageAdapterError` 及配套类型 | 按需跨端异步 WASM 适配器（resvg 三端光栅化、高阶图像解码与优化），不进默认闭包 |
+| `@web-ppt/fonts/subset` | `createHarfBuzzSubsetter` 重载支持 `() => Promise<BufferSource>` | 字体子集化器懒加载扩展，保持传入 `BufferSource` 的既有立即实例化语义 |
+| `@web-ppt/fonts/woff2` | `createWoff2Compressor` 及 `Woff2CompressFn` / `Woff2CompressorOptions` / `Woff2ExportMapping` / `Woff2ModuleExports` / `Woff2Source` | 宿主提供模块的 WOFF2 字体压缩懒加载适配，零内置二进制 |
+
 ## 逐入口冻结清单
 
-[机器可读清单（1.1.0）](frozen-1.1.json)记录当前冻结线的导出目标、声明报告摘要、Schema 摘要、命令与协议版本；历史 1.0 基线保留在 [frozen-1.0.json](frozen-1.0.json) 中用于自动验证 1.0 → 1.1 向后兼容。`npm run verify` 先用 API Extractor 比对实际产物，再核对本页和清单。类型正反例位于 [v1.ts](../../tooling/type-contracts/v1.ts)，会在源码和已构建包上执行。报告、Schema 或公开签名变化必须先完成兼容性评审，不能只更新版本号。
+[机器可读清单（1.2.0）](frozen-1.2.json)记录当前冻结线的导出目标、声明报告摘要、Schema 摘要、命令与协议版本；历史基线保留在 [frozen-1.0.json](frozen-1.0.json) 与 [frozen-1.1.json](frozen-1.1.json) 中用于自动验证 1.0 / 1.1 → 1.2 向后兼容。`npm run verify` 先用 API Extractor 比对实际产物，再核对本页和清单。类型正反例位于 [v1.ts](../../tooling/type-contracts/v1.ts)，会在源码和已构建包上执行。报告、Schema 或公开签名变化必须先完成兼容性评审，不能只更新版本号。
 
-同 `major.minor` 且 `patch >= 0` 的补丁正式版（如 `1.1.0`、`1.1.1`、`1.1.2`）及其规范的 `rc.N` 候选版（如 `1.1.0-rc.N`、`1.1.1-rc.N`）共用同一份 `1.1.0` 冻结清单：`check-api-freeze.mjs` 要求九包实际版本完全一致，且仅放行上述补丁正式版与 `rc.N` 候选版（拒绝 `1.0.x`、`1.2.0`、`2.0.0`、`0.9.0` 以及 `beta`、构建元数据等其他后缀），内部 peer 精确等于实际版本；核对时统一映射到冻结线 `1.1.0`，清单字节不变。规则的正反例见 `tooling/test-frozen-release.mjs`。
+同 `major.minor` 且 `patch >= 0` 的补丁正式版（如 `1.2.0`、`1.2.1`、`1.2.2`）及其规范的 `rc.N` 候选版（如 `1.2.0-rc.N`、`1.2.1-rc.N`）共用同一份 `1.2.0` 冻结清单：`check-api-freeze.mjs` 要求九包实际版本完全一致，且仅放行上述补丁正式版与 `rc.N` 候选版（拒绝 `1.0.x`、`1.1.x`、`1.3.0`、`2.0.0`、`0.9.0` 以及 `beta`、构建元数据等其他后缀），内部 peer 精确等于实际版本；核对时统一映射到冻结线 `1.2.0`，清单字节不变。规则的正反例见 `tooling/test-frozen-release.mjs`。
 
 | 公开路径 | 结论 | 冻结内容 |
 |---|---|---|
@@ -113,6 +124,7 @@
 | `@web-ppt/core/pdf/vector/browser` | 稳定 | 浏览器图片规范化与局部栅格化 |
 | `@web-ppt/core/print` | 稳定 | 纸张、母版、页范围、讲义、备注与大纲排版 |
 | `@web-ppt/core/three-d` | 稳定 | 三维场景和投影 |
+| `@web-ppt/core/wasm-adapters` | 稳定 | 异步可选注入的 resvg 光栅化、高阶图像解码与优化适配器（零 DOM、零内置二进制） |
 | `@web-ppt/core/worker` | 稳定 | Worker 消息、取消与资源交接 |
 | `@web-ppt/core/zip` | 稳定 | 受限 ZIP 预检、读取与原因码 |
 | `@web-ppt/edit-core` | 稳定 | 文档、命令、投影、事务、恢复、选择和历史 |
@@ -167,7 +179,8 @@
 | `@web-ppt/fonts/glyphs/harfbuzz` | 稳定 | 宿主注入的 HarfBuzz 适配 |
 | `@web-ppt/fonts/glyphs/worker` | 稳定 | 字体 Worker 请求、取消与释放 |
 | `@web-ppt/fonts/package.json` | 稳定 | 包身份、版本与公开路径元数据 |
-| `@web-ppt/fonts/subset` | 稳定 | 宿主提供 WASM 的字体子集化 |
+| `@web-ppt/fonts/subset` | 稳定 | 宿主提供 WASM 的字体子集化（支持懒加载工厂） |
+| `@web-ppt/fonts/woff2` | 稳定 | 宿主提供模块的 WOFF2 字体压缩懒加载适配 |
 | `@web-ppt/viewer-core` | 稳定 | 查看状态、搜索、缩放、分批、进页自动播放（`autoStartGroups` / `autoStartPending` / `playAutoStart`）与交互触发播放 |
 | `@web-ppt/viewer-core/comments` | 稳定 | 只读批注展示 |
 | `@web-ppt/viewer-core/gif` | 稳定 | 调色板、帧率限制、延时与取消 |

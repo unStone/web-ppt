@@ -19,7 +19,7 @@ for (const name of ['core', 'edit-core', 'viewer-core', 'editor', 'fonts', 'reac
 const pkg = JSON.parse(readFileSync(resolve(root, 'packages/fonts/package.json')));
 if (Object.keys(pkg.dependencies ?? {}).length) throw new Error('字体包不能引入 HarfBuzz 或其他运行时依赖');
 const entries = {};
-for (const name of ['glyphs', 'glyphs/harfbuzz', 'glyphs/worker', 'glyphs/browser', 'subset']) {
+for (const name of ['glyphs', 'glyphs/harfbuzz', 'glyphs/worker', 'glyphs/browser', 'subset', 'woff2']) {
   const entry = resolve(root, 'packages/fonts', pkg.exports[`./${name}`].import);
   const built = await build({ entryPoints: [entry], bundle: true, write: false, format: 'esm', platform: 'neutral', metafile: true });
   if (Object.keys(built.metafile.inputs).some((path) => /node_modules|packages\/core\/|font-glyph-samples/.test(path)))
@@ -30,7 +30,7 @@ for (const name of ['glyphs', 'glyphs/harfbuzz', 'glyphs/worker', 'glyphs/browse
   entries[name] = moduleClosure(entry);
   delete entries[name].source;
 }
-for (const name of ['glyphs', 'glyphs/harfbuzz', 'glyphs/worker', 'subset']) {
+for (const name of ['glyphs', 'glyphs/harfbuzz', 'glyphs/worker', 'subset', 'woff2']) {
   if (
     /\b(document|DOMParser|FontFace|HTMLCanvasElement)\b/.test(
       (

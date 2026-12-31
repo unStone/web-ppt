@@ -7,7 +7,7 @@
 import type { FontSubsetter } from '@web-ppt/core';
 
 // @public
-export function createHarfBuzzSubsetter(wasm: BufferSource): Promise<FontSubsetter>;
+export function createHarfBuzzSubsetter(wasm: BufferSource | (() => Promise<BufferSource>)): Promise<FontSubsetter>;
 
 // (No @packageDocumentation comment for this package)
 

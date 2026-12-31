@@ -345,7 +345,10 @@ const applicationAdditional = [...closure([applicationEntry], false)]
 // 187 预设与 custGeom 固有 textRect / 偏心径向与矩形渐变 / 形状渐变描边 / 纯 JS 图片色键透明 clrChange /
 // 3D lightRig/rot 与曲面圆弧斜角着色，以及 Agent 校验器增量字段与编辑器文本覆盖层 textRect，均属同步闭包）：
 // raw 实测 2,679,901B（+71,413B），上调至 +425_500B；gzip 实测 637,452B（+16,117B），上调至 +128_200B
-const activatedBudget = { raw: initialBudget.raw + 425_500, gzip: initialBudget.gzip + 128_200 };
+// 1.2 异步可选 WASM 端口契约（core 导出 wasm-port.ts 懒加载编排及 browser-export.ts 可选 compressor / rasterize 分支，
+// 零 DOM、零新依赖，按需适配器均在独立子入口）：
+// raw 实测 2,685,456B（+5,555B），上调至 +431_000B；gzip 实测 637,636B（+184B）仍在 +128_200B 预算内
+const activatedBudget = { raw: initialBudget.raw + 431_000, gzip: initialBudget.gzip + 128_200 };
 const activatedSize = { raw: initialSize.raw + applicationAdditional.raw, gzip: initialSize.gzip + applicationAdditional.gzip };
 if (activatedSize.raw > activatedBudget.raw || activatedSize.gzip > activatedBudget.gzip) {
   throw new Error(`官网首次打开的应用依赖闭包体积回归：${JSON.stringify({ activatedBudget, activatedSize })}`);

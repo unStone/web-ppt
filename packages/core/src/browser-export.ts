@@ -6,7 +6,7 @@ import { renderSlideToSvg } from './render/svg';
 import { collectFonts } from './font/collect';
 import type { FontUsage } from './font/collect';
 import { sfntMime } from './font/eot';
-import type { EmbeddedFont, ExportFontOptions, Presentation, Slide } from './types';
+import type { EmbeddedFont, ExportFontOptions, Presentation, Slide, SlideRasterizer } from './types';
 
 function browserApi(): void {
   if (typeof document === 'undefined' || typeof Image === 'undefined' || typeof Blob === 'undefined') {
@@ -45,6 +45,7 @@ function fontBlob(bytes: Uint8Array, mime: string): Blob {
 /** 一次导出任务的字体子集化上下文；打印整稿时跨页共享并集字符集与内联缓存 */
 interface FontPipeline {
   readonly subsetter: NonNullable<ExportFontOptions['subsetter']>;
+  readonly compressor?: ExportFontOptions['compressor'];
   /** 归一化家族名 → 用量 */
   readonly usages: Map<string, FontUsage>;
   /** 字体资源 URL → 脸信息；只登记 Presentation.embeddedFonts（追加脸集由宿主自备） */
@@ -70,7 +71,14 @@ function fontPipeline(pres: Presentation, slides: readonly Slide[], fonts: Expor
   for (const face of pres.embeddedFonts ?? []) {
     if (!faces.has(face.src)) faces.set(face.src, face);
   }
-  return { subsetter: fonts.subsetter, usages, faces, onFallback: fonts.onFontFallback, cache: new Map() };
+  return {
+    subsetter: fonts.subsetter,
+    compressor: fonts.compressor,
+    usages,
+    faces,
+    onFallback: fonts.onFontFallback,
+    cache: new Map(),
+  };
 }
 
 /** 抓一份字体资源；失败时按 strict 语义抛错或维持原地址 */
@@ -122,7 +130,30 @@ async function subsetOrInline(url: string, face: EmbeddedFont, usage: FontUsage,
     pipeline.onFallback?.(face.family, result.reason);
     return blobDataUri(fontBlob(bytes, sfntMime(bytes) ?? 'font/ttf'));
   }
-  return blobDataUri(fontBlob(result.bytes, result.mime));
+  let outBytes = result.bytes;
+  let outMime = result.mime;
+  if (pipeline.compressor && (outMime === 'font/ttf' || outMime === 'font/otf')) {
+    let compressed: Awaited<ReturnType<NonNullable<FontPipeline['compressor']>['compress']>>;
+    try {
+      compressed = await pipeline.compressor.compress({
+        bytes: outBytes,
+        mime: outMime,
+        family: face.family,
+        bold: face.bold,
+        italic: face.italic,
+      });
+    } catch {
+      compressed = { ok: false, reason: 'compressor-error' };
+    }
+    if (compressed.ok && compressed.bytes.length > 0) {
+      outBytes = compressed.bytes;
+      outMime = compressed.mime || 'font/woff2';
+    } else {
+      const reason = !compressed.ok && compressed.reason === 'compressor-error' ? 'compressor-error' : 'woff2-compress-failed';
+      pipeline.onFallback?.(face.family, reason);
+    }
+  }
+  return blobDataUri(fontBlob(outBytes, outMime));
 }
 
 /**
@@ -228,8 +259,12 @@ export interface CommentExportOptions {
 export interface PngExportOptions extends CommentExportOptions {
   hiddenElements?: readonly number[];
   strictResources?: boolean;
-  /** 导出字体处理：子集化引擎与追加脸集，缺省即现状 */
+  /** 导出字体处理：子集化引擎、可选压缩器与追加脸集，缺省即现状 */
   fonts?: ExportFontOptions;
+  /** 可选异步光栅化器（如 resvg-wasm）；传入时使用原生 `<text>` SVG 且不触碰 DOM `<canvas>`/`Image` */
+  rasterize?: SlideRasterizer;
+  /** 传入 `rasterize` 时透传的取消信号 */
+  signal?: AbortSignal;
 }
 
 async function rasterize(
@@ -277,6 +312,31 @@ export async function slideToPngWithOptions(
 ): Promise<Blob> {
   // 污染回退会再光栅化一次；同一次导出共享一份子集化结果
   const pipeline = fontPipeline(pres, [slide], options.fonts);
+  if (options.rasterize) {
+    const size = validateRasterSize(pres, options.scale);
+    if (options.signal?.aborted) {
+      throw options.signal.reason instanceof Error ? options.signal.reason : new Error('PNG 导出已取消');
+    }
+    const svg = await inlineImages(
+      renderSlideToSvg(pres, slide, {
+        textMode: 'svg',
+        hiddenElements: options.hiddenElements,
+        showComments: options.showComments,
+        fontFaces: options.fonts?.extraFontFaces,
+      }),
+      options.strictResources,
+      pipeline,
+    );
+    if (options.signal?.aborted) {
+      throw options.signal.reason instanceof Error ? options.signal.reason : new Error('PNG 导出已取消');
+    }
+    const output = await options.rasterize({ svg, width: size.width, height: size.height, signal: options.signal });
+    if (output instanceof Blob) return output;
+    if (output instanceof Uint8Array && output.length > 0) {
+      return new Blob([output.slice().buffer], { type: 'image/png' });
+    }
+    throw new Error('rasterize 必须返回非空 PNG 字节（Uint8Array）或 Blob');
+  }
   try {
     return await rasterize(pres, slide, options, 'html', pipeline);
   } catch (error) {

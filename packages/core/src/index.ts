@@ -31,6 +31,8 @@ import type { ZipLimitOptions, ZipSafetyReason } from './zip';
 export { DEFAULT_ZIP_LIMITS, ZipReader, ZipSafetyError, safeUnzipSync, validateZipArchive } from './zip';
 export type { SafeUnzipOptions, ZipLimitOptions, ZipLimits, ZipSafetyReason } from './zip';
 export * from './types';
+export { createLazyWasmPort, resolveWasmBytes, WasmPortError } from './wasm-port';
+export type { LazyWasmPortOptions, WasmBytesLoader, WasmBytesSource, WasmPort, WasmPortReason, WasmResult } from './wasm-port';
 export { transitionDefaultDirection, transitionPreferredDirection } from './transition';
 export { tableStyleCellAppearance, tableStylePreview };
 export * from './edit-metadata';

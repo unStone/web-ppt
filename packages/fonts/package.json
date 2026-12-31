@@ -1,6 +1,6 @@
 {
   "name": "@web-ppt/fonts",
-  "version": "1.1.0",
+  "version": "1.2.0-rc.1",
   "description": "Font substitution and on-demand web-font loading for PowerPoint decks: metric-compatible free substitutes plus a unicode-range slice loader. Zero font bytes in the package.",
   "keywords": [
     "pptx",
@@ -57,6 +57,10 @@
       "types": "./dist/subset/index.d.ts",
       "import": "./dist/subset.js"
     },
+    "./woff2": {
+      "types": "./dist/woff2/index.d.ts",
+      "import": "./dist/woff2.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -71,7 +75,7 @@
     "prepack": "node ../../tooling/sync-package-docs.mjs"
   },
   "peerDependencies": {
-    "@web-ppt/core": "1.1.0"
+    "@web-ppt/core": "1.2.0-rc.1"
   },
   "publishConfig": {
     "access": "public"

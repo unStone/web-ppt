@@ -231,13 +231,83 @@ export interface FontSubsetter {
   dispose(): void;
 }
 
+/**
+ * 字体压缩引擎（如 sfnt → WOFF2）。由宿主按需注入（发布包不携带 WASM 实现）。
+ *
+ * 引擎必须确定性：同输入字节产出相同压缩字节。
+ * 不能处理输入时返回 `{ ok: false, reason }` 而不是抛错；调用方按稳定 reason 回退未压缩 sfnt。
+ */
+export interface FontCompressor {
+  compress(input: {
+    bytes: Uint8Array;
+    /** 按魔数判定的输入字体 MIME（通常为 `font/ttf` 或 `font/otf`） */
+    mime: string;
+    family?: string;
+    bold?: boolean;
+    italic?: boolean;
+    signal?: AbortSignal;
+  }): Promise<{ ok: true; bytes: Uint8Array; mime: string } | { ok: false; reason: string }>;
+  /** 幂等释放引擎持有的资源（如 wasm 线性内存） */
+  dispose(): void;
+}
+
+/**
+ * 异步幻灯片光栅化器（如 resvg-wasm / Skia-wasm）。
+ * 接收自包含原生 `<text>` SVG 字符串与目标像素尺寸，返回 PNG 字节（`Uint8Array`）或 `Blob`。
+ */
+export interface SlideRasterizer {
+  (input: { svg: string; width: number; height: number; signal?: AbortSignal }): Promise<Uint8Array | Blob>;
+}
+
+/**
+ * 异步图像解码器（用于高阶 TIFF / CMYK / HEIC 等可选 WASM 解码回退）。
+ * 输出为已应用方向、转换到 sRGB 的非预乘 RGBA 像素。
+ */
+export interface AsyncImageDecoder {
+  decode(input: {
+    bytes: Uint8Array;
+    mimeType: string;
+    signal?: AbortSignal;
+  }): Promise<{ ok: true; width: number; height: number; rgba: Uint8Array } | { ok: false; reason: string; detail?: string }>;
+  /** 幂等释放引擎持有的资源 */
+  dispose(): void;
+}
+
+/**
+ * 异步图像瘦身/转码优化器（如 mozjpeg / oxipng / libwebp WASM）。
+ * 输出必须是确定性的；失败时返回 `{ ok: false, reason }` 以便调用方显式回退原图。
+ */
+export interface ImageOptimizer {
+  optimize(input: {
+    bytes: Uint8Array;
+    mimeType: string;
+    /** 允许的最大宽高（保持纵横比缩放） */
+    maxWidth?: number;
+    maxHeight?: number;
+    /** 编码质量（0–1，适用有损格式） */
+    quality?: number;
+    /** 目标 MIME（如 `image/webp` / `image/jpeg` / `image/png`） */
+    targetMime?: string;
+    signal?: AbortSignal;
+  }): Promise<
+    { ok: true; bytes: Uint8Array; mimeType: string; width?: number; height?: number } | { ok: false; reason: string; detail?: string }
+  >;
+  /** 幂等释放引擎持有的资源 */
+  dispose(): void;
+}
+
 /** 导出时的字体处理选项；缺省即现状（整字体 base64 内联） */
 export interface ExportFontOptions {
   /** 嵌入字体按导出范围字符集子集化后内联，无用量的家族整脸剔除 */
   subsetter?: FontSubsetter;
+  /** 子集化产出 sfnt（`font/ttf` / `font/otf`）后的可选压缩器（如 WOFF2）；缺省时产物逐字节不变 */
+  compressor?: FontCompressor;
   /** 追加进导出 SVG 的 `@font-face`（替代字体切片等），src 为 blob:/data: 均可 */
   extraFontFaces?: EmbeddedFont[];
-  /** 子集化被跳过或失败时的观察口；reason 稳定（`subset-failed` / `unused-family` / `subsetter-error`） */
+  /**
+   * 子集化或压缩被跳过/失败时的观察口；
+   * reason 稳定（`subset-failed` / `unused-family` / `subsetter-error` / `woff2-compress-failed` / `compressor-error`）
+   */
   onFontFallback?: (family: string, reason: string) => void;
 }
 
