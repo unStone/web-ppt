@@ -12,7 +12,7 @@ npm i @web-ppt/core @web-ppt/edit-core @web-ppt/agent-mcp
 
 ## MCP stdio server (default)
 
-Invoking `web-ppt-agent` with no subcommand, only `--config <json>`, or `web-ppt-agent mcp [--config <json>]` starts the local stdio MCP server (`ppt_open`, `ppt_info`, `ppt_describe`, `ppt_element`, `ppt_lint`, `ppt_render`, `ppt_edit`, `ppt_fill`, `ppt_undo`, `ppt_redo`, `ppt_save`, `ppt_close`):
+Invoking `web-ppt-agent` with no subcommand, only `--config <json>`, or `web-ppt-agent mcp [--config <json>]` starts the local stdio MCP server (12 core tools `ppt_open`, `ppt_info`, `ppt_describe`, `ppt_element`, `ppt_lint`, `ppt_render`, `ppt_edit`, `ppt_fill`, `ppt_undo`, `ppt_redo`, `ppt_save`, `ppt_close`, plus 17 on-demand flow authoring, asset replacement, comments, export, and live-room tools):
 
 ```bash
 web-ppt-agent
@@ -35,18 +35,27 @@ Run subcommands directly for shell or non-MCP agent workflows (`stdout` outputs 
 | `a11y <file> [--fail-on-issues]` | Structural accessibility audit (alt text, slide titles, reading order, tables) |
 | `diff <baseFile> <targetFile>` | Deterministic structural diff between two presentations |
 | `validate <file>` | Magic-byte, ZIP safety, parse, describe, and geometry lint check |
+| `animate <file>` | Read, compile (`--recipe`/`--plan`), lint (`--lint`), step-render (`--render-step`), or expand (`--expand-steps`) native animations |
+| `replace <file>` | In-place `--image`, `--icon`, `--svg`, or `--text` replacement preserving IDs, bounds, z-order, and animations |
+| `icons [--query <q>] [--category <c>]` | List or search the 36 built-in offline teaching vector icons |
+| `storyboard --outline <json\|@file\|-> --out <dest.pptx>` | Generate a multi-flow teaching deck with automatic native animations |
+| `comments <file>` | List, add, reply to, or resolve native and element/step-anchored review comments |
+| `export <file>` | Export to `pptx`, `svg`, `png`, or `standalone-html` with optional step expansion |
+| `serve <file>` | Start a local loopback `LiveRoomServer` for real-time browser preview and co-editing |
+| `live <action> --ws <url> --room <id>` | Connect to a running room (`status`, `describe`, `comments`, `edit`, `animate`, `replace`, `resolve-comment`, `push`) |
 | `mcp [--config <json>]` | Explicitly start the stdio MCP server (`help`, `--help`, `--version`) |
 
 Text/font checks and SVG rendering require a local `--config` JSON with `measureModule`; PNG rendering and complex contrast sampling also require `rasterizerModule`.
 
 ## Built-in Agent Skills
 
-All 5 bundled skills follow the Agent Skills specification and are validated with `skills-ref`:
+All 6 bundled skills follow the Agent Skills specification and are validated with `skills-ref`:
 
 | Skill | File | Scope |
 |---|---|---|
 | `web-ppt` | [skills/web-ppt/SKILL.md](skills/web-ppt/SKILL.md) | Core local stdio MCP open → describe → edit → lint → render → save loop |
 | `web-ppt-cli` | [skills/web-ppt-cli/SKILL.md](skills/web-ppt-cli/SKILL.md) | Full terminal CLI workflow, stdin/`@file` payloads, exit codes, and `--config` injection |
+| `web-ppt-flow-authoring` | [skills/web-ppt-flow-authoring/SKILL.md](skills/web-ppt-flow-authoring/SKILL.md) | Teaching Storyboard generation, multi-flow animation recipes/lint/step-render, live room co-editing, in-place asset/icon/text swap, and step-expanded exports |
 | `web-ppt-template-fill` | [skills/web-ppt-template-fill/SKILL.md](skills/web-ppt-template-fill/SKILL.md) | From-scratch native PPTX generation (`TemplateFillOutline` v1, 6 slide types, 8 native charts, templates, repair) |
 | `web-ppt-audit` | [skills/web-ppt-audit/SKILL.md](skills/web-ppt-audit/SKILL.md) | 7-check layout lint, accessibility audit, font audit, honest resource boundaries, and closed-loop repair |
 | `web-ppt-webmcp` | [skills/web-ppt-webmcp/SKILL.md](skills/web-ppt-webmcp/SKILL.md) | Browser WebMCP (`document.modelContext` / `navigator.modelContext`), Declarative forms, `?cli=1`, and COI coordination |

@@ -14,12 +14,69 @@ interface SessionEntry {
   closing: boolean;
 }
 
+interface SessionManagerBridge {
+  readonly run: <T>(sessionId: string, action: (session: AgentSession) => Promise<T>) => Promise<T>;
+  readonly cleanupHooks: Set<(sessionId: string | null) => Promise<void> | void>;
+  readonly mutationHooks: Set<(sessionId: string, summary: string) => Promise<void>>;
+}
+
+// 用模块内 WeakMap 承载包内扩展钩子，保证 AgentMcpSessionManager 冻结的公开类签名与 .d.ts 零变化。
+const SESSION_BRIDGES = new WeakMap<AgentMcpSessionManager, SessionManagerBridge>();
+
+export function runInManagedSession<T>(
+  manager: AgentMcpSessionManager,
+  sessionId: string,
+  action: (session: AgentSession) => Promise<T>,
+): Promise<T> {
+  const bridge = SESSION_BRIDGES.get(manager);
+  if (!bridge) throw new AgentMcpError('session-disposed', '会话管理器未就绪');
+  return bridge.run(sessionId, action);
+}
+
+export function onManagedSessionCleanup(
+  manager: AgentMcpSessionManager,
+  hook: (sessionId: string | null) => Promise<void> | void,
+): () => void {
+  const bridge = SESSION_BRIDGES.get(manager);
+  if (!bridge) return () => undefined;
+  bridge.cleanupHooks.add(hook);
+  return () => {
+    bridge.cleanupHooks.delete(hook);
+  };
+}
+
+export function onManagedSessionMutation(
+  manager: AgentMcpSessionManager,
+  hook: (sessionId: string, summary: string) => Promise<void>,
+): () => void {
+  const bridge = SESSION_BRIDGES.get(manager);
+  if (!bridge) return () => undefined;
+  bridge.mutationHooks.add(hook);
+  return () => {
+    bridge.mutationHooks.delete(hook);
+  };
+}
+
+export async function notifyManagedSessionMutation(manager: AgentMcpSessionManager, sessionId: string, summary: string): Promise<void> {
+  const bridge = SESSION_BRIDGES.get(manager);
+  if (!bridge || bridge.mutationHooks.size === 0) return;
+  for (const hook of bridge.mutationHooks) {
+    await hook(sessionId, summary);
+  }
+}
+
 export class AgentMcpSessionManager {
   private readonly sessions = new Map<string, SessionEntry>();
   private sequence = 0;
   private active = true;
 
-  constructor(private readonly options: AgentMcpOptions = {}) {}
+  constructor(private readonly options: AgentMcpOptions = {}) {
+    SESSION_BRIDGES.set(this, {
+      run: (sessionId, action) => this.run(sessionId, action),
+      cleanupHooks: new Set(),
+      mutationHooks: new Set(),
+    });
+  }
 
   async open(pathInput: unknown): Promise<AgentMcpOpenResult> {
     this.assertActive();
@@ -94,7 +151,17 @@ export class AgentMcpSessionManager {
     const entry = this.entry(sessionId);
     entry.closing = true;
     entry.controller.abort();
-    const closing = entry.queue.then(() => {
+    const bridge = SESSION_BRIDGES.get(this);
+    const closing = entry.queue.then(async () => {
+      if (bridge) {
+        for (const hook of bridge.cleanupHooks) {
+          try {
+            await hook(sessionId);
+          } catch {
+            // 清理钩子失败不得阻止释放文档资源
+          }
+        }
+      }
       entry.session.dispose();
       this.sessions.delete(sessionId);
       return { closed: true as const };
@@ -115,6 +182,16 @@ export class AgentMcpSessionManager {
       entry.controller.abort();
     }
     await Promise.allSettled(entries.map((entry) => entry.queue));
+    const bridge = SESSION_BRIDGES.get(this);
+    if (bridge) {
+      for (const hook of bridge.cleanupHooks) {
+        try {
+          await hook(null);
+        } catch {
+          // 清理钩子失败不得阻止释放文档资源
+        }
+      }
+    }
     for (const entry of entries) entry.session.dispose();
     this.sessions.clear();
   }

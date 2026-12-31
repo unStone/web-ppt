@@ -80,6 +80,7 @@ const present = bindPresentMode({
   host: stageWrap,
   bar: presentBar,
   viewer: () => viewer,
+  copy: { text: setText, attr: setAttributeText },
   consumeEscape: () => grid?.consumeEscape() ?? false,
   afterChange: () => {
     if (!present.presenting()) {

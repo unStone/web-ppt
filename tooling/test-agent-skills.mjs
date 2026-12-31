@@ -7,7 +7,7 @@ import { parseFrontmatter, readProperties, toPrompt, validate, validateMetadata 
 
 const root = resolve(import.meta.dirname, '..');
 const skillsRoot = join(root, 'packages/agent-mcp/skills');
-const EXPECTED_SKILLS = ['web-ppt', 'web-ppt-audit', 'web-ppt-cli', 'web-ppt-template-fill', 'web-ppt-webmcp'];
+const EXPECTED_SKILLS = ['web-ppt', 'web-ppt-audit', 'web-ppt-cli', 'web-ppt-flow-authoring', 'web-ppt-template-fill', 'web-ppt-webmcp'];
 // 现有评测记录对 web-ppt/SKILL.md 绑定了 SHA-256，防止误改破坏历史基线对比。
 const PINNED_WEB_PPT_SKILL_SHA256 = 'b00bfe762457040e3d8181d6d4555e155a465f28a5ff7261bfa15ac26c931348';
 const ALLOWED_FIELDS = new Set(['name', 'description', 'license', 'allowed-tools', 'metadata', 'compatibility']);
@@ -38,7 +38,7 @@ for (const name of entries) {
 expectDeepEqual(
   skillDirs.map((entry) => entry.name),
   EXPECTED_SKILLS,
-  '内置 Agent Skills 目录清单必须与预期 5 份一致',
+  '内置 Agent Skills 目录清单必须与预期 6 份一致',
 );
 
 for (const { name, path: skillDir } of skillDirs) {

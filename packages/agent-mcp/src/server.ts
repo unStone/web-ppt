@@ -8,7 +8,7 @@ import type { PresentationDescription } from '@web-ppt/edit-core/describe';
 import type { TemplateFillOutline } from '@web-ppt/edit-core/fill';
 import type { LayoutCheck } from '@web-ppt/edit-core/lint';
 import { atomicWrite, localPath } from './files';
-import { AgentMcpSessionManager } from './session';
+import { AgentMcpSessionManager, notifyManagedSessionMutation } from './session';
 import { AgentMcpError } from './types';
 import type { AgentMcpOptions } from './types';
 
@@ -221,7 +221,11 @@ export function createAgentMcpServer(options: AgentMcpOptions = {}) {
   const manager = new AgentMcpSessionManager(options);
   const server = new Server({ name: 'web-ppt-agent', version: packageVersion }, { capabilities: { tools: {} } });
   const tools = toolDefinitions();
-  server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools }));
+  const coreAgentTools = new Set(listAgentTools().map((tool) => `ppt_${tool.name}`));
+  server.setRequestHandler(ListToolsRequestSchema, async () => {
+    const { extendedToolDefinitions } = await import('./server-extended');
+    return { tools: [...tools, ...extendedToolDefinitions()] };
+  });
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     try {
       const name = request.params.name;
@@ -244,13 +248,20 @@ export function createAgentMcpServer(options: AgentMcpOptions = {}) {
         const result = await manager.render(sessionIdOf(args), input as unknown as AgentRenderInput, path);
         if (!result.ok) return failure(result.error);
         value = result.value;
-      } else if (name.startsWith('ppt_')) {
+      } else if (coreAgentTools.has(name)) {
         const tool = name.slice(4) as AgentToolName;
         const { sessionId, ...input } = args;
-        const result = await manager.call(sessionIdOf(args), tool, input as never);
+        const sid = sessionIdOf(args);
+        const result = await manager.call(sid, tool, input as never);
         if (!result.ok) return failure(result.error);
         value = result.value;
-      } else throw new AgentMcpError('target-not-found', `未知工具：${name}`);
+        if (tool === 'edit' || tool === 'undo' || tool === 'redo') {
+          await notifyManagedSessionMutation(manager, sid, `MCP ${name}`);
+        }
+      } else {
+        const { callExtendedTool } = await import('./server-extended');
+        value = await callExtendedTool(name, args, { manager, options });
+      }
       return { content: [{ type: 'text' as const, text: JSON.stringify({ ok: true, value }) }] };
     } catch (error) {
       return failure(error);

@@ -138,7 +138,8 @@ flowchart LR
 | `npm run test:agent` | Agent 命令工具面 79 项断言：全命令 Schema、三类原子拒绝、超链接与设计目标区分、批量一次撤销、样式 / lint / 渲染、补丁 / 生成保存；发布入口由 `test:agent:dist` 复验，`test:agent:libreoffice` 补充外部读取器证据 |
 | `npm run test:mcp` | 本机 MCP 70 项断言：包清单唯一来源的真实握手版本、文件会话、并发顺序、关闭等待文件写入、交付成功后确认保存点、取消、原子保存、真实 stdio 全链路、根 Schema、无网络调用与发布边界；`test:mcp:dist` 复验，真实 Claude Code / Codex 任务由 `validate-agent-mcp-evaluation.mjs` 机判 |
 | `npm run test:cli` | 终端 CLI 119 项断言：`info`/`describe`/`element`/`lint`/`render`/`edit`/`fill`/`a11y`/`diff`/`validate`/`mcp`、`@file`/`-` stdin 管道、错误码 `0/1/2`、无网络与原子写入；`test:cli:dist` 复验发布入口 |
-| `npm run test:skills` | 全部 5 份内置 Agent Skill（`web-ppt`、`web-ppt-cli`、`web-ppt-template-fill`、`web-ppt-audit`、`web-ppt-webmcp`）的 `skills-ref` 规范与基线完整性校验 |
+| `npm run test:skills` | 全部 6 份内置 Agent Skill（`web-ppt`、`web-ppt-cli`、`web-ppt-flow-authoring`、`web-ppt-template-fill`、`web-ppt-audit`、`web-ppt-webmcp`）的 `skills-ref` 规范与基线完整性校验 |
+| `npm run test:agent:flow` | 多流程动画引擎 215 项 + 离线教学图标/原位替换/Storyboard 1321 项 + 本机实时协作房间 12 项 + CLI/MCP 全链路端到端工作流 131 项断言；`test:agent:flow:dist` 复验独立产物 |
 | `npm run test:webmcp` | 官网 WebMCP 190 项浏览器断言：双命名空间（`document`/`navigator.modelContext`）12 工具注册与清理、Declarative 表单、Browser Console CLI `?cli=1`、真实编辑与保存重开、渲染、同一历史、恢复、协同、只读、取消及切换；注册平台边界可注入失败，不支持路径检查动态块未加载，原生浏览器另验 |
 | `npm run test:fill` | 模板填充 483 项 + 浏览器 70 项断言：六类页面、八种原生图表、完整七项检查与副本设计修复、POTX 类型转换、输入保护、Unicode、调用快照、裁剪精度、动态字段、备注闭包、独立进程确定性和双文字路径；`test:fill:dist` 检查类型、Schema、按需闭包和纯发布入口 |
 | `npm run test:agent-eval` | 独立评测自测：八类输入/参考固件、真实字体、完整七项检查、原文/可见性/媒体/原生设计保护、实际 MCP 修复可达性，以及进程、协议变换、保存哈希和证据完整性；不调用模型，不进入发布门禁 |
@@ -158,7 +159,7 @@ flowchart LR
 | `npm run test:chartex` | ChartEx 原生 104 项断言：层级与统计边界、配置继承、两种文本及保存路径 |
 | `npm run test:comments` | 批注保存与导出 31 项断言：复制/恢复、两条保存、只读面板、默认关闭与安全转义；[批注交付](../api/comments.md) |
 | `npm run test:media` | 媒体插入 892 项断言：WAV/MP4、外链、海报、历史、复制、恢复/协同、两种保存、经典引用为 NULL 时回退 p14:media 和严格 XML；[阶段 API](../api/media-insertion.md) |
-| `npm run test:editor` | 451 项会话 / adapter / 三层 DOM / 选择变换 / 文字、触屏与 engine 行盒断言 + 真实 Chrome 框架生命周期、可信输入、系统剪贴板、pointer capture 与性能门禁 |
+| `npm run test:editor` | 451 项会话 / adapter / 三层 DOM / 选择变换 / 文字、触屏与 engine 行盒断言 + 官网实时协作/图钉批注/多流程播控 11 项 + 真实 Chrome 框架生命周期、可信输入、系统剪贴板、pointer capture 与性能门禁 |
 | `node tooling/test-open-kind.mjs` | 打开前认文件 19 项断言：魔数识别、扩展名不能盖过魔数、word/excel/odp 识别、错误映射与拒绝 |
 | `node tooling/test-open-page.mjs` | 页码参数解析与回写 32 项断言：非法值钳制、`?p=` 迁移、hash 保留与清空 |
 | `npm run test:collab` | 字段级协同 134 项断言：双副本收敛、离线回放、协议与原子提交、保存、BroadcastChannel 契约与排除 peer 的测试薄包体积 |

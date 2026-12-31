@@ -399,7 +399,7 @@ try {
   await client.connect(transport);
   equal(client.getServerVersion()?.version, manifest.version);
   const listed = await client.listTools();
-  equal(listed.tools.length, 12);
+  equal(listed.tools.length, 29);
 } finally {
   await client.close();
 }

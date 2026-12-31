@@ -4,7 +4,7 @@ import { createInkEditor, type DrawnStroke } from '@web-ppt/edit-core/ink';
 import { createShowEditor } from '@web-ppt/edit-core/show';
 import { ShowSession, fitInk, type ShowSnapshot } from '@web-ppt/viewer-core/present';
 import { playGroup, playTransition, settledDeclaration } from '@web-ppt/viewer-core';
-import { setText, t } from './i18n/runtime';
+import { setAttributeText, setText, t } from './i18n/runtime';
 import { message, type SiteNotice } from './i18n/message';
 import type { Message } from './i18n/messages';
 import { enableCaptions } from './show-captions';
@@ -403,6 +403,7 @@ export function runPresentation(
       bar: footer,
       target: () => show,
       active: () => !ended,
+      copy: { text: setText, attr: setAttributeText },
     });
     button(footer, 'audience', '观众窗口', () => {
       aside.hidden = false;

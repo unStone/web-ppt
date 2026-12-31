@@ -197,6 +197,7 @@ const present = bindPresentMode({
   host: pWrap,
   bar: q('.present-bar'),
   viewer: () => viewer,
+  copy: { text: setText, attr: setAttributeText },
   consumeEscape: () => slideGrid?.consumeEscape() ?? false,
   afterChange: () => {
     if (!present.presenting()) {

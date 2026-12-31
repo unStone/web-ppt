@@ -1,6 +1,6 @@
 import type { Viewer } from '@web-ppt/viewer-core';
 import { moveLanguageControl } from './i18n/controls';
-import { bindPresentFlowControls } from './present-flow-controls';
+import { bindPresentFlowControls, type PresentFlowControlsCopy } from './present-flow-controls';
 
 export const PRESENTING_CLASS = 'is-presenting';
 
@@ -60,8 +60,9 @@ export function bindPresentMode(options: {
   afterChange?: () => void;
   onEnter?: () => void;
   consumeEscape?: () => boolean;
+  copy?: PresentFlowControlsCopy;
 }): PresentMode {
-  const { host, bar, viewer, afterChange, onEnter, consumeEscape } = options;
+  const { host, bar, viewer, afterChange, onEnter, consumeEscape, copy } = options;
   let generation = 0;
   let restoreLanguage: (() => void) | undefined;
   let unsubscribeState: (() => void) | undefined;
@@ -80,6 +81,7 @@ export function bindPresentMode(options: {
     active: presenting,
     insertBefore: bar.querySelector('#pGrid'),
     onStepChange: () => afterChange?.(),
+    copy,
   });
   const hoverQuery = window.matchMedia(HOVER_FINE);
   const canAutoHide = (): boolean => hoverQuery.matches;

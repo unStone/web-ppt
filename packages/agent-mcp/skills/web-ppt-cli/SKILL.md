@@ -23,7 +23,17 @@ Use `web-ppt-agent <subcommand>` for deterministic, local-only PowerPoint automa
 | `a11y <file> [--fail-on-issues]` | Structural accessibility audit (alt text, slide titles, reading order, table headers/merges) |
 | `diff <baseFile> <targetFile>` | Deterministic structural diff of slides, elements, text, bounds, and speaker notes |
 | `validate <file>` | Single-pass check: magic bytes (`PK` / `D0CF11E0`), ZIP safety preflight, parse, describe, and geometry lint |
+| `animate <file>` | Read (`--read`), compile (`--recipe` / `--plan`), lint (`--lint`), step-render (`--render-step`), or expand (`--expand-steps`) native animations |
+| `replace <file>` | In-place `--image`, `--icon`, `--svg`, or `--text` swap preserving element ID, bounds, z-order, and animation bindings |
+| `icons [--query <q>] [--category <c>]` | List or search the 36 offline teaching vector icons by English/Chinese alias or category |
+| `storyboard --outline <json\|@file\|-> --out <dest.pptx>` | Generate a multi-flow teaching deck (6 teaching slide types) with automatic native `AnimationPlan` |
+| `comments <file>` | List, add, reply to, or resolve native and element/step-pinned review comments (`--list` / `--add` / `--reply` / `--resolve`) |
+| `export <file>` | Export to `pptx`, `svg`, `png`, or `standalone-html` with optional `--slides`, `--expand-steps`, `--show-notes`, and `--show-comments` |
+| `serve <file>` | Start a local loopback `LiveRoomServer` (`--room`, `--port`, `--token`, `--static-dir`, `--persist`) for live web preview and co-editing |
+| `live <action> --ws <url> --room <id>` | Connect to a running room (`status`, `describe`, `comments`, `edit`, `animate`, `replace`, `resolve-comment`, `push`) with live `ai-activity` sync |
 | `mcp [--config <json>]` | Start the local stdio MCP server (`help`, `--help`, and `--version` print CLI usage/version) |
+
+For end-to-end teaching storyboard, flow animation, live collaboration, and step-expanded export workflows, see [web-ppt-flow-authoring](../web-ppt-flow-authoring/SKILL.md).
 
 ## Recommended shell loop
 
@@ -55,7 +65,7 @@ Without `--config`, structural inspection, editing, geometry lint, `a11y`, `diff
 
 ## Boundaries and saving
 
-- Local paths only: any URL (`http://`, `https://`, `file://`, etc.) is rejected with `invalid-path`.
-- Zero network activity: the CLI never makes HTTP/HTTPS requests, starts a server, or downloads modules or fonts.
+- Local paths only: any file path URL (`http://`, `https://`, `file://`, etc.) is rejected with `invalid-path`.
+- On-demand live transport: all offline subcommands make zero network calls and never load `node:http`; only `serve` and `live` open explicitly requested loopback/room sockets.
 - Atomic writes: output files are written to a same-directory temporary file, fsynced, and renamed so interrupted saves never leave corrupt `.pptx` artifacts.
 - Patch saving preserves the original OOXML package whenever possible and falls back to generated saving when no patchable package remains.

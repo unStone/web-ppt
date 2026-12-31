@@ -1,7 +1,28 @@
 import { autoStartGroups, groupSteps } from '@web-ppt/core';
 import type { Slide } from '@web-ppt/core';
 import type { PresentationState, Viewer } from '@web-ppt/viewer-core';
-import { setAttributeText, setText } from './i18n/runtime';
+import type { Message } from './i18n/messages';
+import type { MessageArguments } from './i18n/message';
+
+export interface PresentFlowControlsCopy {
+  readonly text: <S extends Message>(target: Element, source: S, ...args: MessageArguments<S>) => void;
+  readonly attr: <S extends Message>(target: Element, attribute: 'aria-label' | 'title', source: S, ...args: MessageArguments<S>) => void;
+}
+
+function formatFallbackCopy(source: string, args?: Record<string, unknown>): string {
+  if (!args) return source;
+  return source.replace(/\{(\w+)\}/g, (_, key: string) => (key in args ? String(args[key]) : `{${key}}`));
+}
+
+// 避免静态导入 i18n/runtime（其顶层立即读取 document/location），让 present-mode 在无 DOM 的单测环境仍可安全导入。
+const DEFAULT_COPY: PresentFlowControlsCopy = {
+  text(target, source, ...args) {
+    target.textContent = formatFallbackCopy(source, args[0] as Record<string, unknown> | undefined);
+  },
+  attr(target, attribute, source, ...args) {
+    target.setAttribute(attribute, formatFallbackCopy(source, args[0] as Record<string, unknown> | undefined));
+  },
+};
 
 /** 备注中解析出的单段讲稿（支持 `[step:k]` 或 `[step:start-end]` 标记）。 */
 export interface StepNoteSegment {
@@ -306,8 +327,9 @@ export function bindPresentFlowControls(options: {
   active: () => boolean;
   onStepChange?: () => void;
   insertBefore?: Element | null;
+  copy?: PresentFlowControlsCopy;
 }): PresentFlowControlsHandle {
-  const { bar, target, active, onStepChange, insertBefore } = options;
+  const { bar, target, active, onStepChange, insertBefore, copy = DEFAULT_COPY } = options;
   const doc = bar.ownerDocument;
   ensureFlowControlsStyle(doc);
 
@@ -315,7 +337,7 @@ export function bindPresentFlowControls(options: {
   root.className = 'present-flow-controls';
   root.hidden = true;
   root.setAttribute('role', 'group');
-  setAttributeText(root, 'aria-label', '动画步骤播控');
+  copy.attr(root, 'aria-label', '动画步骤播控');
 
   const label = doc.createElement('span');
   label.className = 'present-flow-label';
@@ -326,8 +348,8 @@ export function bindPresentFlowControls(options: {
   const replayBtn = doc.createElement('button');
   replayBtn.type = 'button';
   replayBtn.className = 'present-flow-replay';
-  setText(replayBtn, '重播本步');
-  setAttributeText(replayBtn, 'title', '重播当前动画步骤');
+  copy.text(replayBtn, '重播本步');
+  copy.attr(replayBtn, 'title', '重播当前动画步骤');
 
   root.append(label, track, replayBtn);
   if (insertBefore && insertBefore.parentElement === bar) bar.insertBefore(root, insertBefore);
@@ -347,8 +369,8 @@ export function bindPresentFlowControls(options: {
         dot.className = 'present-flow-dot';
         dot.dataset.flowStep = String(step);
         dot.textContent = String(step);
-        setAttributeText(dot, 'title', '跳到第 {step} 步', { step });
-        setAttributeText(dot, 'aria-label', '跳到第 {step} 步', { step });
+        copy.attr(dot, 'title', '跳到第 {step} 步', { step });
+        copy.attr(dot, 'aria-label', '跳到第 {step} 步', { step });
         dot.addEventListener('click', (event) => {
           event.stopPropagation();
           const host = target();
@@ -369,7 +391,7 @@ export function bindPresentFlowControls(options: {
     range.min = String(minStep);
     range.max = String(maxStep);
     range.step = '1';
-    setAttributeText(range, 'aria-label', '动画步骤播控');
+    copy.attr(range, 'aria-label', '动画步骤播控');
     range.addEventListener('input', (event) => {
       event.stopPropagation();
       const host = target();
@@ -405,7 +427,7 @@ export function bindPresentFlowControls(options: {
     root.hidden = false;
     const done = state.animationDone;
     const { minStep, maxStep } = getStepBounds(state.slide, total);
-    setText(label, '步骤 {done} / {total}', { done, total });
+    copy.text(label, '步骤 {done} / {total}', { done, total });
     if (renderedSlide !== state.slide || renderedTotal !== maxStep || renderedMin !== minStep) {
       renderedSlide = state.slide;
       renderedTotal = maxStep;
