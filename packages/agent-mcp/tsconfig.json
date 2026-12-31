@@ -66,6 +66,9 @@
       "@web-ppt/edit-core/agent": [
         "../edit-core/src/agent/index.ts"
       ],
+      "@web-ppt/edit-core/comments": [
+        "../edit-core/src/comments/index.ts"
+      ],
       "@web-ppt/edit-core/describe": [
         "../edit-core/src/describe/index.ts"
       ],
